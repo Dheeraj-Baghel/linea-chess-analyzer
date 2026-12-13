@@ -23,7 +23,22 @@
 .product-empty { padding: 48px 24px; text-align: center; color: var(--text-secondary); }
 .product-empty h2 { color: var(--text-primary); font-size: 24px; }
 .import-source-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 24px; }
-.import-source-cards button { min-height: 60px; border: 1px solid var(--border-control); border-radius: 10px; text-align: left; padding: 14px; background: var(--surface-raised); }
+.import-source-cards button { display: flex; align-items: center; gap: 12px; min-height: 56px; border: 1px solid var(--border-control); border-radius: 10px; text-align: left; padding: 14px; background: var(--surface-raised); }
+.source-icon { display: grid; place-items: center; flex: none; width: 26px; height: 26px; }
+.source-icon img { width: 100%; border-radius: 6px; background: white; }
+.import-source-cards button:hover { border-color: var(--text-secondary); }
+.player-input { display: flex; align-items: center; gap: 10px; padding: 0 15px; background: var(--surface-raised); border: 1px solid var(--border-control); border-radius: 12px; }
+.player-input svg { color: var(--text-secondary); flex: none; }
+.player-input:focus-within { border-color: var(--action); box-shadow: 0 0 0 3px color-mix(in srgb, var(--action) 13%, transparent); }
+.player-input:focus-within svg { color: var(--action); }
+.player-input input { flex: 1; min-width: 0; height: 48px; padding: 0; background: transparent; border: none; outline: none; color: inherit; font-size: 16px; }
+.player-input input::placeholder { color: var(--text-secondary); }
+.player-search .subtle-note { margin: 8px 0 0; text-align: center; }
+.player-search .modal-actions { justify-content: center; margin-top: 20px; padding: 0; border: none; }
+.player-search .button.primary { min-width: 200px; }
+@media (max-width: 480px) {
+  .import-source-cards button { gap: 7px; padding: 9px; font-size: 13px; }
+}
 .import-source-cards button.chosen { border-color: var(--action); color: var(--action); }
 #provider-username { width: 100%; }
 .home-placeholder { padding-block: 12vh; }
