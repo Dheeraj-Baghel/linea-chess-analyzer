@@ -31,6 +31,17 @@ function toFloatGeometry(source) {
   }
   return geometry;
 }
+// Single-tone opal and smoked glass. Keep the silhouettes legible over wood.
+function glassPiece(side) {
+  const white = side === 'white';
+  return new THREE.MeshPhysicalMaterial({
+    color: white ? '#f2f6ff' : '#161922',
+    roughness: .14, metalness: 0, ior: 1.52,
+    transmission: white ? .42 : .18, thickness: .32,
+    clearcoat: .8, clearcoatRoughness: .095, envMapIntensity: 1.25,
+  });
+}
+
 function extractPieces(gltf) {
   const result = {};
   gltf.scene.traverse(node => {
@@ -41,9 +52,17 @@ function extractPieces(gltf) {
     // Bake the node's rotation/scale (quantization stores scale on nodes), then centre on its own base.
     node.updateWorldMatrix(true, false);
     const geometry = toFloatGeometry(node.geometry).applyMatrix4(node.matrixWorld); geometry.computeBoundingBox();
-    const { min, max } = geometry.boundingBox; geometry.translate(-(min.x + max.x) / 2, -min.y, -(min.z + max.z) / 2);
+    // Centre the foot rather than the silhouette, especially for the knight.
+    const floor = geometry.boundingBox.min.y;
+    const vertices = geometry.getAttribute('position'), point = new THREE.Vector3(), foot = new THREE.Box3();
+    for (let i = 0; i < vertices.count; i++) {
+      point.fromBufferAttribute(vertices, i);
+      if (point.y <= floor + .05 * MODEL_SQUARE) foot.expandByPoint(point);
+    }
+    const center = foot.getCenter(point);
+    geometry.translate(-center.x, -floor, -center.z);
     geometry.scale(1 / MODEL_SQUARE, 1 / MODEL_SQUARE, 1 / MODEL_SQUARE);
-    const material = node.material.clone(); material.envMapIntensity = 1;
+    const material = glassPiece(match[2]);
     result[key] = { geometry, material };
   });
   return result;

@@ -48,8 +48,6 @@ export default function HomePage({ onImport, onSample, onReviewSample = onSample
         <h1 id="home-title">Turn your mistakes<br /><em>into better moves.</em></h1>
         <p>Review your chess games, understand key mistakes, and find what to work on next.<br />Import from Chess.com or Lichess, or upload a PGN.</p>
         <div className="hero-actions"><button className="button primary" onClick={() => onImport()}>Review my game <span aria-hidden="true">↗</span></button><button className="button secondary" onClick={() => scrollTo('game-review')}>Watch a sample</button></div>
-        <span className="home-privacy">No login needed · Runs in your browser</span>
-        <span className="home-compare">Looking for a free alternative to Chess.com Game Review? Try Linea during beta. <a href="#faq" onClick={event => { event.preventDefault(); scrollTo('faq'); }}>About the beta</a></span>
       </div>
       <div className="hero-stage">{supported && !failed && !reduced ? <SceneBoundary fallback={fallback}><Suspense fallback={<div className="hero-scene" aria-hidden="true" />}><HeroChessScene fen={fen} container={root} onFailure={failure} paused={paused} /></Suspense></SceneBoundary> : fallback}</div>
     </section>

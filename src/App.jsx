@@ -135,13 +135,13 @@ export default function App() {
   useEffect(() => { if (illustration && !isIllustrating) { setIllustration(null); setPlaying(false); } }, [illustration, isIllustrating]);
   useEffect(() => { if (sampleAutoId === game.id && screen === 'review') { setSampleAutoId(null); review.start(); } }, [sampleAutoId, game.id, screen, review]);
   useEffect(() => { const timer = setTimeout(() => setEnteredGame(game.id), 600); return () => clearTimeout(timer); }, [game.id]);
-  const stopReview = review.stop;
   useEffect(() => { if (review.running) setEngineEnabled(false); }, [review.running]);
   useEffect(() => {
-    const hide = () => { if (document.hidden) { setPlaying(false); setEngineEnabled(false); stopReview(); coordinator.pauseAll(); } };
+    // Pause visual playback only. Background reviews retain their engine lease.
+    const hide = () => { if (document.hidden) setPlaying(false); };
     document.addEventListener('visibilitychange', hide);
     return () => document.removeEventListener('visibilitychange', hide);
-  }, [coordinator, stopReview]);
+  }, []);
   useEffect(() => () => coordinator.dispose(), [coordinator]);
   const draft = useMemo(() => ({ ply, variation, variationPly, flipped, activePanel, contentTab, coachColor, quality: review.selectedQuality, displayedQuality: review.generation?.policy.id || null, annotations: Object.fromEntries(Object.entries(annotationMap).filter(([key]) => key.startsWith(`${game.id}|`)).map(([key, value]) => [key.slice(game.id.length + 1), value])) }), [ply, variation, variationPly, flipped, activePanel, contentTab, coachColor, review.selectedQuality, review.generation?.policy.id, annotationMap, game.id]);
   const local = useLocalLibrary({ game, review, draft,
