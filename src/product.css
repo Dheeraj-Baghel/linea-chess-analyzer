@@ -557,10 +557,11 @@
 
 /* Keep captures attached to their player as the board rotates. */
 .workspace-new .player-details { min-width:0 }
-.workspace-new .captured-pieces:not(:empty) { display:flex; height:18px; min-height:0; margin:0; padding-left:1px }
-.workspace-new .captured-pieces > span { flex:0 1 13px; background:transparent; min-width:0 }
-.workspace-new .captured-pieces .piece-image { flex:none; max-width:none }
-.workspace-new .captured-pieces .material-plus { margin-left:9px; font-size:12px; color:var(--text-primary) }
+.workspace-new .captured-pieces:not(:empty) { display:flex; gap:3px; height:18px; min-height:0; margin:0; padding-left:1px }
+.workspace-new .captured-pieces > span { flex:0 1 18px; background:transparent; min-width:0 }
+.workspace-new .captured-pieces > .same-piece { margin-left:-12px }
+.workspace-new .captured-pieces .piece-image { flex:none; max-width:100%; object-fit:contain }
+.workspace-new .captured-pieces .material-plus { margin-left:2px; flex:none; font-size:13px; color:var(--text-secondary) }
 .workspace-new .review-chart { --eval-light:#f5f4ee; --eval-mid:#92928c; background:#414240; cursor:crosshair }
 .workspace-new .chart-line { stroke:#82847f; stroke-width:1 }
 .workspace-new .chart-empty { color:white }

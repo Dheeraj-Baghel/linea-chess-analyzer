@@ -19,7 +19,7 @@ import { createReviewIllustration, illustrationBoard, illustrationIsCurrent, exp
 import { illustrationVisuals, ideaHighlights, nextMoveRecommendation } from './explanationVisuals';
 import { moveExplanation } from './review';
 import { readDisplaySettings, saveDisplaySettings } from './displaySettings';
-import { advantage, createSample, DEFAULT_POSITION, gameFromFen, materialInfo, moveLabel, parseGame, positionChess, scoreText, timeControl, toUci, uciMove, VALUES, PIECE_NAMES } from './chess';
+import { advantage, createSample, DEFAULT_POSITION, gameFromFen, materialInfo, moveLabel, parseGame, positionChess, scoreText, timeControl, toUci, uciMove, PIECE_NAMES } from './chess';
 import { createEngineCoordinator } from './engineCoordinator';
 import { useLocalLibrary } from './useLocalLibrary';
 import { safeWorkspaceDraft } from './workspaceDraft';
@@ -54,12 +54,12 @@ function PlayerRow({ color, game, chess, history, mainPly, settings, material })
   const name = game.headers[color === 'w' ? 'White' : 'Black'] || (color === 'w' ? 'White' : 'Black');
   const rating = game.headers[color === 'w' ? 'WhiteElo' : 'BlackElo'];
   const clock = game.moves.slice(0, mainPly).filter(move => move.color === color && move.clock).at(-1)?.clock;
-  const captures = history.filter(move => move.color === color && move.captured).map(move => ({ color: color === 'w' ? 'b' : 'w', type: move.captured })).sort((a, b) => VALUES[b.type] - VALUES[a.type]);
+  const captures = history.filter(move => move.color === color && move.captured).map(move => ({ color: color === 'w' ? 'b' : 'w', type: move.captured })).sort((a, b) => 'pbnrq'.indexOf(a.type) - 'pbnrq'.indexOf(b.type));
   const ahead = color === 'w' ? material.balance : -material.balance;
   return <div className={`player-row player-${color} ${chess.turn() === color ? 'player-to-move' : ''}`}>
     <div className={`player-avatar ${color === 'w' ? 'white-avatar' : 'black-avatar'}`}><Piece piece={{ color, type: 'k' }} style={settings.pieces} /></div>
     <div className="player-details"><div className="player-name"><strong>{name}</strong><span className="player-rating">{rating && rating !== '?' && rating !== '-' ? rating : 'Unrated'}</span></div><div className="captured-pieces" aria-label={`Pieces captured by ${name}: ${captures.length ? captures.map(piece => PIECE_NAMES[piece.type]).join(', ') : 'none'}`}>
-      {captures.length ? captures.map((piece, index) => <span key={`${piece.type}-${index}`}><Piece piece={piece} style={settings.pieces} /></span>) : null}{ahead > 0 && <b className="material-plus" title={`${color === 'w' ? 'White' : 'Black'} has a ${ahead}-point material advantage`}>+{ahead}</b>}
+      {captures.length ? captures.map((piece, index) => <span className={captures[index - 1]?.type === piece.type ? 'same-piece' : undefined} key={`${piece.type}-${index}`}><Piece piece={piece} style={settings.pieces} /></span>) : null}{ahead > 0 && <b className="material-plus" title={`${color === 'w' ? 'White' : 'Black'} has a ${ahead}-point material advantage`}>+{ahead}</b>}
     </div></div>
     <div className={`player-clock ${clock ? '' : 'no-clock'}`} title={clock ? 'Recorded PGN clock time, not a live countdown. Analysis variations keep the last recorded clock at their starting point.' : 'No recorded clock for this player at this position'}><span className="clock-status" />{clockLabel(clock)}<span className="sr-only">{clock ? ' recorded clock' : ' no recorded clock'}</span></div>
   </div>;
