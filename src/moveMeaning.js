@@ -1,3 +1,4 @@
+import { boardIdea, candidateIdea, kingDiagonal } from './coachIdeas.js';
 import { Chess } from 'chess.js';
 import { PIECE_NAMES, VALUES, positionChess, toUci, uciMove } from './chess.js';
 import { reviewTerminalEvaluation } from './reviewPolicy.js';
@@ -9,7 +10,7 @@ import { moveEffects, positionalIdea, observableComparison } from './moveEffects
 // describe an idea; only a supported SAME-ROOT comparison can explain its loss.
 // Default copy stays short; line notation, depth limits and uncertainty live in
 // details (provisional evidence alone receives a prominent notice).
-export const EXPLANATION_VERSION = 'linea-explanations-2';
+export const EXPLANATION_VERSION = 'linea-explanations-3';
 export const EXPLANATION_LIMITS = Object.freeze({ pvPlies: 24, displayPlies: 12, exchangeNodes: 160, exchangePlies: 8, forkReplies: 24 });
 const UCI = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
 const side = color => color === 'w' ? 'White' : 'Black';
@@ -186,7 +187,11 @@ function observableFacts(move, before, after, previous, legalMoves) {
     const recapture = previous?.captured && previous.to === move.to && !move.flags.includes('e');
     add(recapture ? 'recapture' : 'capture', `${side(move.color)} ${recapture ? 'recaptures' : 'captures'} ${side(other(move.color))}'s ${PIECE_NAMES[move.captured]} on ${capturedSquare(move)}${move.flags.includes('e') ? ` en passant, landing on ${move.to}` : ''}.`, { captured: move.captured, capturedSquare: capturedSquare(move), previousUci: recapture ? toUci(previous) : null, enPassant: move.flags.includes('e'), materialWinClaimed: false });
   }
-  if (!terminal && after.isCheck()) add('check', 'Your move gives check, so the opponent must answer it.', { legalReplies: after.moves().length });
+  if (!terminal && after.isCheck()) {
+    const replies = after.moves();
+    const text = replies.length === 1 ? `${move.san} gives check. The only legal reply is ${replies[0]}.` : `${move.san} gives check. ${side(after.turn())} has ${replies.length} legal replies.`;
+    add('check', text, { legalReplies: replies.length });
+  }
   const home = move.color === 'w' ? { n: ['b1', 'g1'], b: ['c1', 'f1'] } : { n: ['b8', 'g8'], b: ['c8', 'f8'] };
   if (home[move.piece]?.includes(move.from)) add('development', `The ${PIECE_NAMES[move.piece]} leaves its home square ${move.from} for ${move.to}.`, { from: move.from, to: move.to, qualityClaimed: false });
   if (move.piece === 'p' && ['d4', 'e4', 'd5', 'e5'].includes(move.to)) add('central-pawn', `The pawn occupies ${move.to}, one of the four central squares.`, { square: move.to, qualityClaimed: false });
@@ -204,7 +209,7 @@ function immediateComparison(move, before, after, preferred, response, record, b
   if (alternativeBoard.isCheckmate() && !after.isCheckmate()) return { ...base, id: 'missed-immediate-mate', kind: 'missed-immediate-mate', text: `Your move passes up an immediate checkmate. ${preferred.san} delivers mate instead.` };
   const reply = response[0]; if (!reply) return null;
   const alternativeReply = sameReply(alternativeBoard, reply);
-  if (new Chess(reply.after).isCheckmate() && !alternativeReply?.board.isCheckmate()) return { ...base, id: 'immediate-mate-comparison', kind: 'immediate-mate-comparison', text: `Your move allows checkmate on the next reply. ${preferred.san} avoids that immediate mate.`, evidence: { ...base.evidence, reply: reply.uci, linePly: 2 } };
+  if (new Chess(reply.after).isCheckmate() && !alternativeReply?.board.isCheckmate()) return { ...base, id: 'immediate-mate-comparison', kind: 'immediate-mate-comparison', text: `Your move allows checkmate on the next reply with ${reply.san}. ${preferred.san} avoids that immediate mate.`, evidence: { ...base.evidence, reply: reply.uci, linePly: 2 } };
   // Material comparisons are deliberately one-reply and SAME-victim. A distant
   // PV capture or an equal exchange never becomes a causal explanation.
   if (!reply.captured || !after.get(reply.to) || reply.captured === 'p') return null;
@@ -214,7 +219,7 @@ function immediateComparison(move, before, after, preferred, response, record, b
   const replyBoard = copyBoard(after); replyBoard.move(uciMove(reply.uci));
   const localGain = VALUES[reply.captured] - exchange(replyBoard, reply.to, EXPLANATION_LIMITS.exchangePlies, budget);
   if (!budget.complete || localGain < 1) return null;
-  return { ...base, id: 'immediate-capture-comparison', kind: 'immediate-capture-comparison', text: `Your move allows the ${PIECE_NAMES[victim.type]} on ${reply.to} to be taken in the calculated reply. ${preferred.san} avoids that immediate capture.`, squares: [reply.to, preferred.to], evidence: { ...base.evidence, reply: reply.uci, victim: victim.type, localExchangeGain: localGain, scope: 'legal immediate capture and bounded recaptures only, not all replies', linePly: 2 } };
+  return { ...base, id: 'immediate-capture-comparison', kind: 'immediate-capture-comparison', text: `Your move allows the ${PIECE_NAMES[victim.type]} on ${reply.to} to be taken with ${reply.san}. ${preferred.san} avoids that immediate capture.`, squares: [reply.to, preferred.to], evidence: { ...base.evidence, reply: reply.uci, victim: victim.type, localExchangeGain: localGain, scope: 'legal immediate capture and bounded recaptures only, not all replies', linePly: 2 } };
 }
 
 // Pure, on-demand explanation. Legal playback establishes sequence validity, not
@@ -253,18 +258,51 @@ export function moveMeaning(inputMove, record, context = {}) {
   if (idea) facts.push({ id: idea.kind, ...idea, level: 'observable', source: 'board-rules', evidence: { supportingFactIds: idea.supports, provesClassification: false }, squares: [move.from, move.to], fen: move.after });
   const comparison = errors ? immediateComparison(move, beforeBoard, afterBoard, stronger, response, record, budget) : null;
   if (comparison) facts.push(comparison);
+  const provisional = Boolean(record.provisional || record.recheck?.provisional || !record.before.exact && record.before.depth < 12 || !record.after.exact && record.after.depth < 12);
+  const tactic = !errors && !fork ? boardIdea(move, beforeBoard, afterBoard) : null;
+  if (tactic) addEffect(tactic.kind, tactic.text, { provesClassification: false }, tactic.squares);
+  let candidate = null;
   if (stronger) {
     const preferredBoard = copyBoard(beforeBoard); preferredBoard.move(uciMove(stronger.uci));
-    const difference = observableComparison(move, stronger, effects, moveEffects(stronger, beforeBoard, preferredBoard));
+    const preferredEffects = moveEffects(stronger, beforeBoard, preferredBoard);
+    const difference = observableComparison(move, stronger, effects, preferredEffects);
+    if (!provisional && !comparison && errors) {
+      const exposure = kingDiagonal(move, stronger, afterBoard, preferredBoard);
+      const text = exposure?.text || candidateIdea(move, stronger, beforeBoard, afterBoard, preferredBoard, preferredEffects);
+      if (text) {
+        const kind = exposure?.kind || 'candidate-plan';
+        candidate = { id: kind, kind, text, level: 'comparative', source: 'same-root-position-difference', fen: exposure ? move.after : move.before, squares: exposure?.squares || [stronger.from, stronger.to], evidence: { preferred: stronger.uci, provesClassification: false } };
+        facts.push(candidate);
+      }
+    }
     if (difference) facts.push({ id: difference.kind, ...difference, level: 'comparative', source: 'same-root-position-difference', fen: move.before, squares: [move.to, stronger.to] });
   }
   // Relevance is causal, not chronological. PV events remain in details; a
   // pleasant observable feature does NOT explain an Inaccuracy/Mistake label.
   const decisive = ['checkmate', 'stalemate', 'insufficient-material', 'seventy-five-move-rule', 'fivefold-repetition'].map(kind => facts.find(fact => fact.kind === kind)).find(Boolean);
-  const primary = decisive || comparison || (!errors ? facts.find(fact => fact.kind === 'checking-fork') || ['only-legal-move', 'promotion', 'check'].map(kind => facts.find(fact => fact.kind === kind)).find(Boolean) || (idea && facts.find(fact => fact.kind === idea.kind)) || ['castling', 'draw-claim', 'draw-claim-fifty', 'recapture', 'capture', 'development', 'central-pawn'].map(kind => facts.find(fact => fact.kind === kind)).find(Boolean) : null);
+  const firstFact = (...kinds) => kinds.map(kind => facts.find(f => f.kind === kind)).find(Boolean);
+  const primary = decisive || comparison || candidate || (!errors && firstFact(
+    'checking-fork', 'only-legal-move', 'promotion', 'check', 'check-evasion',
+    'capture-development', 'new-attack', 'escape-attack', 'new-defense', idea?.kind,
+    'castling', 'draw-claim', 'draw-claim-fifty', 'recapture', 'capture', 'development', 'central-pawn', 'central-control'
+  ));
   const supporting = primary ? [primary] : [];
-  const reason = primary?.text || (stronger ? `The engine prefers ${stronger.san} here. Compare the two continuations to see the difference.` : errors ? 'A concrete reason for this judgment is not established by the stored evidence. Compare the available continuation.' : 'The engine prefers this move here. Show why follows the stored continuation.');
-  const provisional = Boolean(record.provisional || record.recheck?.provisional || !record.before.exact && record.before.depth < 12 || !record.after.exact && record.after.depth < 12);
+  const reply = response[0];
+  let reason = primary?.text;
+  if (!reason && stronger && !provisional && reply && !reply.captured) {
+    reason = `After ${move.san}, one line continues ${reply.san}${response[1] ? ' ' + response[1].san : ''}. The engine prefers ${stronger.san} instead of ${move.san}.`;
+  }
+  if (!reason && stronger) reason = `The engine prefers ${stronger.san} here. Compare the two continuations to see the difference.`;
+  if (!reason && errors) reason = 'A concrete reason for this judgment is not established by the stored evidence. Compare the available continuation.';
+  if (!reason && reply) reason = `After ${move.san}, watch for ${reply.san}${response[1] ? '. One possible answer is ' + response[1].san : ''}.`;
+  if (!reason) reason = alternatives[0]?.uci === move.uci ? 'The engine prefers this move here.' : 'The analysis has no verified continuation for this position.';
+  // A coach addresses the imported player even while showing the other side.
+  const focus = context.game?.source?.color;
+  if (focus === other(move.color)) {
+    const fromOpponent = text => text.replace(/\bYour\b/g, 'Their').replace(/\byour\b/g, 'their').replace(/\bYou\b/g, 'They').replace(/\byou\b/g, 'they');
+    reason = fromOpponent(reason);
+    for (const fact of facts) fact.text = fromOpponent(fact.text);
+  }
   const neededPly = Math.max(1, ...supporting.map(fact => fact.evidence?.linePly || 1), ...captureEvents.map(event => event.linePly));
   const line = [move, ...response].slice(0, Math.max(EXPLANATION_LIMITS.displayPlies, neededPly));
   const identity = JSON.stringify([EXPLANATION_VERSION, context.game?.id || record.provenance?.gameId || null, generationId || null, move.before, move.uci, move.after, source, line.map(item => item.uci)]);

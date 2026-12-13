@@ -478,7 +478,6 @@
 .variation-feedback-summary small { margin-top: 4px; color: var(--text-secondary); font-size: 12px; overflow-wrap: anywhere; }
 .variation-feedback-summary > button { min-height: 44px; }
 /* Evidence-derived explanations and transient playback, without a new layout. */
-.show-why-button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-top: 6px; font-size: 13px; }
 .next-move-hint { margin: 8px 0 8px 32px; color: var(--text-primary); font-size: 12px; line-height: 1.5; }
 .next-move-hint span { color: var(--text-secondary); font-size: 11px; }
 .explanation-facts { display: grid; gap: 10px; margin: 8px 0; padding-left: 18px; font-size: 13px; line-height: 1.5; }
@@ -614,4 +613,45 @@
     .workspace-new .ov-metric-row span { font-size:16px; line-height:22px }
     .workspace-new .ov-side-head { padding-block:2px }
   }
+}
+
+/* Guided review keeps the game and its active variation in one move list. */
+.workspace-new .mode-guided .guided-review { padding:12px; gap:9px }
+.coach-stage { display:grid; grid-template-columns:clamp(46px,5vw,64px) minmax(0,1fr); align-items:start; gap:12px; flex:none }
+.coach-portrait { width:100%; aspect-ratio:3/4; object-fit:contain; margin-top:6px }
+.coach-stage .gr-card { position:relative; min-width:0; background:var(--surface-raised); border:0; border-radius:16px; padding:12px 14px }
+.coach-stage .gr-card::before { content:''; position:absolute; left:-11px; top:43px; width:15px; height:18px; background:inherit; clip-path:polygon(100% 0,100% 100%,0 80%) }
+.coach-stage .gr-card-head { gap:7px }
+.coach-stage .gr-card-icon { width:24px; height:24px }
+.coach-stage .gr-card-icon.empty { display:none }
+.coach-stage .gr-card h3 { font-size:16px; line-height:1.2 }
+.coach-stage .gr-move-label { font-size:13px }
+.coach-stage .gr-eval-box { padding:4px 7px; font-size:15px; font-variant-numeric:tabular-nums }
+.coach-stage .gr-text { margin:6px 0 0; font-size:13px; line-height:1.4 }
+.coach-stage .variation-explain-toggle { min-height:28px; font-size:12px; margin:4px 8px 0 0 }
+.coach-stage .variation-review-context { margin:0 0 6px; font-size:10px }
+.coach-stage > .gr-actions { grid-column:1/-1; margin:0; gap:8px }
+.coach-stage > .gr-actions .button { min-height:38px; font-size:14px }
+.guided-review > .gr-actions { margin:0; gap:8px }
+.guided-review > .gr-actions .button { min-height:38px; font-size:14px }
+.guided-review .gr-moves { min-height:115px; flex:1 1 165px; border:none; border-radius:6px }
+.gr-moves .gr-row:nth-child(odd):not(.current-row) { background:color-mix(in srgb,var(--text-primary) 4%,transparent) }
+.gr-moves .gr-row.current-row { background:none; box-shadow:none }
+.gr-moves .gr-row .gr-move.move-entry.current,.inline-line button[aria-current="step"] { background:color-mix(in srgb,var(--action) 17%,var(--surface)); box-shadow:inset 0 -2px var(--action) }
+.gr-moves .gr-san,.inline-line button { color:var(--tone,var(--text-primary)); font-weight:650; font-size:14px; white-space:nowrap }
+.notation-piece { font-family:"Apple Symbols","DejaVu Sans",serif; font-size:18px; vertical-align:-1px; line-height:1 }
+.inline-line { margin:4px 8px 4px 18px; border-left:2px solid var(--accent-text); padding:5px 0 5px 8px }
+.inline-line .variation-moves { display:flex; align-items:center; flex-wrap:wrap; gap:2px 4px }
+.inline-line button { display:inline-flex; align-items:center; gap:5px; padding:3px 5px; border-radius:5px; min-height:30px }
+.inline-line small { color:var(--text-secondary); font-weight:500; font-size:12px }
+.inline-line button:hover { background:var(--surface-hover) }
+.gr-chart .review-chart { height:clamp(65px,10dvh,100px) }
+.review-dot { position:absolute; width:7px; height:7px; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none }
+.mode-guided .gr-transport { gap:6px }
+.mode-guided .gr-transport .icon-button { height:42px; min-height:42px }
+@media(max-width:480px) {
+  .coach-stage { grid-template-columns:42px minmax(0,1fr); gap:8px }
+  .coach-stage .gr-card { padding:10px }
+  .guided-review .gr-moves-head,.guided-review .gr-row { grid-template-columns:26px 1fr 1fr 47px }
+  .guided-review .gr-eval { padding-right:4px }
 }

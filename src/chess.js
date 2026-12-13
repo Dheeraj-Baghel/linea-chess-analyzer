@@ -33,6 +33,11 @@ export const FEEDBACK = {
   blunder: { label: 'Blunder', icon: '??', image: '/icons/moves/blunder.png', color: 'var(--feedback-blunder)', description: 'A large loss in estimated winning chances.' },
 };
 
+export function coachHeading(san, type) {
+  const article = type === 'inaccuracy' ? 'an ' : ['mistake', 'miss', 'blunder'].includes(type) ? 'a ' : '';
+  return `${san} is ${article}${FEEDBACK[type].label.toLowerCase()}`;
+}
+
 export function uciMove(uci) {
   return { from: uci.slice(0, 2), to: uci.slice(2, 4), ...(uci.length > 4 ? { promotion: uci[4] } : {}) };
 }

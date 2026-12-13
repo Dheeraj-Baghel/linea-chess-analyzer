@@ -247,31 +247,45 @@ export default function App() {
       return next;
     });
   };
+  // Keep notation for the last explored line separate from active board navigation.
+  const [lastLine, setLastLine] = useState(null);
+  const previewLine = !variation && lastLine?.game === game && lastLine.line.basePly === ply ? lastLine : null;
+  const rememberLine = useCallback(() => {
+    if (variation) setLastLine({ game, line: variation, records: variationReview.records });
+  }, [game, variation, variationReview.records]);
+  const reopenLine = index => {
+    if (!previewLine || !index) return;
+    setPlaying(false); setEngineEnabled(false); setMode('move');
+    setVariation(previewLine.line); setVariationPly(index);
+  };
+  const returnToGame = useCallback(() => {
+    if (!variation) return;
+    rememberLine();
+    setPly(variation.basePly); setVariation(null); setVariationPly(0); setPlaying(false); setMode('move'); setActivePanel('guided');
+    setAnnouncement('Back to the original game. Your recorded moves are unchanged.');
+  }, [variation, rememberLine]);
   const navigate = useCallback((index, pause = true) => {
     const next = Math.max(0, Math.min(maxIndex, index));
     if (pause) setPlaying(false);
     if (shownIllustration) setIllustration(value => value ? { ...value, step: next, view: next > 1 && value.lineMode !== 'alternative' ? 'continuation' : value.view } : null);
+    else if (variation && pause && next === 0) returnToGame();
     else if (variation) setVariationPly(next); else setPly(next);
-  }, [shownIllustration, variation, maxIndex]);
+  }, [shownIllustration, variation, maxIndex, returnToGame]);
   const navigateGame = index => {
+    if (variation) { rememberLine(); setActivePanel('guided'); setMode('move'); }
     setPlaying(false); setIllustration(null); setVariation(null); setVariationPly(0);
     setPly(Math.max(0, Math.min(game.moves.length, index)));
-  };
-  const returnToGame = () => {
-    if (!variation) return;
-    setPly(variation.basePly); setVariation(null); setVariationPly(0); setPlaying(false); setMode('move');
-    setAnnouncement('Back to the original game. Your recorded moves are unchanged.');
   };
   const backToReview = () => {
     if (!shownIllustration) return;
     setMobileTab(shownIllustration.origin.mobileTab); setIllustration(null); setPlaying(false);
     setAnnouncement('Back to the exact reviewed move. Original game and evidence unchanged.');
   };
-  const showWhy = explanation => {
+  const showWhy = (explanation, preferred = false) => {
     const record = variation ? variationReview.record : review.records[ply];
     const next = createReviewIllustration({ game, ply, variation, variationPly, record, explanation, generationId: review.generation?.id || null, mobileTab });
     if (!next) { setAnnouncement('The explanation no longer matches this move. Select the reviewed move again.'); return; }
-    setPlaying(false); setEngineEnabled(false); setIllustration(next); setMobileTab('board'); setMode('move');
+    setPlaying(false); setEngineEnabled(false); setIllustration(preferred ? switchIllustrationLine(next, 'alternative') : next); setMobileTab('board'); setMode('move');
     setAnnouncement('Illustrative engine line. No new analysis is requested. Use the arrow keys or playback controls, then Back to review.');
   };
   const replayIllustration = () => { if (shownIllustration) { setIllustration(value => ({ ...value, step: 0 })); setPlaying(true); } };
@@ -413,7 +427,7 @@ export default function App() {
   const engineElement = <EnginePanel engine={engine} fen={fen} enabled={engineEnabled} setEnabled={enabled => { if (enabled) review.stop(); setEngineEnabled(enabled); }} count={candidateCount} setCount={setCandidateCount} depth={depth} setDepth={setDepth} bestArrow={bestArrow} setBestArrow={setBestArrow} multiArrows={multiArrows} setMultiArrows={setMultiArrows} onExplore={uciMoves => { explore(uciMoves); setMobileTab('board'); if (modal === 'engine') setModal(null); }} />;
   const navigation = <NavigationBar playing={playing} variation={variation} illustration={isIllustrating} maxIndex={maxIndex} currentIndex={currentIndex} speed={speed} setSpeed={setSpeed} togglePlayback={togglePlayback} navigate={navigate} flipped={flipped} onFlip={() => setFlipped(value => !value)} />;
   const retryVariationReview = () => { if (engineEnabled) setEngineEnabled(false); else variationReview.retry(); };
-  const reportElement = <ReviewWorkspacePanel game={game} review={review} ply={ply} variation={variation} variationPly={variationPly} variationReview={variationReview} illustration={shownIllustration} onCompareIllustration={compareIllustration} onFollowIllustration={followIllustration} onShowWhy={showWhy} onBackToReview={backToReview} onIllustrationNavigate={navigate} onReplayIllustration={replayIllustration} onRetryVariation={retryVariationReview} onVariationNavigate={index => { setPlaying(false); setVariationPly(index); }} onReturn={returnToGame} onNavigate={navigateGame} onCompare={compareReviewLine} onContinue={explore} coachColor={coachColor} setCoachColor={setCoachColor} guided={isIllustrating || Boolean(variation) || activePanel === 'guided'} onStart={() => { setPlaying(false); setActivePanel('guided'); }} onOverview={() => { setPlaying(false); setActivePanel('report'); }} engineElement={engineElement} onlyMistakes={onlyMistakes} setOnlyMistakes={setOnlyMistakes} playing={playing} togglePlayback={togglePlayback} preferredTab={contentTab} onTab={setContentTab} opening={<OpeningInfo opening={opening} />} />;
+  const reportElement = <ReviewWorkspacePanel previewLine={previewLine} onReopenLine={reopenLine} game={game} review={review} ply={ply} variation={variation} variationPly={variationPly} variationReview={variationReview} illustration={shownIllustration} onCompareIllustration={compareIllustration} onFollowIllustration={followIllustration} onShowWhy={showWhy} onBackToReview={backToReview} onIllustrationNavigate={navigate} onReplayIllustration={replayIllustration} onRetryVariation={retryVariationReview} onVariationNavigate={navigate} onReturn={returnToGame} onNavigate={navigateGame} onCompare={compareReviewLine} onContinue={explore} coachColor={coachColor} setCoachColor={setCoachColor} guided={isIllustrating || Boolean(variation) || activePanel === 'guided'} onStart={() => { setPlaying(false); setActivePanel('guided'); }} onOverview={() => { setPlaying(false); setActivePanel('report'); }} engineElement={engineElement} onlyMistakes={onlyMistakes} setOnlyMistakes={setOnlyMistakes} playing={playing} togglePlayback={togglePlayback} preferredTab={contentTab} onTab={setContentTab} opening={<OpeningInfo opening={opening} />} />;
   return <div className={`app workspace-new ${focusMode ? 'focus-view' : ''} ${settings.animation ? '' : 'motion-off'}`}>
     <a className="skip-link" href={screen === 'review' ? '#analysis-board' : '#product-main'}>{screen === 'review' ? 'Skip to chessboard' : 'Skip to content'}</a>
     {/* Phase 1 changes presentation only; game/variation/worker owners stay here. */}

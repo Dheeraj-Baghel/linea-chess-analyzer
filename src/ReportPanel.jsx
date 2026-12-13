@@ -33,6 +33,8 @@ export function ReviewChart({ game, review, ply, onNavigate }) {
       <line x1={ply / total * 600} y1="0" x2={ply / total * 600} y2="100" stroke="var(--action)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
     </svg>
     {shown && <div className="eval-guide" style={{ left: shown.ply / total * 100 + '%' }}><i style={{ top: chartY(shown) + '%' }} /></div>}
+    {points.map(point => point.type && !['good', 'best', 'excellent'].includes(point.type) &&
+      <i key={point.ply} className="review-dot" style={{ left: point.ply / total * 100 + '%', top: chartY(point) + '%', background: FEEDBACK[point.type].color }} />)}
     {!points.length && <span className="chart-empty">Review the game to plot its evaluation.</span>}
     {shown && shown.ply > 0 && <div className="chart-tooltip" style={{ top: chartY(shown) < 50 ? 'auto' : 4, bottom: chartY(shown) < 50 ? 4 : 'auto', left: `${Math.max(22, Math.min(78, shown.ply / total * 100))}%` }}><strong>{moveLabel(game.moves[shown.ply - 1])}</strong><span>{scoreText(shown)}{shown.type ? ` · ${FEEDBACK[shown.type].label}` : ''}</span></div>}
   </div>;

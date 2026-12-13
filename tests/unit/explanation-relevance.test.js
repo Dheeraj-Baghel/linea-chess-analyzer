@@ -68,7 +68,7 @@ describe('causal comparison determines relevance', () => {
     const g = parseGame('1. e4 Nc6 2. Nf3 Nf6 3. Nc3 d6 4. Bb5 Bd7 5. d3 e6 6. O-O Be7 7. Re1 O-O 8. Bxc6 Bxc6 *'), move = g.moves[9];
     const record = recordFor(move, { type: 'inaccuracy', preferred: ['e7e5'], response: g.moves.slice(10).map(move => move.uci) });
     const x = moveExplanation(move, record, { game: g, ply: 10 });
-    expect(x.body).toBe('The engine prefers e5 here. Compare the two continuations to see the difference.');
+    expect(x.body).toBe('The engine prefers e5. The pawn occupies e5 and controls d4.');
     expect(x.body).not.toMatch(/Bxc6|captures|loss|gives up/); expect(x.selection.causalComparison).toBe(false);
     expect(x.supportingFactIds).not.toContain('calculated-captures');
     expect(x.facts.find(fact => fact.kind === 'calculated-captures').evidence.causalReasonEstablished).toBe(false);
@@ -89,11 +89,12 @@ describe('causal comparison determines relevance', () => {
     const f = fixture('3q2k1/p2r4/8/8/8/8/P7/3R2K1 w - - 0 1', 'Rxd7', ['Kh8', 'Kh1', 'Kg8', 'Kh2', 'Kh8', 'Kh3', 'Qxd7'], 'Rc1', 'inaccuracy');
     expect(f.explanation.selection.causalComparison).toBe(false); expect(f.explanation.body).not.toContain('capturing');
   });
-  it('a board difference in development is visible in Explain but never proves an inaccuracy', () => {
+  it('a development comparison in the summary is not a causal verdict', () => {
     const g = parseGame('1. a3 *'), move = g.moves[0], x = moveExplanation(move, recordFor(move, { type: 'inaccuracy', preferred: ['g1f3'] }));
-    expect(x.body).toBe('The engine prefers Nf3 here. Compare the two continuations to see the difference.');
+    expect(x.body).toBe('The engine prefers Nf3. It develops the knight and controls d4 and e5.');
     expect(x.facts.some(fact => fact.kind === 'development-difference')).toBe(true);
     expect(x.supportingFactIds).not.toContain('development-difference');
+    expect(x.selection.causalComparison).toBe(false);
   });
   it('provisional evidence does not turn a board benefit into a confident causal verdict', () => {
     const g = parseGame('1. e4 *'), move = g.moves[0], x = moveExplanation(move, recordFor(move, { type: 'inaccuracy', preferred: ['d2d4'], provisional: true }));
@@ -103,5 +104,50 @@ describe('causal comparison determines relevance', () => {
     const g = parseGame('1. f3 e5 2. g4 Qh4# 0-1'), move = g.moves[2];
     const x = moveExplanation(move, recordFor(move, { type: 'blunder', preferred: ['g2g3'], response: ['d8h4'] }), { game: g, ply: 3 });
     expect(x.body).toContain('allows checkmate on the next reply'); expect(x.body).toContain('g3 avoids'); expect(x.selection.causalComparison).toBe(true);
+  });
+});
+
+describe('coach observations for both players', () => {
+  it('names both targets of a knight attack without promising a win', () => {
+    const { explanation: x } = fixture('r3q2k/8/8/3N4/8/8/8/6K1 w - - 0 1', 'Nc7');
+    expect(x.body).toContain('queen on e8 and the rook on a8');
+    expect(x.body).not.toMatch(/wins|forced/);
+  });
+  it('identifies an escape from an actual attack', () => {
+    const { explanation: x } = fixture('3r3k/8/8/8/3Q4/8/8/6K1 w - - 0 1', 'Qb4');
+    expect(x.body).toContain("rook's attack on d4");
+  });
+  it('gives a legal recapture as a concrete example of defense', () => {
+    const g = parseGame('1. e4 d5 2. Nc3 *'), move = g.moves[2];
+    const x = moveExplanation(move, recordFor(move), { game:g, ply:3 });
+    expect(x.body).toContain('dxe4');
+    expect(x.body).toContain('Nxe4');
+  });
+  it('rejects a recapture that exposes the king', () => {
+    const { explanation: x } = fixture('4r2k/8/8/2p5/3P4/8/4R3/4K3 w - - 0 1', 'Re4');
+    expect(x.facts.some(f => f.kind === 'new-defense')).toBe(false);
+  });
+  it('addresses the correct player for a game imported as Black', () => {
+    const game = parseGame('1. e4 e5 *');
+    game.source = { color:'b' };
+    const messages = game.moves.map((m,i) => moveExplanation(m, recordFor(m), { game, ply:i+1 }).body);
+    expect(messages[0]).toMatch(/^They claim/);
+    expect(messages[1]).toMatch(/^You claim/);
+  });
+});
+
+describe('king shelter comparisons', () => {
+  it('shows the opened diagonal without claiming a forced check', () => {
+    const g = parseGame('1. e4 f6 *'), m = g.moves[1];
+    const x = moveExplanation(m, recordFor(m, { type: 'mistake', preferred: ['e7e5'] }));
+    expect(x.body).toContain('e8–h5');
+    expect(x.body).toContain('pawn on f7');
+    expect(x.selection.causalComparison).toBe(false);
+    expect(x.body).not.toMatch(/forced|mate/);
+  });
+  it('does not describe a blocked diagonal as exposed', () => {
+    const g = parseGame('1. e4 g6 2. Nc3 f6 *'), m = g.moves[3];
+    const x = moveExplanation(m, recordFor(m, { type: 'mistake', preferred: ['e7e5'] }));
+    expect(x.body).not.toContain('e8–h5');
   });
 });

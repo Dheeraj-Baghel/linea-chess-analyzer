@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Lightbulb, Pause, Play, Sparkles } from 'lucide-react';
-import { FEEDBACK, moveLabel, scoreText } from './chess';
+import { coachHeading, FEEDBACK, moveLabel, scoreText } from './chess';
 import { accuracySummary, moveExplanation, phasePerformance, GAME_PHASES } from './review';
 import { experimentalGameRatings } from './gameRating';
 import { ReviewControl } from './Panels';
 import { ReviewChart } from './ReportPanel';
 import { MoveReviewEvidence } from './ReviewDetails';
 import MoveIcon from './MoveIcon';
+import { reviewCoach } from './reviewCoach';
 import VariationReviewCard from './VariationReviewCard';
 import ExplanationPlayback, { ExplanationFacts, ExplanationUncertainty } from './ExplanationPlayback';
 
@@ -64,41 +65,76 @@ function Overview({ game, review, onStart, onJump, onNavigate, ply }) {
       <div className="ov-overview-chart"><ReviewChart game={game} review={review} ply={ply} onNavigate={onNavigate} /></div>
       {review.error && <p role="alert" className="inline-error">{review.error}</p>}
     </div>
-    <footer className="gr-footer"><button className="button primary full-width start-review" onClick={onStart}><Play size={18} fill="currentColor" />Start Game Review</button></footer>
+    <footer className="gr-footer"><button className="button primary full-width start-review" onClick={() => { onStart(); if (!ply && game.moves.length) onNavigate(1); }}><Play size={18} fill="currentColor" />Start Game Review</button></footer>
   </>;
 }
 
-function MoveTable({ game, review, ply, onNavigate }) {
+function Notation({ move }) {
+  const glyph = { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞' }[move.san[0]];
+  return glyph ? <><span className="notation-piece" aria-hidden="true">{glyph}</span>{move.san.slice(1)}</> : move.san;
+}
+
+function MoveTable({ previewLine, onReopenLine, game, review, ply, onNavigate, variation, variationPly, variationReview, onVariationNavigate }) {
   const active = useRef(null), container = useRef(null);
+  const line = variation || previewLine?.line;
+  const base = line?.basePly;
   const rows = useMemo(() => {
     const result = [];
-    game.moves.forEach((move, index) => { let row = result.at(-1); if (!row || row.number !== move.number) { row = { number: move.number }; result.push(row); } row[move.color] = { ...move, ply: index + 1 }; });
+    // A branch between White and Black splits the recorded move into two rows.
+    for (let index = 0; index <= game.moves.length; index++) {
+      if (index === base) result.push({ branch: true });
+      const move = game.moves[index];
+      if (!move) break;
+      let row = result.at(-1);
+      if (!row || row.number !== move.number) {
+        row = { number: move.number, first: index };
+        result.push(row);
+      }
+      row[move.color] = { ...move, ply: index + 1 };
+    }
     return result;
-  }, [game]);
+  }, [game, base]);
   useEffect(() => {
     const target = active.current, box = container.current;
     if (!target || !box) return;
     const a = target.getBoundingClientRect(), b = box.getBoundingClientRect();
     if (a.top < b.top + 28 || a.bottom > b.bottom) box.scrollTop += a.top - b.top - (b.height - a.height) / 2;
-  }, [ply]);
+  }, [ply, base, variationPly, line?.moves.length]);
   const current = accepted(review, ply);
   const cell = move => {
-    if (!move) return <span className="gr-move empty" role="cell" />;
+    if (!move) return <span className="gr-move empty" role="cell">{line && "…"}</span>;
     const record = accepted(review, move.ply), feedback = record && FEEDBACK[record.type];
-    return <span role="cell" className="gr-cell"><button className={`gr-move move-entry ${move.ply === ply ? 'current' : ''}`} style={feedback ? { '--tone': feedback.color } : undefined} aria-current={move.ply === ply ? 'step' : undefined} aria-label={`Go to ${moveLabel(move)}${feedback ? `, ${feedback.label}` : ''}`} onClick={() => onNavigate(move.ply)}>
-      <span className="gr-move-icon">{record && <MoveIcon type={record.type} size={16} />}</span><span className="gr-san">{move.san}</span>
+    return <span role="cell" className="gr-cell"><button className={`gr-move move-entry ${!variation && move.ply === ply ? 'current' : ''}`} style={feedback ? { '--tone': feedback.color } : undefined} aria-current={!variation && move.ply === ply ? 'step' : undefined} aria-label={`Go to ${moveLabel(move)}${feedback ? `, ${feedback.label}` : ''}`} onClick={() => onNavigate(move.ply)}>
+      <span className="gr-move-icon">{record && <MoveIcon type={record.type} size={16} />}</span><span className="gr-san"><Notation move={move} /></span>
     </button></span>;
   };
   return <div className="gr-moves" ref={container} role="table" aria-label="Recorded game moves">
     <div className="gr-moves-head" role="row"><span role="columnheader">#</span><span role="columnheader">White</span><span role="columnheader">Black</span><span role="columnheader">Eval</span></div>
-    {rows.map(row => { const last = row.b || row.w, record = last && accepted(review, last.ply), here = [row.w?.ply, row.b?.ply].includes(ply);
-      return <div className={`gr-row ${here ? 'current-row' : ''}`} role="row" key={row.number} ref={here ? active : null} style={here && current ? { '--row-tone': FEEDBACK[current.type].color } : undefined}>
+    {rows.map(row => {
+      if (row.branch) return <div key="branch" role="row" className="inline-line">
+        <div role="cell" aria-colspan="4" className="variation-moves" aria-label="Exploration moves">
+          <button ref={variation && !variationPly ? active : null} aria-label="Branch starting position" aria-current={variation && !variationPly ? 'step' : undefined} disabled={!variation} onClick={() => onVariationNavigate(0)}>↳</button>
+          {line.moves.map((item, index) => {
+            const result = (previewLine || variationReview).records[index + 1], selected = variation && variationPly === index + 1;
+            const label = result && FEEDBACK[result.type];
+            return <button key={index} ref={selected ? active : null} aria-current={selected ? 'step' : undefined}
+              aria-label={`Explore ${moveLabel(item)}${label ? ', ' + label.label : ''}`}
+              style={label ? { '--tone': label.color } : undefined} onClick={() => (variation ? onVariationNavigate : onReopenLine)(index + 1)}>
+              {(item.color === 'w' || !index) && <small>{item.number}{item.color === 'w' ? '.' : '…'}</small>}
+              <span><Notation move={item}/></span>
+            </button>;
+          })}
+        </div>
+      </div>;
+      const last = row.b || row.w, record = last && accepted(review, last.ply), here = !variation && [row.w?.ply, row.b?.ply].includes(ply);
+      return <div className={`gr-row ${here ? 'current-row' : ''}`} role="row" key={row.first} ref={here ? active : null} style={here && current ? { '--row-tone': FEEDBACK[current.type].color } : undefined}>
         <span className="gr-num" role="cell">{row.number}</span>{cell(row.w)}{cell(row.b)}<span className="gr-eval" role="cell">{record ? scoreText(record.after) : ''}</span>
       </div>; })}
   </div>;
 }
 
-function Guided({ game, review, ply, variation, variationPly, variationReview, onShowWhy, onRetryVariation, onVariationNavigate, onReturn, onNavigate, onCompare, onContinue, playing, togglePlayback }) {
+function Guided({ previewLine, onReopenLine, game, review, ply, variation, variationPly, variationReview, onShowWhy, onRetryVariation, onVariationNavigate, onNavigate, onCompare, onContinue, playing, togglePlayback }) {
+  const coach = useMemo(() => reviewCoach(game), [game]);
   const [explain, setExplain] = useState(false);
   const shown = variation ? variation.basePly : ply, total = game.moves.length;
   const record = !variation && accepted(review, ply), move = game.moves[ply - 1];
@@ -109,15 +145,16 @@ function Guided({ game, review, ply, variation, variationPly, variationReview, o
   const go = target => (variation ? onVariationNavigate : onNavigate)(Math.max(0, Math.min(limit, target)));
   return <>
     <div className="gr-body guided-review" role="region" aria-label="Guided game review">
-      {variation ? <VariationReviewCard game={game} variation={variation} variationPly={variationPly} variationReview={variationReview} onShowWhy={onShowWhy} onVariationNavigate={onVariationNavigate} onReturn={onReturn} onRetryVariation={onRetryVariation} onContinue={onContinue} /> : <section className={`gr-card commentary-box ${feedback ? 'has-feedback' : ''}`} style={feedback ? { '--tone': feedback.color } : undefined} aria-live="polite">
+      <div className="coach-stage">
+        <img className="coach-portrait" src={`/mascot/coach-${coach}.webp`} alt={`Linea ${coach} coach`} />
+      {variation ? <VariationReviewCard game={game} variation={variation} variationPly={variationPly} variationReview={variationReview} onShowWhy={onShowWhy} onReturn={() => onNavigate(variation.basePly + 1)} onRetryVariation={onRetryVariation} onContinue={onContinue} /> : <section className={`gr-card commentary-box ${feedback ? 'has-feedback' : ''}`} style={feedback ? { '--tone': feedback.color } : undefined} aria-live="polite">
           <div className="gr-card-head">
-            {record ? <span className="gr-card-icon"><MoveIcon type={record.type} size={40} /></span> : <span className="gr-card-icon empty" aria-hidden="true" />}
-            <div><h3 style={feedback ? { color: feedback.color } : undefined}>{feedback ? feedback.label : ply ? 'Awaiting review' : 'Starting position'}</h3><p className="gr-move-label">{ply ? moveLabel(move) : 'Before the first move'}</p></div>
+            {record ? <span className="gr-card-icon"><MoveIcon type={record.type} size={24} /></span> : <span className="gr-card-icon empty" aria-hidden="true" />}
+            <div><h3 style={feedback ? { color: feedback.color } : undefined}>{feedback ? coachHeading(move.san, record.type) : ply ? 'Awaiting review' : 'Starting position'}</h3>{!feedback && <p className="gr-move-label">{ply ? moveLabel(move) : 'Before the first move'}</p>}</div>
             {record && <strong className="gr-eval-box" title="Engine evaluation after this move, White's perspective">{scoreText(record.after)}</strong>}
           </div>
           <p className="gr-text">{explanation ? explanation.body : ply ? 'This move has no engine evidence yet. Run the game review to classify it.' : 'Press Next to step through the game move by move.'}</p>
           <ExplanationUncertainty explanation={explanation} />
-          {explanation && <button className="text-button show-why-button" onClick={() => onShowWhy(explanation)}><Play size={14} />Show why</button>}
           {explain && explanation && <div className="gr-explain">
             <ExplanationFacts explanation={explanation} />
             <div className="move-coach-metrics"><span>Evaluation <b>{explanation.before} → {explanation.after}</b></span><span>Move accuracy <b>{Number.isFinite(explanation.accuracy) ? `${explanation.accuracy.toFixed(1)}%` : '—'}</b></span></div>
@@ -125,12 +162,14 @@ function Guided({ game, review, ply, variation, variationPly, variationReview, o
             {record.type === 'brilliant' && <p className="brilliant-evidence"><Sparkles size={14} />Linea sacrifice check · independent heuristic</p>}
             <MoveReviewEvidence record={record} />
           </div>}
-          <div className="gr-actions">
+      </section>}
+      </div>
+      {!variation && <div className="gr-actions">
             <button className="button secondary" aria-expanded={explain} disabled={!explanation} onClick={() => setExplain(value => !value)}><Lightbulb size={16} />{explain ? 'Hide' : 'Explain'}</button>
             <button className="button primary" disabled={ply >= total} onClick={() => go(ply + 1)}><Play size={15} fill="currentColor" />Next</button>
-          </div>
-      </section>}
-      {total > 0 && <><MoveTable game={game} review={review} ply={shown} onNavigate={onNavigate} />
+          </div>}
+      {(total > 0 || variation) && <><MoveTable previewLine={previewLine} onReopenLine={onReopenLine} game={game} review={review} ply={shown} onNavigate={onNavigate}
+        variation={variation} variationPly={variationPly} variationReview={variationReview} onVariationNavigate={onVariationNavigate} />
       <div className="gr-chart"><ReviewChart game={game} review={review} ply={shown} onNavigate={onNavigate} /></div></>}
     </div>
     <footer className="gr-footer gr-transport" aria-label="Review navigation">
