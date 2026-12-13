@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { ArrowDownUp, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, CircleHelp, Clipboard, CornerUpLeft, CornerUpRight, Download, Eraser, Expand, FileText, Flag, Focus, Grid3X3, Keyboard, Maximize2, Minimize2, MoreHorizontal, MousePointer2, Pause, PencilLine, Play, RotateCcw, Settings2, ShieldCheck, SlidersHorizontal, Sparkles, Square, Trash2, Upload, X } from 'lucide-react';
+import { ArrowDownUp, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, CircleHelp, Clipboard, CornerUpLeft, CornerUpRight, Download, Eraser, Expand, FileText, Flag, Focus, Grid3X3, Keyboard, Maximize2, Minimize2, Moon, Sun, MoreHorizontal, MousePointer2, Pause, PencilLine, Play, RotateCcw, Settings2, ShieldCheck, SlidersHorizontal, Sparkles, Square, Trash2, Upload, X } from 'lucide-react';
 import Board, { EvaluationBar, Piece } from './Board';
 import { EnginePanel, PanelTabs, ReviewControl } from './Panels';
 import MovesPanel from './MovesPanel';
@@ -59,13 +59,32 @@ function PlayerRow({ color, game, chess, history, mainPly, settings, material })
   return <div className={`player-row player-${color} ${chess.turn() === color ? 'player-to-move' : ''}`}>
     <div className={`player-avatar ${color === 'w' ? 'white-avatar' : 'black-avatar'}`}><Piece piece={{ color, type: 'k' }} style={settings.pieces} /></div>
     <div className="player-details"><div className="player-name"><strong>{name}</strong><span className="player-rating">{rating && rating !== '?' && rating !== '-' ? rating : 'Unrated'}</span></div><div className="captured-pieces" aria-label={`Pieces captured by ${name}: ${captures.length ? captures.map(piece => PIECE_NAMES[piece.type]).join(', ') : 'none'}`}>
-      {captures.length ? captures.map((piece, index) => <span key={`${piece.type}-${index}`}><Piece piece={piece} style={settings.pieces} /></span>) : <span className="no-captures">No captures yet</span>}{ahead > 0 && <b className="material-plus" title={`${color === 'w' ? 'White' : 'Black'} has a ${ahead}-point material advantage`}>+{ahead}</b>}
+      {captures.length ? captures.map((piece, index) => <span key={`${piece.type}-${index}`}><Piece piece={piece} style={settings.pieces} /></span>) : null}{ahead > 0 && <b className="material-plus" title={`${color === 'w' ? 'White' : 'Black'} has a ${ahead}-point material advantage`}>+{ahead}</b>}
     </div></div>
     <div className={`player-clock ${clock ? '' : 'no-clock'}`} title={clock ? 'Recorded PGN clock time, not a live countdown. Analysis variations keep the last recorded clock at their starting point.' : 'No recorded clock for this player at this position'}><span className="clock-status" />{clockLabel(clock)}<span className="sr-only">{clock ? ' recorded clock' : ' no recorded clock'}</span></div>
   </div>;
 }
 
+const darkPreference = window.matchMedia('(prefers-color-scheme: dark)');
+function subscribeAppearance(notify) {
+  darkPreference.addEventListener('change', notify);
+  return () => darkPreference.removeEventListener('change', notify);
+}
+
 export default function App() {
+  const [appearance, setAppearance] = useState(() => document.documentElement.dataset.appearance || 'light');
+  const systemDark = useSyncExternalStore(subscribeAppearance, () => darkPreference.matches);
+  const dark = appearance === 'system' ? systemDark : appearance === 'dark';
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.appearance = appearance;
+    root.dataset.theme = dark ? 'dark' : 'light';
+    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--canvas').trim();
+    try { localStorage.setItem('linea.appearance', appearance); } catch { /* Session only. */ }
+  }, [appearance, dark]);
+  const appearanceButton = <IconButton className="appearance-button" icon={dark ? Sun : Moon}
+    label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+    onClick={() => setAppearance(dark ? 'light' : 'dark')} />;
   const [screen, setScreen] = useState(() => { const route = readWorkspaceRoute(); return route.kind === 'sample' || route.kind === 'review' ? 'review' : route.kind === 'games' ? 'games' : route.kind === 'player-report' ? 'player-report' : 'home'; });
   const [coordinator] = useState(() => createEngineCoordinator());
   const [sampleAutoId, setSampleAutoId] = useState(null);
@@ -130,7 +149,7 @@ export default function App() {
       batch.pause('Batch paused while a saved foreground game is open.');
       const saved = safeWorkspaceDraft(next, value);
       setEngineEnabled(false); setGame(next); setPly(saved.ply); setVariation(saved.variation); setVariationPly(saved.variationPly);
-      setFlipped(saved.flipped); setActivePanel(saved.activePanel); setContentTab(saved.contentTab); setCoachColor(saved.coachColor); review.setQuality(saved.quality);
+      setFlipped((next.source?.color || saved.coachColor) === 'b'); setActivePanel(saved.activePanel); setContentTab(saved.contentTab); setCoachColor(saved.coachColor); review.setQuality(saved.quality);
       setAnnotationMap(Object.fromEntries(Object.entries(saved.annotations).map(([fen, marks]) => [`${next.id}|${fen}`, marks])));
       setPlaying(false); setModal(null); setMobileTab('board'); setPromotion(null); setMode('move'); setScreen('review');
     },
@@ -318,7 +337,7 @@ export default function App() {
     setEngineEnabled(false); review.stop(); setScreen('review');
     setGame(next); setPly(options.ply || 0); setVariation(null); setVariationPly(0); setPlaying(false); setAnnotationMap({});
     setMode('move'); setPromotion(null); setModal(null); setMobileTab('board');
-    setActivePanel(options.ply ? 'guided' : metadata?.autoReview ? 'report' : 'moves'); setCoachColor(metadata?.color || 'w');
+    setActivePanel(options.ply ? 'guided' : metadata?.autoReview ? 'report' : 'moves'); setCoachColor(metadata?.color || 'w'); setFlipped(metadata?.color === 'b');
     notify(type === 'fen' ? 'Position loaded. Start exploring.' : metadata?.autoReview ? `${metadata.provider === 'lichess' ? 'Lichess' : metadata.provider === 'chess.com' ? 'Chess.com' : 'PGN'} game loaded. Checking saved evidence before local review.` : 'Game loaded. Your original PGN is preserved.');
   };
   const imports = useImports(importGame);
@@ -407,6 +426,7 @@ export default function App() {
           <span className="privacy-label"><ShieldCheck size={15} />Local analysis</span>
           <button className="text-button recent-games-button" onClick={() => local.show()}>Recent local games</button>
           <IconButton icon={Keyboard} label="Keyboard shortcuts and help (?)" onClick={() => setModal('help')} />
+          {appearanceButton}
           <IconButton icon={Settings2} label="Display settings" onClick={() => setModal('settings')} />
           <button className="button primary import-button" aria-label={screen === 'home' ? 'Review my game' : 'Import game'} onClick={() => { setPlaying(false); setModal('import'); }}>
             <Upload size={16} /><span>{screen === 'home' ? <>Review<span className="import-word"> my game</span></> : <>Import<span className="import-word"> game</span></>}</span>
@@ -428,6 +448,7 @@ export default function App() {
         <button className="text-button" onClick={() => game.source?.returnReportId ? openReport(game.source.returnReportId) : goGames()}>{game.source?.returnReportId ? '← Back to player report' : '← Back'}</button>
         <span className="workspace-game"><span className="sample-badge">{game.isSample ? 'SAMPLE GAME' : game.source?.provider === 'chess.com' ? 'CHESS.COM' : game.source?.provider === 'lichess' ? 'LICHESS' : !game.moves.length ? 'POSITION' : 'IMPORTED PGN'}</span><OpeningInfo opening={opening} /></span>
         <span className="workspace-actions-spacer" />
+        {appearanceButton}
         <button className="text-button" onClick={() => setModal('tools')}><SlidersHorizontal size={14} />Analysis tools</button>
         <button className="text-button workspace-export" onClick={() => setModal('export')}><Download size={14} />Export</button>
         <button className="button primary workspace-new-analysis" onClick={requestNewAnalysis}>New analysis</button>
@@ -443,9 +464,8 @@ export default function App() {
           {shownIllustration && (layout.phone || focusMode) && <ExplanationPlayback illustration={shownIllustration} compact playing={playing} onNavigate={navigate} onToggle={togglePlayback} onCompare={compareIllustration} onFollow={followIllustration} onReplay={replayIllustration} onBack={backToReview} onDetails={() => { setFocusMode(false); setMobileTab('insights'); }} />}
           {!isIllustrating && variation && (layout.phone || focusMode) && <VariationFeedbackSummary review={variationReview} ply={variationPly} onDetails={() => { setFocusMode(false); setMobileTab('insights'); }} onRetry={retryVariationReview} />}
           {!(isIllustrating && layout.phone) && navigation}
-          {!isIllustrating && bestArrow && nextRecommendation && !engineEnabled && <p className="next-move-hint" aria-live="polite">★ {nextRecommendation.label} <span>· current position, not the previous move explanation</span></p>}
           {focusMode && <button className="text-button exit-focus" onClick={() => setFocusMode(false)}><Minimize2 size={14} />Exit focus view</button>}
-          <div className="board-info"><span className={`turn-info ${chess.isCheck() ? 'check' : ''}`}><i className={`color-disc ${chess.turn() === 'w' ? 'white' : 'black'}`} />{statusText}</span><span className="material-info" title="Material uses pawn 1, knight 3, bishop 3, rook 5, queen 9. This is separate from the engine evaluation.">{material.label}</span></div>
+          <span className="sr-only">{statusText}. {material.label}</span>
         </section>
         {!focusMode && <div className="review-column" hidden={layout.phone && mobileTab === 'board'}>{reportElement}</div>}
       </div>
@@ -466,7 +486,7 @@ export default function App() {
     {modal === 'engine' && <Modal title="Position engine" subtitle="The same local engine, settings and results. Closing this view does not stop or restart it." onClose={() => setModal(null)} className="engine-drawer">{engineElement}</Modal>}
     {modal === 'new-analysis' && <Modal title="Start a new analysis?" subtitle="This clears the current game, variations, marks and review. Export the original PGN first if you need it. Import drafts are retained." onClose={() => setModal(null)}><div className="modal-actions"><button className="button secondary" onClick={() => setModal(null)}>Keep current analysis</button><button className="button primary" onClick={newAnalysis}>Create new analysis</button></div></Modal>}
     {modal === 'export' && <ExportDialog onClose={() => setModal(null)} fen={fen} pgn={game.rawPgn} filename={filename} notify={notify} isVariation={!!variation} sourceUrl={game.source?.url || game.headers.Link || null} sourceProvider={game.source?.provider || (game.headers.Site === 'Chess.com' ? 'Chess.com' : /lichess\.org/i.test(game.headers.Site || '') ? 'Lichess' : null)} />}
-    {modal === 'settings' && <SettingsDialog settings={settings} update={updateSetting} onClose={() => setModal(null)} />}
+    {modal === 'settings' && <SettingsDialog appearance={appearance} setAppearance={setAppearance} settings={settings} update={updateSetting} onClose={() => setModal(null)} />}
     {modal === 'help' && <HelpDialog onClose={() => setModal(null)} />}
     {promotion && <PromotionDialog color={promotion.color} style={settings.pieces} onChoose={type => { const pending = promotion; setPromotion(null); movePiece(pending.from, pending.to, type); }} onClose={() => setPromotion(null)} />}
   </div>;

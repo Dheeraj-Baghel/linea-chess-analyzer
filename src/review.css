@@ -17,10 +17,10 @@
 .import-source-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
 .import-source-heading strong { font-size: 16px; font-weight: 600; color: var(--text-primary); }
 .import-source-heading p { margin-top: 4px; color: var(--text-secondary); font-size: 12px; line-height: 1.7; }
-.chesscom-symbol { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 40px; height: 40px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-raised); color: var(--action); }
+.chesscom-symbol { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 40px; height: 40px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-raised); color: var(--accent-text); }
 .import-mode-buttons { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
 .import-mode-buttons > button { position: relative; min-height: 44px; padding: 8px 4px; color: var(--text-secondary); font-size: 14px; }
-.import-mode-buttons > button.selected { color: var(--action); }
+.import-mode-buttons > button.selected { color: var(--accent-text); }
 .import-mode-buttons > button.selected::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--action); }
 .chesscom-import form > .field-label { margin-top: 12px; }
 .import-search-row { display: flex; align-items: stretch; gap: 8px; }
@@ -31,7 +31,7 @@
 .link-month-field > .text-input { width: 176px; font-size: 14px; }
 .import-progress { display: flex; align-items: center; gap: 8px; padding: 12px 0; color: var(--text-secondary); font-size: 12px; line-height: 1.7; }
 .import-progress > span { flex: 1; }
-.import-progress > button { min-height: 44px; padding: 8px; border-radius: 8px; color: var(--action); font-size: 12px; }
+.import-progress > button { min-height: 44px; padding: 8px; border-radius: 8px; color: var(--accent-text); font-size: 12px; }
 .spin { animation: import-spin 1.2s linear infinite; }
 @keyframes import-spin { to { transform: rotate(360deg); } }
 .archive-results { padding: 12px; margin-top: 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-raised); }
@@ -48,7 +48,7 @@
 .archive-players > strong { display: block; overflow: hidden; color: var(--text-primary); font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; line-height: 1.7; }
 .archive-players > strong > span { margin-inline: 4px; color: var(--text-secondary); font-size: 12px; }
 .archive-players > small { display: block; color: var(--text-secondary); font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
-.archive-game > svg { color: var(--action); }
+.archive-game > svg { color: var(--accent-text); }
 .archive-empty { padding: 24px 8px; color: var(--text-secondary); font-size: 14px; line-height: 1.8; text-align: center; }
 .archive-results > .button { margin-top: 12px; }
 
@@ -72,7 +72,7 @@
 .accuracy-player > small { display: block; color: var(--text-secondary); font-size: 12px; line-height: 1.7; }
 .accuracy-coverage { margin-top: 12px; color: var(--text-secondary); font-size: 12px; line-height: 1.7; }
 .accuracy-method { padding-top: 8px; margin-top: 12px; border-top: 1px solid var(--border-control); }
-.accuracy-method > summary { min-height: 44px; padding-block: 8px; color: var(--action); font-size: 12px; line-height: 1.7; cursor: pointer; }
+.accuracy-method > summary { min-height: 44px; padding-block: 8px; color: var(--accent-text); font-size: 12px; line-height: 1.7; cursor: pointer; }
 .accuracy-method > p { margin-top: 8px; color: var(--text-secondary); font-size: 14px; line-height: 1.8; }
 .move-coach-metrics { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 12px 0; margin-top: 12px; border-block: 1px solid var(--border-control); }
 .move-coach-metrics > span { display: flex; flex-direction: column; gap: 4px; color: var(--text-secondary); font-size: 12px; }
@@ -84,14 +84,14 @@
 .feedback-brilliant .feedback-icon { border-radius: 4px; background: var(--brilliant-surface); color: var(--feedback-brilliant); }
 .personal-coach { padding-top: 16px; margin-top: 24px; border-top: 1px solid var(--border); }
 .personal-coach > header { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.coach-icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-raised); color: var(--action); }
+.coach-icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-raised); color: var(--accent-text); }
 .personal-coach > header .eyebrow { font-size: 12px; letter-spacing: .025em; }
 .personal-coach > header h3 { margin-top: 4px; color: var(--text-primary); font-size: 18px; font-weight: 600; line-height: 1.4; }
 .personal-coach > header > select { max-width: 112px; min-height: 44px; padding: 8px; margin-left: auto; border: 1px solid var(--border-control); border-radius: 8px; background: var(--surface-raised); color: var(--text-primary); font-size: 12px; }
 .personal-coach > h4 { margin-top: 16px; color: var(--text-primary); font-size: 16px; font-weight: 600; line-height: 1.7; }
 .personal-coach > p { margin-top: 12px; color: var(--text-secondary); font-size: 14px; line-height: 1.8; }
 .coach-strength > span, .coach-label { display: block; margin-bottom: 4px; color: var(--text-primary); font-size: 12px; font-weight: 600; }
-.coach-drill { display: flex; align-items: flex-start; gap: 8px; padding: 16px; margin-top: 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-raised); color: var(--action); }
+.coach-drill { display: flex; align-items: flex-start; gap: 8px; padding: 16px; margin-top: 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-raised); color: var(--accent-text); }
 .coach-drill > svg { margin-top: 2px; }
 .coach-drill strong { color: var(--text-primary); font-size: 14px; font-weight: 600; }
 .coach-drill p { margin-top: 8px; color: var(--text-secondary); font-size: 14px; line-height: 1.8; }
@@ -106,7 +106,7 @@
 .critical-position > strong { color: var(--text-primary); font-family: var(--font-mono); font-size: 14px; font-weight: 500; }
 .critical-position > span:nth-child(3) { margin-left: auto; color: var(--text-secondary); font-size: 12px; }
 .critical-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; padding-left: 24px; }
-.critical-actions > button { display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 8px 4px; border-radius: 8px; color: var(--action); font-size: 12px; text-align: left; }
+.critical-actions > button { display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 8px 4px; border-radius: 8px; color: var(--accent-text); font-size: 12px; text-align: left; }
 .critical-actions > button:hover { background: var(--surface-hover); }
 .brilliant-moments { margin-top: 16px; }
 .brilliant-moments > button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 8px 0; color: var(--feedback-brilliant); font-size: 14px; text-align: left; }
@@ -146,7 +146,7 @@
   background: var(--surface);
   font-size: 12px;
 }
-.review-provenance > summary, .move-review-evidence > summary { min-height: 44px; padding: 8px 0; color: var(--action); font-weight: 500; line-height: 1.7; cursor: pointer; }
+.review-provenance > summary, .move-review-evidence > summary { min-height: 44px; padding: 8px 0; color: var(--accent-text); font-weight: 500; line-height: 1.7; cursor: pointer; }
 .review-provenance dl, .move-review-evidence dl { margin: 8px 0; }
 .review-provenance dt, .move-review-evidence dt { margin-top: 12px; color: var(--text-secondary); font-size: 12px; }
 .review-provenance dd, .move-review-evidence dd { margin: 4px 0 0; color: var(--text-primary); line-height: 1.7; overflow-wrap: anywhere; }

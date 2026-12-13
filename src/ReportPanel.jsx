@@ -15,17 +15,26 @@ export function ReviewChart({ game, review, ply, onNavigate }) {
   const points = records.length ? [{ ply: 0, ...records[0][1].before }, ...records.map(([index, record]) => ({ ply: Number(index), type: record.type, ...record.after }))] : [];
   const total = Math.max(game.moves.length, 1);
   const coordinates = points.map(point => `${point.ply / total * 600},${chartY(point)}`).join(' ');
-  const current = review.records[ply], cursor = current ? FEEDBACK[current.type].color : 'var(--chart-cursor)';
-  const shown = hovered;
-  return <div className="review-chart interactive-review-chart" aria-label="Game evaluation chart. Positive scores favor White." onMouseLeave={() => setHovered(null)}>
+  const shown = points.find(point => point.ply === hovered);
+  function nearest(event) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const index = Math.round((event.clientX - rect.left) / rect.width * total);
+    return points.find(point => point.ply === index)?.ply ?? null;
+  }
+  return <div className="review-chart interactive-review-chart" aria-label="Game evaluation chart. Positive scores favor White."
+    onPointerMove={event => setHovered(nearest(event))} onPointerLeave={() => setHovered(null)}
+    onClick={event => { const index = nearest(event); if (index !== null) onNavigate(index); }}>
     <svg viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">
-      {points.length > 0 && <><polyline className="chart-line" points={coordinates} /><polygon className="chart-white-area" points={`0,100 ${coordinates} ${points.at(-1).ply / total * 600},100`} fill="var(--action)" /></>}
-      <line x1={ply / total * 600} y1="0" x2={ply / total * 600} y2="100" stroke={cursor} strokeWidth="2" vectorEffect="non-scaling-stroke" />
-    <line x1="0" y1="50" x2="600" y2="50" stroke="var(--chart-grid)" strokeDasharray="5 5" vectorEffect="non-scaling-stroke" />
+      {points.length > 0 && <>
+        <polygon className="chart-white-area" points={`0,100 ${coordinates} ${points.at(-1).ply / total * 600},100`} />
+        <polyline className="chart-line" points={coordinates} />
+      </>}
+      <line x1="0" y1="50" x2="600" y2="50" className="eval-midline" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
+      <line x1={ply / total * 600} y1="0" x2={ply / total * 600} y2="100" stroke="var(--action)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
     </svg>
+    {shown && <div className="eval-guide" style={{ left: shown.ply / total * 100 + '%' }}><i style={{ top: chartY(shown) + '%' }} /></div>}
     {!points.length && <span className="chart-empty">Review the game to plot its evaluation.</span>}
-    {shown && shown.ply > 0 && <div className="chart-tooltip" style={{ left: `${Math.max(16, Math.min(84, shown.ply / total * 100))}%` }}><strong>{moveLabel(game.moves[shown.ply - 1])}</strong><span>{scoreText(shown)}{shown.type ? ` · ${FEEDBACK[shown.type].label}` : ''}</span></div>}
-    {points.map(point => <span key={point.ply} className="chart-point" style={{ left: `${point.ply / total * 100}%`, width: `${Math.max(2, 100 / total)}%` }} onMouseEnter={() => setHovered(point)} />)}
+    {shown && shown.ply > 0 && <div className="chart-tooltip" style={{ top: chartY(shown) < 50 ? 'auto' : 4, bottom: chartY(shown) < 50 ? 4 : 'auto', left: `${Math.max(22, Math.min(78, shown.ply / total * 100))}%` }}><strong>{moveLabel(game.moves[shown.ply - 1])}</strong><span>{scoreText(shown)}{shown.type ? ` · ${FEEDBACK[shown.type].label}` : ''}</span></div>}
   </div>;
 }
 

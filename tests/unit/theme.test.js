@@ -16,12 +16,12 @@ const contrast = (first, second) => {
   return (light + .05) / (dark + .05);
 };
 
-describe('Phase 1 L02 semantic token contract', () => {
+describe('Cream and burnt orange semantic token contract', () => {
   it('matches the required application, board and last-move colors exactly', () => {
     expect(Object.fromEntries(['--canvas', '--surface', '--surface-raised', '--border', '--text-primary', '--text-secondary', '--action', '--on-action', '--board-light', '--board-dark', '--board-last-light', '--board-last-dark'].map(key => [key, tokens[key]]))).toEqual({
-      '--canvas': '#101110', '--surface': '#191b19', '--surface-raised': '#232621', '--border': '#34382f',
-      '--text-primary': '#f3f2ea', '--text-secondary': '#b1b5a9', '--action': '#f5cf49', '--on-action': '#16180f',
-      '--board-light': '#ded6b9', '--board-dark': '#766d50', '--board-last-light': '#e1c555', '--board-last-dark': '#a99d3c',
+      '--canvas': '#FAF7F2', '--surface': '#FFFFFF', '--surface-raised': '#FCE8D8', '--border': '#E7D9CD',
+      '--text-primary': '#29231F', '--text-secondary': '#6F665F', '--action': '#C45226', '--on-action': '#FFFFFF',
+      '--board-light': '#FCE8D8', '--board-dark': '#B77C58', '--board-last-light': '#ffd298', '--board-last-dark': '#dc8b42',
     });
   });
   it('keeps every authored color literal in the root tokens, not component overrides', () => {
@@ -55,12 +55,12 @@ describe('Phase 1 L02 semantic token contract', () => {
     });
     expect(undersized).toEqual([]);
   });
-  it('has at least 4.5:1 functional text contrast on every interactive dark surface', () => {
+  it('has at least 4.5:1 functional text contrast on every interactive light surface', () => {
     for (const fg of ['--text-primary', '--text-secondary', '--text-muted']) {
       for (const bg of ['--canvas', '--surface', '--surface-raised', '--surface-hover']) expect(contrast(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
     }
   });
-  it('preserves symbols/labels and accessible classification colors, including selected-yellow chips', () => {
+  it('preserves symbols/labels and accessible classification colors, including selected chips', () => {
     for (const [type, feedback] of Object.entries(FEEDBACK)) {
       expect(feedback.color).toBe(`var(--feedback-${type})`);
       expect(feedback.label).toBeTruthy(); expect(feedback.icon).toBeTruthy();
@@ -70,7 +70,7 @@ describe('Phase 1 L02 semantic token contract', () => {
     expect(contrast('--on-selection', '--selection')).toBeGreaterThanOrEqual(4.5);
   });
   it('keeps errors, notice text, board coordinates and control boundaries readable', () => {
-    for (const [fg, bg] of [['--error', '--error-surface'], ['--notice', '--notice-surface'], ['--board-coordinate-light', '--board-light'], ['--board-coordinate-dark', '--board-dark'], ['--on-action', '--board-last-light'], ['--on-action', '--board-last-dark'], ['--on-action', '--action']]) expect(contrast(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+    for (const [fg, bg] of [['--error', '--error-surface'], ['--notice', '--notice-surface'], ['--board-coordinate-light', '--board-light'], ['--board-coordinate-dark', '--board-dark'], ['--text-primary', '--board-last-light'], ['--text-primary', '--board-last-dark'], ['--on-action', '--action']]) expect(contrast(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
     for (const bg of ['--canvas', '--surface', '--surface-raised']) expect(contrast('--border-control', bg), `control border on ${bg}`).toBeGreaterThanOrEqual(3);
   });
 });

@@ -87,9 +87,17 @@ export function ExportDialog({ onClose, fen, pgn, filename, notify, isVariation,
   </Modal>;
 }
 
-export function SettingsDialog({ settings, update, onClose }) {
+export function SettingsDialog({ appearance, setAppearance, settings, update, onClose }) {
   return <Modal title="Make yourself at home." subtitle="A familiar board. Fewer distractions." onClose={onClose}>
-    <div className="settings-section"><h3>Board palette</h3><div className="theme-options">{BOARD_PALETTES.map(([key, name]) => <button key={key} className={`theme-option ${settings.theme === key ? 'chosen' : ''}`} aria-pressed={settings.theme === key} onClick={() => update('theme', key)}><span className={`theme-preview theme-${key}`}>{Array.from({ length: 8 }, (_, i) => <i key={i} className={(i + Math.floor(i / 4)) % 2 ? 'dark' : 'light'} />)}</span><span>{name}{settings.theme === key && <Check size={14} />}</span></button>)}</div><p className="subtle-note">Board colors are independent of Linea's dark workspace. Existing preferences are retained.</p></div>
+    <div className="settings-section"><h3>Appearance</h3>
+      <div className="segmented" role="group" aria-label="Appearance">
+        {['light', 'dark', 'system'].map(mode => <button key={mode} type="button" aria-pressed={appearance === mode}
+          className={appearance === mode ? 'selected' : ''} onClick={() => setAppearance(mode)}>
+          {mode[0].toUpperCase() + mode.slice(1)}
+        </button>)}
+      </div>
+    </div>
+    <div className="settings-section"><h3>Board palette</h3><div className="theme-options">{BOARD_PALETTES.map(([key, name]) => <button key={key} className={`theme-option ${settings.theme === key ? 'chosen' : ''}`} aria-pressed={settings.theme === key} onClick={() => update('theme', key)}><span className={`theme-preview theme-${key}`}>{Array.from({ length: 8 }, (_, i) => <i key={i} className={(i + Math.floor(i / 4)) % 2 ? 'dark' : 'light'} />)}</span><span>{name}{settings.theme === key && <Check size={14} />}</span></button>)}</div><p className="subtle-note">Your board colors stay the same when you switch appearance.</p></div>
     <div className="settings-section settings-toggles">
       <Toggle label="Board coordinates" description="Ranks and files follow the board’s orientation." checked={settings.coordinates} onChange={value => update('coordinates', value)} />
       <Toggle label="Move feedback on board" description="An icon for reviewed moves, not just a color." checked={settings.moveBadges} onChange={value => update('moveBadges', value)} />

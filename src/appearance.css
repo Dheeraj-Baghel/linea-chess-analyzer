@@ -1,0 +1,56 @@
+/* Board palettes and piece colors stay independent of interface appearance. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #191614;
+  --surface: #24201D;
+  --surface-raised: #332923;
+  --surface-hover: #40322A;
+  --border: #493C34;
+  --border-control: #958376;
+  --text-primary: #F5EBE3;
+  --text-secondary: #C7B9AE;
+  --text-muted: #BAADA4;
+  --warm-grey: #BAADA4;
+  --text-disabled: #95887F;
+  --action: #F28B55;
+  --accent-text: #FFA675;
+  --action-hover: #FFA775;
+  --on-action: #26170F;
+  --error: #FFA699;
+  --error-surface: #402321;
+  --error-border: #BC7167;
+  --success: #9BDBAC;
+  --success-surface: #20382A;
+  --notice: #F5CC8D;
+  --notice-surface: #3A2D20;
+  --notice-border: #B88048;
+  --feedback-brilliant: #70DAE6;
+  --feedback-best: #8FD19B;
+  --feedback-excellent: #A7D78B;
+  --feedback-good: #A3D1BA;
+  --feedback-inaccuracy: #F5CF69;
+  --feedback-mistake: #FFAD72;
+  --feedback-blunder: #FF938E;
+  --feedback-on-color: #211710;
+  --brilliant-surface: #193337;
+  --brilliant-border: #4D8C96;
+  --chart-fill: #F28B5526;
+  --chart-grid: #75665B;
+  --candidate-1: #B8CBFF;
+  --candidate-2: #F0CA8B;
+  --scrim: #0D0906B8;
+  --shadow-color: #00000040;
+}
+
+.appearance-button { color: var(--accent-text); }
+@media (max-width: 620px) {
+  .header-actions .icon-button { width: 36px; min-width: 36px; }
+  .header-actions .import-word { display: none; }
+  .header-actions .import-button { padding-inline: 8px; }
+  .header-actions .recent-games-button { font-size: 12px; line-height: 1.15; padding-inline: 3px; }
+  .workspace-new .workspace-topbar { gap: 4px 8px; }
+}
+@media (max-width: 440px) {
+  .header-inner .brand > span { display: none; }
+  .header-actions .import-button svg { display: none; }
+}

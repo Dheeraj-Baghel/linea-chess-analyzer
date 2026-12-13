@@ -11,11 +11,11 @@
       "height": 900,
       "fps": 24,
       "bytes": {
-        "webm": 86852,
-        "mp4": 69896,
-        "poster": 60526
+        "webm": 91773,
+        "mp4": 70216,
+        "poster": 65929
       },
-      "recordedAt": "2026-10-21T18:16:04.453Z",
+      "recordedAt": "2026-12-13T14:47:43.691Z",
       "kind": "live feature",
       "source": "tests/fixtures/stockfish19-drawing-sacrifice.pgn (synthetic, not a historical game)",
       "evidence": "tests/fixtures/demo/review-evidence.json",
@@ -35,11 +35,11 @@
       "height": 800,
       "fps": 24,
       "bytes": {
-        "webm": 226594,
-        "mp4": 236594,
-        "poster": 81861
+        "webm": 186806,
+        "mp4": 169328,
+        "poster": 76985
       },
-      "recordedAt": "2026-10-21T18:16:04.453Z",
+      "recordedAt": "2026-12-13T14:47:43.692Z",
       "kind": "live feature",
       "source": "tests/fixtures/demo/report-games.js (10 legal fixture games, fictional identities)",
       "evidence": "tests/fixtures/demo/report-evidence.json (real batch review, balanced policy)",
@@ -66,11 +66,11 @@
       "height": 800,
       "fps": 24,
       "bytes": {
-        "webm": 106164,
-        "mp4": 69493,
-        "poster": 80603
+        "webm": 115047,
+        "mp4": 73019,
+        "poster": 87924
       },
-      "recordedAt": "2026-10-21T18:16:04.453Z",
+      "recordedAt": "2026-12-13T14:47:43.692Z",
       "kind": "concept preview (Coming soon)",
       "source": "Storyboard: 1.e4 e5 2.Nf3; highlighted squares d4/e5 computed with chess.js",
       "mascot": "public/mascot/rook-coach.svg (original)",
@@ -86,11 +86,11 @@
       "height": 800,
       "fps": 24,
       "bytes": {
-        "webm": 117994,
-        "mp4": 109186,
-        "poster": 78353
+        "webm": 125761,
+        "mp4": 121452,
+        "poster": 87897
       },
-      "recordedAt": "2026-10-21T18:16:04.453Z",
+      "recordedAt": "2026-12-13T14:47:43.692Z",
       "kind": "concept preview (Coming soon)",
       "source": "Storyboard: 1.e4 e5 2.Nf3 Nc6 3.Bc4; f7 attack verified with chess.js attackers()",
       "note": "Italian Game only; not a promised catalogue"

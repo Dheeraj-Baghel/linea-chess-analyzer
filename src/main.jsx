@@ -4,6 +4,7 @@ import App from './App';
 import './styles.css';
 import './review.css';
 import './product.css';
+import './appearance.css';
 import './accessibility.css';
 import { registerOfflineReview } from './offline';
 

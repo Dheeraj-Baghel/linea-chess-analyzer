@@ -72,7 +72,7 @@ function Scene({ fen, active, host, motion, onFailure }) {
   const assets = useMemo(() => {
     const pieces = extractPieces(gltf);
     const light = woodTexture('#d9b98a', '#8a6236', 11), dark = woodTexture('#5a3520', '#24130a', 29), rim = woodTexture('#3b2214', '#140904', 47, 512);
-    const materials = { light: new THREE.MeshStandardMaterial({ map: light, roughness: .42 }), dark: new THREE.MeshStandardMaterial({ map: dark, roughness: .45 }), frame: new THREE.MeshStandardMaterial({ map: rim, roughness: .35 }), inlay: new THREE.MeshStandardMaterial({ color: '#c9a45c', roughness: .3, metalness: .6 }), particles: new THREE.PointsMaterial({ color: '#f5cf49', size: .035, transparent: true, opacity: .5, depthWrite: false, blending: THREE.AdditiveBlending }) };
+    const materials = { light: new THREE.MeshStandardMaterial({ map: light, roughness: .42 }), dark: new THREE.MeshStandardMaterial({ map: dark, roughness: .45 }), frame: new THREE.MeshStandardMaterial({ map: rim, roughness: .35 }), inlay: new THREE.MeshStandardMaterial({ color: '#c9a45c', roughness: .3, metalness: .6 }), particles: new THREE.PointsMaterial({ color: '#C45226', size: .035, transparent: true, opacity: .5, depthWrite: false, blending: THREE.AdditiveBlending }) };
     const tile = new THREE.BoxGeometry(1, .06, 1), frame = new THREE.BoxGeometry(9.2, .32, 9.2), inlay = new THREE.BoxGeometry(8.16, .3, 8.16), particleGeometry = new THREE.BufferGeometry(), points = [];
     for (let i = 0; i < 80; i++) { const a = i * 2.39996, radius = 5.5 + (i % 9) * .27; points.push(Math.cos(a) * radius, -.2 + i % 7 * .3, Math.sin(a) * radius); }
     particleGeometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
@@ -106,7 +106,7 @@ function Scene({ fen, active, host, motion, onFailure }) {
     if (frames.current % 10 === 0 && host.current) { host.current.dataset.frames = String(frames.current); host.current.dataset.angle = String(motion.current.angle); host.current.dataset.speed = String(motion.current.speed); }
   });
   return <group dispose={null}>
-    <ambientLight intensity={.35} /><directionalLight position={[5, 9, 6]} intensity={2.6} color="#fff1d6" /><directionalLight position={[-6, 5, -7]} intensity={1.6} color="#c9d4ff" /><pointLight position={[0, 4, -6]} intensity={18} color="#f5cf49" distance={14} />
+    <ambientLight intensity={.35} /><directionalLight position={[5, 9, 6]} intensity={2.6} color="#fff1d6" /><directionalLight position={[-6, 5, -7]} intensity={1.6} color="#c9d4ff" /><pointLight position={[0, 4, -6]} intensity={18} color="#C45226" distance={14} />
     <group ref={stage}><group ref={group} rotation={[.03, .5, -.02]}><mesh geometry={assets.frame} material={assets.materials.frame} position={[0, -.16, 0]} /><mesh geometry={assets.inlay} material={assets.materials.inlay} position={[0, -.13, 0]} /><Instances geometry={assets.tile} material={assets.materials.light} positions={tiles[0]} /><Instances geometry={assets.tile} material={assets.materials.dark} positions={tiles[1]} />{Object.entries(pieces).filter(([key]) => assets.pieces[key]).map(([key, positions]) => <Instances key={key} geometry={assets.pieces[key].geometry} material={assets.pieces[key].material} positions={positions} entrance={entrance} />)}</group></group>
     <points ref={particles} geometry={assets.particleGeometry} material={assets.materials.particles} />
   </group>;
