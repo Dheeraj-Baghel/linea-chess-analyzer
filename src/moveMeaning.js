@@ -1,4 +1,5 @@
 import { boardIdea, candidateIdea, kingDiagonal } from './coachIdeas.js';
+import { linePatterns, positionalCost, sacrificeIdea } from './coachPatterns.js';
 import { Chess } from 'chess.js';
 import { PIECE_NAMES, VALUES, positionChess, toUci, uciMove } from './chess.js';
 import { reviewTerminalEvaluation } from './reviewPolicy.js';
@@ -10,7 +11,7 @@ import { moveEffects, positionalIdea, observableComparison } from './moveEffects
 // describe an idea; only a supported SAME-ROOT comparison can explain its loss.
 // Default copy stays short; line notation, depth limits and uncertainty live in
 // details (provisional evidence alone receives a prominent notice).
-export const EXPLANATION_VERSION = 'linea-explanations-3';
+export const EXPLANATION_VERSION = 'linea-explanations-4';
 export const EXPLANATION_LIMITS = Object.freeze({ pvPlies: 24, displayPlies: 12, exchangeNodes: 160, exchangePlies: 8, forkReplies: 24 });
 const UCI = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
 const side = color => color === 'w' ? 'White' : 'Black';
@@ -261,17 +262,37 @@ export function moveMeaning(inputMove, record, context = {}) {
   const provisional = Boolean(record.provisional || record.recheck?.provisional || !record.before.exact && record.before.depth < 12 || !record.after.exact && record.after.depth < 12);
   const tactic = !errors && !fork ? boardIdea(move, beforeBoard, afterBoard) : null;
   if (tactic) addEffect(tactic.kind, tactic.text, { provesClassification: false }, tactic.squares);
+  const patterns = linePatterns(move, beforeBoard, afterBoard);
+  const sacrifice = !provisional && sacrificeIdea(move, afterBoard, record, (score, fen) => evaluationAt(score, fen, generationId));
+  if (sacrifice) patterns.unshift(sacrifice);
+  for (const [index, item] of patterns.entries()) {
+    const verified = item.kind === 'verified-sacrifice';
+    facts.push({ ...item, id: item.kind + '-' + index, fen: move.after, level: verified ? 'consequence' : 'observable', source: verified ? 'verified-acceptance' : 'board-rules' });
+  }
   let candidate = null;
   if (stronger) {
     const preferredBoard = copyBoard(beforeBoard); preferredBoard.move(uciMove(stronger.uci));
     const preferredEffects = moveEffects(stronger, beforeBoard, preferredBoard);
     const difference = observableComparison(move, stronger, effects, preferredEffects);
     if (!provisional && !comparison && errors) {
-      const exposure = kingDiagonal(move, stronger, afterBoard, preferredBoard);
+      const reply = response[0];
+      const replyPattern = reply && linePatterns(reply, afterBoard, new Chess(reply.after))[0];
+      const otherReply = replyPattern && sameReply(preferredBoard, reply);
+      const persists = otherReply && linePatterns(otherReply.move, preferredBoard, otherReply.board)
+        .some(item => item.kind === replyPattern.kind && item.squares.join() === replyPattern.squares.join());
+      const missed = linePatterns(stronger, beforeBoard, preferredBoard)
+        .find(item => !patterns.some(played => played.kind === item.kind && played.squares.join() === item.squares.join()));
+      let exposure = kingDiagonal(move, stronger, afterBoard, preferredBoard) ||
+        positionalCost(move, stronger, beforeBoard, afterBoard, preferredBoard);
+      if (replyPattern && !persists) {
+        exposure = { ...replyPattern, kind: 'allows-' + replyPattern.kind, text: `After ${move.san} ${reply.san}, ${replyPattern.text.split('.')[0].replace(/^The /, 'the ')}. The engine prefers ${stronger.san} instead of ${move.san}.` };
+      } else if (missed && !exposure && !reply?.captured) {
+        exposure = { ...missed, kind: 'missed-' + missed.kind, text: `The engine prefers ${stronger.san}. ${missed.text.split('.')[0]}.` };
+      }
       const text = exposure?.text || candidateIdea(move, stronger, beforeBoard, afterBoard, preferredBoard, preferredEffects);
       if (text) {
         const kind = exposure?.kind || 'candidate-plan';
-        candidate = { id: kind, kind, text, level: 'comparative', source: 'same-root-position-difference', fen: exposure ? move.after : move.before, squares: exposure?.squares || [stronger.from, stronger.to], evidence: { preferred: stronger.uci, provesClassification: false } };
+        candidate = { id: kind, kind, text, level: 'comparative', source: 'same-root-position-difference', fen: kind.startsWith('allows-') ? reply.after : kind.startsWith('missed-') ? stronger.after : exposure ? move.after : move.before, squares: exposure?.squares || [stronger.from, stronger.to], evidence: { preferred: stronger.uci, provesClassification: false } };
         facts.push(candidate);
       }
     }
@@ -282,7 +303,7 @@ export function moveMeaning(inputMove, record, context = {}) {
   const decisive = ['checkmate', 'stalemate', 'insufficient-material', 'seventy-five-move-rule', 'fivefold-repetition'].map(kind => facts.find(fact => fact.kind === kind)).find(Boolean);
   const firstFact = (...kinds) => kinds.map(kind => facts.find(f => f.kind === kind)).find(Boolean);
   const primary = decisive || comparison || candidate || (!errors && firstFact(
-    'checking-fork', 'only-legal-move', 'promotion', 'check', 'check-evasion',
+    'verified-sacrifice', 'checking-fork', 'only-legal-move', 'promotion', 'skewer', 'discovered-check', 'absolute-pin', 'relative-pin', 'discovered-attack', 'check', 'check-evasion',
     'capture-development', 'new-attack', 'escape-attack', 'new-defense', idea?.kind,
     'castling', 'draw-claim', 'draw-claim-fifty', 'recapture', 'capture', 'development', 'central-pawn', 'central-control'
   ));

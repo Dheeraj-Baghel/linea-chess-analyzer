@@ -3,7 +3,7 @@ import { PIECE_NAMES, VALUES } from './chess.js';
 
 // Probe captures with the attacker's king safety enforced. A hypothetical
 // change of turn must never create an en passant opportunity.
-function captures(board, color, square) {
+export function captures(board, color, square) {
   const fields = board.fen().split(' ');
   if (fields[1] !== color) { fields[1] = color; fields[3] = '-'; }
   return new Chess(fields.join(' ')).moves({ square, verbose: true })

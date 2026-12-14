@@ -12,9 +12,10 @@ export function ideaHighlights(explanation, board) {
   const facts = selected.flatMap(fact => [fact, ...(fact.supports || []).flatMap(id => explanation.facts.filter(item => item.id === id))]);
   const squares = new Set();
   for (const fact of facts) {
+    if (fact.fen && fact.fen !== board.fen()) continue;
     if (fact.kind === 'opened-routes') { for (const route of fact.evidence.routes) squares.add(route.from); }
     else if (fact.kind === 'central-control') { for (const square of fact.evidence.legalDestinations) squares.add(square); }
-    else if (['checking-fork', 'new-attack', 'escape-attack', 'new-defense', 'check-evasion', 'king-diagonal'].includes(fact.kind)) { for (const square of fact.squares) squares.add(square); }
+    else if (['absolute-pin', 'relative-pin', 'skewer', 'discovered-attack', 'discovered-check', 'verified-sacrifice', 'doubled-pawns', 'isolated-pawn', 'lost-castling-rights', 'checking-fork', 'new-attack', 'escape-attack', 'new-defense', 'check-evasion', 'king-diagonal'].includes(fact.kind)) { for (const square of fact.squares) squares.add(square); }
     else if (fact.kind === 'rook-activation') squares.add(fact.evidence.to);
   }
   return [...squares].map(square => ({ square, label: 'Square supporting the selected move explanation' }));
