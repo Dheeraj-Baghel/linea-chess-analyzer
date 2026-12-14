@@ -20,13 +20,63 @@ export function ideaHighlights(explanation, board) {
   }
   return [...squares].map(square => ({ square, label: 'Square supporting the selected move explanation' }));
 }
+// A retrospective cue is distinct from a legal next-move recommendation.
+// Only reuse a verified knight path if the source and destination are unchanged.
+function knightCue(explanation, board) {
+  const knight = explanation.alternative;
+  if (knight?.piece !== 'n' || knight.before !== explanation.move.before || knight.captured ||
+      board.get(knight.from)?.type !== 'n' || board.get(knight.from)?.color !== knight.color || board.get(knight.to)) return null;
+  return { from: knight.from, to: knight.to, illustrative: true, explanationKind: 'instead',
+    label: `${knight.san} instead of ${explanation.move.san}` };
+}
+export function coachVisuals(explanation, board) {
+  const result = { arrows: [], marks: ideaHighlights(explanation, board) };
+  if (!explanation || board.fen() !== explanation.move.after) return result;
+  const fact = explanation.facts.find(item => explanation.supportingFactIds.includes(item.id));
+  const kind = fact?.kind;
+  const mark = (square, tone, label) => ({ square, tone, label });
+  const reply = explanation.response[0];
+  if (['allowed-fork', 'abandoned-defense', 'immediate-capture-comparison', 'immediate-mate-comparison'].includes(kind) || kind?.startsWith('allows-')) {
+    const arrow = legalExplanationArrow(board, reply, 'threat', fact.text);
+    if (arrow) result.arrows.push(arrow);
+    result.marks = [mark(reply.to, 'threat', fact.text)];
+    if (kind === 'allows-trade' && fact.squares[1]) result.marks.push(mark(fact.squares[1], 'defense', fact.text));
+    if (kind === 'abandoned-defense') result.marks.push(mark(fact.squares[2], 'defense', fact.text));
+    if (kind === 'allowed-fork') result.marks.push(...fact.squares.slice(1).map(s => mark(s, 'threat', fact.text)));
+  } else if (kind === 'missed-attack') {
+    const [, destination, target] = fact.squares;
+    result.marks = [mark(destination, 'preferred', fact.text), mark(target, 'threat', fact.text)];
+  } else if (kind === 'missed-fork' || kind === 'checking-fork') {
+    const [destination, ...targets] = fact.squares;
+    result.marks = [mark(destination, 'preferred', fact.text), ...targets.map(s => mark(s, 'threat', fact.text))];
+    // A fork is a relationship, not two playable moves. Mark both victims.
+  } else if (kind === 'opening-plan') {
+    result.marks = fact.squares.map(s => mark(s, 'plan', fact.text));
+  } else if (kind === 'rook-support') {
+    result.marks = fact.squares.map(s => mark(s, 'defense', fact.text));
+  } else if (['favorable-trade', 'intermediate-check', 'remove-defender', 'deflection', 'tempo-attack'].includes(kind)) {
+    result.marks = fact.squares.map((s, i) => mark(s, i ? 'threat' : 'preferred', fact.text));
+  } else if (kind === 'new-defense') {
+    result.marks = fact.squares.map((s, i) => mark(s, i === 2 ? 'threat' : 'defense', fact.text));
+  } else if (['new-attack', 'skewer', 'absolute-pin', 'relative-pin'].includes(kind)) {
+    result.marks = fact.squares.map((s, i) => mark(s, i ? 'threat' : 'preferred', fact.text));
+  } else if (explanation.alternative && (fact?.level === 'comparative' || !fact && explanation.reason.includes(explanation.alternative.san))) {
+    result.marks.push(mark(explanation.alternative.to, 'preferred', explanation.reason));
+  }
+  if (kind === 'missed-fork' || kind === 'missed-attack') {
+    const cue = knightCue(explanation, board);
+    if (cue) result.arrows.push(cue);
+  }
+  return result;
+}
+
 export function illustrationVisuals(illustration, board) {
   const { explanation, step, line, lineMode = 'played', view = 'idea' } = illustration;
   if (step === 0) {
     const arrow = legalExplanationArrow(board, line[0], lineMode === 'alternative' ? 'alternative' : 'played', lineMode === 'alternative' ? 'Preferred alternative from the before-position' : 'The selected move from its before-position');
     return { arrows: arrow ? [arrow] : [], marks: [] };
   }
-  if (lineMode === 'played' && view === 'idea' && step === 1) return { arrows: [], marks: ideaHighlights(explanation, board) };
+  if (lineMode === 'played' && view === 'idea' && step === 1) return coachVisuals(explanation, board);
   const next = line[step], opponent = next?.color !== explanation.move.color;
   const label = opponent ? `Opponent's suggested reply in the ${lineMode} continuation` : `Next mover continuation in the ${lineMode} line`;
   const arrow = legalExplanationArrow(board, next, opponent ? 'reply' : 'continuation', label);

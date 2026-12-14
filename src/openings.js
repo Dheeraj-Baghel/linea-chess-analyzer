@@ -30,17 +30,24 @@ export function detectOpening(game, index) {
   // Deepest actual recorded ply wins, including transpositions. At a tied EPD,
   // prefer an exact UCI line, then deepest canonical line, then stable ECO/name/UCI.
   for (let ply = game.positions.length - 1; ply > 0; ply--) {
-    const candidates = index.positions[positionKey(game.positions[ply])];
-    if (!candidates?.length) continue;
-    const sequence = uci.slice(0, ply).join(' ');
-    const ranked = [...candidates].sort((a, b) => Number(b[2] === sequence) - Number(a[2] === sequence) || b[3] - a[3] || `${a[0]}\0${a[1]}\0${a[2]}`.localeCompare(`${b[0]}\0${b[1]}\0${b[2]}`, 'en'));
-    const [eco, fullName, line] = ranked[0];
-    const split = fullName.indexOf(':');
-    const name = split < 0 ? fullName : fullName.slice(0, split).trim();
-    const variation = split < 0 ? null : fullName.slice(split + 1).trim() || null;
-    return { name, eco, variation, source: 'local', sourceLabel: 'Detected locally · CC0 opening data', matchedPly: ply, transposed: line !== sequence, datasetRevision: index.revision };
+    const key = positionKey(game.positions[ply]);
+    if (!index.positions[key]) continue;
+    return openingAt(index, key, uci.slice(0, ply));
   }
   return unavailable('No mapped recorded opening');
+}
+
+// Only the supplied prefix participates in naming a position during review.
+export function openingAt(index, key, prefix) {
+  const candidates = index.positions[key];
+  if (!candidates?.length) return null;
+  const sequence = prefix.join(' ');
+  const ranked = [...candidates].sort((a, b) => Number(b[2] === sequence) - Number(a[2] === sequence) || b[3] - a[3] || `${a[0]}\0${a[1]}\0${a[2]}`.localeCompare(`${b[0]}\0${b[1]}\0${b[2]}`, 'en'));
+  const [eco, fullName, line] = ranked[0];
+  const split = fullName.indexOf(':');
+  const name = split < 0 ? fullName : fullName.slice(0, split).trim();
+  const variation = split < 0 ? null : fullName.slice(split + 1).trim() || null;
+  return { name, eco, variation, source: 'local', sourceLabel: 'Detected locally · CC0 opening data', matchedPly: prefix.length, transposed: line !== sequence, datasetRevision: index.revision };
 }
 
 let dataPromise;

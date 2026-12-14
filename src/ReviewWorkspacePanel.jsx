@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowUpRight, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Lightbulb, Pause, Play, Sparkles } from 'lucide-react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, ArrowUpRight, BookOpen, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Lightbulb, Pause, Play, Sparkles } from 'lucide-react';
 import { coachHeading, FEEDBACK, moveLabel, scoreText } from './chess';
-import { accuracySummary, moveExplanation, phasePerformance, GAME_PHASES } from './review';
+import { accuracySummary, phasePerformance, GAME_PHASES } from './review';
 import { experimentalGameRatings } from './gameRating';
 import { ReviewControl } from './Panels';
 import { ReviewChart } from './ReportPanel';
@@ -10,6 +10,8 @@ import MoveIcon from './MoveIcon';
 import { reviewCoach } from './reviewCoach';
 import VariationReviewCard from './VariationReviewCard';
 import ExplanationPlayback, { ExplanationFacts, ExplanationUncertainty } from './ExplanationPlayback';
+
+const OpeningDetails = lazy(() => import('./OpeningDetails.jsx'));
 
 // Right-hand review panel (user mockups, 22 Oct 2026). Two distinct modes:
 //  1. Overview: heading + status, players, accuracy, per-side classification counts,
@@ -133,13 +135,25 @@ function MoveTable({ previewLine, onReopenLine, game, review, ply, onNavigate, v
   </div>;
 }
 
-function Guided({ previewLine, onReopenLine, game, review, ply, variation, variationPly, variationReview, onShowWhy, onRetryVariation, onVariationNavigate, onNavigate, onCompare, onContinue, playing, togglePlayback }) {
+function OpeningLabel({ lesson }) {
+  const { family, status } = lesson;
+  const milestone = status === 'last' ? 'Last book move' : status === 'departure' ? 'Out of book' : null;
+  const title = [family?.eco, family?.name, family?.variation].filter(Boolean).join(' · ');
+  return <div className="coach-opening" data-book-status={status} title={title}>
+    <BookOpen size={14} aria-hidden="true" />
+    <span>{[family?.name || 'Opening', family?.variation].filter(Boolean).join(' · ')}</span>
+    {milestone && <strong>{milestone}</strong>}
+  </div>;
+}
+
+function Guided({ guidedExplanation, previewLine, onReopenLine, game, review, ply, variation, variationPly, variationReview, onShowWhy, onRetryVariation, onVariationNavigate, onNavigate, onCompare, onContinue, playing, togglePlayback }) {
   const coach = useMemo(() => reviewCoach(game), [game]);
   const [explain, setExplain] = useState(false);
   const shown = variation ? variation.basePly : ply, total = game.moves.length;
   const record = !variation && accepted(review, ply), move = game.moves[ply - 1];
-  const generationId = review.generation?.id, gameSignature = review.generation?.game.signature;
-  const explanation = useMemo(() => record ? moveExplanation(move, record, { game, ply, generationId, gameSignature }) : null, [move, record, game, ply, generationId, gameSignature]);
+  const explanation = record ? guidedExplanation : null;
+  const lesson = explanation?.opening;
+  const isError = record && ['inaccuracy','mistake','blunder','miss'].includes(record.type);
   const feedback = record ? FEEDBACK[record.type] : null;
   const current = variation ? variationPly : ply, limit = variation ? variation.moves.length : total;
   const go = target => (variation ? onVariationNavigate : onNavigate)(Math.max(0, Math.min(limit, target)));
@@ -153,9 +167,19 @@ function Guided({ previewLine, onReopenLine, game, review, ply, variation, varia
             <div><h3 style={feedback ? { color: feedback.color } : undefined}>{feedback ? coachHeading(move.san, record.type) : ply ? 'Awaiting review' : 'Starting position'}</h3>{!feedback && <p className="gr-move-label">{ply ? moveLabel(move) : 'Before the first move'}</p>}</div>
             {record && <strong className="gr-eval-box" title="Engine evaluation after this move, White's perspective">{scoreText(record.after)}</strong>}
           </div>
+          {lesson && <OpeningLabel lesson={lesson} />}
           <p className="gr-text">{explanation ? explanation.body : ply ? 'This move has no engine evidence yet. Run the game review to classify it.' : 'Press Next to step through the game move by move.'}</p>
+          {lesson?.option && (!isError || explain) &&
+            <button className="coach-book-option" title="Explore this documented continuation from the previous position" onClick={() => onCompare(ply - 1, [lesson.option.uci], true)}>
+              Book option · {lesson.option.san} <ArrowUpRight size={14} />
+            </button>}
+          {!explain && explanation?.alternative && !explanation.provisional && isError &&
+            <button className="coach-alternative" onClick={() => onCompare(ply - 1, explanation.alternatives.slice(0, 6).map(item => item.uci), true)}>
+              Try {explanation.alternative.san} instead <ArrowUpRight size={14} />
+            </button>}
           <ExplanationUncertainty explanation={explanation} />
           {explain && explanation && <div className="gr-explain">
+            {lesson && <Suspense fallback={null}><OpeningDetails explanation={explanation} onCompare={onCompare} /></Suspense>}
             <ExplanationFacts explanation={explanation} />
             <div className="move-coach-metrics"><span>Evaluation <b>{explanation.before} → {explanation.after}</b></span><span>Move accuracy <b>{Number.isFinite(explanation.accuracy) ? `${explanation.accuracy.toFixed(1)}%` : '—'}</b></span></div>
             {explanation.alternative && <div className="better-continuation"><span>Engine preferred: <strong>{explanation.alternatives.slice(0, 6).map(moveLabel).join(' ')}</strong></span><button className="text-button" onClick={() => onCompare(ply - 1, explanation.alternatives.slice(0, 6).map(move => move.uci))}>Explore alternative<ArrowUpRight size={13} /></button></div>}

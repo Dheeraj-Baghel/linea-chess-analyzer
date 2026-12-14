@@ -81,7 +81,7 @@ export function createReviewSession({
       const positionAt = ply => `position fen ${game.initialFen}${ply ? ` moves ${game.moves.slice(0, ply).map(move => move.uci).join(' ')}` : ''}`;
       const recheck = async (ply, move, before, after) => {
         if (state.rechecks[ply]) return state.rechecks[ply];
-        const evidence = await verifyReviewMove({ move, before, after, previous: state.records[ply - 1], position: positionAt(ply - 1), worker, policy, signal: job.controller.signal, assertActive, timestamp, elapsedTime, onVerify: () => emit({ stage: `Verifying disputed move ${ply} of ${game.moves.length}…` }) });
+        const evidence = await verifyReviewMove({ move, before, after, previous: state.records[ply - 1], position: positionAt(ply - 1), worker, policy, signal: job.controller.signal, assertActive, timestamp, elapsedTime, onVerify: () => emit({ stage: `Verifying move ${ply} of ${game.moves.length}…` }) });
         assertActive();
         if (evidence) emit({ rechecks: { ...state.rechecks, [ply]: evidence } });
         return evidence;

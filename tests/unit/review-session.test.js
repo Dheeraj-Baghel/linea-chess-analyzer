@@ -168,8 +168,8 @@ describe('F03 generation and attempt cancellation', () => {
     expect(check.initialLoss).toBeGreaterThan(70); expect(check.refinedLoss).toBe(0); expect(check.status).toBe('verified');
     expect(state.records[1].accuracy).toBe(100);
     const searches = engines[0].requests.slice(2, 4).map(request => request.options);
-    expect(searches[0]).toMatchObject({ depth: 18, ms: 2200, multiPv: 1, searchMoves: [] });
-    expect(searches[1]).toMatchObject({ depth: 18, ms: 2200, multiPv: 1, searchMoves: ['e2e4'] });
+    expect(searches[0]).toMatchObject({ depth: 20, ms: 3300, multiPv: 1, searchMoves: [] });
+    expect(searches[1]).toMatchObject({ depth: 20, ms: 3300, multiPv: 1, searchMoves: ['e2e4'] });
     expect(searches[0].position).toBe(searches[1].position); session.dispose();
   });
   it('retains unresolved same-best loss as provisional, not a perfect Best label', async () => {

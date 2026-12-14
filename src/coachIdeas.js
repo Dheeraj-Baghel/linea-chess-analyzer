@@ -55,6 +55,13 @@ export function boardIdea(move, before, after) {
     const reply = captures(new Chess(take.after), move.color, move.to).find(m => m.to === ally.square);
     if (reply) return observation('new-defense', `Your ${piece} now backs up the ${PIECE_NAMES[ally.type]} on ${ally.square}. If ${opponent === 'w' ? 'White' : 'Black'} plays ${take.san}, you can reply with ${reply.san}.`, [move.to, ally.square, attacker]);
   }
+  if (move.piece === 'r' && !move.captured) {
+    const pawn = ['d4', 'e4', 'd5', 'e5'].find(sq => sq[0] === move.to[0] &&
+      after.get(sq)?.type === 'p' && after.get(sq).color === move.color &&
+      after.attackers(sq, move.color).includes(move.to) && !before.attackers(sq, move.color).includes(move.from) &&
+      (Number(sq[1]) - Number(move.to[1])) * (move.color === 'w' ? 1 : -1) > 0);
+    if (pawn) return observation('rook-support', `${move.san} puts your rook behind the ${pawn} pawn. If that pawn captures off the file, the rook can use the space it leaves behind.`, [move.to, pawn]);
+  }
   return null;
 }
 
@@ -77,17 +84,36 @@ export function kingDiagonal(move, preferred, after, candidate) {
   return observation('king-diagonal', `${move.san} opens the ${king}–${squares.at(-1)} diagonal toward your king. The engine prefers ${preferred.san}, keeping the pawn on ${move.from} in the way.`, squares);
 }
 
+// Follow the verified alternative only when the same piece actually
+// captures its target. A recapture in one line isn't forced in every line.
+export function alternativeAttack(before, after, candidate, line) {
+  const [move, reply, take, recapture] = line;
+  if (candidate.isCheck() || candidate.isGameOver()) return null;
+  const [attack] = newTargets(move, before, candidate);
+  if (!attack || after.isAttacked(attack.to, move.color) || after.get(attack.to)?.color !== after.turn()) return null;
+  const lead = `${move.san} attacks the ${target(attack)}.`;
+  let text = lead;
+  if (take?.from === move.to && take.to === attack.to && take.captured === attack.captured && reply.to !== attack.to) {
+    const opponent = reply.color === 'w' ? 'White' : 'Black';
+    text += ` If ${opponent} plays ${reply.san}, ${take.san} takes it.`;
+    if (recapture?.piece === 'p' && recapture.captured && recapture.to === take.to && !recapture.promotion) {
+      const file = recapture.to[0];
+      const count = board => board.board().flat().filter(p => p?.type === 'p' && p.color === reply.color && p.square[0] === file).length;
+      if (count(new Chess(take.after)) === 1 && count(new Chess(recapture.after)) === 2) {
+        text = `${lead} After ${reply.san} ${take.san} ${recapture.san}, ${opponent} has doubled pawns on the ${file}-file.`;
+      }
+    }
+  }
+  return observation('missed-attack', text, [move.from, move.to, attack.to]);
+}
+
 // Describe a difference between two legal candidates without claiming to
 // know how the engine weighted it. Only consider the first move of each line.
-export function candidateIdea(move, preferred, before, after, candidate, effects) {
+export function candidateIdea(move, preferred, after, candidate, effects) {
   const piece = PIECE_NAMES[preferred.piece];
   const prefix = `The engine prefers ${preferred.san}.`;
   if (candidate.isCheckmate() || candidate.isGameOver()) return null;
   if (candidate.isCheck() && !after.isCheck()) return `${prefix} It gives check, so the opponent must answer immediately.`;
-  const [attack] = newTargets(preferred, before, candidate);
-  if (attack && !after.isAttacked(attack.to, move.color) && after.get(attack.to)?.color === after.turn()) {
-    return `${prefix} From ${preferred.to}, the ${piece} attacks the ${target(attack)}.`;
-  }
   if (effects.development) {
     const control = effects.centralControl.join(' and ');
     return `${prefix} It develops the ${piece}${control ? ' and controls ' + control : ' to ' + preferred.to}.`;

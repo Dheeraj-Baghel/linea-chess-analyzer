@@ -27,17 +27,19 @@ export async function verifyReviewMove({ move, before, after, previous, position
   const swing = Math.abs(whiteWinPercent(before) - whiteWinPercent(after));
   const missedMate = before.mate * sign > 0 && !(after.mate * sign > 0);
   const boundary = [3, 7, 15].some(value => Math.abs(initialLoss - value) <= 0.35);
-  const needed = !after.exact && before.legalMovesCount > 1 && (initialLoss > 7 || swing > 12 || missedMate || before.pv?.[0] === move.uci && initialLoss > 1 || boundary);
+  const opportunity = previous && !previous.provisional && ['mistake', 'blunder', 'miss'].includes(previous.type);
+  const critical = missedMate || initialLoss > 15 || opportunity;
+  const needed = !after.exact && before.legalMovesCount > 1 && (opportunity || initialLoss > 7 || swing > 12 || missedMate || before.pv?.[0] === move.uci && initialLoss > 1 || boundary);
   if (!needed) return null;
   onVerify();
-  const depth = Math.min(24, policy.targetDepth + 2), ms = policy.positionMs * 2;
+  const depth = Math.min(24, policy.targetDepth + (critical ? 4 : 2)), ms = policy.positionMs * (critical ? 3 : 2);
+  const legal = new Set(new Chess(move.before).moves({ verbose: true }).map(raw => raw.from + raw.to + (raw.promotion || '')));
   const search = async (searchMoves, multiPv) => {
     assertActive();
     const began = elapsedTime();
     const result = await worker.analyze({ fen: move.before, position, depth, ms, multiPv, searchMoves, fresh: policy.freshHash, signal });
     assertActive();
     const line = result?.lines?.[0];
-    const legal = new Set(new Chess(move.before).moves({ verbose: true }).map(raw => raw.from + raw.to + (raw.promotion || '')));
     if (!line || !Number.isFinite(line.cp) || !Number.isInteger(line.depth) || line.depth < 1 || !legal.has(line.pv?.[0]) || searchMoves.length && line.pv?.[0] !== move.uci) throw new Error('The engine did not return valid restricted-search evidence. Resume or retry the review.');
     return { ...line, pv: [...line.pv], source: 'engine', exact: false, kind: searchMoves.length ? 'restricted-root' : 'root-candidates', multiPv, nodes: result.nodes ?? null, nps: result.nps ?? null, targetDepth: depth, budgetMs: ms, elapsedMs: Math.max(0, Math.round(elapsedTime() - began)), fen: move.before, position, searchMoves, evaluatedAt: timestamp(), lines: result.lines, completeLines: result.completeLines || null, completeDepth: result.completeDepth ?? null };
   };
@@ -48,17 +50,21 @@ export async function verifyReviewMove({ move, before, after, previous, position
   const played = sameMove && initialLoss <= SAME_ROOT_NOISE_TOLERANCE ? { ...best, kind: 'same-as-best', sameAsBest: true } : await search([move.uci], 1); assertActive();
   const refinedLoss = chanceLoss(best, played, move.color);
   const improvement = (whiteWinPercent(played) - whiteWinPercent(best)) * sign;
-  const provisional = best.depth < 12 || played.depth < 12 || improvement > SAME_ROOT_NOISE_TOLERANCE || sameMove && refinedLoss > SAME_ROOT_NOISE_TOLERANCE;
-  const candidates = !provisional && (best.pv[0] === move.uci && refinedLoss <= 1 || previous && ['mistake', 'blunder', 'miss'].includes(previous.type) && refinedLoss > 7) ? await search([], 2) : null;
+  // Flag an unstable verdict when an apparent mild loss turns into a
+  // blunder on recheck, or the two searches reached very different depths.
+  const unstable = refinedLoss > 15 && initialLoss <= 7 || refinedLoss > 3 && Math.abs(best.depth - played.depth) > 3;
+  const provisional = unstable || best.depth < 12 || played.depth < 12 || improvement > SAME_ROOT_NOISE_TOLERANCE || sameMove && refinedLoss > SAME_ROOT_NOISE_TOLERANCE;
+  const candidates = !provisional && (best.pv[0] === move.uci && refinedLoss <= 1 || opportunity && refinedLoss > 7) ? await search([], 2) : null;
   // Great/Miss gaps use ONE completed MultiPV iteration, never mixed-depth ranks.
   const iteration = candidates?.completeLines?.length >= 2 ? candidates.completeLines : null;
   const first = iteration?.find(line => line.rank === 1), second = iteration?.find(line => line.rank === 2);
-  const gapUsable = first && second && first.depth >= 12 && first.pv?.[0] === best.pv[0] && Math.abs(whiteWinPercent(first) - whiteWinPercent(best)) <= 1;
+  const gapUsable = first && second && first.depth === second.depth && first.depth >= 12 &&
+    legal.has(second.pv?.[0]) && second.pv[0] !== first.pv?.[0] && Number.isFinite(second.cp) && Number.isFinite(first.cp) && first.pv?.[0] === best.pv[0] && Math.abs(whiteWinPercent(first) - whiteWinPercent(best)) <= 1;
   return { best, played, candidates, initialLoss, refinedLoss, provisional, status: provisional ? 'unresolved' : 'verified', pvGap: gapUsable ? chanceLoss(first, second, move.color) : null, gapDepth: gapUsable ? first.depth : null };
 }
 
 export async function scoreReviewMove({ move, before, after, previous, verification, book, ply, evaluateAcceptance }) {
-  const base = classify(before, after, move, { legalMovesCount: before.legalMovesCount, isBookMove: book.plies.has(ply), bookSource: book.source, provisional: Boolean(verification?.provisional) || !before.exact && before.depth < 12 || !after.exact && after.depth < 12, recheck: verification, pvGap: verification?.pvGap ?? null, opponentError: Boolean(previous && ['mistake', 'blunder', 'miss'].includes(previous.type)), ...(verification ? { comparisonBefore: verification.best, comparisonAfter: verification.played } : {}) });
+  const base = classify(before, after, move, { legalMovesCount: before.legalMovesCount, isBookMove: book.plies.has(ply), bookSource: book.source, provisional: Boolean(verification?.provisional) || !before.exact && before.depth < 12 || !after.exact && after.depth < 12, recheck: verification, pvGap: verification?.pvGap ?? null, opponentError: Boolean(previous && !previous.provisional && ['mistake', 'blunder', 'miss'].includes(previous.type)), ...(verification ? { comparisonBefore: verification.best, comparisonAfter: verification.played } : {}) });
   if (!base) throw new Error('The engine did not return a scored review. Retry the review.');
   const candidate = sacrificeCandidate(move, base);
   const accepted = candidate ? await evaluateAcceptance(candidate) : null;

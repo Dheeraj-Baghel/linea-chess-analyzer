@@ -6,7 +6,8 @@
 // choice is the played move reuses that search instead of a noisy duplicate;
 // Great/Miss gaps come from one completed MultiPV iteration. Old reports keep
 // their recorded policy and fail checkpoint validation, so they are never mixed.
-export const REVIEW_POLICY_VERSION = 'linea-review-policy-3';
+// Policy 4 deepens critical searches and verifies replies to confirmed errors.
+export const REVIEW_POLICY_VERSION = 'linea-review-policy-4';
 // classifier-3 (22 Oct 2026, reliability audit): Miss after an opponent error
 // requires a real opportunity (mover chance >= 65 before the move), and Book uses
 // linea-book-2 documented-line positions. Numeric accuracy is unaffected.

@@ -10,7 +10,7 @@ const xy = square => [square.charCodeAt(0) - 97, Number(square[1]) - 1];
 const squareAt = (x, y) => x >= 0 && x < 8 && y >= 0 && y < 8 ? String.fromCharCode(97 + x) + (y + 1) : null;
 const list = values => values.length < 2 ? values[0] || '' : `${values.slice(0, -1).join(', ')} and ${values.at(-1)}`;
 const home = color => color === 'w' ? { n: ['b1', 'g1'], b: ['c1', 'f1'] } : { n: ['b8', 'g8'], b: ['c8', 'f8'] };
-function legalDestinations(board, square) {
+export function legalDestinations(board, square) {
   const piece = board.get(square); if (!piece) return [];
   const fields = board.fen().split(' ');
   if (fields[1] !== piece.color) { fields[1] = piece.color; fields[3] = '-'; }

@@ -1,4 +1,5 @@
-import { boardIdea, candidateIdea, kingDiagonal } from './coachIdeas.js';
+import { abandonedDefense, continuationIdea } from './coachContinuations.js';
+import { alternativeAttack, boardIdea, candidateIdea, kingDiagonal } from './coachIdeas.js';
 import { linePatterns, positionalCost, sacrificeIdea } from './coachPatterns.js';
 import { Chess } from 'chess.js';
 import { PIECE_NAMES, VALUES, positionChess, toUci, uciMove } from './chess.js';
@@ -11,7 +12,7 @@ import { moveEffects, positionalIdea, observableComparison } from './moveEffects
 // describe an idea; only a supported SAME-ROOT comparison can explain its loss.
 // Default copy stays short; line notation, depth limits and uncertainty live in
 // details (provisional evidence alone receives a prominent notice).
-export const EXPLANATION_VERSION = 'linea-explanations-4';
+export const EXPLANATION_VERSION = 'linea-explanations-9';
 export const EXPLANATION_LIMITS = Object.freeze({ pvPlies: 24, displayPlies: 12, exchangeNodes: 160, exchangePlies: 8, forkReplies: 24 });
 const UCI = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
 const side = color => color === 'w' ? 'White' : 'Black';
@@ -138,8 +139,8 @@ function exchange(board, square, remaining, budget) {
   }
   return gain;
 }
-function checkingFork(move, board, response, record, budget) {
-  if (move.piece !== 'n' || !board.isCheck() || record.provisional || record.recheck?.provisional || record.loss > 3 || Math.min(record.before.depth, record.after.depth) < 12) return null;
+function checkingFork(move, board, response, record, budget, actual = true) {
+  if (move.piece !== 'n' || !board.isCheck() || record.provisional || record.recheck?.provisional || (actual && record.loss > 3) || Math.min(record.before.depth, record.after.depth) < 12) return null;
   const opponent = other(move.color), king = board.board().flat().find(piece => piece?.color === opponent && piece.type === 'k');
   if (!king || !board.attackers(king.square, move.color).includes(move.to)) return null;
   const reply = response[0], capture = response[1];
@@ -157,7 +158,29 @@ function checkingFork(move, board, response, record, budget) {
     board.undo(); board.undo();
     if (!budget.complete || localGain < 1) return null;
   }
-  return { text: `Your knight checks the king and attacks the ${PIECE_NAMES[victim.type]} on ${capture.to}. After the check is answered, the calculated line captures that ${PIECE_NAMES[victim.type]}.`, squares: [move.to, king.square, capture.to], evidence: { legalCheckReplies: replies.length, allAllowCapture: true, exchangeScope: 'bounded legal recaptures on the capture square only', capture: capture.uci, reply: reply.uci, linePly: 3 } };
+  return { text: `Knight fork! Your knight checks the king and attacks the ${PIECE_NAMES[victim.type]} on ${capture.to}. The calculated line continues ${reply.san} ${capture.san}.`, squares: [move.to, king.square, capture.to], evidence: { legalCheckReplies: replies.length, allAllowCapture: true, exchangeScope: 'bounded legal recaptures on the capture square only', capture: capture.uci, reply: reply.uci, linePly: 3 } };
+}
+
+// Verify the fork from the exact line where it occurs, including every
+// legal check evasion. Never assign the alternative's targets to a new board.
+function forkComparison(move, alternatives, response, record, budget) {
+  const preferred = alternatives[0];
+  for (const [missed, line] of [[true, alternatives], [false, response]]) {
+    const first = line[0];
+    if (first?.piece !== 'n' || !first.san.includes('+')) continue;
+    const fork = checkingFork(first, new Chess(first.after), line.slice(1), record, budget, false);
+    if (!fork) continue;
+    if (!missed && sameReply(new Chess(preferred.after), first)) continue;
+    const target = PIECE_NAMES[line[2].captured] + ' on ' + line[2].to;
+    const kind = missed ? 'missed-fork' : 'allowed-fork';
+    const text = missed
+      ? `${first.san} forks the king and ${target}. After any legal reply, your knight can take the ${PIECE_NAMES[line[2].captured]}.`
+      : `${move.san} allows ${first.san}, a knight fork of your king and ${target}. ${preferred.san} prevents that check.`;
+    return { id: kind, kind, text, level: 'comparative', source: 'same-root-comparison',
+      fen: first.before, squares: fork.squares, evidence: { ...fork.evidence, preferred: preferred.uci,
+        linePly: missed ? 1 : 4, tactic: first.uci, provesClassification: false } };
+  }
+  return null;
 }
 
 function observableFacts(move, before, after, previous, legalMoves) {
@@ -213,14 +236,22 @@ function immediateComparison(move, before, after, preferred, response, record, b
   if (new Chess(reply.after).isCheckmate() && !alternativeReply?.board.isCheckmate()) return { ...base, id: 'immediate-mate-comparison', kind: 'immediate-mate-comparison', text: `Your move allows checkmate on the next reply with ${reply.san}. ${preferred.san} avoids that immediate mate.`, evidence: { ...base.evidence, reply: reply.uci, linePly: 2 } };
   // Material comparisons are deliberately one-reply and SAME-victim. A distant
   // PV capture or an equal exchange never becomes a causal explanation.
-  if (!reply.captured || !after.get(reply.to) || reply.captured === 'p') return null;
+  if (!reply.captured || !after.get(reply.to) || reply.flags.includes('e')) return null;
   const victim = after.get(reply.to), original = before.get(reply.to);
   const linked = reply.to === move.to && victim.type === move.piece || original?.color === victim.color && original.type === victim.type;
-  if (!linked || victim.color !== move.color || alternativeReply?.move.captured === reply.captured) return null;
+  if (!linked || victim.color !== move.color) return null;
+  if (alternativeReply?.move.captured === reply.captured) return abandonedDefense(move, before, preferred, reply, alternativeReply);
   const replyBoard = copyBoard(after); replyBoard.move(uciMove(reply.uci));
-  const localGain = VALUES[reply.captured] - exchange(replyBoard, reply.to, EXPLANATION_LIMITS.exchangePlies, budget);
+  // Count both initial moves, including promotions, before the recapture tree.
+  const materialTaken = m => (VALUES[m.captured] || 0) + (m.promotion ? VALUES[m.promotion] - 1 : 0);
+  const localGain = materialTaken(reply) - materialTaken(move)
+    - exchange(replyBoard, reply.to, EXPLANATION_LIMITS.exchangePlies, budget);
   if (!budget.complete || localGain < 1) return null;
-  return { ...base, id: 'immediate-capture-comparison', kind: 'immediate-capture-comparison', text: `Your move allows the ${PIECE_NAMES[victim.type]} on ${reply.to} to be taken with ${reply.san}. ${preferred.san} avoids that immediate capture.`, squares: [reply.to, preferred.to], evidence: { ...base.evidence, reply: reply.uci, victim: victim.type, localExchangeGain: localGain, scope: 'legal immediate capture and bounded recaptures only, not all replies', linePly: 2 } };
+  const canRecapture = replyBoard.moves({ verbose: true }).some(m => m.captured && m.to === reply.to);
+  const consequence = canRecapture
+    ? `the local exchange still favors ${side(reply.color)} by ${localGain} ${localGain === 1 ? 'point' : 'points'}`
+    : `your pieces cannot recapture there`;
+  return { ...base, id: 'immediate-capture-comparison', kind: 'immediate-capture-comparison', text: `Your move allows the ${PIECE_NAMES[victim.type]} on ${reply.to} to be taken with ${reply.san}, and ${consequence}. ${preferred.san} avoids that immediate capture.`, squares: [reply.to, preferred.to], evidence: { ...base.evidence, reply: reply.uci, victim: victim.type, localExchangeGain: localGain, scope: 'legal immediate capture and bounded recaptures only, not all replies', linePly: 2 } };
 }
 
 // Pure, on-demand explanation. Legal playback establishes sequence validity, not
@@ -260,6 +291,12 @@ export function moveMeaning(inputMove, record, context = {}) {
   const comparison = errors ? immediateComparison(move, beforeBoard, afterBoard, stronger, response, record, budget) : null;
   if (comparison) facts.push(comparison);
   const provisional = Boolean(record.provisional || record.recheck?.provisional || !record.before.exact && record.before.depth < 12 || !record.after.exact && record.after.depth < 12);
+  const forkChoice = errors && stronger && !provisional && !comparison && alternative.status === 'legal'
+    ? forkComparison(move, alternatives, response, record, budget) : null;
+  if (forkChoice) facts.push(forkChoice);
+  const sequence = !provisional && !fork && !forkChoice && (!errors || stronger) && (!comparison || comparison.kind === 'immediate-capture-comparison')
+    ? continuationIdea(move, beforeBoard, afterBoard, previous, response, errors, stronger) : null;
+  if (sequence) facts.push(sequence);
   const tactic = !errors && !fork ? boardIdea(move, beforeBoard, afterBoard) : null;
   if (tactic) addEffect(tactic.kind, tactic.text, { provesClassification: false }, tactic.squares);
   const patterns = linePatterns(move, beforeBoard, afterBoard);
@@ -274,7 +311,7 @@ export function moveMeaning(inputMove, record, context = {}) {
     const preferredBoard = copyBoard(beforeBoard); preferredBoard.move(uciMove(stronger.uci));
     const preferredEffects = moveEffects(stronger, beforeBoard, preferredBoard);
     const difference = observableComparison(move, stronger, effects, preferredEffects);
-    if (!provisional && !comparison && errors) {
+    if (!provisional && !comparison && !forkChoice && !sequence && errors) {
       const reply = response[0];
       const replyPattern = reply && linePatterns(reply, afterBoard, new Chess(reply.after))[0];
       const otherReply = replyPattern && sameReply(preferredBoard, reply);
@@ -284,12 +321,18 @@ export function moveMeaning(inputMove, record, context = {}) {
         .find(item => !patterns.some(played => played.kind === item.kind && played.squares.join() === item.squares.join()));
       let exposure = kingDiagonal(move, stronger, afterBoard, preferredBoard) ||
         positionalCost(move, stronger, beforeBoard, afterBoard, preferredBoard);
-      if (replyPattern && !persists) {
+      const freeTarget = stronger.captured && !move.captured && !stronger.promotion && !stronger.flags.includes('e') &&
+        !preferredBoard.moves({ verbose: true }).some(m => m.to === stronger.to && m.captured);
+      if (freeTarget && !reply?.captured && !preferredBoard.isGameOver()) {
+        exposure = { kind: 'missed-capture', squares: [stronger.from, stronger.to],
+          text: `${stronger.san} takes the ${PIECE_NAMES[stronger.captured]} on ${stronger.to}. ${side(preferredBoard.turn())} has no immediate recapture on that square.` };
+      } else if (replyPattern && !persists) {
         exposure = { ...replyPattern, kind: 'allows-' + replyPattern.kind, text: `After ${move.san} ${reply.san}, ${replyPattern.text.split('.')[0].replace(/^The /, 'the ')}. The engine prefers ${stronger.san} instead of ${move.san}.` };
       } else if (missed && !exposure && !reply?.captured) {
         exposure = { ...missed, kind: 'missed-' + missed.kind, text: `The engine prefers ${stronger.san}. ${missed.text.split('.')[0]}.` };
       }
-      const text = exposure?.text || candidateIdea(move, stronger, beforeBoard, afterBoard, preferredBoard, preferredEffects);
+      exposure ||= alternativeAttack(beforeBoard, afterBoard, preferredBoard, alternatives);
+      const text = exposure?.text || candidateIdea(move, stronger, afterBoard, preferredBoard, preferredEffects);
       if (text) {
         const kind = exposure?.kind || 'candidate-plan';
         candidate = { id: kind, kind, text, level: 'comparative', source: 'same-root-position-difference', fen: kind.startsWith('allows-') ? reply.after : kind.startsWith('missed-') ? stronger.after : exposure ? move.after : move.before, squares: exposure?.squares || [stronger.from, stronger.to], evidence: { preferred: stronger.uci, provesClassification: false } };
@@ -298,18 +341,30 @@ export function moveMeaning(inputMove, record, context = {}) {
     }
     if (difference) facts.push({ id: difference.kind, ...difference, level: 'comparative', source: 'same-root-position-difference', fen: move.before, squares: [move.to, stronger.to] });
   }
+  const lesson = context.openingLesson;
+  const opening = !context.variation && lesson && lesson.ply === context.ply &&
+    lesson.before === move.before && lesson.fen === move.after && lesson.uci === move.uci ? lesson : null;
+  if (opening?.plan) facts.push({
+    id: 'opening-plan', kind: 'opening-plan', text: opening.plan.text, squares: opening.plan.squares,
+    level: 'plan', source: 'opening-guide', fen: move.after,
+    evidence: { idea: opening.plan.kind, eco: opening.family?.eco, status: opening.status, provesClassification: false },
+  });
   // Relevance is causal, not chronological. PV events remain in details; a
   // pleasant observable feature does NOT explain an Inaccuracy/Mistake label.
   const decisive = ['checkmate', 'stalemate', 'insufficient-material', 'seventy-five-move-rule', 'fivefold-repetition'].map(kind => facts.find(fact => fact.kind === kind)).find(Boolean);
   const firstFact = (...kinds) => kinds.map(kind => facts.find(f => f.kind === kind)).find(Boolean);
-  const primary = decisive || comparison || candidate || (!errors && firstFact(
-    'verified-sacrifice', 'checking-fork', 'only-legal-move', 'promotion', 'skewer', 'discovered-check', 'absolute-pin', 'relative-pin', 'discovered-attack', 'check', 'check-evasion',
-    'capture-development', 'new-attack', 'escape-attack', 'new-defense', idea?.kind,
+  const primary = decisive || (errors && sequence) || comparison || forkChoice || candidate || (!errors && firstFact(
+    'verified-sacrifice', 'checking-fork', 'only-legal-move', 'promotion', 'intermediate-check', 'remove-defender', 'deflection', 'favorable-trade', 'skewer', 'discovered-check', 'discovered-attack', 'check', 'check-evasion',
+    ...(opening?.plan?.kind === 'curated' ? ['opening-plan', 'absolute-pin', 'relative-pin'] : ['absolute-pin', 'relative-pin', 'opening-plan']),
+    'capture-development', 'tempo-attack', 'new-attack', 'escape-attack', 'new-defense', 'rook-support', idea?.kind,
     'castling', 'draw-claim', 'draw-claim-fifty', 'recapture', 'capture', 'development', 'central-pawn', 'central-control'
   ));
   const supporting = primary ? [primary] : [];
   const reply = response[0];
   let reason = primary?.text;
+  if (!reason && !errors && !provisional && reply && !reply.captured && response[1]?.captured) {
+    reason = `After ${move.san}, if ${side(reply.color)} plays ${reply.san}, ${response[1].san} takes the ${PIECE_NAMES[response[1].captured]} on ${capturedSquare(response[1])}.`;
+  }
   if (!reason && stronger && !provisional && reply && !reply.captured) {
     reason = `After ${move.san}, one line continues ${reply.san}${response[1] ? ' ' + response[1].san : ''}. The engine prefers ${stronger.san} instead of ${move.san}.`;
   }
@@ -328,7 +383,7 @@ export function moveMeaning(inputMove, record, context = {}) {
   const line = [move, ...response].slice(0, Math.max(EXPLANATION_LIMITS.displayPlies, neededPly));
   const identity = JSON.stringify([EXPLANATION_VERSION, context.game?.id || record.provenance?.gameId || null, generationId || null, move.before, move.uci, move.after, source, line.map(item => item.uci)]);
   return {
-    version: EXPLANATION_VERSION, identity, move, facts, reason, selection: { kind: primary?.kind || 'comparison-fallback', level: primary?.level || null, causalComparison: Boolean(comparison) }, supportingFactIds: supporting.map(fact => fact.id),
+    version: EXPLANATION_VERSION, identity, move, opening, facts, reason, selection: { kind: primary?.kind || 'comparison-fallback', level: primary?.level || null, causalComparison: Boolean(primary && (primary === comparison || primary === forkChoice)) }, supportingFactIds: supporting.map(fact => fact.id),
     response, alternatives, alternative: stronger, line, lineSource: source, lineStatus: continuation.status,
     disclaimer: 'Illustrative engine line, not the recorded game. The opponent may choose another reply; shown captures do not by themselves prove a lasting material win.',
     limitations: 'These are board observations and one accepted calculated line, not proof that every reply follows it. Observable benefits alone do not establish the classification; reached depth and alternative scores may be close.',

@@ -8,7 +8,7 @@ import NavigationBar from './NavigationBar';
 import ImportContent from './ImportContent';
 import { useImports } from './useImports';
 import { useWorkspaceLayout } from './useWorkspaceLayout';
-import { useOpening } from './useOpening';
+import { useOpening, useOpeningGuide } from './useOpening';
 import OpeningInfo from './OpeningInfo';
 import { ExportDialog, HelpDialog, IconButton, ImportDialog, Modal, PromotionDialog, SettingsDialog, copyText } from './UI';
 import { useGameReview, usePositionEngine } from './useEngine';
@@ -16,7 +16,7 @@ import { useVariationReview } from './useVariationReview';
 import { VariationFeedbackSummary } from './VariationReviewCard';
 import ExplanationPlayback from './ExplanationPlayback';
 import { createReviewIllustration, illustrationBoard, illustrationIsCurrent, exploreIllustratedMove, switchIllustrationLine } from './reviewIllustration';
-import { illustrationVisuals, ideaHighlights, nextMoveRecommendation } from './explanationVisuals';
+import { illustrationVisuals, ideaHighlights, coachVisuals, nextMoveRecommendation } from './explanationVisuals';
 import { moveExplanation } from './review';
 import { readDisplaySettings, saveDisplaySettings } from './displaySettings';
 import { advantage, createSample, DEFAULT_POSITION, gameFromFen, materialInfo, moveLabel, parseGame, positionChess, scoreText, timeControl, toUci, uciMove, PIECE_NAMES } from './chess';
@@ -187,21 +187,24 @@ export default function App() {
   const topColor = flipped ? 'w' : 'b', bottomColor = flipped ? 'b' : 'w';
   const currentFeedback = shownIllustration ? shownIllustration.lineMode !== 'alternative' && shownIllustration.step === 1 ? shownIllustration.sourceRecord : null : variation ? variationReview.record : review.records[ply];
   const mainPly = variation ? variation.basePly : ply;
-  // Current-position best preview is a NEXT-move suggestion (user-requested),
-  // not an explanation of the preceding move. Keep it visibly labelled and
-  // separate from the Show why comparison/continuation arrows.
   const selectedMove = variation ? variation.moves[variationPly - 1] : game.moves[ply - 1];
   const feedbackGeneration = variation ? currentFeedback?.provenance?.generationId : review.generation?.id;
-  const boardExplanation = useMemo(() => !shownIllustration && currentFeedback ? moveExplanation(selectedMove, currentFeedback, { game, ply, variation, variationPly, generationId: feedbackGeneration }) : null, [shownIllustration, currentFeedback, selectedMove, game, ply, variation, variationPly, feedbackGeneration]);
+  const openingGuide = useOpeningGuide(game, screen === 'review' && activePanel === 'guided');
+  const openingLesson = !variation ? openingGuide?.[ply] : null;
+  const gameSignature = !variation ? review.generation?.game?.signature : undefined;
+  const boardExplanation = useMemo(() => !shownIllustration && currentFeedback ? moveExplanation(selectedMove, currentFeedback, {
+    game, ply, variation, variationPly, generationId: feedbackGeneration, gameSignature, openingLesson,
+  }) : null, [shownIllustration, currentFeedback, selectedMove, game, ply, variation, variationPly, feedbackGeneration, gameSignature, openingLesson]);
   const validArrow = uci => {
     if (typeof uci !== 'string' || uci.length < 4) return null;
     const from = uci.slice(0, 2), to = uci.slice(2, 4), piece = chess.get(from);
     return piece?.color === chess.turn() && chess.moves({ square: from, verbose: true }).some(move => move.to === to) ? { from, to } : null;
   };
   const liveArrows = (!isIllustrating && (!variation || engineEnabled) ? engine.data?.lines || [] : []).slice(0, multiArrows ? candidateCount : 1).map(line => validArrow(line.pv[0])).filter(Boolean);
-  const visuals = shownIllustration ? illustrationVisuals(shownIllustration, chess) : { arrows: [], marks: ideaHighlights(boardExplanation, chess) };
-  const nextRecommendation = !shownIllustration ? nextMoveRecommendation(chess, { generationId: feedbackGeneration, nextRecord: !variation ? review.records[ply + 1] : null, position: !variation ? review.positions?.[ply] : null, currentRecord: currentFeedback }) : null;
-  const engineArrows = shownIllustration ? visuals.arrows : bestArrow ? engineEnabled && liveArrows.length ? liveArrows : nextRecommendation ? [nextRecommendation] : [] : [];
+  const coaching = activePanel === 'guided' || Boolean(variation);
+  const visuals = shownIllustration ? illustrationVisuals(shownIllustration, chess) : coaching ? coachVisuals(boardExplanation, chess) : { arrows: [], marks: ideaHighlights(boardExplanation, chess) };
+  const nextRecommendation = !shownIllustration && !coaching ? nextMoveRecommendation(chess, { generationId: feedbackGeneration, nextRecord: !variation ? review.records[ply + 1] : null, position: !variation ? review.positions?.[ply] : null, currentRecord: currentFeedback }) : null;
+  const engineArrows = shownIllustration ? visuals.arrows : bestArrow ? coaching ? visuals.arrows : engineEnabled && liveArrows.length ? liveArrows : nextRecommendation ? [nextRecommendation] : [] : [];
   const notify = useCallback((message, type = 'success') => {
     clearTimeout(toastTimer.current); setToast({ message, type }); setAnnouncement(message);
     toastTimer.current = setTimeout(() => setToast(null), 3500);
@@ -365,7 +368,7 @@ export default function App() {
     const transient = !game.isSample || variation || review.done || review.running || Object.values(annotationMap).some(marks => marks.length);
     if (transient) { setPlaying(false); setModal('new-analysis'); } else newAnalysis();
   };
-  const compareReviewLine = (basePly, uciMoves) => {
+  const compareReviewLine = (basePly, uciMoves, startAtFirst = false) => {
     const branch = positionChess(game, basePly, null, 0), moves = [];
     for (const uci of uciMoves) {
       try { const move = branch.move(uciMove(uci)); moves.push({ ...move, uci: toUci(move), number: Number(move.before.split(' ')[5]) }); }
@@ -373,7 +376,7 @@ export default function App() {
     }
     if (!moves.length) { notify('That engine continuation is no longer available.', 'error'); return; }
     setPlaying(false); setMode('move'); setPly(basePly); setEngineEnabled(false);
-    setVariation({ basePly, moves }); setVariationPly(moves.length); setMobileTab('board');
+    setVariation({ basePly, moves }); setVariationPly(startAtFirst ? 1 : moves.length); setMobileTab('board');
     setAnnouncement('Exploring the suggested continuation. Live move review is starting; the original game is unchanged.');
   };
   const toggleAnnotate = () => { setMode(value => value === 'move' ? 'annotate' : 'move'); setPlaying(false); };
@@ -427,7 +430,7 @@ export default function App() {
   const engineElement = <EnginePanel engine={engine} fen={fen} enabled={engineEnabled} setEnabled={enabled => { if (enabled) review.stop(); setEngineEnabled(enabled); }} count={candidateCount} setCount={setCandidateCount} depth={depth} setDepth={setDepth} bestArrow={bestArrow} setBestArrow={setBestArrow} multiArrows={multiArrows} setMultiArrows={setMultiArrows} onExplore={uciMoves => { explore(uciMoves); setMobileTab('board'); if (modal === 'engine') setModal(null); }} />;
   const navigation = <NavigationBar playing={playing} variation={variation} illustration={isIllustrating} maxIndex={maxIndex} currentIndex={currentIndex} speed={speed} setSpeed={setSpeed} togglePlayback={togglePlayback} navigate={navigate} flipped={flipped} onFlip={() => setFlipped(value => !value)} />;
   const retryVariationReview = () => { if (engineEnabled) setEngineEnabled(false); else variationReview.retry(); };
-  const reportElement = <ReviewWorkspacePanel previewLine={previewLine} onReopenLine={reopenLine} game={game} review={review} ply={ply} variation={variation} variationPly={variationPly} variationReview={variationReview} illustration={shownIllustration} onCompareIllustration={compareIllustration} onFollowIllustration={followIllustration} onShowWhy={showWhy} onBackToReview={backToReview} onIllustrationNavigate={navigate} onReplayIllustration={replayIllustration} onRetryVariation={retryVariationReview} onVariationNavigate={navigate} onReturn={returnToGame} onNavigate={navigateGame} onCompare={compareReviewLine} onContinue={explore} coachColor={coachColor} setCoachColor={setCoachColor} guided={isIllustrating || Boolean(variation) || activePanel === 'guided'} onStart={() => { setPlaying(false); setActivePanel('guided'); }} onOverview={() => { setPlaying(false); setActivePanel('report'); }} engineElement={engineElement} onlyMistakes={onlyMistakes} setOnlyMistakes={setOnlyMistakes} playing={playing} togglePlayback={togglePlayback} preferredTab={contentTab} onTab={setContentTab} opening={<OpeningInfo opening={opening} />} />;
+  const reportElement = <ReviewWorkspacePanel guidedExplanation={boardExplanation} previewLine={previewLine} onReopenLine={reopenLine} game={game} review={review} ply={ply} variation={variation} variationPly={variationPly} variationReview={variationReview} illustration={shownIllustration} onCompareIllustration={compareIllustration} onFollowIllustration={followIllustration} onShowWhy={showWhy} onBackToReview={backToReview} onIllustrationNavigate={navigate} onReplayIllustration={replayIllustration} onRetryVariation={retryVariationReview} onVariationNavigate={navigate} onReturn={returnToGame} onNavigate={navigateGame} onCompare={compareReviewLine} onContinue={explore} coachColor={coachColor} setCoachColor={setCoachColor} guided={isIllustrating || Boolean(variation) || activePanel === 'guided'} onStart={() => { setPlaying(false); setActivePanel('guided'); }} onOverview={() => { setPlaying(false); setActivePanel('report'); }} engineElement={engineElement} onlyMistakes={onlyMistakes} setOnlyMistakes={setOnlyMistakes} playing={playing} togglePlayback={togglePlayback} preferredTab={contentTab} onTab={setContentTab} opening={<OpeningInfo opening={opening} />} />;
   return <div className={`app workspace-new ${focusMode ? 'focus-view' : ''} ${settings.animation ? '' : 'motion-off'}`}>
     <a className="skip-link" href={screen === 'review' ? '#analysis-board' : '#product-main'}>{screen === 'review' ? 'Skip to chessboard' : 'Skip to content'}</a>
     {/* Phase 1 changes presentation only; game/variation/worker owners stay here. */}
