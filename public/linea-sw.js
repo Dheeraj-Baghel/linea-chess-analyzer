@@ -7,8 +7,12 @@ const CACHE = CACHE_PREFIX + self.LINEA_OFFLINE.version;
 const ASSETS = new Set(self.LINEA_OFFLINE.assets);
 const OPTIONAL = new Set(self.LINEA_OFFLINE.optionalAssets || []);
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll([...ASSETS])));
-  // No skipWaiting: never replace a running review's app/engine version silently.
+  // Activate after a complete download. Never reload an ongoing review.
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll([...ASSETS].map(path => new Request(path, { cache: 'reload' })));
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
@@ -19,10 +23,18 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
-  if (event.request.mode === 'navigate') {
-    // Keep this app version coherent until its worker retires. Both cached index
-    // and its exact engine/assets belong to the same immutable cache version.
-    event.respondWith(caches.open(CACHE).then(async cache => (await cache.match('/index.html')) || fetch(event.request)));
+  if (event.request.mode === 'navigate' || url.pathname === '/index.html') {
+    // Fetch the current SPA shell even while a previous worker controls the tab.
+    // Leave the offline shell paired with its own versioned bundles.
+    event.respondWith((async () => {
+      let response;
+      try {
+        response = await fetch('/index.html', { cache: 'no-store' });
+        if (response.ok) return response;
+      } catch { /* Offline */ }
+      const cache = await caches.open(CACHE);
+      return (await cache.match('/index.html')) || response || Response.error();
+    })());
   } else if (ASSETS.has(url.pathname)) {
     event.respondWith(caches.open(CACHE).then(async cache => (await cache.match(url.pathname)) || fetch(event.request)));
   } else if (OPTIONAL.has(url.pathname)) {
