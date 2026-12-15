@@ -96,6 +96,77 @@ Manual review through the app of eight constructed and generated endgame games
 longer called centralisation; a verdict that repeats now names the concrete
 reply; a queen promotion that loses the queen is explained.
 
+## Stage 3 P1 - specialised endgames
+
+### Named positions against Syzygy
+
+Method: `node scripts/endgame-claims.mjs <rule> claims.tsv` writes every
+position that satisfies the shipped predicate with the claimed result (every
+seventh also mirrored to Black's side); `python scripts/syzygy-check.py`
+compares with the KRPvKR and KBPvK tables.
+
+| Rule | Claims | Refuted | Notes |
+| --- | --- | --- | --- |
+| Lucena, first draft | 337,306 | 960 | all with the defender to move: king two files away on the short side, or the attacking rook on its sixth to eighth rank |
+| Lucena, final | 195,323 | 0 | |
+| Bridge (rook to the fourth rank), first draft | total not kept | at least 8 | the rook could be captured on the bridge square |
+| Bridge, final | 49,788 | 0 | |
+| Philidor, first draft | 1,541,371 | 12,890 | defender to move with a rook-winning check; pawn on the second or third rank with the king ahead of it; defending king beside the pawn file |
+| Philidor, final | 132,570 | 0 | |
+| Philidor with checks from behind, first draft | 155,836 | 3,761 | attacking king already on the sixth rank; defender to move with a rook-winning check |
+| Philidor with checks from behind, final | 62,760 | 0 | |
+| Wrong-colored bishop | 169,178 | 0 | exact at the first attempt |
+
+A fixed sample of 604 confirmed positions and 120 refuted first-draft Lucena
+positions is kept in `tests/fixtures/endgame-rule-claims.tsv`; the unit suite
+checks that the definitions still accept the former and reject the latter.
+
+### Reciprocal zugzwang in the solved ending
+
+Exhaustive scan: besides the direct-opposition cases there are only 7
+reciprocal zugzwangs (pawn on files a-d) in king and pawn against king, for
+example White Kc6, Pb6 against Ka8. The coach names "zugzwang" or
+"corresponding squares" only there.
+
+### Scenario tests (`tests/unit/endgame-pieces.test.js`, additions to `endgame-coach.test.js`)
+
+| Area | Positive cases | Negative cases |
+| --- | --- | --- |
+| Named rook positions | reach Lucena, bridge first step, bridge finale, set up Philidor, drop back to check, engine-preferred versions | short-side king, rook pawn, pawn not advanced, king not in front, extra pawn, unsafe bridge square, wrong side to move, king beside the file, a free rook outranks the set-up |
+| Rook activity | behind own and enemy passed pawn, cut-off, seventh rank, safe checking distance, check from too close, engine-preferred active move | rook that can be taken, pawn on its starting square, king already on the pawn side, protected rook |
+| Bishops | corner against the wrong bishop, capture into it, attacker's moves, opposite and same colors after a trade, color blockade, fixed pawn, pawn off the color | right bishop, king not at the corner, knight pawn, extra material, pawn free to advance |
+| Knights and passed pawns | knight covers the square in front, king protects it, rook covers from the front | square already covered, pawn far back |
+| Queens and conversion | perpetual check, allowed perpetual, check shelter, counted promotion threat, unstoppable pawn, trade while ahead, capture into a mating piece | no repetition, winning evaluation, level position, covered promotion square, level material |
+| Mating nets | rook and bishop-pair nets, king joining, error that loosens the net | change of one or two squares, hanging piece |
+| Pawn technique | zugzwang, corresponding square, triangulation, spare move, breakthrough, connected and outside passed pawns, engine-preferred versions | king race, broken triangle, opponent's spare move, kings not facing, no pawn through, king that catches the pawn |
+
+All `both(...)` scenarios run for both colors with mirrored text.
+
+### Random testing and performance
+
+2,753 random legal endgame positions with rooks, minor pieces, queens and
+pawns, random legal engine lines: 0 exceptions, 0 malformed texts. Mean
+explanation time 8.1 ms, worst 133 ms.
+
+### Real-engine checks in the browser
+
+`tests/browser/endgame-coach.spec.js` now has 5 workflows (adds the Lucena game
+with the bridge, and the wrong bishop). A manual run of three constructed games
+through the app found two problems that were fixed before commit: a test
+fixture where the Philidor rook move left a rook en prise (the engine rightly
+called it a blunder and the tactical explanation won), and the final rook
+interposition of the bridge, which was only described as "blocks the check".
+
+### Remaining inaccuracies and limits (P1)
+
+- Lucena and Philidor are recognised only with exactly one pawn on the board.
+- "Corresponding squares" and "zugzwang" are limited to the solved ending.
+- Perpetual check needs the repetition to appear in the stored engine line.
+- Simplification states material facts; it does not prove the ending is won.
+- The mating net counts squares; it does not give a mating plan or distance.
+- King and knight coordination is limited to the king protecting a knight that
+  guards the square in front of a passed pawn.
+
 ### Remaining inaccuracies and limits (P0)
 
 - Pawn endings with two or more pawns have no exact results.

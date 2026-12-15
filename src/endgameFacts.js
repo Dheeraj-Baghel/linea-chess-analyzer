@@ -27,8 +27,8 @@ export const LESSONS = {
   Breakthrough: 'When pawns face each other, check whether giving one or two away lets a third run through.',
   'Outside passed pawn': 'A passed pawn far from the other pawns pulls the enemy king away. Look at what your own king can win in the meantime.',
   'Connected passed pawns': 'Advance connected passed pawns side by side so that each can protect the other.',
-  'Lucena position': 'With the pawn on the seventh and your king in front of it, use the rook on the fourth rank to shelter the king from checks.',
-  'Philidor position': 'Keep the rook on the sixth rank until the pawn advances there, then drop back and check from behind.',
+  'Lucena position': 'With the pawn one step from promotion and your king in front of it, bring the rook four ranks up the board to shelter the king from checks.',
+  'Philidor position': 'Keep the rook on the rank in front of the enemy king until the pawn advances onto it, then drop back and check from behind.',
   'Rook activity': 'In rook endings an active rook is usually worth more than a pawn. Compare what each rook attacks.',
   'Cutting off the king': 'A rook can hold the enemy king behind a file or rank. Count how many files separate it from the pawn.',
   'Rook behind the pawn': 'Rooks belong behind passed pawns: the pawn’s advance gives the rook more room.',
@@ -49,6 +49,9 @@ export const SOURCES = { proven: 'endgame-proof', calculated: 'legal-calculation
 
 export const side = color => color === 'w' ? 'White' : 'Black';
 export const list = values => values.length < 2 ? values[0] || '' : `${values.slice(0, -1).join(', ')} and ${values.at(-1)}`;
+// Ranks are always named as they are numbered on the board, for either color.
+const ORDINALS = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'];
+export const rankName = square => `${ORDINALS[Number(square[1])]} rank`;
 export const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 export const described = raw => ({ ...raw, uci: toUci(raw), number: Number(raw.before.split(' ')[5]) });
 

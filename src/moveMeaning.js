@@ -375,10 +375,11 @@ export function moveMeaning(inputMove, record, context = {}) {
     (!candidate || ['candidate-plan', 'king-diagonal'].includes(candidate.kind))
     ? positionalCoach(move, beforeBoard, afterBoard, errors, stronger, response[0]) : null;
   if (strategy) facts.push({ ...strategy, fen: move.after });
-  const settled = middle && !errors && move.captured && completedExchange(previous, move, response[0]);
+  // Exchanges and multi-move plans read the same way with few pieces left.
+  const settled = tactical && !errors && move.captured && completedExchange(previous, move, response[0]);
   if (settled) facts.push(settled);
-  const playedPlan = middle && !mating ? linePlan([move, ...response]) : null;
-  const betterPlan = middle && errors && !alternatives.some(m => m.san.endsWith('#'))
+  const playedPlan = tactical && !mating ? linePlan([move, ...response]) : null;
+  const betterPlan = tactical && errors && !alternatives.some(m => m.san.endsWith('#'))
     ? linePlan(alternatives) : null;
   const plan = playedPlan && !errors ? planFact(playedPlan) : null;
   if (plan) facts.push(plan);
@@ -387,7 +388,7 @@ export function moveMeaning(inputMove, record, context = {}) {
   const ending = !opening && record.type !== 'book' && stage === 'endgame';
   const bestLine = !provisional && alternative.status === 'legal' && reliable(record.comparisonBefore || record.recheck?.best || record.before);
   const playedLine = bestLine && continuation.status === 'legal' && reliable(record.comparisonAfter || record.recheck?.played || record.after);
-  const coached = ending ? endgameCoach({ move, before: beforeBoard, after: afterBoard, legalMoves, record, errors,
+  const coached = ending ? endgameCoach({ move, before: beforeBoard, after: afterBoard, legalMoves, record, errors, previous,
     best: bestLine ? alternatives[0] : null, stronger: bestLine ? stronger : null,
     alternatives: bestLine ? alternatives : [], response: playedLine ? response : [] }) : null;
   const endFact = coached ? { fen: move.after, ...coached } : null;
@@ -407,7 +408,7 @@ export function moveMeaning(inputMove, record, context = {}) {
     comparison || (errors && middleFact) || (errors && (strategy || endFact)) || candidate || (!errors && firstFact(
     'verified-sacrifice', 'checking-fork', 'only-legal-move', endFact?.tier === 'calculated' && endFact.kind, 'promotion', 'intermediate-check', 'remove-defender', 'overload', 'deflection', 'favorable-trade', 'prevents-mate', 'forcing-check', 'trapped-piece', 'skewer', 'discovered-check', 'discovered-attack', 'completed-exchange', 'piece-exchange', 'endgame-transition', 'check', 'check-evasion',
     ...(opening?.plan?.kind === 'curated' ? ['opening-plan', 'absolute-pin', 'relative-pin'] : ['absolute-pin', 'relative-pin', 'opening-plan']),
-    'rook-battery', 'answers-threat', 'capture-development', 'tempo-attack', 'new-attack', 'escape-attack', 'new-defense', 'rook-support', strategy?.kind, endFact?.kind, 'piece-plan', idea?.kind,
+    'rook-battery', 'answers-threat', 'capture-development', 'tempo-attack', 'new-attack', 'escape-attack', 'new-defense', 'rook-support', strategy?.kind, !endFact?.filler && endFact?.kind, 'piece-plan', endFact?.kind, idea?.kind,
     'castling', 'draw-claim', 'draw-claim-fifty', 'recapture', 'capture', 'development', 'central-pawn', 'central-control'
   ));
   const supporting = primary ? [primary] : [];
@@ -432,7 +433,7 @@ export function moveMeaning(inputMove, record, context = {}) {
   }
   // Endgame details reuse the playable comparison rows. A proven table line
   // replaces the engine row that starts from the same position.
-  const endgame = ending ? comparisonDetails(primary, playedLine ? response : [], bestLine && (!errors || stronger) ? alternatives : [], errors, null, null) : null;
+  const endgame = ending ? comparisonDetails(primary, playedLine ? response : [], bestLine && (!errors || stronger) ? alternatives : [], errors, playedPlan, betterPlan) : null;
   const proof = primary === endFact ? endFact?.line : null;
   if (endgame && proof) endgame.rows = [...endgame.rows.filter(row => row.offset !== proof.offset), { ...proof, insight: null, note: null }];
   const shownAlternatives = proof?.offset === -1 ? proof.moves : alternatives;

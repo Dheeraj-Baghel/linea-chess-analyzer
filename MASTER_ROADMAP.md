@@ -59,45 +59,45 @@ Pawn endings
 
 Rook endings
 
-- [ ] Lucena positions
-- [ ] Philidor positions
-- [ ] Active versus passive rooks
-- [ ] Cutting off the enemy king
-- [ ] Rooks behind passed pawns
-- [ ] Checking distance
-- [ ] Bridge building
-- [ ] Defensive checking techniques
+- [x] Lucena positions
+- [x] Philidor positions
+- [x] Active versus passive rooks
+- [x] Cutting off the enemy king
+- [x] Rooks behind passed pawns
+- [x] Checking distance
+- [x] Bridge building
+- [x] Defensive checking techniques
 
 Bishop endings
 
-- [ ] Opposite-colored bishops
-- [ ] Same-colored bishops
-- [ ] Wrong-colored bishop and rook-pawn endings
-- [ ] Pawn color weaknesses
-- [ ] Bishop activity
+- [x] Opposite-colored bishops
+- [x] Same-colored bishops
+- [x] Wrong-colored bishop and rook-pawn endings
+- [x] Pawn color weaknesses
+- [x] Bishop activity
 
 Knight endings
 
-- [ ] Knight blockades
-- [ ] Knight maneuvering
-- [ ] Stopping passed pawns
-- [ ] King and knight coordination
+- [x] Knight blockades
+- [x] Knight maneuvering
+- [x] Stopping passed pawns
+- [x] King and knight coordination
 
 Queen and mixed endings
 
-- [ ] Perpetual checks
-- [ ] King exposure
-- [ ] Promotion threats
-- [ ] Piece exchanges
-- [ ] Favorable simplifications
-- [ ] Material conversion
+- [x] Perpetual checks
+- [x] King exposure
+- [x] Promotion threats
+- [x] Piece exchanges
+- [x] Favorable simplifications
+- [x] Material conversion
 
 Basic checkmates
 
-- [ ] King and queen
-- [ ] King and rook
-- [ ] Two bishops
-- [ ] Bishop and knight when sufficiently supported
+- [x] King and queen
+- [x] King and rook
+- [x] Two bishops
+- [x] Bishop and knight when sufficiently supported
 
 ### P2 - Advanced endgame coaching
 

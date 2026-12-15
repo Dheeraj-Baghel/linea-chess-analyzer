@@ -5,10 +5,11 @@ a context reset, then check `git status` and `git log`.
 
 ## Where we are
 
-- **Current stage:** Stage 3 (endgame coaching), **P1** next.
-- **Last verified checkpoint:** Stage 3 P0 (see Commits).
-- **Next step:** Stage 3 P1 audit, starting with the 4-piece exact-result
-  experiment (see Decisions) and rook endings.
+- **Current stage:** Stage 3 (endgame coaching), **P2** next.
+- **Last verified checkpoint:** Stage 3 P1 (see Commits).
+- **Next step:** Stage 3 P2: conversion and defence coaching, missed draws,
+  fortress recognition, endgame comparisons, interactive routes, endgame
+  practice, error categories and recurring weaknesses, endgame summaries.
 - **Blockers:** none.
 
 ## How to resume
@@ -59,6 +60,38 @@ Tests: lint pass; 613 unit tests pass (510 at baseline); build pass; 3 endgame
 browser workflows pass with the shipped engine; desktop 1180x805 in light and
 dark, phone 390x844 and saved-review reload checked by hand.
 
+### Stage 3 P1 - specialised endgames (done, 16 December 2026)
+
+Implemented:
+
+- Pawn endings: zugzwang and corresponding squares (solved ending only),
+  triangulation, spare pawn moves, breakthroughs, connected and outside passed
+  pawns, rook-pawn exceptions (corner, shut-in king).
+- Rook endings: Lucena, bridge (first step and finale), Philidor, rook dropping
+  back to check; rook behind a passed pawn, king cut-off, seventh rank,
+  checking distance, check from too close, engine-preferred active rook move.
+- Bishop endings: wrong-colored bishop, opposite and same colors, blockade on
+  an unreachable color, fixed-pawn targets, pawns off the bishop's color.
+- Knight endings: blockade, covering the square in front of a passed pawn
+  (with the king's protection), maneuvers from the engine line.
+- Queen and mixed endings: perpetual check (given and allowed), check shelter,
+  promotion threats with counted replies, simplification while ahead, capture
+  into a mating piece.
+- Basic mates: shrinking the lone king's room with queen, rook, two bishops or
+  bishop and knight; the king joining; an error that loosens the net.
+- Exchanges and multi-move plans from the middlegame code now also run in
+  endgames; a plan from the engine line outranks a single-move activity remark.
+
+Files added: `src/endgameFacts.js`, `src/pawnTechnique.js`,
+`src/rookEndings.js`, `src/rookCoach.js`, `src/minorEndings.js`,
+`src/minorCoach.js`, `src/heavyCoach.js`, `scripts/endgame-claims.mjs`,
+`scripts/syzygy-check.py`, `tests/unit/endgame-pieces.test.js`,
+`tests/unit/support/coach.js`, `tests/fixtures/endgame-rule-claims.tsv`.
+
+Tests: lint pass; 692 unit tests; build pass; 5 endgame browser workflows with
+the shipped engine. Five named definitions checked against Syzygy with 0
+refutations (609,619 positions in total). Random testing: 0 exceptions.
+
 ## Decisions
 
 - **Evidence tiers** (proven / calculated / observed) are carried on every
@@ -70,8 +103,15 @@ dark, phone 390x844 and saved-review reload checked by hand.
   For errors the established same-root immediate comparison stays first there,
   so earlier endgame wording is unchanged.
 - **Tablebases:** no remote service (privacy, offline), no 5-piece files (395
-  MB). All 4-piece Syzygy WDL files total 1.25 MB; whether to ship exact
-  4-piece results (own generated files or a prober) is decided in Stage 3 P1.
+  MB), and no shipped table files at all. Named positions are predicates
+  checked against Syzygy at development time over their whole domain
+  (`scripts/endgame-claims.mjs`, `scripts/syzygy-check.py`). The dev-only
+  tables live in `/tmp/linea-eg.mXaiUm` and can be downloaded again from the
+  public Syzygy mirror.
+- **Rank names** in coach text are always the board's own numbering ("seventh
+  rank" is rank 7 for both colors).
+- **Named positions for errors** describe the engine's move at tier
+  `calculated`; they never claim what the played move cost.
 - **Scratch work** lives in `.scratch/` (ignored through `.git/info/exclude`)
   and `/tmp/linea-eg.mXaiUm` (Python venv, Syzygy files, references).
 
@@ -91,3 +131,6 @@ dark, phone 390x844 and saved-review reload checked by hand.
 | Commit | Content |
 | --- | --- |
 | `af3368f` | Baseline: opening and middlegame coaching (before the master goal) |
+| `68d41bb` | Stage 3 P0: endgame coaching, solved pawn ending, project documents |
+| `77d2e88` | Stage 3 P1a: pawn-ending technique |
+| (next) | Stage 3 P1b-d: rook, bishop, knight, queen endings and basic mates |

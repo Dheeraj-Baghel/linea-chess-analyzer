@@ -54,3 +54,14 @@ its Syzygy result seen from the side to move (2 win, 0 draw, -2 loss). It is a
 fixed sample of the full reference written by `scripts/endgame-reference.py`
 from the KPvK, KQvK and KRvK tables. The unit suite compares Linea's own solved
 results with it; the app never reads a tablebase.
+
+## Tablebase-checked endgame definitions
+
+[endgame-rule-claims.tsv](endgame-rule-claims.tsv) holds a fixed sample of the
+positions that satisfy Linea's named endgame definitions (Lucena, Philidor,
+Philidor with the rook checking from behind, wrong-colored bishop), each with
+the result that Syzygy confirmed, plus 120 positions that an earlier Lucena
+draft claimed and the tablebase refuted. Columns: rule, FEN, result (`w`, `b`
+or `d`). The full sets are written by `scripts/endgame-claims.mjs` and checked
+by `scripts/syzygy-check.py`; the unit suite uses the sample to notice if a
+definition drifts.

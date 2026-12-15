@@ -43,10 +43,16 @@ or nothing.
 | `coachContinuations.js`, `tacticalCombinations.js`, `threatDetection.js`, `mistakeAnalysis.js`, `moveComparison.js` | trades, deflection, overload, trapped pieces, ignored threats, allowed captures and mates | the replayed engine line plus a re-test of the same reply on the alternative board |
 | `openingCoach.js`, `openingPlans.js` | opening identity and plans | position match against the local opening book |
 | `positionalCoach.js`, `middlegamePlans.js` | outposts, files, pawn breaks, plans, exchanges (middlegame only) | board structure plus the replayed line |
-| `endgameCoach.js`, `pawnEndings.js`, `kpk.js` | endgames (26 material points or fewer) | see below |
+| `endgameCoach.js`, `endgameFacts.js`, `pawnEndings.js`, `kpk.js` | endgames (26 material points or fewer): exact results, pawns, kings | see below |
+| `pawnTechnique.js` | triangulation, spare moves, breakthroughs, connected and outside passed pawns | the replayed engine line, or the board |
+| `rookEndings.js`, `rookCoach.js` | Lucena, bridge, Philidor; rook behind the pawn, cut-off, seventh rank, checking distance | tablebase-checked definitions; board geometry |
+| `minorEndings.js`, `minorCoach.js` | wrong-colored bishop; bishop colors, blockades, fixed pawns; stopping a passed pawn | tablebase-checked definition; square colors and legal moves |
+| `heavyCoach.js` | perpetual check, check shelter, promotion threats, simplification, mating nets | replayed lines, legal-move counts |
 
-Tactical producers (`middlegameIdea`) run in the middlegame and the endgame.
-Positional and plan producers run only in the middlegame.
+Tactical producers (`middlegameIdea`), exchanges and multi-move plans
+(`middlegamePlans.js`) run in the middlegame and the endgame. The positional
+producer runs in the middlegame; in endgames its piece-placement facts are
+reused for knights, bishops and rooks at the lowest priority.
 
 ## Endgame coaching
 
@@ -97,6 +103,61 @@ Three evidence tiers, carried on each fact as `tier`:
 | King activity | protects a passed pawn, attacks an undefended pawn, marches to a pawn, centralises | a march needs the engine line to arrive; centralising needs queens off |
 | Into the endgame | a settled capture takes material from above 26 to 26 or below | states material balance and passed pawns only |
 
+### Specialised endgames (Stage 3 P1)
+
+**Tablebase-checked definitions.** A named position is a predicate over the
+board. `scripts/endgame-claims.mjs` enumerates every position that satisfies
+it and `scripts/syzygy-check.py` compares the claimed result with Syzygy. A
+definition ships only at 0 refutations; each refinement below came from that
+check.
+
+| Definition | Conditions | Claim |
+| --- | --- | --- |
+| `lucena` | K+R+P v K+R; pawn one step from promotion, not a rook pawn; own king on the promotion square; own rook on a file between pawn and enemy king, no further up the board than its fifth rank; enemy king at least two files from the pawn and, if exactly two, on the long side; rook not next to the enemy king nor on a line with the enemy rook; no check | attacker wins (either side to move) |
+| `bridgeMove` | Lucena with the attacker to move; the rook steps four ranks up its file to a square that is not attacked | still a win |
+| `philidor` | K+R+P v K+R with the attacker to move; pawn on its fourth or fifth rank; attacking king no further forward than the pawn; defending king on the pawn's file, in front; defending rook on the attacker's sixth rank and not attacked; attacking rook not on the seventh or eighth | draw |
+| `philidorChecks` | as above but pawn on the sixth, attacking king still behind it, defending king on the promotion square, defending rook on the attacker's first or second rank and not attacked | draw |
+| `wrongBishop` | K+B+rook pawn v K; the bishop does not control the promotion square; the defending king is on that corner or next to it | draw |
+
+For an error, a named position describes the engine's preferred move and is
+tier `calculated`: it never proves what the played move cost.
+
+**Pawn technique** (`pawnTechnique.js`) reads the played line for a sound move
+and the engine's line for an error:
+
+- Triangulation: five king moves, the mover's king returns to its square by a
+  three-square route, the other king steps out and back, and the piece
+  placement is identical with the other side to move.
+- Spare move: before the pawn move the mover faced the opposition; after it the
+  opponent has only king moves; the line shows the king advancing.
+- Breakthrough: a pawn offers itself to an enemy pawn; after one or two pawn
+  captures another pawn of the mover is passed and cannot be taken at once.
+- Zugzwang and corresponding squares are named only in the solved ending, where
+  the table shows a reciprocal zugzwang that is not the direct opposition.
+
+**Rook activity** (`rookCoach.js`): rook behind a passed pawn (same file,
+nothing between); cut-off (the rook controls every square of a file between the
+enemy king and the mover's passed pawn, which has left its starting square);
+seventh rank (pawns attacked there, or the king held on the back rank);
+checking distance (three or more squares, so the king cannot attack the rook as
+it steps away); a check from too close (the engine line's king move attacks the
+unprotected rook). A rook that can be taken for free is never praised.
+
+**Bishops and knights** (`minorCoach.js`): one bishop each and nothing else
+defines a bishop ending. Facts are square colors: opposite or same colors after
+a capture, a blockade on a color the enemy bishop cannot reach, an attack on a
+pawn that is blocked on the bishop's color, a pawn stepping off the enemy
+bishop's color. `stopsPawn`: a knight, bishop or rook newly controls the square
+in front of an advanced passed pawn, verified by pushing the pawn and capturing.
+
+**Queens and conversion** (`heavyCoach.js`): perpetual check needs a drawn
+evaluation, a check on every move of the checking side and a repeated position
+in the stored line (or against the game history). Promotion threats count the
+legal replies after which the pawn can no longer queen safely, with checks
+listed apart as delays. Simplification needs an even trade and a material lead
+of two points or more. Mating nets count the squares the lone king can reach
+without stepping into an attack, before and after the move.
+
 ## Selecting the explanation
 
 `moveMeaning` picks one primary fact:
@@ -129,9 +190,13 @@ cause of the error.
 
 - Pawn endings with more than one pawn: no exact results; races, the square and
   opposition are counted only under the guards above.
-- Diagonal opposition, triangulation, corresponding squares, fortresses.
-- Rook, minor-piece and queen endings beyond passed pawns, blockades, king
-  activity and general tactics (Stage 3 P1).
+- Diagonal opposition; corresponding squares and zugzwang outside the solved
+  ending; fortresses.
+- Rook endings with more than one pawn are not named (no Lucena or Philidor
+  there); the short-side and long-side defences are not explained.
+- Queen against pawn, rook against pawn and other four-piece endings have no
+  exact results.
+- Bishop and knight mating technique beyond the shrinking net.
 - Results that depend on the fifty-move rule beyond the simple counter check.
 
 ## Tablebase decision (Stage 3 P0)
@@ -144,6 +209,8 @@ tables total 0.01 MB, all 4-piece tables 1.25 MB, all 5-piece tables 395 MB.
 - Shipping 5-piece tables is ruled out by size.
 - 3-piece endings are covered locally and exactly without any table file.
 - 4-piece endings (pawn against pawn, queen or rook against pawn, bishop or
-  knight with pawn) would be valuable. Using the Syzygy files needs a prober
-  port; generating Linea's own lazy-loaded result files needs a size experiment.
-  This is evaluated in Stage 3 P1 and recorded in `PROJECT_PROGRESS.md`.
+  knight with pawn) would be valuable. Decision in Stage 3 P1: do not ship
+  tablebase files. Instead each named position is a small predicate that is
+  checked against Syzygy at development time over its whole domain. This keeps
+  the app offline, adds no download, and makes every exact claim reproducible.
+  A general 4-piece result file remains a possible later addition.

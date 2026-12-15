@@ -1,7 +1,11 @@
 import { Chess } from 'chess.js';
 import { PIECE_NAMES, VALUES, toUci } from './chess.js';
-import { described, fact, list, plural, side } from './endgameFacts.js';
+import { described, fact, list, plural, rankName, side } from './endgameFacts.js';
 import { passedPawnCompany, pawnTechnique } from './pawnTechnique.js';
+import { rookActivity, rookNamed } from './rookCoach.js';
+import { minorNamed, minorObserved } from './minorCoach.js';
+import { heavyCounted, heavyObserved } from './heavyCoach.js';
+import { positionalCoach } from './positionalCoach.js';
 import { kpkResult } from './kpk.js';
 import { opponentView } from './threatDetection.js';
 import {
@@ -89,7 +93,7 @@ function attackerMerit(move, table) {
   const idle = opponentView(board);
   if (progress(move.to, me) === 6 && progress(table.pawn, me) === 5 && Math.abs(fileOf(move.to) - fileOf(table.pawn)) <= 1 &&
       !'ah'.includes(table.pawn[0]) && idle && kpkResult(idle)?.winner === me) {
-    return { topic: 'Key squares', text: 'the king stands in front of its pawn on the sixth rank, which wins whoever is to move', marks: [[move.to, 'preferred'], [table.pawn, 'plan']] };
+    return { topic: 'Key squares', text: `the king stands in front of its pawn on the ${rankName(move.to)}, which wins whoever is to move`, marks: [[move.to, 'preferred'], [table.pawn, 'plan']] };
   }
   return null;
 }
@@ -191,6 +195,13 @@ function tableFact({ move, before, after, stronger, response }) {
 function simplification({ move, before, after }) {
   if (!move.captured || kpkResult(before)) return null;
   const result = provenResult(after);
+  // Down to king and queen or king and rook against the bare king.
+  if (result?.basis === 'mating-piece' && result.winner === move.color && provenResult(before) === undefined) {
+    const piece = pieces(after).find(item => item.type !== 'k');
+    return fact('mating-material', 'proven', 'Simplification',
+      `${move.san} leaves king and ${PIECE_NAMES[piece.type]} against the bare king, which is a forced win. Keep the ${PIECE_NAMES[piece.type]} away from ${side(other(move.color))}'s king and leave it a legal move.`,
+      [[piece.square, 'preferred'], [kingOf(after, other(move.color)), 'threat']], { evidence: { basis: 'mating-piece', winner: result.winner } });
+  }
   if (result?.basis !== 'pawn') return null;
   const me = move.color, table = result.table, owner = table.attacker === me ? 'Your' : `${side(other(me))}'s`;
   const text = result.winner
@@ -535,6 +546,16 @@ function kingActivity({ move, before, after, response }) {
   return null;
 }
 
+// The middlegame's piece-placement reading, kept for knights, bishops and rooks.
+const PLACEMENT = { 'piece-activity': 'Piece activity', 'knight-outpost': 'Piece activity', 'open-file': 'Rook activity', 'semi-open-file': 'Rook activity' };
+function pieceActivity({ move, before, after }) {
+  if (!'nbr'.includes(move.piece)) return null;
+  const found = positionalCoach(move, before, after, false);
+  if (!found || !PLACEMENT[found.kind]) return null;
+  // `filler` lets a multi-move plan from the engine line take precedence over this single-move remark.
+  return fact(found.kind, 'observed', PLACEMENT[found.kind], found.text, found.squares.map((square, index) => [square, index ? 'plan' : 'preferred']), { filler: true, evidence: found.evidence });
+}
+
 // `stronger`, `best`, `response` and `alternatives` must already be legal lines
 // from this exact position; pass null or [] when the engine evidence is not reliable.
 export function endgameCoach(context) {
@@ -542,9 +563,10 @@ export function endgameCoach(context) {
   if (after.isCheckmate()) return null;
   const terminal = stalemate(context) || materialDraw(context);
   if (terminal || legalMoves.length === 1) return terminal;
-  const exact = promotion(context) || tableFact(context) || simplification(context);
+  const exact = promotion(context) || tableFact(context) || simplification(context) || minorNamed(context) || rookNamed(context);
   if (exact || kpkResult(after) || kpkResult(context.before)) return exact;
-  const counted = promotionTiming(context) || race(context) || pawnSquare(context) || pawnTechnique(context) || kingOpposition(context);
-  if (counted || errors) return counted;
-  return passedPawn(context) || blockade(context) || kingActivity(context) || endgameTransition(context);
+  const counted = promotionTiming(context) || race(context) || pawnSquare(context) || pawnTechnique(context) || kingOpposition(context) || heavyCounted(context);
+  if (counted || errors) return counted || rookActivity(context);
+  return passedPawn(context) || rookActivity(context) || minorObserved(context) || blockade(context) || heavyObserved(context) ||
+    kingActivity(context) || endgameTransition(context) || pieceActivity(context);
 }

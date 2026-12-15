@@ -66,3 +66,22 @@ test('a pawn race is counted with legal pushes', async ({ page }) => {
   await expect(card(page).locator('.coach-opening')).toHaveText('Pawn race');
   await expect(mark(page, 'h1')).toHaveAttribute('data-tone', 'plan');
 });
+
+test('the Lucena position and the bridge are named from tablebase-checked definitions', async ({ page }) => {
+  await load(page, study('Lucena', '6K1/3k2P1/8/8/8/8/7r/R7 w - - 0 1', '1. Re1 Rh3 2. Re4 Rh1 3. Kf7 Rf1+'));
+  await page.getByRole('button', { name: /^Go to 1\. Re1/ }).click();
+  await expect(card(page).locator('.gr-text')).toHaveText("Re1 reaches the Lucena position: your pawn is one step from promotion with the king in front of it, and the rook on the e-file keeps Black's king away. This is a known win: the rook goes to e4 to shelter your king from checks.");
+  await expect(card(page).locator('.coach-opening')).toHaveText('Lucena position');
+  await page.getByRole('button', { name: /^Go to 2\. Re4/ }).click();
+  await expect(card(page).locator('.gr-text')).toHaveText('Re4 starts building the bridge. From e4 the rook can block the checks once your king steps out from in front of the pawn, and this known winning method keeps the win.');
+  await expect(mark(page, 'e4')).toHaveAttribute('data-tone', 'preferred');
+});
+
+test('a rook pawn with the wrong bishop is explained as a known draw', async ({ page }) => {
+  await load(page, study('Wrong bishop', '5k2/8/8/7P/4K3/3B4/8/8 b - - 0 1', '1... Kg7 2. Kf5 Kh8'));
+  await page.getByRole('button', { name: /^Go to 1(\.\.\.|…) Kg7/ }).click();
+  await expect(card(page).locator('.gr-text')).toContainText('can never control h8');
+  await expect(card(page).locator('.gr-text')).toContainText('a known draw');
+  await expect(card(page).locator('.coach-opening')).toHaveText('Wrong-colored bishop');
+  await expect(mark(page, 'h8')).toHaveAttribute('data-tone', 'plan');
+});
