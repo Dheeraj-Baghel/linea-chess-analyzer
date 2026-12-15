@@ -6,6 +6,7 @@ import { bridgeMove, lucena, philidor, philidorChecks } from '../../src/rookEndi
 import { wrongBishop } from '../../src/minorEndings.js';
 import { bishopEnding } from '../../src/minorCoach.js';
 import { kingRoom } from '../../src/heavyCoach.js';
+import { queenAgainstPawn } from '../../src/fortress.js';
 
 // Rook, bishop, knight, queen and mating endgames. The named positions
 // (Lucena, bridge, Philidor, wrong-colored bishop) are definitions checked
@@ -16,9 +17,9 @@ describe('tablebase-checked definitions', () => {
   // A fixed sample of the positions that were compared with Syzygy. If a definition is
   // loosened or tightened by accident, this sample no longer matches it.
   const lines = readFileSync(new URL('../fixtures/endgame-rule-claims.tsv', import.meta.url), 'utf8').trim().split('\n').map(line => line.split('\t'));
-  const rules = { lucena, philidor, 'philidor-checks': philidorChecks, 'wrong-bishop': wrongBishop };
+  const rules = { lucena, philidor, 'philidor-checks': philidorChecks, 'wrong-bishop': wrongBishop, 'queen-pawn': queenAgainstPawn };
   it('still cover every sampled position with the checked result', () => {
-    expect(lines.length).toBeGreaterThan(700);
+    expect(lines.length).toBeGreaterThan(850);
     for (const [rule, fen, claim] of lines.filter(([rule]) => rules[rule])) {
       const found = rules[rule](new Chess(fen, { skipValidation: true }));
       expect(found, `${rule} ${fen}`).toBeTruthy();
@@ -187,7 +188,7 @@ describe('bishop endings', () => {
   });
   both('describes bishops of opposite colors after a trade', ['3R4/4bppk/7p/8/8/8/4BPPP/6K1 b - - 0 30', 'Bxd8', 'Kf1'], x => {
     expect(x.selection.kind).toBe('opposite-bishops');
-    expect(x.body).toBe("Bxd8 leaves bishops of opposite colors: yours moves on dark squares and White's on light squares, so neither can attack what the other defends.");
+    expect(x.body).toBe("Bxd8 leaves bishops of opposite colors: your bishop moves on dark squares and White's on light squares, so neither can attack what the other defends.");
     expect(details(x).topic).toBe('Opposite-colored bishops');
   });
   both('lists the pawns on the color of same-colored bishops', ['3R4/4bppk/7p/8/8/4B3/5PPP/6K1 b - - 0 30', 'Bxd8', 'Kf1'], x => {
@@ -261,6 +262,16 @@ describe('queens, promotion threats and simplification', () => {
     // Not from an equal position: then nothing was given away.
     const level = review(fen, 'Qb7', 'Qe5+ Kg1 Qe1+ Kh2 Qe5+', 'Qa8+ Kg7', { type: 'mistake' });
     expect(facts(level)).not.toContain('allows-perpetual');
+  });
+  it('points to a perpetual check the engine would have taken', () => {
+    const fen = '6k1/Q7/8/8/8/8/5PPK/q7 b - - 0 40', next = new Chess(fen); next.move('Qa6');
+    const x = review(fen, 'Qa6', 'Qxa6', 'Qe5+ Kg1 Qe1+ Kh2 Qe5+', { type: 'blunder', after: { depth: 16, cp: 900, fen: next.fen(), pv: ['a7a6'] } });
+    expect(x.facts.find(fact => fact.kind === 'missed-perpetual').text).toBe("The engine prefers Qe5+, which starts a perpetual check. In its line the checks Qe5+, Qe1+ and Qe5+ bring the same position back, and White's king cannot escape them: a draw by repetition.");
+    // The hanging queen is the concrete cause and stays the headline.
+    expect(x.selection.kind).toBe('immediate-capture-comparison');
+    const quiet = new Chess(fen); quiet.move('Kf8');
+    const y = review(fen, 'Kf8', 'Qb8+ Kg7', 'Qe5+ Kg1 Qe1+ Kh2 Qe5+', { type: 'mistake', after: { depth: 16, cp: 500, fen: quiet.fen(), pv: ['a7b8', 'f8g7'] } });
+    expect(y.selection.kind).toBe('missed-perpetual');
   });
   both('explains a move that leaves the enemy queen without checks', ['8/8/8/3K4/p3p1P1/k7/4P2Q/4q3 w - - 0 40', 'Ke6', 'Kb3'], x => {
     expect(x.selection.kind).toBe('no-checks');

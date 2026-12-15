@@ -59,7 +59,8 @@ results with it; the app never reads a tablebase.
 
 [endgame-rule-claims.tsv](endgame-rule-claims.tsv) holds a fixed sample of the
 positions that satisfy Linea's named endgame definitions (Lucena, Philidor,
-Philidor with the rook checking from behind, wrong-colored bishop), each with
+Philidor with the rook checking from behind, wrong-colored bishop, queen
+against a rook or bishop pawn on the seventh), each with
 the result that Syzygy confirmed, plus 120 positions that an earlier Lucena
 draft claimed and the tablebase refuted. Columns: rule, FEN, result (`w`, `b`
 or `d`). The full sets are written by `scripts/endgame-claims.mjs` and checked

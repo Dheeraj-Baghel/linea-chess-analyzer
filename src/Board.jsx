@@ -140,7 +140,7 @@ export default function Board({ chess, flipped, settings, lastMove, feedback, an
   const engineColors = ['var(--engine-arrow-1)', 'var(--engine-arrow-2)', 'var(--engine-arrow-3)'];
   const coachColors = {
     instead: 'var(--coach-path)', played: 'var(--action)', alternative: 'var(--success)', threat: 'var(--annotation-rose)',
-    reply: 'var(--annotation-rose)', continuation: 'var(--annotation-amber)',
+    reply: 'var(--annotation-rose)', continuation: 'var(--annotation-amber)', route: 'var(--annotation-blue)',
   };
   const allArrows = [...engineArrows.map((arrow, index) => ({ ...arrow, color: coachColors[arrow.explanationKind] || (arrow.best ? 'var(--success)' : engineColors[index]), engine: true, index })), ...annotations.filter(a => a.type === 'arrow').map((a, index) => ({ ...a, index: index + 10 })), ...(preview && preview.from !== preview.to ? [{ ...preview, index: 900 }] : [])];
   // Moved piece glides from its origin square (offset in square widths); badge pops after it lands.

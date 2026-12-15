@@ -1,5 +1,6 @@
 import { positionalCoach } from './positionalCoach.js';
-import { endgameCoach, endgameTransition } from './endgameCoach.js';
+import { endgameCoach, endgameTransition, provenResult } from './endgameCoach.js';
+import { endgameContrast } from './endgameContrast.js';
 import { completedExchange, linePlan, planFact } from './middlegamePlans.js';
 import { phase } from './gamePhase.js';
 import { middlegameIdea, comparisonDetails } from './moveComparison.js';
@@ -17,7 +18,7 @@ import { moveEffects, positionalIdea, observableComparison } from './moveEffects
 // describe an idea; only a supported SAME-ROOT comparison can explain its loss.
 // Default copy stays short; line notation, depth limits and uncertainty live in
 // details (provisional evidence alone receives a prominent notice).
-export const EXPLANATION_VERSION = 'linea-explanations-13';
+export const EXPLANATION_VERSION = 'linea-explanations-14';
 export const EXPLANATION_LIMITS = Object.freeze({ pvPlies: 24, displayPlies: 12, exchangeNodes: 160, exchangePlies: 8, forkReplies: 24 });
 const UCI = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
 const side = color => color === 'w' ? 'White' : 'Black';
@@ -26,6 +27,8 @@ const named = move => `${move.number}${move.color === 'w' ? '.' : '...'} ${move.
 const described = raw => ({ ...raw, uci: toUci(raw), number: Number(raw.before.split(' ')[5]) });
 const capturedSquare = move => move.flags.includes('e') ? move.to[0] + move.from[1] : move.to;
 const canonical = fen => new Chess(fen).fen();
+// The coach talks to one player; the other side's moves are described in the third person.
+const fromOpponent = text => text.replace(/\bYour\b/g, 'Their').replace(/\byour\b/g, 'their').replace(/\bYou\b/g, 'They').replace(/\byou\b/g, 'they');
 function copyBoard(source) {
   const history = source.history({ verbose: true }), board = new Chess(history[0]?.before || source.fen());
   for (const move of history) board.move(uciMove(toUci(move)));
@@ -427,7 +430,6 @@ export function moveMeaning(inputMove, record, context = {}) {
   // A coach addresses the imported player even while showing the other side.
   const focus = context.coachColor || context.game?.source?.color;
   if (focus === other(move.color)) {
-    const fromOpponent = text => text.replace(/\bYour\b/g, 'Their').replace(/\byour\b/g, 'their').replace(/\bYou\b/g, 'They').replace(/\byou\b/g, 'they');
     reason = fromOpponent(reason);
     for (const fact of facts) fact.text = fromOpponent(fact.text);
   }
@@ -437,6 +439,10 @@ export function moveMeaning(inputMove, record, context = {}) {
   const proof = primary === endFact ? endFact?.line : null;
   if (endgame && proof) endgame.rows = [...endgame.rows.filter(row => row.offset !== proof.offset), { ...proof, insight: null, note: null }];
   const shownAlternatives = proof?.offset === -1 ? proof.moves : alternatives;
+  // Played move against the engine's move, measured on the two boards.
+  const contrast = endgame && errors && bestLine && stronger ? endgameContrast(move, stronger, provenResult) : [];
+  if (focus === other(move.color)) for (const row of contrast) for (const key of ['label', 'played', 'preferred']) row[key] = fromOpponent(row[key]);
+  if (endgame && contrast.length) endgame.contrast = contrast;
   const neededPly = Math.max(1, ...supporting.map(fact => fact.evidence?.linePly || 1), ...captureEvents.map(event => event.linePly));
   const line = [move, ...response].slice(0, Math.max(EXPLANATION_LIMITS.displayPlies, neededPly));
   const identity = JSON.stringify([EXPLANATION_VERSION, context.game?.id || record.provenance?.gameId || null, generationId || null, move.before, move.uci, move.after, source, line.map(item => item.uci)]);

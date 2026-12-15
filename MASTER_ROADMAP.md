@@ -101,16 +101,16 @@ Basic checkmates
 
 ### P2 - Advanced endgame coaching
 
-- [ ] Winning position conversion
-- [ ] Defensive resource identification
-- [ ] Missed drawing opportunities
-- [ ] Verified fortress recognition
-- [ ] Endgame-specific alternative comparisons
-- [ ] Interactive king routes and promotion paths
-- [ ] Personalized endgame exercises
-- [ ] Endgame error categorization
-- [ ] Recurring endgame weakness detection
-- [ ] Endgame performance summaries
+- [x] Winning position conversion
+- [x] Defensive resource identification
+- [x] Missed drawing opportunities
+- [x] Verified fortress recognition
+- [x] Endgame-specific alternative comparisons
+- [x] Interactive king routes and promotion paths
+- [x] Personalized endgame exercises
+- [x] Endgame error categorization
+- [x] Recurring endgame weakness detection
+- [x] Endgame performance summaries
 
 ## Stage 4 - Unified coaching intelligence
 

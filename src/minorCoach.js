@@ -41,7 +41,7 @@ function bishopFacts({ move, before, after }) {
   // A capture that leaves one bishop each.
   if (move.captured && !bishopEnding(before)) {
     if (now.opposite) return fact('opposite-bishops', 'observed', 'Opposite-colored bishops',
-      `${move.san} leaves bishops of opposite colors: yours moves on ${now.colors[me]} squares and ${them}'s on ${now.colors[foe]} squares, so neither can attack what the other defends.`,
+      `${move.san} leaves bishops of opposite colors: your bishop moves on ${now.colors[me]} squares and ${them}'s on ${now.colors[foe]} squares, so neither can attack what the other defends.`,
       [[now.squares[me], 'plan'], [now.squares[foe], 'threat']], { evidence: { colors: now.colors } });
     const tone = now.colors[me], count = color => pawnsOf(after, color).filter(square => after.squareColor(square) === tone).sort();
     const mine = count(me), theirs = count(foe);

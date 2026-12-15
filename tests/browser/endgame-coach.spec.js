@@ -85,3 +85,21 @@ test('a rook pawn with the wrong bishop is explained as a known draw', async ({ 
   await expect(card(page).locator('.coach-opening')).toHaveText('Wrong-colored bishop');
   await expect(mark(page, 'h8')).toHaveAttribute('data-tone', 'plan');
 });
+
+test('an endgame error shows a comparison table, route arrows and the endgame review', async ({ page }) => {
+  await load(page, study('Race review', '6k1/8/8/7p/P7/8/8/1K6 w - - 0 1', '1. Kc2 h4 2. a5 h3 3. a6 h2 4. a7 h1=Q 5. a8=Q+ Kg7'));
+  await page.getByRole('button', { name: /^Go to 1\. Kc2/ }).click();
+  await expect(page.locator('.illustration-arrow[data-explanation-kind="route"]')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Explain', exact: true }).click();
+  const table = page.getByRole('table', { name: "The played move compared with the engine's move" });
+  await expect(table.getByRole('row', { name: /Promotes first/ })).toContainText("Black's pawn");
+  await expect(table.getByRole('row', { name: /Promotes first/ })).toContainText('Your pawn');
+  await page.getByRole('button', { name: 'Analysis tools', exact: true }).click();
+  const endgame = page.getByRole('dialog', { name: 'Analysis tools' }).getByRole('group', { name: 'Endgame review' });
+  await expect(endgame).toContainText('you entered the endgame clearly ahead');
+  await expect(endgame.getByRole('button', { name: /Pawn races and counting: 1 error/ })).toBeVisible();
+  // Trying a position again opens the board before the mistake, without the answer.
+  await endgame.getByRole('button', { name: /Before 1\. Kc2/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Analysis tools' })).toHaveCount(0);
+  await expect(square(page, 'b1')).toHaveAttribute('aria-label', /White king/);
+});

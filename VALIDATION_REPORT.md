@@ -167,6 +167,58 @@ interposition of the bridge, which was only described as "blocks the check".
 - King and knight coordination is limited to the king protecting a knight that
   guards the square in front of a passed pawn.
 
+## Stage 3 P2 - advanced endgame coaching
+
+### Fortress against Syzygy
+
+Exploration (python-chess, KQvKP): with a rook or bishop pawn on the seventh,
+its king beside it on the last two ranks and the queen to move, every position
+is a draw once the queen's king is six or more squares from the promotion
+square; at five squares 4 to 76 positions per king square are wins, and with
+the king in front of a rook pawn about a quarter are wins. The shipped
+definition uses the exact domain.
+
+| Rule | Claims | Refuted |
+| --- | --- | --- |
+| Queen against a rook or bishop pawn on the seventh (both colors, files a, c, f, h) | 13,554 | 0 |
+
+151 of these positions are in the regression fixture.
+
+### Scenario tests (`tests/unit/endgame-review.test.js`)
+
+| Area | Positive cases | Negative cases |
+| --- | --- | --- |
+| Engine outlook | winning/level/losing by side; win to level, win to loss, level to loss; fallback text; only holding move; only move that keeps the advantage | same class, shallow or provisional evaluation, small gap |
+| Fortress | pawn side keeps the set-up; queen side has no win | knight pawn, king in front of a rook pawn, king too close, defender king too far forward, wrong side to move, pawn not on the seventh |
+| Comparison table | proven results, race order and pawn progress, lone-king room, third-person wording | sound move, unreliable engine line, rows where the engine move is not better |
+| Routes | king march, both race paths, passed-pawn path, triangulation, bridge | no arrows on another position |
+| Categories and report | theme mapping; thrown win with a proven exercise; recurring theme; highlights | single error is not a weakness; other player; short endgame; foreign generation |
+| Practice links | second error of the same kind links to the first | other player, single occurrence |
+| Third person | eight endgame scenarios read without a broken pronoun when the coach addresses the other player | |
+
+### Random testing
+
+2,410 random endgame positions (seed 13): 0 exceptions. One wording defect was
+found this way and fixed: "the engine had you clearly ahead" became "had they"
+when the coach addressed the other player.
+
+### Browser
+
+`tests/browser/endgame-coach.spec.js`: 6 workflows with the shipped engine,
+including the comparison table, the two race arrows and the endgame review in
+the Analysis tools dialog with its "try again" navigation. Explain panel and
+coach dialog inspected at 1180 x 805.
+
+### Remaining inaccuracies and limits (P2)
+
+- The outlook thresholds are a presentation choice (75 / 25 percent), not a
+  chess result; the text always attributes them to the engine.
+- Only three fortress types are recognised; blocked-pawn fortresses and
+  opposite-bishop fortresses are not.
+- "Try again" opens the position before the mistake; checking the user's
+  attempt is Stage 7.
+- Recurring weaknesses are per game; across games is Stage 8.
+
 ### Remaining inaccuracies and limits (P0)
 
 - Pawn endings with two or more pawns have no exact results.

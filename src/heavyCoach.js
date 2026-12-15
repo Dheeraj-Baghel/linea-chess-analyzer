@@ -26,11 +26,19 @@ function repeatedChecks(line, checker, seen) {
   return null;
 }
 
-function perpetual({ move, before, errors, stronger, response, record }) {
+function perpetual({ move, before, errors, stronger, alternatives, response, record }) {
   const me = move.color, foe = other(me), them = side(foe);
   const score = record.comparisonAfter || record.recheck?.played || record.after;
-  if (!score || score.cp !== 0 || score.mate) return null;
+  const earlier = record.comparisonBefore || record.recheck?.best || record.before;
   const history = before.history({ verbose: true }), seen = [move.before, ...history.map(item => item.before)].map(key);
+  // The engine's own line was a perpetual check: a draw that was there to take.
+  if (errors && stronger && earlier?.cp === 0 && !earlier.mate) {
+    const saved = repeatedChecks(alternatives, me, seen);
+    if (saved) return fact('missed-perpetual', 'calculated', 'Perpetual check',
+      `The engine prefers ${stronger.san}, which starts a perpetual check. In its line the checks ${list(saved.map(item => item.san))} bring the same position back, and ${them}'s king cannot escape them: a draw by repetition.`,
+      [[stronger.to, 'preferred'], [kingOf(new Chess(move.after), foe), 'threat']], { level: 'comparative', evidence: { checks: saved.map(item => item.uci), preferred: stronger.uci } });
+  }
+  if (!score || score.cp !== 0 || score.mate) return null;
   if (!errors) {
     const given = repeatedChecks([move, ...response], me, seen);
     if (!given) return null;
@@ -39,7 +47,6 @@ function perpetual({ move, before, errors, stronger, response, record }) {
       [[move.to, 'preferred'], [kingOf(new Chess(move.after), foe), 'threat']], { evidence: { checks: given.map(item => item.uci), linePly: response.length + 1 } });
   }
   const given = repeatedChecks(response, foe, [...seen, key(move.after)]);
-  const earlier = record.comparisonBefore || record.recheck?.best || record.before;
   if (!given || !stronger || !(earlier.cp * (me === 'w' ? 1 : -1) >= 200)) return null;
   return fact('allows-perpetual', 'calculated', 'Perpetual check',
     `${move.san} lets ${them} give perpetual check. In the engine line the checks ${list(given.map(item => item.san))} bring the same position back, and your king cannot escape them: a draw by repetition. The engine prefers ${stronger.san}.`,

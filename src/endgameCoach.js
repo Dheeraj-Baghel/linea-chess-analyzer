@@ -6,6 +6,8 @@ import { rookActivity, rookNamed } from './rookCoach.js';
 import { minorNamed, minorObserved } from './minorCoach.js';
 import { heavyCounted, heavyObserved } from './heavyCoach.js';
 import { positionalCoach } from './positionalCoach.js';
+import { fortress } from './fortress.js';
+import { evaluationShift, onlyResource } from './endgameOutlook.js';
 import { kpkResult } from './kpk.js';
 import { opponentView } from './threatDetection.js';
 import {
@@ -88,7 +90,7 @@ function attackerMerit(move, table) {
   if (keys.includes(move.to) && !keys.includes(move.from)) return { topic: 'Key squares', text: `the king reaches ${move.to}, a key square in front of the pawn`, marks: keys.map(square => [square, 'plan']) };
   if (heldOpposition(board, me)) return { topic: 'Opposition', text: `it takes the opposition, so ${side(table.defender)}'s king has to give way`, marks: [[move.to, 'preferred'], [table.defenderKing, 'threat']] };
   // Any other position where having to move costs the defender the game.
-  if (oppositionMatters(board, me)) return { topic: 'Zugzwang', text: `it puts ${side(table.defender)} in zugzwang, where every legal move gives way. With you to move instead, the pawn could not be forced through`, marks: [[move.to, 'preferred'], [table.defenderKing, 'threat']] };
+  if (oppositionMatters(board, me)) return { topic: 'Zugzwang', text: `it puts ${side(table.defender)} in zugzwang, where every legal move gives way. If it were your move instead, the pawn could not be forced through`, marks: [[move.to, 'preferred'], [table.defenderKing, 'threat']] };
   // King on the sixth rank in front of a pawn on the fifth: a win whoever is to move.
   const idle = opponentView(board);
   if (progress(move.to, me) === 6 && progress(table.pawn, me) === 5 && Math.abs(fileOf(move.to) - fileOf(table.pawn)) <= 1 &&
@@ -113,7 +115,7 @@ function defenderMerit(move, table, before) {
   if (move.to === squareAhead(table.pawn, attacker)) return { topic: 'King and pawn ending', text: 'the king blocks the path of the pawn', marks: [[move.to, 'preferred'], [table.pawn, 'threat']] };
   const idle = opponentView(before);
   if (idle && outruns(idle, table.pawn) === true && outruns(board, table.pawn) === false) return { topic: 'Square of the pawn', text: 'the king steps into the square of the pawn', marks: [[move.to, 'preferred'], [table.pawn, 'threat']] };
-  if (oppositionMatters(board, me)) return { topic: 'Corresponding squares', text: `with ${side(attacker)}'s king on ${table.king}, ${move.to} is the corresponding square for your king. ${side(attacker)} has to move and can make no progress, while with you to move instead the pawn would get through`, marks: [[move.to, 'preferred'], [table.king, 'threat']] };
+  if (oppositionMatters(board, me)) return { topic: 'Corresponding squares', text: `with ${side(attacker)}'s king on ${table.king}, ${move.to} is the corresponding square for your king. ${side(attacker)} has to move and can make no progress, while if it were your move instead the pawn would get through`, marks: [[move.to, 'preferred'], [table.king, 'threat']] };
   return null;
 }
 
@@ -334,7 +336,9 @@ function race({ move, after, errors, stronger }) {
   const me = move.color, foe = other(me), them = side(foe), mine = result.pawns[me], theirs = result.pawns[foe];
   const marks = [[mine, 'preferred'], [theirs, 'threat'], [promotionSquare(mine, me), 'plan'], [promotionSquare(theirs, foe), 'plan']];
   const evidence = { first: result.first, moves: result.moves, rivalNeeds: result.rivalNeeds, line: result.line.map(toUci), linePly: result.line.length + 1 };
-  const build = (kind, text, extra = {}) => fact(kind, 'calculated', 'Pawn race', text, marks, { ...extra, evidence });
+  // Each pawn's run to its promotion square.
+  const paths = [[mine, promotionSquare(mine, me)], [theirs, promotionSquare(theirs, foe)]].filter(([from, to]) => from !== to);
+  const build = (kind, text, extra = {}) => fact(kind, 'calculated', 'Pawn race', text, marks, { ...extra, paths, evidence });
   if (errors) {
     if (result.first !== foe || !stronger) return null;
     const instead = pawnRace(new Chess(stronger.after));
@@ -471,7 +475,7 @@ function passedPawn({ move, before, after }) {
     if (free) text += ` ${them}'s king is too far away to catch it.`;
     return fact(was ? 'passed-pawn-advance' : 'passed-pawn-created', free ? 'calculated' : 'observed', company?.topic || 'Passed pawn', text,
       [[move.to, 'plan'], guard && [guard, 'defense'], company?.partner && [company.partner, 'plan'], [goal, 'plan']],
-      { evidence: { created: !was, guard: guard || null, uncatchable: free, partner: company?.partner || null, outside: company?.topic === 'Outside passed pawn' } });
+      { paths: move.to === goal ? [] : [[move.to, goal]], evidence: { created: !was, guard: guard || null, uncatchable: free, partner: company?.partner || null, outside: company?.topic === 'Outside passed pawn' } });
   }
   const born = passedPawns(after, me).find(square => square !== move.to && before.get(square)?.type === 'p' && !isPassed(before, square));
   if (born && move.captured === 'p' && safe(born)) {
@@ -536,7 +540,7 @@ function kingActivity({ move, before, after, response }) {
       const how = last.to === goal ? `goes on to take it with ${last.san}` : `reaches it with ${list(steps.map(step => step.san))}`;
       return fact('king-approach', 'observed', 'King activity',
         `${move.san} heads for the ${own || isPassed(after, goal) ? 'passed pawn' : 'pawn'} on ${goal}. In the engine line the king ${how}.`,
-        [[move.to, 'preferred'], [goal, own ? 'plan' : 'threat']], { evidence: { pawn: goal, linePly: 1 + 2 * steps.length } });
+        [[move.to, 'preferred'], [goal, own ? 'plan' : 'threat']], { paths: steps.map(step => [step.from, step.to]), evidence: { pawn: goal, linePly: 1 + 2 * steps.length } });
     }
   }
   if (fromCenter(move.to) < fromCenter(move.from) && fromCenter(move.to) <= 1 && !pieces(after).some(piece => piece.type === 'q')) {
@@ -563,10 +567,10 @@ export function endgameCoach(context) {
   if (after.isCheckmate()) return null;
   const terminal = stalemate(context) || materialDraw(context);
   if (terminal || legalMoves.length === 1) return terminal;
-  const exact = promotion(context) || tableFact(context) || simplification(context) || minorNamed(context) || rookNamed(context);
+  const exact = promotion(context) || tableFact(context) || simplification(context) || minorNamed(context) || fortress(context) || rookNamed(context);
   if (exact || kpkResult(after) || kpkResult(context.before)) return exact;
   const counted = promotionTiming(context) || race(context) || pawnSquare(context) || pawnTechnique(context) || kingOpposition(context) || heavyCounted(context);
-  if (counted || errors) return counted || rookActivity(context);
+  if (counted || errors) return counted || rookActivity(context) || evaluationShift(context);
   return passedPawn(context) || rookActivity(context) || minorObserved(context) || blockade(context) || heavyObserved(context) ||
-    kingActivity(context) || endgameTransition(context) || pieceActivity(context);
+    kingActivity(context) || endgameTransition(context) || onlyResource(context) || pieceActivity(context);
 }

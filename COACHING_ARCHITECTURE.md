@@ -48,6 +48,10 @@ or nothing.
 | `rookEndings.js`, `rookCoach.js` | Lucena, bridge, Philidor; rook behind the pawn, cut-off, seventh rank, checking distance | tablebase-checked definitions; board geometry |
 | `minorEndings.js`, `minorCoach.js` | wrong-colored bishop; bishop colors, blockades, fixed pawns; stopping a passed pawn | tablebase-checked definition; square colors and legal moves |
 | `heavyCoach.js` | perpetual check, check shelter, promotion threats, simplification, mating nets | replayed lines, legal-move counts |
+| `fortress.js` | queen against a rook or bishop pawn on the seventh | tablebase-checked definition |
+| `endgameOutlook.js` | the engine's view (winning, level, losing), changes of class, the engine's only good move | reliable evaluations; always worded as the engine's view |
+| `endgameContrast.js` | played move against the engine's move, measured on both boards | exact results, race order, king distance, pawn progress, king room, checks |
+| `endgameReport.js`, `EndgameReview.jsx` | per-game endgame summary, error themes, positions to try again | the accepted records and their explanations |
 
 Tactical producers (`middlegameIdea`), exchanges and multi-move plans
 (`middlegamePlans.js`) run in the middlegame and the endgame. The positional
@@ -56,7 +60,7 @@ reused for knights, bishops and rooks at the lowest priority.
 
 ## Endgame coaching
 
-Three evidence tiers, carried on each fact as `tier`:
+Four evidence tiers, carried on each fact as `tier`:
 
 - **proven** (`source: endgame-proof`): a rule of chess, a mate in one on the
   board, the solved king-and-pawn table, or king and queen / king and rook
@@ -68,6 +72,9 @@ Three evidence tiers, carried on each fact as `tier`:
   the result.
 - **observed** (`source: board-rules`): a feature of the position after a move
   the engine did not mark as an error.
+- **engine** (`source: engine-evaluation`): what the engine's evaluation did.
+  Used only as a last resort and always worded as the engine's view ("the
+  engine rated your position as clearly better"), never as a result.
 
 ### Exact results (`kpk.js`, `provenResult`)
 
@@ -157,6 +164,37 @@ legal replies after which the pawn can no longer queen safely, with checks
 listed apart as delays. Simplification needs an even trade and a material lead
 of two points or more. Mating nets count the squares the lone king can reach
 without stepping into an attack, before and after the move.
+
+### Advanced endgame coaching (Stage 3 P2)
+
+- **Engine outlook** (`endgameOutlook.js`): a position is winning, level or
+  losing for a side at 75 / 25 percent in the accuracy model (about three
+  pawns). An endgame error with no concrete cause falls back to the change of
+  class: "Before X the engine rated your position as clearly better; after it
+  the engine sees a level game." A sound move that the two-candidate search
+  singled out (gap of 12 chance points or more, the same threshold as Great) is
+  named as the engine's only move that holds or keeps the advantage.
+- **Fortress** (`fortress.js`): `queenAgainstPawn` - queen's side to move; rook
+  or bishop pawn one step from promotion; its king beside it on the last two
+  ranks (not in the corner in front of a rook pawn); the queen's king at least
+  six squares from the promotion square. Claim: draw. The wrong-colored bishop
+  and the rook-pawn corner are the other verified fortresses.
+- **Comparison table** (`endgameContrast.js`): for an endgame error with a
+  reliable engine line, up to three rows where the engine's move is measurably
+  better: exact result, who promotes first, king distance to a passed pawn,
+  furthest passed pawn, squares for a lone king, checks available.
+- **Routes** (`fact.paths`): king marches from the engine line, promotion paths
+  of passed pawns and racing pawns, the triangulation route and the bridge
+  square are drawn as route arrows. They are illustrations of future steps, not
+  legal next moves, and are drawn only on the position after the move.
+- **Report** (`endgameReport.js`): for one player and one game: how the ending
+  started and ended in the engine's view, where the view changed class, errors
+  grouped by theme, a weakness only when a theme occurs at least twice,
+  well-played technical moves, and up to four positions to try again (the
+  prompt never contains the answer; proven positions list every move that
+  keeps the result).
+- **Recurring mistakes in the review**: `practiceHistory.js` links an endgame
+  error to an earlier error of the same kind in the same game.
 
 ## Selecting the explanation
 

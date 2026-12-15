@@ -41,6 +41,8 @@ export function coachVisuals(explanation, board) {
     result.marks = fact.marks.map(item => mark(item.square, item.tone, fact.text));
     const arrow = fact.reply && legalExplanationArrow(board, fact.reply, 'threat', fact.text);
     if (arrow) result.arrows.push(arrow);
+    // King routes and promotion paths: future steps, so they are drawn as routes, not as legal moves.
+    for (const [from, to] of fact.paths || []) result.arrows.push({ from, to, illustrative: true, explanationKind: 'route', label: fact.text });
   } else if (['ignored-threat', 'allowed-fork', 'abandoned-defense', 'immediate-capture-comparison', 'immediate-mate-comparison'].includes(kind) || kind?.startsWith('allows-')) {
     const arrow = legalExplanationArrow(board, reply, 'threat', fact.text);
     if (arrow) result.arrows.push(arrow);

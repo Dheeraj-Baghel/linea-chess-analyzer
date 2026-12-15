@@ -5,11 +5,11 @@ a context reset, then check `git status` and `git log`.
 
 ## Where we are
 
-- **Current stage:** Stage 3 (endgame coaching), **P2** next.
-- **Last verified checkpoint:** Stage 3 P1 (see Commits).
-- **Next step:** Stage 3 P2: conversion and defence coaching, missed draws,
-  fortress recognition, endgame comparisons, interactive routes, endgame
-  practice, error categories and recurring weaknesses, endgame summaries.
+- **Current stage:** Stage 4 (unified coaching intelligence), **P0** next.
+- **Last verified checkpoint:** Stage 3 P2, which completes Stage 3 (see Commits).
+- **Next step:** Stage 4 P0: audit how `moveMeaning.js` ranks facts across the
+  opening, middlegame and endgame producers, then centralise the ranking,
+  confidence handling, duplicate removal and contradiction checks.
 - **Blockers:** none.
 
 ## How to resume
@@ -92,6 +92,22 @@ Tests: lint pass; 692 unit tests; build pass; 5 endgame browser workflows with
 the shipped engine. Five named definitions checked against Syzygy with 0
 refutations (609,619 positions in total). Random testing: 0 exceptions.
 
+### Stage 3 P2 - advanced endgame coaching (done, 16 December 2026)
+
+Implemented: engine outlook with change-of-class fallback and the engine's
+only move; queen-against-pawn fortress (tablebase-checked); missed perpetual
+check; comparison table of played and engine move; route arrows for king
+marches, promotion paths, triangulation and the bridge; per-game endgame
+report with themes, weakness, highlights and positions to try again, shown in
+the personal coach; endgame kinds in the within-game practice links.
+
+Files added: `src/endgameOutlook.js`, `src/fortress.js`,
+`src/endgameContrast.js`, `src/endgameReport.js`, `src/EndgameReview.jsx`,
+`tests/unit/endgame-review.test.js`. Explanation version is now 14.
+
+Tests: 720 unit tests; 6 endgame browser workflows; queen-against-pawn
+definition 13,554 claims, 0 refuted.
+
 ## Decisions
 
 - **Evidence tiers** (proven / calculated / observed) are carried on every
@@ -133,4 +149,5 @@ refutations (609,619 positions in total). Random testing: 0 exceptions.
 | `af3368f` | Baseline: opening and middlegame coaching (before the master goal) |
 | `68d41bb` | Stage 3 P0: endgame coaching, solved pawn ending, project documents |
 | `77d2e88` | Stage 3 P1a: pawn-ending technique |
-| (next) | Stage 3 P1b-d: rook, bishop, knight, queen endings and basic mates |
+| `4601409` | Stage 3 P1b-d: rook, bishop, knight, queen endings and basic mates |
+| (next) | Stage 3 P2: outlook, fortress, comparison table, routes, endgame report |

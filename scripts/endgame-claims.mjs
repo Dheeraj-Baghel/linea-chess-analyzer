@@ -11,6 +11,7 @@ import { createWriteStream } from 'node:fs';
 import { Chess } from 'chess.js';
 import { bridgeMove, lucena, philidor, philidorChecks } from '../src/rookEndings.js';
 import { wrongBishop } from '../src/minorEndings.js';
+import { queenAgainstPawn } from '../src/fortress.js';
 
 const name = index => 'abcdefgh'[index & 7] + ((index >> 3) + 1);
 const near = (a, b) => Math.max(Math.abs((a & 7) - (b & 7)), Math.abs((a >> 3) - (b >> 3))) <= 1;
@@ -86,6 +87,21 @@ const RULES = {
         if (near(king, defender)) continue;
         const board = position([[pawn, 'P'], [king, 'K'], [defender, 'k'], [rook, 'R'], [enemy, 'r']], turn);
         if (board && philidorChecks(board)) emit(board, 'd');
+      }
+    }
+  },
+  // Black: a rook or bishop pawn one step from promotion with its king beside it; White's queen to move
+  // and White's king far away. Claim: draw.
+  'queen-pawn'(emit) {
+    for (const file of [0, 2, 5, 7]) {
+      const pawn = 8 + file;
+      for (let defender = 0; defender < 24; defender++) {
+        if (!near(defender, pawn)) continue;
+        for (let king = 0; king < 64; king++) for (let queen = 0; queen < 64; queen++) {
+          if (near(king, defender)) continue;
+          const board = position([[pawn, 'p'], [defender, 'k'], [king, 'K'], [queen, 'Q']], 'w');
+          if (board && queenAgainstPawn(board)) emit(board, 'd');
+        }
       }
     }
   },

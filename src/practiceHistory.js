@@ -14,6 +14,22 @@ const practice = {
   'doubled-pawns': 'Both moves doubled pawns. Compare the resulting files before committing to the capture.',
   'isolated-pawn': 'Both moves left a pawn isolated. Which piece could defend it afterward?',
   'king-exposure': 'Both pawn moves opened a line for a check. Trace that line back to your king.',
+  // Endgame motifs.
+  'stalemate-trap': 'Both moves gave stalemate from a winning position. Which legal move did you leave the king?',
+  'stalemate-draw': 'Both moves gave stalemate. Check the lone king still has a move before a quiet move.',
+  'win-to-draw': 'Both moves gave away a proven win. Which king square or pawn move kept it?',
+  'draw-to-loss': 'Both moves gave away a proven draw. Find the one square that held.',
+  'race-lost': 'Both moves lost a tempo in a pawn race. Count the pushes for each side first.',
+  'leaves-square': 'Both moves let a passed pawn run. Could your king still reach its promotion square?',
+  'missed-opposition': 'Both positions offered the opposition. Which king move made the opponent give way?',
+  'missed-promotion': 'Both positions allowed a safe promotion at once. What did waiting allow?',
+  'promotion-lost': 'Both promotions lost the new queen at once. Which piece covered the promotion square?',
+  'allows-perpetual': 'Both moves allowed a perpetual check. Where could your king have hidden?',
+  'loosens-net': 'Both moves gave the lone king more room. Which move kept it confined?',
+  'short-check': 'Both checks came from too close. From which square would the rook have been out of reach?',
+  'missed-rook-seventh': 'Both positions offered the rook an active post. Compare what each rook move attacked.',
+  'missed-rook-behind-pawn': 'Both positions let the rook go behind a passed pawn. Find that file first.',
+  'missed-king-cut-off': 'Both positions let the rook cut the king off. Which file separated king and pawn?',
 };
 
 function drillFor(kind, earlier, current) {
@@ -40,7 +56,7 @@ function eligible(move, record, ply, color, generation) {
 export function* practiceHistory({ game, records, generation, color, ply, explanation, openingGuide }) {
   const kind = explanation?.selection.kind;
   const move = game.moves[ply - 1];
-  if (!generation?.id || !generation.game?.signature || !practice[kind] || !explanation.middlegame ||
+  if (!generation?.id || !generation.game?.signature || !practice[kind] || !(explanation.middlegame || explanation.endgame) ||
       !eligible(move, records[ply], ply, color, generation) || explanation.move.before !== move.before ||
       explanation.move.uci !== move.uci) return;
   const position = m => m.before.split(' ').slice(0, 4).join(' ');
@@ -50,7 +66,7 @@ export function* practiceHistory({ game, records, generation, color, ply, explan
     if (!eligible(prior, record, index, color, generation) || openingGuide?.[index] ||
         position(prior) === position(move)) continue;
     const earlier = moveMeaning(prior, record, { game, generation, ply: index });
-    if (earlier?.middlegame && earlier.selection.kind === kind) {
+    if ((earlier?.middlegame || earlier?.endgame) && earlier.selection.kind === kind) {
       yield { ply: index, label: moveLabel(prior), drill: drillFor(kind, earlier, explanation) };
       return;
     }

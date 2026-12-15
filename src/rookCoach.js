@@ -14,7 +14,7 @@ function named(first, me, them) {
   const before = new Chess(first.before), after = new Chess(first.after);
   const won = lucena(after);
   if (won?.attacker === me && !lucena(before)) {
-    return { kind: 'lucena', topic: 'Lucena position', marks: [[won.pawn, 'plan'], [won.king, 'preferred'], [won.rook, 'defense'], [won.defenderKing, 'threat']],
+    return { kind: 'lucena', topic: 'Lucena position', paths: [[won.rook, won.bridge]], marks: [[won.pawn, 'plan'], [won.king, 'preferred'], [won.rook, 'defense'], [won.defenderKing, 'threat']],
       text: `reaches the Lucena position: your pawn is one step from promotion with the king in front of it, and the rook on the ${won.cutFile}-file keeps ${them}'s king away. This is a known win: the rook goes to ${won.bridge} to shelter your king from checks` };
   }
   const step = bridgeMove(before), start = step && lucena(before);
@@ -106,7 +106,7 @@ export function rookNamed({ move, errors, stronger }) {
   const lead = errors ? `The engine prefers ${first.san}, which ${found.text}.` : `${first.san} ${found.text}.`;
   // For an error the named position describes the engine's move; it does not prove what the played move cost.
   return fact(errors ? `missed-${found.kind}` : found.kind, errors ? 'calculated' : found.tier || 'proven', found.topic, lead, errors ? [[first.to, 'preferred'], ...found.marks.slice(1)] : found.marks,
-    { level: errors ? 'comparative' : 'consequence', evidence: { basis: 'tablebase-checked-definition', preferred: errors ? first.uci : null } });
+    { level: errors ? 'comparative' : 'consequence', paths: errors ? [] : found.paths || [], evidence: { basis: 'tablebase-checked-definition', preferred: errors ? first.uci : null } });
 }
 
 export function rookActivity({ move, after, errors, stronger, response }) {

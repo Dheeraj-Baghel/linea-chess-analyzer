@@ -61,20 +61,20 @@ export function pawnTechnique({ move, errors, stronger, alternatives, response }
     const [one, two, home] = triangle.route;
     return fact(errors ? 'missed-triangulation' : 'triangulation', 'calculated', 'Triangulation',
       `${lead}${errors ? ', which' : ''} starts a triangulation. In the engine line your king goes ${one}, ${two} and back to ${home}, while ${them}'s king can only step from ${triangle.shuffle[0]} to ${triangle.shuffle[1]} and back. The same position returns with ${them} to move.`,
-      [[one, 'preferred'], [two, 'plan'], [home, 'plan'], [kingOf(new Chess(first.after), other(me)), 'threat']], extra(triangle));
+      [[one, 'preferred'], [two, 'plan'], [home, 'plan'], [kingOf(new Chess(first.after), other(me)), 'threat']], extra(triangle, { paths: [[one, two], [two, home]] }));
   }
   const spare = readSpareMove(line);
   if (spare) {
     return fact(errors ? 'missed-spare-move' : 'spare-move', 'calculated', 'Spare move',
       `${lead}${errors ? ', which' : ''} uses a spare pawn move. The kings face each other, and now ${them} has only king moves and must give way. In the engine line, ${spare.reply.san} lets your king advance to ${spare.next.to}.`,
-      [[first.to, 'preferred'], [kingOf(new Chess(first.after), other(me)), 'threat'], [spare.next.to, 'plan']], extra(spare));
+      [[first.to, 'preferred'], [kingOf(new Chess(first.after), other(me)), 'threat'], [spare.next.to, 'plan']], extra(spare, { paths: [[spare.next.from, spare.next.to]] }));
   }
   const broken = readBreakthrough(line);
   if (broken) {
     const runner = broken.free ? `, and ${them}'s king is too far away to catch it` : '';
     return fact(errors ? 'missed-breakthrough' : 'breakthrough', 'calculated', 'Breakthrough',
       `${lead}${errors ? ', a pawn breakthrough' : ' is a pawn breakthrough'}. In the engine line, ${broken.moves.slice(1, -1).map(item => item.san).join(' ')} is followed by ${broken.next.san}: that pawn is passed${runner}.`,
-      [[first.to, 'preferred'], ...broken.replies.map(item => [item.from, 'threat']), [broken.next.to, 'plan']], extra(broken));
+      [[first.to, 'preferred'], ...broken.replies.map(item => [item.from, 'threat']), [broken.next.to, 'plan']], extra(broken, { paths: [[broken.next.from, broken.next.to]] }));
   }
   return null;
 }

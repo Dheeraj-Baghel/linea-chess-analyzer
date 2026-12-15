@@ -35,5 +35,9 @@ export default function MiddlegameDetails({ explanation, ply, onCompare, onNavig
       {insight && <p className="line-insight"><strong>{insight.topic} in this line</strong>{insight.effect}</p>}
       {note && <p>{note}</p>}
     </div>)}
+    {details.contrast?.length > 0 && <table className="endgame-contrast" aria-label="The played move compared with the engine's move">
+      <thead><tr><th scope="col">Compare</th><th scope="col">{explanation.move.san}</th><th scope="col">{explanation.alternative?.san}</th></tr></thead>
+      <tbody>{details.contrast.map(row => <tr key={row.label}><th scope="row">{row.label}</th><td>{row.played}</td><td>{row.preferred}</td></tr>)}</tbody>
+    </table>}
   </section>;
 }

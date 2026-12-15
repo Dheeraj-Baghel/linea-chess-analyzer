@@ -474,12 +474,12 @@ describe('passed pawns, blockades and the king', () => {
 describe('pawn-ending technique', () => {
   both('names a zugzwang that is not the opposition', ['k7/8/1P6/2K5/8/8/8/8 w - - 0 1', 'Kc6', 'Kb8 b7'], x => {
     expect(x.selection.kind).toBe('only-winning-move');
-    expect(x.body).toBe('Kc6 is the only move that wins: it puts Black in zugzwang, where every legal move gives way. With you to move instead, the pawn could not be forced through.');
+    expect(x.body).toBe('Kc6 is the only move that wins: it puts Black in zugzwang, where every legal move gives way. If it were your move instead, the pawn could not be forced through.');
     expect(x.endgame.topic).toBe('Zugzwang');
     expect(opposition(new Chess(x.move.after))).toBeNull();
   });
   both('names the corresponding square in a reciprocal zugzwang', ['1k6/8/1PK5/8/8/8/8/8 b - - 0 1', 'Ka8', 'b7+ Kb8'], x => {
-    expect(x.body).toBe("Ka8 holds the draw: with White's king on c6, a8 is the corresponding square for your king. White has to move and can make no progress, while with you to move instead the pawn would get through.");
+    expect(x.body).toBe("Ka8 holds the draw: with White's king on c6, a8 is the corresponding square for your king. White has to move and can make no progress, while if it were your move instead the pawn would get through.");
     expect(x.endgame.topic).toBe('Corresponding squares');
   });
   it('does not call a king race corresponding squares', () => {

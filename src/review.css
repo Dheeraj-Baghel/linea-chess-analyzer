@@ -98,6 +98,16 @@
 .coach-note { display: block; margin-top: 16px; color: var(--text-secondary); font-size: 12px; line-height: 1.8; }
 .coach-empty > p { margin-top: 12px; color: var(--text-secondary); font-size: 14px; line-height: 1.8; }
 .coach-empty > .button { margin-top: 12px; }
+.endgame-review { padding-top: 16px; margin-top: 24px; border-top: 1px solid var(--border); }
+.endgame-review > .eyebrow { font-size: 12px; }
+.endgame-review > p { margin-top: 8px; color: var(--text-secondary); font-size: 14px; line-height: 1.7; }
+.endgame-review > .endgame-drill { padding-left: 10px; border-left: 2px solid var(--action); color: var(--text-primary); }
+.endgame-categories { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 12px 0 0; list-style: none; }
+.endgame-categories button { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-raised); color: var(--text-primary); font-size: 13px; }
+.endgame-categories button:hover { border-color: var(--action); }
+.endgame-categories b { color: var(--accent-text); font-variant-numeric: tabular-nums; }
+.endgame-review .critical-moments { margin-top: 16px; }
+.endgame-review .critical-position { width: 100%; }
 .critical-moments { margin-top: 24px; }
 .critical-moments > .eyebrow, .brilliant-moments > .eyebrow { font-size: 12px; }
 .critical-moments > div { padding-block: 8px; border-bottom: 1px solid var(--border); }
