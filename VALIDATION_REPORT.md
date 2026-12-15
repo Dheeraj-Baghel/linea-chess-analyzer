@@ -351,6 +351,41 @@ inspected in the dark theme at 1180 x 805.
   practice drills use the intermediate wording.
 - The glossary explains one word per move and knows 24 words.
 
+## Stage 8 - player intelligence
+
+### Tests (`tests/unit/player-profile.test.js`, 19 tests)
+
+Games built by hand, so each count can be checked against the fixture.
+
+| Area | Checked |
+| --- | --- |
+| Pattern of one error | threat left standing against a piece put en prise; missed and allowed mates; free material not taken; the three phase fallbacks; a Miss; every pattern has a name and advice |
+| Clocks | hours, minutes, seconds, tenths; unreadable values give nothing |
+| Counts | decisions, moves and serious errors per phase |
+| Patterns | three occurrences in three games recur and carry their positions; two occurrences, or four in one game, do not |
+| Small samples | two games: the note, every figure marked not reliable, no strengths, no priorities, no trend; five games: enough; no games: an empty profile |
+| Groups | by color, time control and opening with sample sizes; a game without an identified opening is left out of the opening table |
+| Conversion and defence | counted only in games where the position was clearly won or lost; unknown results excluded; a reliable 75% conversion becomes a strength |
+| Trend | improving, steady and declining from dated games; undated games give none |
+| Time | time trouble and errors in it from clock comments; nothing claimed without clocks |
+| Exclusions | provisional errors and the opponent's moves |
+| Rendering | the panel with a recurring pattern, its three positions and the practice button; the small-sample wording; nothing without a reviewed game |
+
+The panel was also rendered with the app's styles and inspected at 1180 px.
+
+### Remaining limits (Stage 8)
+
+- The profile is part of a saved player report, which is made from a batch of
+  imported games. It has unit tests and a rendered-markup test; there is no
+  end-to-end browser test with a real reviewed batch.
+- Patterns are one exchange deep and one per error. A deeper tactic is counted
+  under its phase.
+- Opening figures use the opening name found at import; games without one are
+  not grouped.
+- With five to ten games most figures stay marked as small samples. That is
+  intended.
+- The trend compares two halves; it does not test for significance.
+
 ## Stage 7 - interactive learning
 
 ### Unit tests (`tests/unit/exercises.test.js`, 21 tests)

@@ -412,6 +412,38 @@ While an exercise is unsolved the board shows no coaching arrows or marks, and
 the live review of an attempt leaves out every sentence that names the better
 move (`withoutAnswer`) and offers no "Explain".
 
+## Player profile (Stage 8)
+
+`playerProfile.js` builds a profile from the fully reviewed games of a saved
+player report (a batch). `profileGames` takes only the games the report already
+accepts as compatible, complete and settled. Nothing is fetched and nothing is
+fitted; every figure is a count over the stored review records, with its sample
+size, and is marked not reliable below a fixed minimum (`PROFILE_MINIMUM`).
+
+| Part | What is counted | Minimum to be called reliable |
+| --- | --- | --- |
+| Phases | mean move accuracy and serious errors per 100 moves, by the report's phase rule | 30 moves |
+| By color, time control, opening | games, results, score, mean game accuracy, serious errors per game | 5 games |
+| Winning positions converted | games in which the player's winning chance reached 85%, and how many were won | 4 such games |
+| Lost positions saved | games in which it fell to 15%, and how many were not lost | 4 such games |
+| Mistake patterns | one pattern per error (below) | 3 occurrences in 2 games |
+| Trend | earlier half of the dated games against the later half; a change under 3 points is "no clear change" | 6 dated games |
+| Time | share of moves and of errors with less than 10% of the base time (or 30 s) left; mean thinking time before errors and other moves; games lost on time | 40 moves with a clock |
+
+**Mistake patterns** (`errorPattern`), the first that applies: a mate in one or
+a forced mate not played; a forced mate allowed; the opponent's stored reply
+wins material at once, as a threat that was already standing or as a piece put
+there; a Miss; free material the engine's move would have taken; otherwise the
+phase (opening, endgame, quiet middlegame position).
+
+**Recommendations.** Strengths and weaknesses are stated only from reliable
+figures. Training priorities are the recurring patterns that cost the most
+winning chances, each with its advice and up to three positions from the
+player's own games, which open at that move. The same positions can be added to
+saved practice as exercises.
+
+Shown by `PlayerProfilePanel.jsx` on the saved report page.
+
 ## Known unsupported scenarios
 
 - Pawn endings with more than one pawn: no exact results; races, the square and

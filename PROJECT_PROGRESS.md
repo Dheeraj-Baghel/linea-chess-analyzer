@@ -5,12 +5,13 @@ a context reset, then check `git status` and `git log`.
 
 ## Where we are
 
-- **Current stage:** Stage 8 (player intelligence), **P0** next.
-- **Last verified checkpoint:** Stage 7, complete (see Commits).
-- **Next step:** Stage 8 P0: a player profile over all locally stored reviews
-  (see what the library holds per game first: `src/library.js`,
-  `src/useLocalLibrary.js`, `src/batchReview.js`), then trends and
-  recommendations.
+- **Current stage:** Stage 9 (performance and production), **P0** next.
+- **Last verified checkpoint:** Stage 8, complete (see Commits).
+- **Next step:** Stage 9: measure before changing. Engine start-up and review
+  time, explanation cost (about 48 ms in middlegames), the time-budget finding
+  below, the 13 stale browser tests of the baseline
+  (`move-explanations.spec.js`, `branch-review.spec.js`), accessibility of the
+  new panels, the full browser suites.
 - **Blockers:** none.
 
 ## How to resume
@@ -167,6 +168,18 @@ explanations config (6 endgame, 2 continuity).
 - Tests: 932 unit tests; 15 browser workflows in the explanations config
   (6 endgame, 5 continuity and levels, 4 retry and practice).
 
+### Stage 8 - player intelligence (done, 16 December 2026)
+
+- `src/playerProfile.js`: profile over the fully reviewed games of a saved
+  report: phases, color, time control, opening, conversion and defence rates,
+  mistake patterns, trend, time; every figure with its sample size and a
+  reliability mark; strengths, weaknesses and training priorities linked to the
+  player's own positions, which can be added to saved practice.
+- `src/PlayerProfilePanel.jsx` on the saved report page. (A component file
+  named like a module, differing only in case, breaks extension-less imports on
+  this file system; the panel was renamed for that reason.)
+- Tests: 951 unit tests.
+
 ### Findings to follow up
 
 Seen while reading real-engine reviews in Stage 5; not yet investigated.
@@ -235,4 +248,5 @@ Seen while reading real-engine reviews in Stage 5; not yet investigated.
 | `c12d289` | Stage 5 P1: the teaching layer |
 | `f921ed3` | Stage 5 P2: coach level |
 | `4090a6c`, `2b9d49e`, `1c6c5b6` | Stage 6: classification audit, classifier 4, policy 5, calibration |
-| (next) | Stage 7: retry on the board, exercises, saved practice |
+| `6360f42` | Stage 7: retry on the board, exercises, saved practice |
+| (next) | Stage 8: player profile |

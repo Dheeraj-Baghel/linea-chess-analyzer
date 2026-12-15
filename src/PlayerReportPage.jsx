@@ -1,8 +1,9 @@
 import { FEEDBACK } from './chess';
+import PlayerProfilePanel from './PlayerProfilePanel.jsx';
 const pct = value => Number.isFinite(value) ? `${value.toFixed(1)}%` : '—';
 const date = value => value ? new Date(value).toLocaleDateString() : 'Not supplied';
 
-export default function PlayerReportPage({ state, batch, onOpen, onBack }) {
+export default function PlayerReportPage({ state, batch, onOpen, onBack, onPractise }) {
   const { report, manifest, progress } = state;
   const download = () => { const url = URL.createObjectURL(new Blob([JSON.stringify({ manifest, report }, null, 2)], { type: 'application/json' })); const link = document.createElement('a'); link.href = url; link.download = `linea-player-report-${manifest.key}.json`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
   if (!manifest || !report) return <main className="product-page"><button className="text-button" onClick={onBack}>← Back to games</button><div className="product-empty"><h1>Saved player report</h1><p role="status">{state.error || 'Loading this browser-local report…'}</p></div></main>;
@@ -19,6 +20,7 @@ export default function PlayerReportPage({ state, batch, onOpen, onBack }) {
     <section className="report-block"><h2>Observed game ratings</h2><p>These are PGN ratings observed in the selected games—not invented postgame changes or leaderboard ranks. No current profile rating was fetched.</p><div className="rating-observations">{report.games.map(game => <span key={game.key}>{date(game.date)} <b>{game.observedRating ?? 'Unknown'}</b></span>)}</div></section>
     <section className="report-block"><h2>Opening results</h2><p>Selected-game results, including games not yet reviewed. Actual counts are shown.</p>{report.openings.map(opening => <div className="opening-result" key={opening.name}><strong>{opening.name}</strong><span>{opening.count} games · {opening.win} W / {opening.draw} D / {opening.loss} L</span></div>)}</section>
     <section className="report-block"><h2>Phase observations</h2><p>Heuristic rule: opening through move 12; thereafter endgame at ≤26 material points, otherwise middlegame. This is not an objective phase boundary.</p>{Object.entries(report.phases).length ? Object.entries(report.phases).map(([phase, value]) => <p key={phase}><strong>{phase}</strong> · {value.count} reviewed player moves · {(value.loss / value.count).toFixed(2)} mean chance-loss points</p>) : <p>No score-ready phase evidence yet.</p>}</section></div>
+    <PlayerProfilePanel manifest={manifest} report={report} onOpen={open} onPractise={onPractise} />
     <details className="report-provenance"><summary>Sample, methodology and saved provenance</summary><p>{report.imported} imported into this batch · {report.selected} selected · {report.completed} score-ready · {report.failed} failed · {report.skipped} skipped.</p><p>Report version {report.version}; phase rule {report.phaseRule}; policy {manifest.reviewVersions.policy.version}; accuracy {manifest.reviewVersions.accuracy}; classifier {manifest.reviewVersions.classifier}.</p><p>Experimental per-game Elo remains available only inside an individual game’s advanced details when its coverage/decision gates pass. It is uncalibrated and is not aggregated into a player rating.</p><p>Closed tabs cannot keep analyzing. Browser data can be cleared; export this report for a portable evidence copy. No scores are attributed to optional provider analysis.</p></details>
   </main>;
 }

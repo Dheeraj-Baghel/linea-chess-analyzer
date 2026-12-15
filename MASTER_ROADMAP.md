@@ -243,35 +243,35 @@ Basic checkmates
 
 ### P0 - Player profiling
 
-- [ ] Opening weaknesses
-- [ ] Tactical blind spots
-- [ ] Positional mistakes
-- [ ] Endgame weaknesses
-- [ ] Missed winning opportunities
-- [ ] Defensive weaknesses
-- [ ] Time management where clock data exists
+- [x] Opening weaknesses
+- [x] Tactical blind spots
+- [x] Positional mistakes
+- [x] Endgame weaknesses
+- [x] Missed winning opportunities
+- [x] Defensive weaknesses
+- [x] Time management where clock data exists
 
 ### P1 - Performance analytics
 
-- [ ] Phase-wise performance
-- [ ] Performance by opening
-- [ ] Performance by color
-- [ ] Performance by time control
-- [ ] Winning position conversion rate
-- [ ] Defensive success rate
-- [ ] Recurring mistake patterns
-- [ ] Improvement trends
-- [ ] Sample sizes and missing data respected
+- [x] Phase-wise performance
+- [x] Performance by opening
+- [x] Performance by color
+- [x] Performance by time control
+- [x] Winning position conversion rate
+- [x] Defensive success rate
+- [x] Recurring mistake patterns
+- [x] Improvement trends
+- [x] Sample sizes and missing data respected
 
 ### P2 - Personalized recommendations
 
-- [ ] Strength and weakness summaries
-- [ ] Training priorities
-- [ ] Practice plans
-- [ ] Example positions
-- [ ] Improvement tracking
-- [ ] Recommendations linked to reviewed games
-- [ ] Data stays local by default
+- [x] Strength and weakness summaries
+- [x] Training priorities
+- [x] Practice plans
+- [x] Example positions
+- [x] Improvement tracking
+- [x] Recommendations linked to reviewed games
+- [x] Data stays local by default
 
 ## Stage 9 - Performance and production optimization
 
