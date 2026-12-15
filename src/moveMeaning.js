@@ -1,6 +1,7 @@
 import { positionalCoach } from './positionalCoach.js';
 import { endgameCoach, endgameTransition, provenResult } from './endgameCoach.js';
 import { endgameContrast } from './endgameContrast.js';
+import { confidence, contradictions, fallbackReason, markRestated, selectPrimary } from './explanationSelection.js';
 import { completedExchange, linePlan, planFact } from './middlegamePlans.js';
 import { phase } from './gamePhase.js';
 import { middlegameIdea, comparisonDetails } from './moveComparison.js';
@@ -18,7 +19,7 @@ import { moveEffects, positionalIdea, observableComparison } from './moveEffects
 // describe an idea; only a supported SAME-ROOT comparison can explain its loss.
 // Default copy stays short; line notation, depth limits and uncertainty live in
 // details (provisional evidence alone receives a prominent notice).
-export const EXPLANATION_VERSION = 'linea-explanations-14';
+export const EXPLANATION_VERSION = 'linea-explanations-15';
 export const EXPLANATION_LIMITS = Object.freeze({ pvPlies: 24, displayPlies: 12, exchangeNodes: 160, exchangePlies: 8, forkReplies: 24 });
 const UCI = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
 const side = color => color === 'w' ? 'White' : 'Black';
@@ -403,30 +404,14 @@ export function moveMeaning(inputMove, record, context = {}) {
   // Relevance is causal, not chronological. PV events remain in details; a
   // pleasant observable feature does NOT explain an Inaccuracy/Mistake label.
   const decisive = ['checkmate', 'stalemate', 'insufficient-material', 'seventy-five-move-rule', 'fivefold-repetition'].map(kind => facts.find(fact => fact.kind === kind)).find(Boolean);
-  const firstFact = (...kinds) => kinds.map(kind => facts.find(f => f.kind === kind)).find(Boolean);
   // A proven endgame result explains the move better than the bare rule.
   const exact = endFact?.tier === 'proven' && (!decisive || ['stalemate', 'insufficient-material'].includes(decisive.kind)) ? endFact : null;
-  const primary = exact || decisive || (errors && sequence) || forkChoice ||
-    (errors && middleFact && !middleFact.kind.startsWith('missed-') && (middle || !comparison) && middleFact) ||
-    comparison || (errors && middleFact) || (errors && (strategy || endFact)) || candidate || (!errors && firstFact(
-    'verified-sacrifice', 'checking-fork', 'only-legal-move', endFact?.tier === 'calculated' && endFact.kind, 'promotion', 'intermediate-check', 'remove-defender', 'overload', 'deflection', 'favorable-trade', 'prevents-mate', 'forcing-check', 'trapped-piece', 'skewer', 'discovered-check', 'discovered-attack', 'completed-exchange', 'piece-exchange', 'endgame-transition', 'check', 'check-evasion',
-    ...(opening?.plan?.kind === 'curated' ? ['opening-plan', 'absolute-pin', 'relative-pin'] : ['absolute-pin', 'relative-pin', 'opening-plan']),
-    'rook-battery', 'answers-threat', 'capture-development', 'tempo-attack', 'new-attack', 'escape-attack', 'new-defense', 'rook-support', strategy?.kind, !endFact?.filler && endFact?.kind, 'piece-plan', endFact?.kind, idea?.kind,
-    'castling', 'draw-claim', 'draw-claim-fifty', 'recapture', 'capture', 'development', 'central-pawn', 'central-control'
-  ));
+  // Ranking, confidence, repetition and fallbacks are decided in one place.
+  const { primary, rule } = selectPrimary({ facts, errors, middle, opening, decisive, exact, sequence, forkChoice, tactic: middleFact, comparison, strategy, endFact, candidate, idea });
   const supporting = primary ? [primary] : [];
-  const reply = response[0];
-  let reason = primary?.text;
-  if (!reason && !errors && !provisional && reply && !reply.captured && response[1]?.captured) {
-    reason = `After ${move.san}, if ${side(reply.color)} plays ${reply.san}, ${response[1].san} takes the ${PIECE_NAMES[response[1].captured]} on ${capturedSquare(response[1])}.`;
-  }
-  if (!reason && stronger && !provisional && reply && !reply.captured) {
-    reason = `After ${move.san}, one line continues ${reply.san}${response[1] ? ' ' + response[1].san : ''}. The engine prefers ${stronger.san} instead of ${move.san}.`;
-  }
-  if (!reason && stronger) reason = `The engine prefers ${stronger.san} here. Compare the two continuations to see the difference.`;
-  if (!reason && errors) reason = 'A concrete reason for this judgment is not established by the stored evidence. Compare the available continuation.';
-  if (!reason && reply) reason = `After ${move.san}, watch for ${reply.san}${response[1] ? '. One possible answer is ' + response[1].san : ''}.`;
-  if (!reason) reason = alternatives[0]?.uci === move.uci ? 'The engine prefers this move here.' : 'The analysis has no verified continuation for this position.';
+  markRestated(facts, primary);
+  const conflicts = contradictions(primary, record);
+  let reason = primary?.text || fallbackReason({ move, errors, provisional, stronger, response, alternatives });
   // A coach addresses the imported player even while showing the other side.
   const focus = context.coachColor || context.game?.source?.color;
   if (focus === other(move.color)) {
@@ -448,7 +433,8 @@ export function moveMeaning(inputMove, record, context = {}) {
   const identity = JSON.stringify([EXPLANATION_VERSION, context.game?.id || record.provenance?.gameId || null, generationId || null, move.before, move.uci, move.after, source, line.map(item => item.uci)]);
   return {
     middlegame: middle ? comparisonDetails(primary, response, alternatives, errors, playedPlan, betterPlan) : null, endgame,
-    version: EXPLANATION_VERSION, identity, move, opening, facts, reason, selection: { kind: primary?.kind || 'comparison-fallback', level: primary?.level || null, causalComparison: Boolean(primary && (primary === comparison || primary === forkChoice || (primary === middleFact && errors && !middleFact.kind.startsWith('missed-')) || (primary === endFact && endFact.causal))) }, supportingFactIds: supporting.map(fact => fact.id),
+    version: EXPLANATION_VERSION, identity, move, opening, facts, reason, phase: stage, conflicts,
+    selection: { kind: primary?.kind || 'comparison-fallback', level: primary?.level || null, rule, confidence: confidence(primary), causalComparison: Boolean(primary && (primary === comparison || primary === forkChoice || (primary === middleFact && errors && !middleFact.kind.startsWith('missed-')) || (primary === endFact && endFact.causal))) }, supportingFactIds: supporting.map(fact => fact.id),
     response, alternatives: shownAlternatives, alternative: proof?.offset === -1 ? proof.moves[0] : stronger, line, lineSource: source, lineStatus: continuation.status,
     disclaimer: 'Illustrative engine line, not the recorded game. The opponent may choose another reply; shown captures do not by themselves prove a lasting material win.',
     limitations: 'These are board observations and one accepted calculated line, not proof that every reply follows it. Observable benefits alone do not establish the classification; reached depth and alternative scores may be close.',

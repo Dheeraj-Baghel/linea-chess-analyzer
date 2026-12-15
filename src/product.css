@@ -714,6 +714,9 @@
   .guided-review:has(.middlegame-details) .gr-chart .review-chart { height:clamp(54px,8dvh,80px); }
 }
 .middlegame-details .line-insight strong { display:block; color:var(--text-primary); }
+.explanation-confidence { margin:0; font-size:12.5px; color:var(--text-primary); font-weight:600; }
+.explanation-confidence span { color:var(--text-secondary); font-weight:500; margin-right:4px; }
+.explanation-conflict { margin:6px 0 0; padding-left:9px; border-left:2px solid var(--feedback-inaccuracy); font-size:12.5px; line-height:1.45; color:var(--text-secondary); }
 .endgame-contrast { width:100%; border-collapse:collapse; font-size:12.5px; line-height:1.35; }
 .endgame-contrast th, .endgame-contrast td { padding:5px 8px; text-align:left; border-bottom:1px solid var(--border); vertical-align:top; }
 .endgame-contrast thead th { color:var(--text-secondary); font-weight:600; }

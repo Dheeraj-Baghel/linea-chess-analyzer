@@ -198,20 +198,48 @@ without stepping into an attack, before and after the move.
 
 ## Selecting the explanation
 
-`moveMeaning` picks one primary fact:
+`src/explanationSelection.js` holds the whole policy. Fact producers never rank
+themselves; `moveMeaning` hands the candidate facts to `selectPrimary`, which
+returns the chosen fact and the name of the rule that chose it
+(`selection.rule`).
 
-1. A proven endgame fact (it explains a stalemate or drawn-material rule better
-   than the bare rule).
-2. A terminal rule: checkmate, stalemate, automatic draws.
-3. For errors: a concrete sequence, a fork comparison, a tactical cause
-   (ignored threat, allowed capture or mate), the same-root immediate
-   comparison, then a positional or calculated endgame cause, then a candidate
-   difference.
-4. For sound moves: a fixed order of tactical facts, then calculated endgame
-   facts, opening plans, positional facts, observed endgame facts, plain
-   observations.
-5. Fallback sentences that name the engine's preferred move without giving a
-   reason.
+Rules, in order:
+
+| Rule | Chosen when |
+| --- | --- |
+| `proven-endgame` | an endgame fact of tier `proven` exists (it also replaces the bare stalemate or drawn-material rule) |
+| `terminal-rule` | checkmate, stalemate or an automatic draw |
+| `costly-sequence` | an error whose replayed line shows a concrete losing exchange |
+| `fork-comparison` | a knight fork allowed or missed, verified against every legal reply |
+| `tactical-cause` | an error with an ignored threat, allowed capture or mate (in endgames only when there is no immediate same-root comparison) |
+| `immediate-comparison` | the same-root one-reply comparison |
+| `missed-tactic` | an error where the engine's line contained a tactic |
+| `positional-or-endgame-cause` | a positional comparison, or a calculated or engine-tier endgame cause |
+| `candidate-difference` | an observable difference between the two moves |
+| `sound-*` | for sound moves, the first fact present in this order: forcing, calculated endgame, tactics, exchanges, checks, pins and opening plan (a curated opening plan first), threats, position (positional idea, observed endgame fact, engine-line plan, filler), observations |
+| `fallback` | nothing established: one of six fixed sentences from `fallbackReason` |
+
+A fact meant for sound moves is never chosen for an error.
+
+**Phase awareness.** `explanation.phase` is the phase of the position before
+the move. The phase decides which producers run (opening lesson; positional
+coach in the middlegame; endgame coach at 26 points or fewer; tactics,
+exchanges and plans outside the opening), and the ranking then treats their
+facts by evidence, not by phase.
+
+**Confidence.** `selection.confidence` is derived from the chosen fact:
+`proven`, `calculated`, `engine-line`, `engine-estimate`, `opening-book`,
+`observation` or `fallback`. Explain shows it as "How sure is this?".
+
+**Repetition.** `markRestated` flags facts that only restate the chosen one
+(for example the bare stalemate rule under a stalemate-trap explanation, or the
+plain capture under a simplification). They stay in `facts` and are hidden from
+the Explain list.
+
+**Disagreement.** `contradictions` compares a proven fact with the engine's
+label. If a move is labelled as sound but proven to give the result away (or
+labelled as an error but proven to hold), `explanation.conflicts` carries a
+note and the explanation follows the exact result.
 
 `selection.causalComparison` is true only when the primary fact is a verified
 cause of the error.
@@ -222,7 +250,8 @@ cause of the error.
 - If no cause is established the bubble says so ("The engine prefers X here.
   Compare the two continuations...").
 - The coach addresses the imported player. When the move belongs to the other
-  side, "you/your" becomes "they/their".
+  side, "you/your" becomes "they/their"; sentences are written so that this
+  swap stays grammatical, and a test checks it.
 
 ## Known unsupported scenarios
 

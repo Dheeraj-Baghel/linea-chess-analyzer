@@ -116,13 +116,13 @@ Basic checkmates
 
 ### P0 - Explanation selection
 
-- [ ] Centralized evidence ranking
-- [ ] Tactical versus positional prioritization
-- [ ] Phase-aware reasoning
-- [ ] Confidence handling
-- [ ] Duplicate explanation removal
-- [ ] Contradiction detection
-- [ ] Consistent fallback behavior
+- [x] Centralized evidence ranking
+- [x] Tactical versus positional prioritization
+- [x] Phase-aware reasoning
+- [x] Confidence handling
+- [x] Duplicate explanation removal
+- [x] Contradiction detection
+- [x] Consistent fallback behavior
 
 ### P1 - Multi-move understanding
 
