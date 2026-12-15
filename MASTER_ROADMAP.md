@@ -166,12 +166,12 @@ Basic checkmates
 
 ### P2 - Adaptive coaching
 
-- [ ] Beginner explanations
-- [ ] Intermediate explanations
-- [ ] Advanced explanations
-- [ ] Level taken from rating data or an explicit preference
-- [ ] Bubble stays concise; depth lives in Explain
-- [ ] No external generative AI dependency
+- [x] Beginner explanations
+- [x] Intermediate explanations
+- [x] Advanced explanations
+- [x] Level taken from rating data or an explicit preference
+- [x] Bubble stays concise; depth lives in Explain
+- [x] No external generative AI dependency
 
 ## Stage 6 - Accuracy and classification improvements
 

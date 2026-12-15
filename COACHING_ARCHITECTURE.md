@@ -343,6 +343,25 @@ Pins and skewers (`coachPatterns.js`) are reported only when they can win
 something: the piece behind has no defender or is worth more than the
 attacker; a pinned pawn must lose a capture or its advance.
 
+## Coach level (Stage 5 P2)
+
+`coachLevel.js` retells an explanation for a beginner, an intermediate player
+or an advanced player. `moveExplanation` applies it when `context.level` is
+given. The level changes wording and how much is shown. Facts, selection,
+reason, labels and the kind of move are identical at every level (tested).
+
+| Level | What changes |
+| --- | --- |
+| Beginner | a fallback loses its row of notation ("Better was Rc1. Play it on the board to see what changes."); one chess word from the text is explained under the bubble (`explanation.term`, 24 glossary entries); the principle is shown after sound moves too |
+| Intermediate | the default wording of Stages 5 P0 and P1 |
+| Advanced | no "What the move does" and no principle; a point "After <move>" gives the continuation of the stored line with move numbers |
+
+The level comes from `resolveLevel`: an explicit choice (stored under
+`linea-coach-level`), otherwise the rating of the coached player in the game
+headers (below 1200 beginner, below 1800 intermediate, otherwise advanced),
+otherwise intermediate. The choice is made under Explain ("Coach level"), where
+the automatic option says which level and rating it uses.
+
 ## Known unsupported scenarios
 
 - Pawn endings with more than one pawn: no exact results; races, the square and

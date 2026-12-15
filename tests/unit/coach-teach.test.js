@@ -21,7 +21,7 @@ function bothTypes(name, fen, san, check) {
 describe('captures that win material at once', () => {
   it('counts an undefended piece and a piece taken by a cheaper one', () => {
     // The knight on d4 has no defender; the rook on a8 is defended but a bishop takes it.
-    const free = winningCaptures(new Chess('3r2k1/5ppp/8/8/3N4/8/5PPP/6K1 b - - 0 1'));
+    const free = winningCaptures(new Chess('3r2k1/5ppp/8/8/3N4/6P1/5P1P/6K1 b - - 0 1'));
     expect(free.map(item => [item.move.san, item.defended, item.gain])).toEqual([['Rxd4', false, 3]]);
     const cheaper = winningCaptures(new Chess('r3k3/1p6/8/8/8/5B2/8/4K3 w - - 0 1'));
     expect(cheaper.map(item => item.move.san)).toEqual(['Bxb7']);
@@ -35,7 +35,7 @@ describe('captures that win material at once', () => {
 });
 
 describe('what the opponent was threatening', () => {
-  const loose = '3r2k1/5ppp/8/8/3N4/8/5PPP/6K1 w - - 0 1';
+  const loose = '3r2k1/5ppp/8/8/3N4/6P1/5P1P/6K1 w - - 0 1';
   it('finds a capture that wins a piece if the player passes', () => {
     const threat = standingThreat(new Chess(loose));
     expect(threat).toMatchObject({ kind: 'capture', text: 'Rxd4, taking the knight on d4 for free' });
@@ -128,7 +128,7 @@ describe('a threat the move creates', () => {
 });
 
 describe('the kind of move', () => {
-  bothTypes('a defensive move answers a threat that was on the board', '3r2k1/5ppp/8/8/3N4/8/5PPP/6K1 w - - 0 1', 'Nf3', type => {
+  bothTypes('a defensive move answers a threat that was on the board', '3r2k1/5ppp/8/8/3N4/6P1/5P1P/6K1 w - - 0 1', 'Nf3', type => {
     expect(type).toMatchObject({ id: 'defensive', label: 'Defensive move', text: 'A defensive move: it answers the threat of Rxd4, taking the knight on d4 for free.' });
   });
   bothTypes('an attacking move creates a threat', '4k3/8/8/3n4/8/8/8/R3K3 w - - 0 1', 'Rd1', type => {
@@ -178,7 +178,7 @@ describe('the kind of move', () => {
     expect(typeOf('k7/8/1K6/8/8/8/8/7R b - - 0 1', 'Kb8').id).toBe('forced');
   });
   it('does not call a move defensive when the threat stays, or preventive when no piece could go there', () => {
-    expect(typeOf('3r2k1/5ppp/8/8/3N4/8/5PPP/6K1 w - - 0 1', 'h3').id).toBe('quiet');
+    expect(typeOf('3r2k1/5ppp/8/8/3N4/6P1/5P1P/6K1 w - - 0 1', 'h3').id).toBe('quiet');
     // a3 with no black bishop or knight able to reach b4.
     expect(typeOf('4k3/pppp4/8/8/8/8/PPPP4/4K3 w - - 0 1', 'a3').id).toBe('quiet');
     // The square is already guarded by another pawn: nothing new is prevented.
@@ -187,7 +187,7 @@ describe('the kind of move', () => {
 });
 
 describe('teaching points in an explanation', () => {
-  const loose = '3r2k1/5ppp/8/8/3N4/8/5PPP/6K1 w - - 0 40';
+  const loose = '3r2k1/5ppp/8/8/3N4/6P1/5P1P/6K1 w - - 0 40';
   const point = (x, id) => x.teach.points.find(item => item.id === id)?.text;
   it('says what was threatened and that a sound move dealt with it', () => {
     const x = review(loose, 'Nf3', 'Rd1+ Ne1');
@@ -286,7 +286,7 @@ describe('what the better move offered', () => {
     expect(x.facts.find(fact => fact.kind === 'development-difference').text).toContain("does not explain the engine's judgment");
   });
   it('says why when the better move met the threat that was left standing', () => {
-    const x = review('3r2k1/5ppp/8/8/3N4/8/5PPP/6K1 w - - 0 40', 'h3', 'Rxd4', 'Nf3 Rd1+ Ne1', { type: 'blunder', loss: 30 });
+    const x = review('3r2k1/5ppp/8/8/3N4/6P1/5P1P/6K1 w - - 0 40', 'h3', 'Rxd4', 'Nf3 Rd1+ Ne1', { type: 'blunder', loss: 30 });
     expect(better(x).label).toBe('Why Nf3 was stronger');
   });
 });

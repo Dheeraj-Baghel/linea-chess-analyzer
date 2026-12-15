@@ -18,6 +18,7 @@ import ExplanationPlayback from './ExplanationPlayback';
 import { createReviewIllustration, illustrationBoard, illustrationIsCurrent, exploreIllustratedMove, switchIllustrationLine } from './reviewIllustration';
 import { illustrationVisuals, ideaHighlights, coachVisuals, nextMoveRecommendation } from './explanationVisuals';
 import { moveExplanation } from './review';
+import { readLevelPreference, resolveLevel, saveLevelPreference } from './coachLevel';
 import { readDisplaySettings, saveDisplaySettings } from './displaySettings';
 import { advantage, createSample, DEFAULT_POSITION, gameFromFen, materialInfo, moveLabel, parseGame, positionChess, scoreText, timeControl, toUci, uciMove, PIECE_NAMES } from './chess';
 import { createEngineCoordinator } from './engineCoordinator';
@@ -104,6 +105,7 @@ export default function App() {
   const [activePanel, setActivePanel] = useState('moves'), [mobileTab, setMobileTab] = useState('board');
   const [contentTab, setContentTab] = useState('summary');
   const [coachColor, setCoachColor] = useState('w');
+  const [levelPreference, setLevelPreference] = useState(() => readLevelPreference());
   const layout = useWorkspaceLayout();
   const [focusMode, setFocusMode] = useState(false), [modal, setModal] = useState(null), [promotion, setPromotion] = useState(null);
   const [toast, setToast] = useState(null), [announcement, setAnnouncement] = useState('');
@@ -191,10 +193,13 @@ export default function App() {
   const feedbackGeneration = variation ? currentFeedback?.provenance?.generationId : review.generation?.id;
   const openingGuide = useOpeningGuide(game, screen === 'review' && activePanel === 'guided');
   const openingLesson = !variation ? openingGuide?.[ply] : null;
+  // Beginner, intermediate or advanced wording: the player's choice, or the rating in the game.
+  const coachLevel = useMemo(() => ({ preference: levelPreference, ...resolveLevel(levelPreference, game, coachColor) }), [levelPreference, game, coachColor]);
+  const chooseCoachLevel = useCallback(value => { setLevelPreference(value); saveLevelPreference(value); }, []);
   const gameSignature = !variation ? review.generation?.game?.signature : undefined;
   const boardExplanation = useMemo(() => !shownIllustration && currentFeedback ? moveExplanation(selectedMove, currentFeedback, {
-    game, ply, variation, variationPly, generationId: feedbackGeneration, gameSignature, openingLesson, coachColor, records: review.records,
-  }) : null, [shownIllustration, currentFeedback, selectedMove, game, ply, variation, variationPly, feedbackGeneration, gameSignature, openingLesson, coachColor, review.records]);
+    game, ply, variation, variationPly, generationId: feedbackGeneration, gameSignature, openingLesson, coachColor, records: review.records, level: coachLevel.level,
+  }) : null, [shownIllustration, currentFeedback, selectedMove, game, ply, variation, variationPly, feedbackGeneration, gameSignature, openingLesson, coachColor, review.records, coachLevel.level]);
   const validArrow = uci => {
     if (typeof uci !== 'string' || uci.length < 4) return null;
     const from = uci.slice(0, 2), to = uci.slice(2, 4), piece = chess.get(from);
@@ -430,7 +435,7 @@ export default function App() {
   const engineElement = <EnginePanel engine={engine} fen={fen} enabled={engineEnabled} setEnabled={enabled => { if (enabled) review.stop(); setEngineEnabled(enabled); }} count={candidateCount} setCount={setCandidateCount} depth={depth} setDepth={setDepth} bestArrow={bestArrow} setBestArrow={setBestArrow} multiArrows={multiArrows} setMultiArrows={setMultiArrows} onExplore={uciMoves => { explore(uciMoves); setMobileTab('board'); if (modal === 'engine') setModal(null); }} />;
   const navigation = <NavigationBar playing={playing} variation={variation} illustration={isIllustrating} maxIndex={maxIndex} currentIndex={currentIndex} speed={speed} setSpeed={setSpeed} togglePlayback={togglePlayback} navigate={navigate} flipped={flipped} onFlip={() => setFlipped(value => !value)} />;
   const retryVariationReview = () => { if (engineEnabled) setEngineEnabled(false); else variationReview.retry(); };
-  const reportElement = <ReviewWorkspacePanel openingGuide={openingGuide} guidedExplanation={boardExplanation} previewLine={previewLine} onReopenLine={reopenLine} game={game} review={review} ply={ply} variation={variation} variationPly={variationPly} variationReview={variationReview} illustration={shownIllustration} onCompareIllustration={compareIllustration} onFollowIllustration={followIllustration} onShowWhy={showWhy} onBackToReview={backToReview} onIllustrationNavigate={navigate} onReplayIllustration={replayIllustration} onRetryVariation={retryVariationReview} onVariationNavigate={navigate} onReturn={returnToGame} onNavigate={navigateGame} onCompare={compareReviewLine} onContinue={explore} coachColor={coachColor} setCoachColor={setCoachColor} guided={isIllustrating || Boolean(variation) || activePanel === 'guided'} onStart={() => { setPlaying(false); setActivePanel('guided'); }} onOverview={() => { setPlaying(false); setActivePanel('report'); }} engineElement={engineElement} onlyMistakes={onlyMistakes} setOnlyMistakes={setOnlyMistakes} playing={playing} togglePlayback={togglePlayback} preferredTab={contentTab} onTab={setContentTab} opening={<OpeningInfo opening={opening} />} />;
+  const reportElement = <ReviewWorkspacePanel openingGuide={openingGuide} guidedExplanation={boardExplanation} previewLine={previewLine} onReopenLine={reopenLine} game={game} review={review} ply={ply} variation={variation} variationPly={variationPly} variationReview={variationReview} illustration={shownIllustration} onCompareIllustration={compareIllustration} onFollowIllustration={followIllustration} onShowWhy={showWhy} onBackToReview={backToReview} onIllustrationNavigate={navigate} onReplayIllustration={replayIllustration} onRetryVariation={retryVariationReview} onVariationNavigate={navigate} onReturn={returnToGame} onNavigate={navigateGame} onCompare={compareReviewLine} onContinue={explore} coachColor={coachColor} setCoachColor={setCoachColor} coachLevel={coachLevel} onCoachLevel={chooseCoachLevel} guided={isIllustrating || Boolean(variation) || activePanel === 'guided'} onStart={() => { setPlaying(false); setActivePanel('guided'); }} onOverview={() => { setPlaying(false); setActivePanel('report'); }} engineElement={engineElement} onlyMistakes={onlyMistakes} setOnlyMistakes={setOnlyMistakes} playing={playing} togglePlayback={togglePlayback} preferredTab={contentTab} onTab={setContentTab} opening={<OpeningInfo opening={opening} />} />;
   return <div className={`app workspace-new ${focusMode ? 'focus-view' : ''} ${settings.animation ? '' : 'motion-off'}`}>
     <a className="skip-link" href={screen === 'review' ? '#analysis-board' : '#product-main'}>{screen === 'review' ? 'Skip to chessboard' : 'Skip to content'}</a>
     {/* Phase 1 changes presentation only; game/variation/worker owners stay here. */}

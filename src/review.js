@@ -5,6 +5,7 @@ import { fromOpponent, moveMeaning } from './moveMeaning.js';
 import { gameStory } from './gameStory.js';
 import { bubble, coachVoice } from './coachVoice.js';
 import { teach } from './coachTeach.js';
+import { adaptExplanation } from './coachLevel.js';
 import { accuracyFromLoss, accuracySummary, aggregateAccuracy } from './accuracy.js';
 export { accuracySummary } from './accuracy.js';
 
@@ -124,7 +125,8 @@ export function moveExplanation(move, record, context = {}) {
   body = short;
   // The teaching points shown under Explain; they never repeat the bubble.
   const lessons = teach(meaning, record, [short, more].filter(Boolean).join(' '));
-  return { ...meaning, story, repeated, more, teach: lessons, title: `${move.color === 'w' ? 'White' : 'Black'} · ${moveLabel(move)}`, body, before: scoreText(record.comparisonBefore || record.before), after: scoreText(record.comparisonAfter || record.after), accuracy: moveAccuracy(record) };
+  // context.level retells the same explanation for a beginner or an advanced player.
+  return adaptExplanation({ ...meaning, story, repeated, more, teach: lessons, title: `${move.color === 'w' ? 'White' : 'Black'} · ${moveLabel(move)}`, body, before: scoreText(record.comparisonBefore || record.before), after: scoreText(record.comparisonAfter || record.after), accuracy: moveAccuracy(record) }, context.level);
 }
 
 // Game-phase performance (overview panel). Reuses the canonical phase() split above and

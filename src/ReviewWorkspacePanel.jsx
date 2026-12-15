@@ -11,6 +11,7 @@ import MoveIcon from './MoveIcon';
 import { reviewCoach } from './reviewCoach';
 import VariationReviewCard from './VariationReviewCard';
 import ExplanationPlayback, { CoachTeach, ExplanationFacts, ExplanationUncertainty } from './ExplanationPlayback';
+import { LEVELS, LEVEL_LABELS, resolveLevel } from './coachLevel';
 
 const OpeningDetails = lazy(() => import('./OpeningDetails.jsx'));
 
@@ -147,7 +148,7 @@ function OpeningLabel({ lesson }) {
   </div>;
 }
 
-function Guided({ coachColor, openingGuide, guidedExplanation, previewLine, onReopenLine, game, review, ply, variation, variationPly, variationReview, onShowWhy, onRetryVariation, onVariationNavigate, onNavigate, onCompare, onContinue, playing, togglePlayback }) {
+function Guided({ coachColor, coachLevel, onCoachLevel, openingGuide, guidedExplanation, previewLine, onReopenLine, game, review, ply, variation, variationPly, variationReview, onShowWhy, onRetryVariation, onVariationNavigate, onNavigate, onCompare, onContinue, playing, togglePlayback }) {
   const coach = useMemo(() => reviewCoach(game), [game]);
   const [explain, setExplain] = useState(false);
   const shown = variation ? variation.basePly : ply, total = game.moves.length;
@@ -173,7 +174,8 @@ function Guided({ coachColor, openingGuide, guidedExplanation, previewLine, onRe
           {details?.topic && <div className="coach-opening">
             <Target size={14} aria-hidden="true" /><span>{details.topic}</span>
           </div>}
-          <p className="gr-text">{explanation ? explanation.body : ply ? 'This move has no engine evidence yet. Run the game review to classify it.' : 'Press Next to step through the game move by move.'}</p>
+          <p className="gr-text" data-coach-level={explanation?.level}>{explanation ? explanation.body : ply ? 'This move has no engine evidence yet. Run the game review to classify it.' : 'Press Next to step through the game move by move.'}</p>
+          {explanation?.term && <p className="gr-term"><b>{explanation.term.term}</b> {explanation.term.meaning}</p>}
           {explanation?.story?.[0] && <p className="gr-story">{explanation.story[0].text}</p>}
           {lesson?.option && (!isError || explain) &&
             <button className="coach-book-option" title="Explore this documented continuation from the previous position" onClick={() => onCompare(ply - 1, [lesson.option.uci], true)}>
@@ -198,6 +200,12 @@ function Guided({ coachColor, openingGuide, guidedExplanation, previewLine, onRe
             {explanation.alternative && !details?.rows.some(row => row.offset === -1) && <div className="better-continuation"><span>Engine preferred: <strong>{explanation.alternatives.slice(0, 6).map(moveLabel).join(' ')}</strong></span><button className="text-button" onClick={() => onCompare(ply - 1, explanation.alternatives.slice(0, 6).map(move => move.uci))}>Explore alternative<ArrowUpRight size={13} /></button></div>}
             {record.type === 'brilliant' && <p className="brilliant-evidence"><Sparkles size={14} />Linea sacrifice check · independent heuristic</p>}
             <MoveReviewEvidence record={record} />
+            {coachLevel && onCoachLevel && <label className="coach-level">Coach level
+              <select value={coachLevel.preference} onChange={event => onCoachLevel(event.target.value)}>
+                <option value="auto">Auto: {LEVEL_LABELS[resolveLevel('auto', game, coachColor).level]}{coachLevel.source === 'rating' ? ` (rated ${coachLevel.rating})` : ''}</option>
+                {LEVELS.map(level => <option key={level} value={level}>{LEVEL_LABELS[level]}</option>)}
+              </select>
+            </label>}
           </div>}
       </section>}
       </div>

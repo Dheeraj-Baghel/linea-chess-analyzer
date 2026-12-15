@@ -5,10 +5,12 @@ a context reset, then check `git status` and `git log`.
 
 ## Where we are
 
-- **Current stage:** Stage 5 (human-like explanations), **P2** next.
-- **Last verified checkpoint:** Stage 5 P1 (see Commits).
-- **Next step:** Stage 5 P2: beginner / intermediate / advanced explanations,
-  the level taken from the rating in the game or an explicit preference.
+- **Current stage:** Stage 6 (move classification), **P0** next.
+- **Last verified checkpoint:** Stage 5 P2, which completes Stage 5 (see Commits).
+- **Next step:** Stage 6 P0: audit how moves are classified (thresholds,
+  expected-score model, special labels), build a baseline on fixed positions,
+  and only then decide whether anything should change. See "Findings to follow
+  up" below.
 - **Blockers:** none.
 
 ## How to resume
@@ -121,7 +123,7 @@ definition 13,554 claims, 0 refuted.
 Explanation version is 15. Tests: 758 unit tests; 8 browser workflows in the
 explanations config (6 endgame, 2 continuity).
 
-### Stage 5 - human-like explanations (in progress)
+### Stage 5 - human-like explanations (done, 16 December 2026)
 
 - P0 (done, 16 December 2026): `src/coachVoice.js` turns the chosen sentence
   into what the coach says (`explanation.body`); the exact sentence stays in
@@ -131,8 +133,29 @@ explanations config (6 endgame, 2 continuity).
 - P1 (done, 16 December 2026): `src/coachTeach.js` adds `explanation.teach`:
   the kind of move, the threat that stood before it and what became of it,
   what an error cost, what the better move offered, and a principle. Pins and
-  skewers are kept only when they can win material. Tests: 843 unit tests;
-  9 browser workflows in the explanations config.
+  skewers are kept only when they can win material.
+- P2: `src/coachLevel.js` retells an explanation for a beginner, an
+  intermediate or an advanced player; the level comes from an explicit choice
+  under Explain or from the rating in the game. Tests: 856 unit tests;
+  11 browser workflows in the explanations config.
+
+### Findings to follow up
+
+Seen while reading real-engine reviews in Stage 5; not yet investigated.
+
+- **Stage 6.** In `3r2k1/5ppp/8/8/3N4/8/5PPP/6K1 w` the move 40. Nf3 allows
+  mate in two (40... Rd1+ 41. Ne1 Rxe1#) and is labelled an inaccuracy,
+  because the best move (40. h3) is already lost by about six pawns and the
+  expected-score loss is 6.3. Check whether allowing a forced mate from a lost
+  position should carry a stronger label.
+- **Stage 9.** Once, with two browser reviews running at the same time, the
+  same position was reviewed as a mistake with 40. Nb3 as the engine's move
+  and a line without the mating reply. Alone, three runs gave 40. h3 at depth
+  16 to 18. The review is time-budgeted (1100 ms per position), so check what
+  depth is reached under load and whether such evidence is marked provisional.
+- **Stage 9.** An explanation costs about 48 ms on middlegame positions
+  (818 explanations in 39 s in the language audit) against about 9 ms in
+  endgames.
 
 ## Decisions
 
@@ -181,4 +204,5 @@ explanations config (6 endgame, 2 continuity).
 | `3e279f8` | Stage 4 P1: links across the game |
 | `41d9121` | Stage 4 P2: continuity and game narrative |
 | `2d31d44` | Stage 5 P0: the coach's voice |
-| (next) | Stage 5 P1: the teaching layer |
+| `c12d289` | Stage 5 P1: the teaching layer |
+| (next) | Stage 5 P2: coach level |

@@ -78,3 +78,52 @@ test('the coach speaks plainly: no engine vocabulary in any bubble of a short ga
   await page.getByRole('button', { name: /^Go to 7(\.\.\.|…) Nf3#/ }).click();
   await expect(page.locator('.coach-teach')).toHaveCount(0);
 });
+
+test('the coach level changes how much is said and is remembered', async ({ page }) => {
+  const moves = '3... Nd4 4. Nxe5 Qg5 5. Nxf7 Qxg2 6. Rf1 Qxe4+ 7. Be2 Nf3#';
+  await load(page, study('Levels', 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3', moves));
+  const text = card(page).locator('.gr-text'), teach = page.locator('.coach-teach');
+  await page.getByRole('button', { name: /^Go to 6\. Rf1/ }).click();
+  await page.getByRole('button', { name: 'Explain', exact: true }).click();
+  const level = page.getByRole('combobox', { name: 'Coach level' });
+  // No rating in this game: automatic means intermediate.
+  await expect(level).toHaveValue('auto');
+  await expect(level.locator('option').first()).toHaveText('Auto: Intermediate');
+  await expect(text).toHaveAttribute('data-coach-level', 'intermediate');
+  await expect(teach.locator('[data-point="does"]')).toHaveCount(1);
+  await expect(card(page).locator('.gr-term')).toHaveCount(0);
+  const intermediate = await text.innerText();
+
+  await level.selectOption('beginner');
+  await expect(text).toHaveAttribute('data-coach-level', 'beginner');
+  await expect(card(page).locator('.gr-term')).toContainText(/^[A-Z]/);
+  await expect(teach.locator('[data-point="does"]')).toHaveCount(1);
+
+  await level.selectOption('advanced');
+  await expect(text).toHaveAttribute('data-coach-level', 'advanced');
+  await expect(text).toHaveText(intermediate);
+  await expect(teach.locator('[data-point="does"]')).toHaveCount(0);
+  await expect(teach.locator('[data-point="line"] dt')).toHaveText('After Rf1');
+  await expect(card(page).locator('.gr-term')).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('linea-coach-level'))).toBe('advanced');
+
+  await level.selectOption('auto');
+  await expect(text).toHaveAttribute('data-coach-level', 'intermediate');
+  expect(await page.evaluate(() => localStorage.getItem('linea-coach-level'))).toBeNull();
+});
+
+test('the automatic level follows the rating of the coached player', async ({ page }) => {
+  // The knight is attacked and the king has an escape square, so stepping away is simply sound.
+  const pgn = '[Event "Rated"]\n[White "Me"]\n[Black "Them"]\n[WhiteElo "950"]\n[BlackElo "2100"]\n[SetUp "1"]\n[FEN "3r2k1/5ppp/8/8/3N4/6P1/5P1P/6K1 w - - 0 40"]\n[Result "*"]\n\n40. Nf3 Rd1+ 41. Kg2 Kf8 *';
+  await load(page, pgn);
+  await page.getByRole('button', { name: /^Go to 40\. Nf3/ }).click();
+  await page.getByRole('button', { name: 'Explain', exact: true }).click();
+  const level = page.getByRole('combobox', { name: 'Coach level' }), principle = page.locator('.coach-teach [data-point="principle"]');
+  await expect(level.locator('option').first()).toHaveText('Auto: Beginner (rated 950)');
+  await expect(card(page).locator('.gr-text')).toHaveAttribute('data-coach-level', 'beginner');
+  await expect(card(page).locator('h3')).toHaveText(/Nf3 is (the best|an excellent|a good) move/);
+  // A beginner is reminded of the principle after a good move too; an intermediate player is not.
+  await expect(principle.locator('dd')).toHaveText('Start every move by asking what the opponent’s last move threatens.');
+  await level.selectOption('intermediate');
+  await expect(principle).toHaveCount(0);
+});

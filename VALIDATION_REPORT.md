@@ -315,6 +315,42 @@ and none is shown after checkmate. Explain panel inspected at 1180 x 805.
 - "Why it works" for a sound move is limited to an extra threat; a sound quiet
   move usually has no such point.
 
+## Stage 5 P2 - adaptive coaching
+
+### Tests (`tests/unit/coach-level.test.js`, 13 tests)
+
+- Level from rating: the two boundaries on both sides; missing, non-numeric
+  and impossible ratings give no level.
+- Resolution: explicit choice over rating; the rating of the coached color;
+  intermediate as the default; an unknown stored value is ignored; storage that
+  throws does not break reading or saving.
+- Glossary: nine terms found in real coach sentences; "doubles the rooks" is
+  not doubled pawns; checkmate is not explained as a check; every meaning ends
+  as a sentence within 170 characters.
+- Same explanation at three levels: `selection`, `reason`, `facts`, the kind
+  of move and the threat are equal; a beginner gets the principle and a term;
+  the fallback loses its notation only for a beginner and only when it gives no
+  reason; an advanced player gets the line, numbered correctly from either side
+  and replayed legally, and loses nothing else; no line on provisional evidence.
+
+### Browser (shipped engine)
+
+`tests/browser/coach-continuity.spec.js`: the level is switched under Explain
+through automatic, beginner, advanced and back; the bubble text is the same
+for intermediate and advanced; the term box and the points change as designed;
+the choice is stored and removed again. A game with ratings 950 and 2100 shows
+"Auto: Beginner (rated 950)" for White, and the principle after a sound move
+appears for the beginner and disappears at intermediate. Beginner view
+inspected in the dark theme at 1180 x 805.
+
+### Remaining limits (Stage 5 P2)
+
+- The rating bands are one scale for all sites. A 1500 on one site is not a
+  1500 on another; the explicit choice is the remedy.
+- The level adapts the guided review. The coach dialog, the endgame review and
+  practice drills use the intermediate wording.
+- The glossary explains one word per move and knows 24 words.
+
 ## Stage 3 P2 - advanced endgame coaching
 
 ### Fortress against Syzygy
