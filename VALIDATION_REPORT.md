@@ -351,6 +351,74 @@ inspected in the dark theme at 1180 x 805.
   practice drills use the intermediate wording.
 - The glossary explains one word per move and knows 24 words.
 
+## Stage 6 - accuracy and classification
+
+The methodology, the baseline tables and each change with its evidence are in
+`CLASSIFICATION.md`. Summary of what was measured:
+
+### P0: audit and baseline
+
+- Baseline: five comparison games (480 moves), shipped engine, real review
+  session, two runs at commit `f921ed3` (`stage6-baseline`). Labels: 480 of 480
+  equal between the runs; accuracy equal to two decimals; no search below depth
+  12; no provisional verdict.
+- `tests/unit/classification-baseline.test.js` (50 tests) pins the classifier
+  as a table: the winning-chance scale, every threshold on both sides and for
+  both colors, Forced, Book, Great, both kinds of Miss, provisional evidence,
+  decided positions, and classifier 3 beside classifier 4 for a move that
+  allows a forced mate.
+- `scripts/classification-audit.mjs` reports run agreement, depth, agreement
+  with the transcribed reference labels, allowed mates, decided positions,
+  special labels, and what the working-tree classifier makes of stored
+  evidence.
+
+### P1: changes, each against the baseline
+
+| Change | Baseline evidence | Independent check |
+| --- | --- | --- |
+| Allowed forced mate is at least a Mistake (Blunder from -700 cp) | 72...Qe6 at -827 was Good; 40.Nf3 at -638 in the Stage 5 finding was an Inaccuracy | bands of lila's mate-created rule |
+| Mate in one not played is a Miss | 5 moves were Excellent | reference marks the 2 it shows as Miss |
+| Obvious capture is not Great | 6 of 9 Great moves | reference marks the 2 it shows as Best |
+| Gap accepted within the measured search noise | 13 of 50 gap searches discarded | 14...Qb4+: official Stockfish 19 gap 24.1, reference Great |
+| Only-move probe | no Best move could be Great without an opponent error | 31.Nh2 gap 21.2 and 20...Qd7 gap 15.4 with the official Stockfish 19; third candidate correctly stays Best |
+
+Fresh review with the new versions (`stage6-classifier4`): the 13 predicted
+label changes and the 2 probe results, 15 of 480; accuracy unchanged; review
+time +1.8%. Agreement with the 51 reference labels: 29 to 35 equal; serious in
+the reference only 10 to 8; serious in Linea only 0 in both.
+
+Disputed moves were searched with the official Stockfish 19 binary (full
+network, 8 million nodes, depth 23 to 45): of the 10 moves the reference alone
+calls serious, 7 are not serious by the deeper search, 1 is a depth limit of
+the review (12...Nge7) and 2 were mates in one, now labelled.
+
+The coach explains the new labels: a mate in one already had its sentence; a
+longer forced mate now has one (`allows-forced-mate`, tested for both colors
+with its negatives in `tests/unit/explanation-selection.test.js`).
+
+### P2: calibration
+
+Held-out evaluation split of the frozen validation set, 10 games and 707 moves
+from players rated about 200 to 3100, reviewed once with the new versions
+(`stage6-eval`): no search below depth 12; 3 provisional verdicts; accuracy
+against the published Chess.com accuracy on 20 sides: signed -0.29, mean
+absolute 5.32, median 2.70, correlation 0.73; the game estimate predicts the
+result better than the PGN rating alone (Brier 0.153 against 0.292, 14 sides).
+Nothing was fitted to these numbers. Tables in `CLASSIFICATION.md`, section 7.
+
+False positives and false negatives can only be counted where a reference
+exists: on the 51 labelled moves of the comparison set, serious errors found
+by both 20, by the reference only 8 (7 of the original 10 refuted by the deeper
+search, 1 a depth limit), by Linea only 0.
+
+### Remaining limits (Stage 6)
+
+- Five games by players rated near 1200 and 51 reference labels are a small
+  sample. The figures describe agreement there.
+- A mate-in-one Miss has a loss of zero, so the "mistakes only" stepping of the
+  guided review, which follows the loss, does not stop at it.
+- Depth-limited under-calls remain (12...Nge7).
+
 ## Stage 3 P2 - advanced endgame coaching
 
 ### Fortress against Syzygy

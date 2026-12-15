@@ -15,6 +15,8 @@ const missed = fact => fact.kind.startsWith('missed-');
 const ERROR_RULES = [
   ['proven-endgame', c => c.exact],
   ['terminal-rule', c => c.decisive],
+  // A forced mate found by the search outranks any smaller cause.
+  ['allowed-mate', c => c.allowedMate],
   ['costly-sequence', c => c.errors && c.sequence],
   ['fork-comparison', c => c.forkChoice],
   // In endgames the established same-root comparison keeps its place ahead of the tactical reading.

@@ -110,6 +110,13 @@ batch reports and lazy 3D homepage. Those later phases are **not implemented yet
 Hero direction: **classic Staunton pieces + realistic wooden board**; exact model
 and finish approval remains pending. No deployment, purchase or dependency upgrade.
 
+**Classification audit (16 December 2026).** `linea-classifier-4` and
+`linea-review-policy-5`: a move that allows a forced mate is at least a Mistake,
+a mate in one that was not played is a Miss, an obvious capture is never Great,
+and an only move can be Great without an opponent error before it. Each change
+was measured against a recorded baseline and checked with an independent deeper
+search; numeric accuracy is unchanged. See [CLASSIFICATION.md](CLASSIFICATION.md).
+
 **Review reliability audit (22–23 October 2026).** Three confirmed evidence faults
 were fixed with failing-first regression tests and are versioned as
 `linea-review-policy-3`: a shared Stockfish hash table that made repeat reviews

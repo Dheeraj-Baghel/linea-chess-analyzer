@@ -4,7 +4,8 @@
 
 Lint, build and **613 unit tests pass** (510 before, 103 new). Committed locally;
 not pushed or deployed. Later stages are tracked in `PROJECT_PROGRESS.md` and
-`VALIDATION_REPORT.md`.
+`VALIDATION_REPORT.md`; how moves are labelled, and the evidence for the
+classifier in use, is in `CLASSIFICATION.md`.
 
 Guided review now explains endgame moves (26 material points or fewer): stalemate
 traps, promotion choices, the opposition, key squares, pawn races, the square of

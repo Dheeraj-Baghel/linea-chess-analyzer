@@ -81,7 +81,7 @@ export function createReviewSession({
       const positionAt = ply => `position fen ${game.initialFen}${ply ? ` moves ${game.moves.slice(0, ply).map(move => move.uci).join(' ')}` : ''}`;
       const recheck = async (ply, move, before, after) => {
         if (state.rechecks[ply]) return state.rechecks[ply];
-        const evidence = await verifyReviewMove({ move, before, after, previous: state.records[ply - 1], position: positionAt(ply - 1), worker, policy, signal: job.controller.signal, assertActive, timestamp, elapsedTime, onVerify: () => emit({ stage: `Verifying move ${ply} of ${game.moves.length}…` }) });
+        const evidence = await verifyReviewMove({ move, before, after, previous: state.records[ply - 1], priorMove: game.moves[ply - 2] || null, position: positionAt(ply - 1), worker, policy, signal: job.controller.signal, assertActive, timestamp, elapsedTime, onVerify: () => emit({ stage: `Verifying move ${ply} of ${game.moves.length}…` }) });
         assertActive();
         if (evidence) emit({ rechecks: { ...state.rechecks, [ply]: evidence } });
         return evidence;
@@ -94,7 +94,7 @@ export function createReviewSession({
         chess.move(uciMove(move.uci));
         const after = await evaluate(chess, ply, 'position', positionAt(ply)); assertActive();
         const verification = await recheck(ply, move, before, after); assertActive();
-        const scored = await scoreReviewMove({ move, before, after, previous: state.records[ply - 1], verification, book, ply, evaluateAcceptance: async candidate => {
+        const scored = await scoreReviewMove({ move, before, after, previous: state.records[ply - 1], priorMove: game.moves[ply - 2] || null, verification, book, ply, evaluateAcceptance: async candidate => {
           emit({ stage: `Checking a possible brilliant sacrifice at ${move.number}${move.color === 'w' ? '.' : '…'} ${move.san}…` });
           const capture = new Chess(game.initialFen);
           for (const original of game.moves.slice(0, ply)) capture.move(uciMove(original.uci));

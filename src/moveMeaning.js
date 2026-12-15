@@ -19,7 +19,7 @@ import { moveEffects, positionalIdea, observableComparison } from './moveEffects
 // describe an idea; only a supported SAME-ROOT comparison can explain its loss.
 // Default copy stays short; line notation, depth limits and uncertainty live in
 // details (provisional evidence alone receives a prominent notice).
-export const EXPLANATION_VERSION = 'linea-explanations-16';
+export const EXPLANATION_VERSION = 'linea-explanations-17';
 export const EXPLANATION_LIMITS = Object.freeze({ pvPlies: 24, displayPlies: 12, exchangeNodes: 160, exchangePlies: 8, forkReplies: 24 });
 const UCI = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
 const side = color => color === 'w' ? 'White' : 'Black';
@@ -300,6 +300,15 @@ export function moveMeaning(inputMove, record, context = {}) {
   const comparison = errors ? immediateComparison(move, beforeBoard, afterBoard, stronger, response, record, budget) : null;
   if (comparison) facts.push(comparison);
   const provisional = Boolean(record.provisional || record.recheck?.provisional || !record.before.exact && record.before.depth < 12 || !record.after.exact && record.after.depth < 12);
+  // A forced mate the move allows, as the search reports it. Mate in one is the immediate comparison above.
+  const matedIn = score => Number.isFinite(score?.mate) && score.mate !== null && score.mate * (move.color === 'w' ? 1 : -1) < 0 ? Math.abs(score.mate) : 0;
+  const mateAfter = matedIn(record.comparisonAfter || record.after), mateBefore = matedIn(record.comparisonBefore || record.before);
+  const allowedMate = errors && !provisional && mateAfter >= 2 && !mateBefore && comparison?.kind !== 'immediate-mate-comparison' ? {
+    id: 'allows-forced-mate', kind: 'allows-forced-mate', level: 'consequence', source: 'verified-continuation', fen: move.after, squares: response[0] ? [response[0].to] : [move.to],
+    text: `After ${move.san} the engine sees a forced mate in ${mateAfter} for ${side(other(move.color))}${response[0] ? `, starting with ${response[0].san}` : ''}.${stronger ? ` The engine prefers ${stronger.san}.` : ''}`,
+    evidence: { mate: mateAfter, reply: response[0]?.uci || null, preferred: stronger?.uci || null, provesClassification: false },
+  } : null;
+  if (allowedMate) facts.push(allowedMate);
   const forkChoice = errors && stronger && !provisional && !comparison && alternative.status === 'legal'
     ? forkComparison(move, alternatives, response, record, budget) : null;
   if (forkChoice) facts.push(forkChoice);
@@ -407,7 +416,7 @@ export function moveMeaning(inputMove, record, context = {}) {
   // A proven endgame result explains the move better than the bare rule.
   const exact = endFact?.tier === 'proven' && (!decisive || ['stalemate', 'insufficient-material'].includes(decisive.kind)) ? endFact : null;
   // Ranking, confidence, repetition and fallbacks are decided in one place.
-  const { primary, rule } = selectPrimary({ facts, errors, middle, opening, decisive, exact, sequence, forkChoice, tactic: middleFact, comparison, strategy, endFact, candidate, idea });
+  const { primary, rule } = selectPrimary({ facts, errors, middle, opening, decisive, exact, allowedMate, sequence, forkChoice, tactic: middleFact, comparison, strategy, endFact, candidate, idea });
   const supporting = primary ? [primary] : [];
   markRestated(facts, primary);
   const conflicts = contradictions(primary, record);

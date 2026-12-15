@@ -1,3 +1,4 @@
+import { Chess } from 'chess.js';
 import { describe, expect, it } from 'vitest';
 import { review } from './support/coach.js';
 import { CONFIDENCE_LABELS, confidence, contradictions, fallbackReason, markRestated, selectPrimary } from '../../src/explanationSelection.js';
@@ -136,5 +137,41 @@ describe('selection through real explanations', () => {
     expect(middle.reason).toBe('After Kh1, one line continues Qd7 Rc1. The engine prefers Rc1 instead of Kh1.');
     expect(middle.body).toBe('Better was Rc1. After Kh1, play might continue Qd7 Rc1.');
     expect(ending.body).toBe('Better was Bc4. After Kh2, play might continue Rd4 Kg1.');
+  });
+});
+
+// Stage 6: a move that allows a forced mate is explained by that mate.
+describe('a move that allows a forced mate', () => {
+  const fen = '3r2k1/5ppp/8/8/3N4/8/5PPP/6K1 w - - 0 40';
+  const mated = (start, plies, line) => { const board = new Chess(start); return { depth: 16, cp: -100000 + plies * 100, mate: -plies, fen: start, pv: line.split(' ').map(san => board.move(san).lan) }; };
+  const after = new Chess(fen).move('Nf3').after;
+  it('names the mate the search found and the move that avoided it', () => {
+    const x = review(fen, 'Nf3', 'Rd1+ Ne1 Rxe1#', 'h3 Rxd4', { type: 'blunder', loss: 6.3, after: mated(after, 2, 'Rd1+ Ne1 Rxe1#') });
+    expect(x.selection.kind).toBe('allows-forced-mate');
+    expect(x.selection.rule).toBe('allowed-mate');
+    expect(x.selection.confidence).toBe('engine-line');
+    expect(x.reason).toBe('After Nf3 the engine sees a forced mate in 2 for Black, starting with Rd1+. The engine prefers h3.');
+    expect(x.body).toBe('After Nf3 the engine sees a forced mate in 2 for Black, starting with Rd1+. Much better was h3.');
+  });
+  it('says the same for Black', () => {
+    const mirror = '6k1/5ppp/8/3n4/8/8/5PPP/3R2K1 b - - 0 40', next = new Chess(mirror).move('Nf6').after, board = new Chess(next);
+    const pv = 'Rd8+ Ne8 Rxe8#'.split(' ').map(san => board.move(san).lan);
+    const x = review(mirror, 'Nf6', 'Rd8+ Ne8 Rxe8#', 'h6 Rxd5', { type: 'blunder', loss: 6.3, after: { depth: 16, cp: 99800, mate: 2, fen: next, pv } });
+    expect(x.reason).toBe('After Nf6 the engine sees a forced mate in 2 for White, starting with Rd8+. The engine prefers h6.');
+  });
+  it('leaves a mate in one to the immediate comparison', () => {
+    const one = '3r2k1/5ppp/8/8/8/8/5PPP/6K1 w - - 0 40';
+    const next = new Chess(one).move('Kh1').after;
+    const x = review(one, 'Kh1', 'Rd1#', 'h3 Rd1+ Kh2', { type: 'blunder', loss: 40, after: mated(next, 1, 'Rd1#') });
+    expect(x.selection.kind).toBe('immediate-mate-comparison');
+    expect(x.facts.some(item => item.kind === 'allows-forced-mate')).toBe(false);
+  });
+  it('says nothing of the kind for a sound move, on provisional evidence, or when the mate was already there', () => {
+    const line = mated(after, 2, 'Rd1+ Ne1 Rxe1#');
+    const has = x => x.facts.some(item => item.kind === 'allows-forced-mate');
+    expect(has(review(fen, 'Nf3', 'Rd1+ Ne1 Rxe1#', undefined, { after: line }))).toBe(false);
+    expect(has(review(fen, 'Nf3', 'Rd1+ Ne1 Rxe1#', 'h3 Rxd4', { type: 'blunder', loss: 6.3, after: line, provisional: true }))).toBe(false);
+    const board = new Chess(fen), already = { depth: 16, cp: -99500, mate: -5, fen, pv: [board.move('h3').lan, board.move('Rxd4').lan] };
+    expect(has(review(fen, 'Nf3', 'Rd1+ Ne1 Rxe1#', 'h3 Rxd4', { type: 'inaccuracy', loss: 0, before: already, after: line }))).toBe(false);
   });
 });

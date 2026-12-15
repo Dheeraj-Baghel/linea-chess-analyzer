@@ -81,7 +81,8 @@ describe('live branch move evidence', () => {
     const record = h.session.getSnapshot().record, original = main.getSnapshot().records[1];
     expect(record.type).toBe('brilliant'); expect(record.sacrificeCheck.status).toBe('verified');
     expect([record.type, record.loss, record.accuracy, record.provisional]).toEqual([original.type, original.loss, original.accuracy, original.provisional]);
-    expect(h.requests.map(({ options }) => options.ms)).toEqual([1100, 1100, 1400]); h.session.dispose(); main.dispose();
+    // Policy 5: a short two-line probe of the played engine move comes before the sacrifice check.
+    expect(h.requests.map(({ options }) => options.ms)).toEqual([1100, 1100, 150, 1400]); h.session.dispose(); main.dispose();
   });
   it('does not turn shallow sacrifice evidence into Brilliant', async () => {
     const game = gameFromFen('8/8/8/8/8/2R3p1/2pk2P1/7K w - - 0 1');

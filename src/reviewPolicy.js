@@ -7,11 +7,22 @@
 // Great/Miss gaps come from one completed MultiPV iteration. Old reports keep
 // their recorded policy and fail checkpoint validation, so they are never mixed.
 // Policy 4 deepens critical searches and verifies replies to confirmed errors.
-export const REVIEW_POLICY_VERSION = 'linea-review-policy-4';
+// Policy 5 (16 Dec 2026, Stage 6): a Great/Miss gap is accepted when its first
+// line agrees with the single-line search within SAME_ROOT_NOISE_TOLERANCE;
+// the earlier limit of one point discarded 13 of 50 gap searches in the baseline.
+// A played engine move that nothing else rechecks gets a short two-line probe
+// (GREAT_PROBE); only a probe gap of ten points or more starts the full
+// verification, so an only move can be Great without an opponent error before it.
+export const REVIEW_POLICY_VERSION = 'linea-review-policy-5';
+export const GREAT_PROBE = Object.freeze({ depth: 10, ms: 150, gap: 10 });
 // classifier-3 (22 Oct 2026, reliability audit): Miss after an opponent error
 // requires a real opportunity (mover chance >= 65 before the move), and Book uses
 // linea-book-2 documented-line positions. Numeric accuracy is unaffected.
-export const REVIEW_CLASSIFIER_VERSION = 'linea-classifier-3';
+// classifier-4 (16 Dec 2026, Stage 6, see CLASSIFICATION.md): a move that allows
+// a forced mate is at least a Mistake (a Blunder from -700 centipawns up); a mate
+// in one that was not played is a Miss; an obvious capture is never Great.
+// Numeric accuracy is unaffected.
+export const REVIEW_CLASSIFIER_VERSION = 'linea-classifier-4';
 export const REVIEW_ACCURACY_VERSION = 'linea-accuracy-2';
 export const REVIEW_POLICIES = Object.freeze({
   quick: Object.freeze({ id: 'quick', label: 'Quick', version: REVIEW_POLICY_VERSION, targetDepth: 12, positionMs: 450, sacrificeMs: 600, freshHash: true, description: 'Shorter searches; more depth-limited judgments.' }),

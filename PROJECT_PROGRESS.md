@@ -5,12 +5,12 @@ a context reset, then check `git status` and `git log`.
 
 ## Where we are
 
-- **Current stage:** Stage 6 (move classification), **P0** next.
-- **Last verified checkpoint:** Stage 5 P2, which completes Stage 5 (see Commits).
-- **Next step:** Stage 6 P0: audit how moves are classified (thresholds,
-  expected-score model, special labels), build a baseline on fixed positions,
-  and only then decide whether anything should change. See "Findings to follow
-  up" below.
+- **Current stage:** Stage 7 (interactive learning), **P0** next.
+- **Last verified checkpoint:** Stage 6, complete (see Commits).
+- **Next step:** Stage 7 P0: retry a mistake on the board from the exact
+  position before it, accept legal attempts, recognise every sufficiently
+  strong solution from the stored evidence, give feedback, and return to the
+  review without changing its records.
 - **Blockers:** none.
 
 ## How to resume
@@ -139,15 +139,32 @@ explanations config (6 endgame, 2 continuity).
   under Explain or from the rating in the game. Tests: 856 unit tests;
   11 browser workflows in the explanations config.
 
+### Stage 6 - accuracy and classification (done, 16 December 2026)
+
+- P0 (done, 16 December 2026): baseline of five games reviewed twice, a pinned
+  table of the classifier, the audit tool, `CLASSIFICATION.md`.
+- P1 (done, 16 December 2026): `linea-classifier-4` (allowed forced mate, mate
+  in one not played, no Great for an obvious capture) and
+  `linea-review-policy-5` (gap accepted within the search noise, only-move
+  probe). Explanation version 17 (a forced mate the move allows is explained).
+  Each change was measured against the baseline and checked with the official
+  Stockfish 19 where it added a label. Tests: 910 unit tests.
+- P2: the held-out evaluation split (10 games, 707 moves) reviewed with the new
+  versions; accuracy and game estimate compared with published values;
+  `CLASSIFICATION.md` section 7.
+- The official Stockfish 19 binary used for the independent checks is in
+  `/tmp/linea-sf` (downloaded from the official release; not part of the
+  project). `scripts/review-comparison/deep-disputes.mjs` takes its path.
+
 ### Findings to follow up
 
 Seen while reading real-engine reviews in Stage 5; not yet investigated.
 
-- **Stage 6.** In `3r2k1/5ppp/8/8/3N4/8/5PPP/6K1 w` the move 40. Nf3 allows
-  mate in two (40... Rd1+ 41. Ne1 Rxe1#) and is labelled an inaccuracy,
-  because the best move (40. h3) is already lost by about six pawns and the
-  expected-score loss is 6.3. Check whether allowing a forced mate from a lost
-  position should carry a stronger label.
+- **Stage 6 (resolved in classifier 4).** In `3r2k1/5ppp/8/8/3N4/8/5PPP/6K1 w`
+  the move 40. Nf3 allows mate in two and was labelled an inaccuracy. It is now
+  a blunder; see `CLASSIFICATION.md`, 4.1.
+- **Stage 9.** A mate-in-one Miss has a loss of zero, so "mistakes only"
+  stepping in the guided review skips it.
 - **Stage 9.** Once, with two browser reviews running at the same time, the
   same position was reviewed as a mistake with 40. Nb3 as the engine's move
   and a line without the mating reply. Alone, three runs gave 40. h3 at depth
@@ -205,4 +222,5 @@ Seen while reading real-engine reviews in Stage 5; not yet investigated.
 | `41d9121` | Stage 4 P2: continuity and game narrative |
 | `2d31d44` | Stage 5 P0: the coach's voice |
 | `c12d289` | Stage 5 P1: the teaching layer |
-| (next) | Stage 5 P2: coach level |
+| `f921ed3` | Stage 5 P2: coach level |
+| (next) | Stage 6: classification audit, classifier 4, policy 5, calibration |

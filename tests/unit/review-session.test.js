@@ -192,22 +192,26 @@ describe('F03 generation and attempt cancellation', () => {
 });
 
 describe('F03 sacrifice/rules provenance and F04 totals', () => {
+  // Policy 5 puts a short two-line probe before the sacrifice check of a played engine move.
+  // These scripts answer it without a usable gap and count the other searches as before.
+  const skippingProbe = responder => { let count = 0; return options => options.multiPv === 2 ? line(options, { pv: ['c3c2'], depth: 10 }) : responder(options, count++); };
   it('uses separate policy budgets and actual depths for every sacrifice stage', async () => {
-    const { session, engines } = harness({ respond: (options, index) => line(options, { pv: [[ 'c3c2' ], [ 'd2c2' ], [ 'h1g1' ]][index], depth: 16 }) });
+    const { session, engines } = harness({ respond: skippingProbe((options, index) => line(options, { pv: [[ 'c3c2' ], [ 'd2c2' ], [ 'h1g1' ]][index], depth: 16 })) });
     session.setGame(sacrifice()); await session.start(); const record = session.getSnapshot().records[1];
-    expect(engines[0].requests.map(request => request.options.ms)).toEqual([1100, 1100, 1400]);
+    expect(engines[0].requests.map(request => request.options.ms)).toEqual([1100, 1100, 150, 1400]);
+    expect(engines[0].requests[2].options).toMatchObject({ multiPv: 2, depth: 10 });
     expect(record.type).toBe('brilliant'); expect(record.sacrificeCheck.status).toBe('verified'); expect(record.sacrificeCheck.evaluation.depth).toBe(16);
     expect(record.provenance.policy.sacrificeMs).toBe(1400); session.dispose();
   });
   it('a shallow acceptance is retained as evidence but cannot be called verified Brilliant', async () => {
-    const { session } = harness({ respond: (options, index) => line(options, { pv: [[ 'c3c2' ], [ 'd2c2' ], [ 'h1g1' ]][index], depth: index === 2 ? 7 : 16 }) });
+    const { session } = harness({ respond: skippingProbe((options, index) => line(options, { pv: [[ 'c3c2' ], [ 'd2c2' ], [ 'h1g1' ]][index], depth: index === 2 ? 7 : 16 })) });
     session.setGame(sacrifice()); await session.start(); const record = session.getSnapshot().records[1];
     expect(record.type).not.toBe('brilliant'); expect(record.brilliance.verified).toBe(false); expect(record.sacrificeCheck.evaluation.depth).toBe(7); expect(record.sacrificeCheck.status).toBe('not-verified'); session.dispose();
   });
   it('exact accepting outcomes have zero native search depth and are not counted as searches', async () => {
-    const { session, engines } = harness({ respond: (options, index) => line(options, { pv: index === 0 ? ['c3c2'] : ['d2c2'] }) });
+    const { session, engines } = harness({ respond: skippingProbe((options, index) => line(options, { pv: index === 0 ? ['c3c2'] : ['d2c2'] })) });
     session.setGame(parseGame('[SetUp "1"]\n[FEN "8/8/8/8/8/2R5/2pk4/7K w - - 0 1"]\n\n1. Rxc2+ *')); await session.start(); const state = session.getSnapshot();
-    expect(engines[0].requests).toHaveLength(2); expect(state.acceptances[1]).toMatchObject({ depth: 0, exact: true, source: 'rules', reason: 'insufficient-material', targetDepth: null, budgetMs: null });
+    expect(engines[0].requests.filter(request => request.options.multiPv !== 2)).toHaveLength(2); expect(state.acceptances[1]).toMatchObject({ depth: 0, exact: true, source: 'rules', reason: 'insufficient-material', targetDepth: null, budgetMs: null });
     expect(reviewDepthSummary(state).acceptances).toEqual({ searches: 0, rules: 1, min: null, max: null, belowTarget: 0 }); expect(state.records[1].type).toBe('brilliant'); session.dispose();
   });
   it('records a Black-start mating move under Black and an exact terminal after-position', async () => {

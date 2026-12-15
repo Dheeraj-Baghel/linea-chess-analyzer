@@ -1,5 +1,6 @@
 import { Chess, DEFAULT_POSITION } from 'chess.js';
 import { chanceLoss, whiteWinPercent } from './accuracy.js';
+import { allowedMateLabel } from './classificationRules.js';
 
 // The starter study is illustrative, not a historical game or a pre-scored review.
 export const SAMPLE_PGN = `[Event "Ruy Lopez · an open-ended study"]
@@ -169,8 +170,12 @@ export function classify(before, after, move, context = {}) {
   let type = best ? 'best' : loss <= 1 ? 'excellent' : loss <= 3 ? 'good' : loss <= 7 ? 'inaccuracy' : loss <= 15 ? 'mistake' : 'blunder';
   if (context.legalMovesCount === 1) type = 'forced';
   else if (!context.provisional && context.isBookMove && loss <= 3) type = 'book';
-  else if (!context.provisional && best && context.pvGap >= 12) type = 'great';
+  // A mate in one on the board that was not played, whatever the played move keeps.
+  else if (context.mateInOneMissed) type = 'miss';
+  else if (!context.provisional && best && context.pvGap >= 12 && !context.obviousCapture) type = 'great';
   else if (!context.provisional && (missedMate || context.opponentError && opportunity && context.pvGap >= 12 && loss > 7)) type = 'miss';
+  // Walking into a forced mate is judged by its consequence, not by the few points left to lose.
+  if (!context.provisional) type = allowedMateLabel(comparisonBefore, comparisonAfter, move.color, type);
   return { type, loss, before, after, alternative: comparisonBefore.pv?.[0] || null, moverChanceBefore, ...context };
 }
 

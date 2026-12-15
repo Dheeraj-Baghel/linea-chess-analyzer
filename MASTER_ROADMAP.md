@@ -177,25 +177,25 @@ Basic checkmates
 
 ### P0 - Classification reliability
 
-- [ ] Audit of Best, Excellent, Good, Book, Brilliant, Great, Inaccuracy, Mistake, Miss, Blunder, Forced
-- [ ] Evaluation volatility
-- [ ] Winning probability changes
-- [ ] Forced positions
-- [ ] Unique defensive resources
-- [ ] Multiple equivalent moves
-- [ ] Already winning or losing positions
-- [ ] Mate evaluations
-- [ ] Insufficient engine depth
+- [x] Audit of Best, Excellent, Good, Book, Brilliant, Great, Inaccuracy, Mistake, Miss, Blunder, Forced
+- [x] Evaluation volatility
+- [x] Winning probability changes
+- [x] Forced positions
+- [x] Unique defensive resources
+- [x] Multiple equivalent moves
+- [x] Already winning or losing positions
+- [x] Mate evaluations
+- [x] Insufficient engine depth
 
 ### P1 - Advanced classification
 
-- [ ] Sound sacrifice detection
-- [ ] Brilliant move verification
-- [ ] Great move detection
-- [ ] Missed winning opportunities
-- [ ] Missed defensive opportunities
-- [ ] Tactical complexity handling
-- [ ] Consistency across repeated reviews
+- [x] Sound sacrifice detection
+- [x] Brilliant move verification
+- [x] Great move detection
+- [x] Missed winning opportunities
+- [x] Missed defensive opportunities
+- [x] Tactical complexity handling
+- [x] Consistency across repeated reviews
 
 ### P2 - Calibration
 

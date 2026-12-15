@@ -81,8 +81,8 @@ export function createVariationReview({ createEngine, id = () => crypto.randomUU
         const checked = await verifyReviewMove({ ...common, move: priorMove, before: priorBefore, after: before, position: positionAt(absolutePly - 2) }); assertActive();
         previous = classify(priorBefore, before, priorMove, { legalMovesCount: priorBefore.legalMovesCount, ...(checked ? { comparisonBefore: checked.best, comparisonAfter: checked.played } : {}) });
       }
-      const verification = await verifyReviewMove({ ...common, move, before, after, previous, position: positionAt(absolutePly - 1), onVerify: () => emit({ stage: 'Verifying this move against the best alternative...' }) }); assertActive();
-      const scored = await scoreReviewMove({ move, before, after, previous, verification, book, ply: absolutePly, evaluateAcceptance: async candidate => {
+      const verification = await verifyReviewMove({ ...common, move, before, after, previous, priorMove: history[absolutePly - 2] || null, position: positionAt(absolutePly - 1), onVerify: () => emit({ stage: 'Verifying this move against the best alternative...' }) }); assertActive();
+      const scored = await scoreReviewMove({ move, before, after, previous, priorMove: history[absolutePly - 2] || null, verification, book, ply: absolutePly, evaluateAcceptance: async candidate => {
         emit({ stage: 'Checking the sacrifice and its legal acceptance...' });
         const capture = boardAt(absolutePly); capture.move(uciMove(candidate.acceptance));
         return evaluate(capture, `${positionAt(absolutePly)} ${candidate.acceptance}`, 'sacrifice');
