@@ -406,6 +406,11 @@ absolute 5.32, median 2.70, correlation 0.73; the game estimate predicts the
 result better than the PGN rating alone (Brier 0.153 against 0.292, 14 sides).
 Nothing was fitted to these numbers. Tables in `CLASSIFICATION.md`, section 7.
 
+Across search depths (five comparison games, against the default quality):
+the exact label is the same for 67% of moves at Quick (depth 12) and 80% at
+Deeper (median depth 20); whether a move is a serious error is the same for
+98% at both; accuracy per side differs by 1.22 and 0.64 points on average.
+
 False positives and false negatives can only be counted where a reference
 exists: on the 51 labelled moves of the comparison set, serious errors found
 by both 20, by the reference only 8 (7 of the original 10 refuted by the deeper

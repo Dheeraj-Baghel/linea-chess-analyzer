@@ -199,14 +199,14 @@ Basic checkmates
 
 ### P2 - Calibration
 
-- [ ] Representative validation dataset
-- [ ] Stable evaluations compared across depths
-- [ ] Accuracy calculation review
-- [ ] Estimated rating review
-- [ ] False positive and false negative measurements
-- [ ] Classification methodology documented
-- [ ] Comparison with independently verified analysis
-- [ ] Baseline recorded before any threshold change; versioned compatibility
+- [x] Representative validation dataset
+- [x] Stable evaluations compared across depths
+- [x] Accuracy calculation review
+- [x] Estimated rating review
+- [x] False positive and false negative measurements
+- [x] Classification methodology documented
+- [x] Comparison with independently verified analysis
+- [x] Baseline recorded before any threshold change; versioned compatibility
 
 ## Stage 7 - Interactive learning
 

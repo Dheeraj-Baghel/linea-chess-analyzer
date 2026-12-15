@@ -224,6 +224,28 @@ did not change in this stage: the earlier figure on all 37 games was a signed
 difference of +0.18 and a mean absolute difference of 7.6. The two daily sides
 are one game against a bot and carry the largest difference.
 
+### Across search depths
+
+The five comparison games reviewed at the other two qualities and compared
+move by move with the default (Balanced, median depth 16):
+
+| | Quick | Deeper |
+| --- | --- | --- |
+| Depth reached (minimum / median / maximum) | 12 / 12 / 12 | 17 / 20 / 20 |
+| Review time, five games | 56.9 s | 1498.5 s (Balanced: 394.8 s) |
+| Same label as Balanced | 321 of 480 (67%) | 385 of 480 (80%) |
+| Same side of the serious-error line | 470 of 480 (98%) | 470 of 480 (98%) |
+| Serious errors: Balanced / this quality / both | 51 / 49 / 45 | 51 / 49 / 45 |
+| Accuracy difference per side (mean / largest) | 1.22 / 3.49 | 0.64 / 1.34 |
+| Provisional verdicts | 1 | 0 |
+
+The exact label moves most between neighbors that differ by a point or two of
+loss (Best, Excellent, Good): those make up most of the changes at both
+qualities. Whether a move is a serious error is stable: 98% at either depth,
+where 6 of the 51 serious errors are not serious at the other depth and 4 new
+ones appear. So the fine labels should
+be read as estimates at the chosen depth, and the serious ones as robust.
+
 ## 8. Known limits
 
 - The review depth is limited. 12...Nge7 above is an example of a mistake read
