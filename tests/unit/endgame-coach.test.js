@@ -142,10 +142,10 @@ describe('stalemate', () => {
     const fen = 'k7/8/1K6/8/7p/7P/7Q/8 w - - 0 1';
     const mate = { depth: 18, cp: 99998, mate: 2, fen, pv: ['h2g2', 'a8b8', 'g2b7'] };
     const proven = review(fen, 'Qc7', '', 'Qg2+ Kb8 Qb7#', { before: mate });
-    expect(proven.body).toBe("Qc7 throws away the win! Black has no legal move and isn't in check. The engine had found a forced mate starting with Qg2+.");
+    expect(proven.body).toBe("Qc7 throws away the win! Black has no legal move and isn't in check. There was a forced mate starting with Qg2+.");
     const cut = review(fen, 'Qc7', '', 'Qg2+ Kb8', { before: { ...mate, pv: ['h2g2', 'a8b8'] } });
     expect(cut.selection.kind).toBe('stalemate-draw');
-    expect(cut.body).toContain('The engine prefers Qg2+, which leaves Black a legal move.');
+    expect(cut.body).toContain('Better was Qg2+, which leaves Black a legal move.');
     const score = review(fen, 'Qc7', '', 'Qg2+ Kb8 Qb7#', { before: { ...mate, mate: null, cp: 900 } });
     expect(score.body).not.toContain('throws away the win');
     const unstable = review(fen, 'Qc7', '', 'Qg2+ Kb8 Qb7#', { before: mate, provisional: true });
@@ -178,7 +178,7 @@ describe('promotion decisions', () => {
     expect(x.body).toBe('a8=Q+ makes a new queen with check. No black piece can capture it on a8.');
   });
   both('quotes the engine line when the new queen is exchanged', ['3r4/4P1k1/8/8/8/8/8/1K2R3 w - - 0 40', 'e8=Q', 'Rxe8 Rxe8'], x => {
-    expect(x.body).toBe('e8=Q makes a new queen. In the engine line Black gives up the rook for it with Rxe8 Rxe8.');
+    expect(x.body).toBe('e8=Q makes a new queen. In the main line Black gives up the rook for it with Rxe8 Rxe8.');
   });
   both('explains a new queen that is captured at once', ['6k1/P7/8/8/8/8/2K5/7q w - - 0 5', 'a8=Q+', 'Qxa8', 'Kd3 Qf3+'], x => {
     expect(x.selection).toMatchObject({ kind: 'promotion-lost', causalComparison: true });
@@ -191,11 +191,11 @@ describe('promotion decisions', () => {
   });
   both('justifies a knight promotion only as the engine choice that gives check', ['8/2q2P1k/8/8/8/8/8/1K6 w - - 0 40', 'f8=N+', 'Kg8 Nd7'], x => {
     expect(x.selection.kind).toBe('underpromotion');
-    expect(x.body).toBe('f8=N+ makes a knight to give check, which a queen on f8 would not. The engine prefers it to a queen.');
+    expect(x.body).toBe('f8=N+ makes a knight to give check, which a queen on f8 would not. Here that is stronger than making a queen.');
   });
   both('names the queen the engine preferred over a smaller piece', ['8/2q2P1k/8/8/8/8/8/1K6 w - - 0 40', 'f8=N+', 'Kg8', 'f8=Q Qc2+'], x => {
     expect(x.selection.kind).toBe('weaker-promotion');
-    expect(x.body).toBe('f8=N+ makes a knight when a queen was available. The engine prefers f8=Q.');
+    expect(x.body).toBe('f8=N+ makes a knight when a queen was available. Better was f8=Q.');
   });
   both('notes an unnecessary underpromotion without inventing a purpose', ['8/5P1k/8/8/8/8/8/1K6 w - - 0 40', 'f8=R', 'Kg7'], x => {
     expect(x.body).toBe('f8=R makes a rook instead of a queen. A queen on f8 would not have been stalemate, so the queen is the usual choice.');
@@ -205,7 +205,10 @@ describe('promotion decisions', () => {
 describe('proven results in king and pawn endings', () => {
   both('explains a pawn pushed before the king leads it', ['4k3/8/3K4/4P3/8/8/8/8 w - - 0 1', 'e6', 'Kd8 e7+ Ke8', 'Ke6 Kd8'], x => {
     expect(x.selection).toMatchObject({ kind: 'win-to-draw', causalComparison: true });
-    expect(x.body).toBe("e6 throws away the win! Black takes the opposition with Kd8: the kings face each other, you have to move, and your king cannot get past. Only Ke6 wins: the king stands in front of its pawn on the sixth rank, which wins whoever is to move.");
+    expect(x.reason).toBe("e6 throws away the win! Black takes the opposition with Kd8: the kings face each other, you have to move, and your king cannot get past. Only Ke6 wins: the king stands in front of its pawn on the sixth rank, which wins whoever is to move.");
+    // The bubble keeps two sentences; the rest is shown under Explain.
+    expect(x.body).toBe("e6 throws away the win! Black takes the opposition with Kd8: the kings face each other, you have to move, and your king cannot get past.");
+    expect(x.more).toBe('Only Ke6 wins: the king stands in front of its pawn on the sixth rank, which wins whoever is to move.');
     expect(x.endgame.topic).toBe('Opposition');
     expect(x.endgame.rows.map(row => [row.label, row.offset])).toEqual([['After the played move', 0], ['Proven win', -1]]);
     const proof = x.endgame.rows[1].moves, replay = new Chess('4k3/8/3K4/4P3/8/8/8/8 w - - 0 1');
@@ -368,7 +371,7 @@ describe('opposition with more pawns on the board', () => {
   const blocked = '8/8/4k3/p7/P7/4K3/8/8 w - - 0 1';
   both('explains taking the opposition when the opponent can only move the king', [blocked, 'Ke4', 'Kd6 Kf5'], x => {
     expect(x.selection.kind).toBe('opposition');
-    expect(x.body).toBe('Ke4 takes the opposition: the kings face each other with one square between them, and Black has to move the king. In the engine line, Kd6 lets your king advance to f5.');
+    expect(x.body).toBe('Ke4 takes the opposition: the kings face each other with one square between them, and Black has to move the king. In the main line, Kd6 lets your king advance to f5.');
     expect(marks(x)).toEqual({ e4: 'preferred', e6: 'threat' });
   });
   both('does not claim it when the opponent has a spare pawn move', ['8/7p/4k3/p7/P7/4K3/8/8 w - - 0 1', 'Ke4', 'h6'], x => {
@@ -376,7 +379,7 @@ describe('opposition with more pawns on the board', () => {
   });
   both('points to the opposition the engine preferred', [blocked, 'Kd4', 'Kd6', 'Ke4 Kd6 Kf5'], x => {
     expect(x.selection).toMatchObject({ kind: 'missed-opposition', causalComparison: false });
-    expect(x.body).toBe('The engine prefers Ke4, which takes the opposition: the kings would face each other with one square between them, and Black would have to move the king.');
+    expect(x.body).toBe('Better was Ke4, which takes the opposition: the kings would face each other with one square between them, and Black would have to move the king.');
   });
   both('needs the engine line to show what the opposition gains', [blocked, 'Ke4', 'Kd6 Kd4'], x => {
     expect(x.selection.kind).not.toBe('opposition');
@@ -384,12 +387,12 @@ describe('opposition with more pawns on the board', () => {
   const distant = '8/8/4k3/p7/P7/8/8/3K4 w - - 0 1';
   both('explains the distant opposition when it turns into the direct opposition', [distant, 'Ke2', 'Ke5 Ke3 Kd5'], x => {
     expect(x.selection.kind).toBe('opposition');
-    expect(x.body).toBe('Ke2 takes the distant opposition: the kings stand on the same file with three squares between them, and Black has to move the king. In the engine line, after Ke5 your king takes the direct opposition with Ke3.');
+    expect(x.body).toBe('Ke2 takes the distant opposition: the kings stand on the same file with three squares between them, and Black has to move the king. In the main line, after Ke5 your king takes the direct opposition with Ke3.');
     expect(x.facts.find(fact => fact.kind === 'opposition').evidence).toMatchObject({ distant: true, linePly: 3 });
   });
   both('points to the distant opposition the engine preferred', [distant, 'Kc2', 'Ke5', 'Ke2 Ke5 Ke3 Kd5'], x => {
     expect(x.selection.kind).toBe('missed-opposition');
-    expect(x.body).toBe('The engine prefers Ke2, which takes the distant opposition: the kings would stand on the same file with three squares between them, and after Ke5 your king takes the direct opposition with Ke3.');
+    expect(x.body).toBe('Better was Ke2, which takes the distant opposition: the kings would stand on the same file with three squares between them, and after Ke5 your king takes the direct opposition with Ke3.');
   });
   both('says nothing about a distant opposition the line does not convert', [distant, 'Ke2', 'Ke5 Kd3'], x => {
     expect(x.body).not.toMatch(/opposition/);
@@ -444,14 +447,14 @@ describe('passed pawns, blockades and the king', () => {
   });
   both('explains a king attacking a pawn that has no defender', ['8/5pp1/p7/2K5/8/8/5PP1/6k1 w - - 0 30', 'Kb6', 'Kxf2 Kxa6'], x => {
     expect(x.selection.kind).toBe('king-attack');
-    expect(x.body).toBe('Kb6 attacks the pawn on a6, which has no defender. In the engine line the king takes it next move.');
+    expect(x.body).toBe('Kb6 attacks the pawn on a6, which has no defender. In the main line the king takes it next move.');
   });
   both('ignores a pawn that is defended', ['8/5pp1/p7/1p1K4/8/8/5PP1/6k1 w - - 0 30', 'Kc5', 'Kxf2'], x => {
     expect(x.selection.kind).not.toBe('king-attack');
   });
   both('describes a king march only when the engine line arrives', ['8/5pp1/p7/8/3K4/8/5PP1/6k1 w - - 0 30', 'Kc5', 'Kxf2 Kb6 Kxg2 Kxa6'], x => {
     expect(x.selection.kind).toBe('king-approach');
-    expect(x.body).toBe('Kc5 heads for the passed pawn on a6. In the engine line the king goes on to take it with Kxa6.');
+    expect(x.body).toBe('Kc5 heads for the passed pawn on a6. In the main line the king goes on to take it with Kxa6.');
   });
   both('falls back to a plain remark when the line goes elsewhere', ['8/5pp1/p7/8/3K4/8/5PP1/6k1 w - - 0 30', 'Kc5', 'Kxf2 Kd4'], x => {
     expect(x.selection.kind).not.toBe('king-approach');
@@ -490,13 +493,13 @@ describe('pawn-ending technique', () => {
   const fine = '8/1p1k4/1P6/2PK4/8/8/8/8 w - - 0 1';
   both('explains a triangulation from the engine line', [fine, 'Ke5', 'Kc6 Kd4 Kd7 Kd5 Kc8'], x => {
     expect(x.selection.kind).toBe('triangulation');
-    expect(x.body).toBe("Ke5 starts a triangulation. In the engine line your king goes e5, d4 and back to d5, while Black's king can only step from d7 to c6 and back. The same position returns with Black to move.");
+    expect(x.body).toBe("Ke5 starts a triangulation. In the main line your king goes e5, d4 and back to d5, while Black's king can only step from d7 to c6 and back. The same position returns with Black to move.");
     expect(x.endgame.topic).toBe('Triangulation');
     expect(x.facts.find(fact => fact.kind === 'triangulation').evidence.moves).toEqual(['d5e5', 'd7c6', 'e5d4', 'c6d7', 'd4d5']);
   });
   both('points to the triangulation the engine preferred', [fine, 'Kc4', 'Kc6', 'Ke5 Kc6 Kd4 Kd7 Kd5 Kc8'], x => {
     expect(x.selection.kind).toBe('missed-triangulation');
-    expect(x.body).toContain('The engine prefers Ke5, which starts a triangulation.');
+    expect(x.body).toContain('Better was Ke5, which starts a triangulation.');
   });
   both('needs the king to come back to the same position', [fine, 'Ke5', 'Kc6 Kd4 Kd7 Ke5'], x => {
     expect(x.facts.some(fact => fact.kind === 'triangulation')).toBe(false);
@@ -507,7 +510,7 @@ describe('pawn-ending technique', () => {
   const spare = '8/8/4k3/7p/4K2P/8/6P1/8 w - - 0 1';
   both('explains a spare pawn move that hands over the move', [spare, 'g3', 'Kd6 Kf5'], x => {
     expect(x.selection.kind).toBe('spare-move');
-    expect(x.body).toBe('g3 uses a spare pawn move. The kings face each other, and now Black has only king moves and must give way. In the engine line, Kd6 lets your king advance to f5.');
+    expect(x.body).toBe('g3 uses a spare pawn move. The kings face each other, and now Black has only king moves and must give way. In the main line, Kd6 lets your king advance to f5.');
   });
   both('points to the spare move the engine preferred', [spare, 'Kd4', 'Kd6', 'g3 Kd6 Kf5'], x => {
     expect(x.selection.kind).toBe('missed-spare-move');
@@ -521,18 +524,18 @@ describe('pawn-ending technique', () => {
   const wall = '6k1/ppp5/8/PPP5/8/8/8/7K w - - 0 1';
   both('explains a pawn breakthrough', [wall, 'b6', 'cxb6 a6 bxa6 c6 Kf7'], x => {
     expect(x.selection.kind).toBe('breakthrough');
-    expect(x.body).toBe("b6 is a pawn breakthrough. In the engine line, cxb6 a6 bxa6 is followed by c6: that pawn is passed, and Black's king is too far away to catch it.");
+    expect(x.body).toBe("b6 is a pawn breakthrough. In the main line, cxb6 a6 bxa6 is followed by c6: that pawn is passed, and Black's king is too far away to catch it.");
     expect(marks(x)).toEqual({ b6: 'preferred', c7: 'threat', b7: 'threat', c6: 'plan' });
   });
   both('points to the breakthrough the engine preferred', [wall, 'Kg2', 'Kf7', 'b6 cxb6 a6 bxa6 c6 Kf7'], x => {
     expect(x.selection.kind).toBe('missed-breakthrough');
-    expect(x.body).toContain('The engine prefers b6, a pawn breakthrough.');
+    expect(x.body).toContain('Better was b6, a pawn breakthrough.');
   });
   both('sees no breakthrough when no pawn gets through', [wall, 'b6', 'cxb6 axb6 axb6 cxb6'], x => {
     expect(x.facts.some(fact => fact.kind === 'breakthrough')).toBe(false);
   });
   both('does not say the king is too far when it can catch the pawn', ['8/ppp1k3/8/PPP5/8/8/8/7K w - - 0 1', 'b6', 'cxb6 a6 bxa6 c6 Kd6'], x => {
-    expect(x.body).toBe('b6 is a pawn breakthrough. In the engine line, cxb6 a6 bxa6 is followed by c6: that pawn is passed.');
+    expect(x.body).toBe('b6 is a pawn breakthrough. In the main line, cxb6 a6 bxa6 is followed by c6: that pawn is passed.');
   });
   both('describes connected passed pawns', ['3r2k1/5ppp/8/1PP5/8/8/5PPP/3R2K1 w - - 0 30', 'c6', 'Kf8'], x => {
     expect(x.body).toBe('c6 advances the passed pawn, now 2 squares from promotion. The passed pawn on b5 protects it: connected passed pawns can protect each other as they advance.');
@@ -546,7 +549,7 @@ describe('pawn-ending technique', () => {
 describe('promotion timing', () => {
   both('names a safe promotion that was available and what the delay allowed', ['8/P1k5/8/8/8/8/2K3pp/8 w - - 0 50', 'Kd3', 'Kb7', 'a8=Q g1=Q'], x => {
     expect(x.selection).toMatchObject({ kind: 'missed-promotion', causalComparison: true });
-    expect(x.body).toBe('The engine prefers a8=Q: the pawn could promote at once, and no black piece could capture the new queen. Now Kb7 covers a8, so the new queen could be captured.');
+    expect(x.body).toBe('Better was a8=Q: the pawn could promote at once, and no black piece could capture the new queen. Now Kb7 covers a8, so the new queen could be captured.');
     expect(x.endgame.topic).toBe('Promotion');
     expect(marks(x)).toEqual({ a7: 'preferred', a8: 'plan', b7: 'threat' });
   });
@@ -555,7 +558,7 @@ describe('promotion timing', () => {
   });
   both('states only the missed promotion when the chance is still there', ['8/P7/8/8/8/6k1/2K4p/8 w - - 0 50', 'Kd3', 'Kg2', 'a8=Q Kf2'], x => {
     expect(x.selection).toMatchObject({ kind: 'missed-promotion', causalComparison: false });
-    expect(x.body).toBe('The engine prefers a8=Q: the pawn could promote at once, and no black piece could capture the new queen.');
+    expect(x.body).toBe('Better was a8=Q: the pawn could promote at once, and no black piece could capture the new queen.');
   });
   both('does not call a promotion safe when the new queen could be taken', ['1r6/P5k1/8/8/8/8/2K4p/8 w - - 0 50', 'Kd3', 'h1=Q', 'a8=Q Rxa8'], x => {
     expect(x.selection.kind).not.toBe('missed-promotion');
@@ -593,7 +596,7 @@ describe('tactics in the endgame', () => {
   const loose = '8/5pk1/6p1/8/3N4/6P1/5PK1/3r4 w - - 0 40';
   both('recognizes an answered threat with few pieces left', [loose, 'Nf3', 'Kf6'], x => {
     expect(x.selection.kind).toBe('answers-threat');
-    expect(x.body).toBe('Black threatened to take the knight on d4 without an immediate recapture. Nf3 moves the knight out of reach.');
+    expect(x.body).toBe('Black was threatening to take the knight on d4 for free. Nf3 moves the knight out of reach.');
     expect(x.endgame.lesson).toContain('compare moving it with adding a defender');
   });
   both('keeps the immediate capture comparison first for an error', [loose, 'Kf3', 'Rxd4', 'Nf3 Kf6'], x => {
@@ -632,7 +635,7 @@ describe('integration with the rest of the coach', () => {
   it('keeps proven facts when the engine evidence is provisional', () => {
     const x = review('4k3/8/3K4/4P3/8/8/8/8 w - - 0 1', 'e6', 'Kd8', 'Ke6', { provisional: true });
     expect(x.selection.kind).toBe('win-to-draw');
-    expect(x.body).toContain('Only Ke6 wins');
+    expect(x.reason).toContain('Only Ke6 wins');
     expect(x.endgame.rows).toEqual([expect.objectContaining({ label: 'Proven win' })]);
   });
   it('explains moves inside an explored variation', () => {

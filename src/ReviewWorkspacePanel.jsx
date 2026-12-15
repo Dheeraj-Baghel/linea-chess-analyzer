@@ -185,6 +185,7 @@ function Guided({ coachColor, openingGuide, guidedExplanation, previewLine, onRe
             </button>}
           <ExplanationUncertainty explanation={explanation} />
           {explain && explanation && <div className="gr-explain" key={ply}>
+            {explanation.more && <p className="gr-more">{explanation.more}</p>}
             {lesson && <Suspense fallback={null}><OpeningDetails explanation={explanation} onCompare={onCompare} /></Suspense>}
             {details && <MiddlegameDetails
               key={`${review.generation?.id}-${coachColor}`} explanation={explanation} ply={ply} game={game}

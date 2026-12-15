@@ -90,7 +90,7 @@ describe('named rook-and-pawn positions', () => {
   });
   both('points to the Philidor set-up the engine preferred', ['4k3/8/8/3KP3/8/8/R7/7r b - - 0 1', 'Rg1', 'Kd6', 'Rh6 e6'], x => {
     expect(x.selection.kind).toBe('missed-philidor');
-    expect(x.body).toContain('The engine prefers Rh6, which sets up the Philidor position');
+    expect(x.body).toContain('Better was Rh6, which sets up the Philidor position');
   });
   both('lets a tactical error outrank the named position', ['4k3/8/8/3KP3/8/8/8/R6r b - - 0 1', 'Rh6', 'e6', 'Rxa1 Kd6'], x => {
     // With the rooks facing each other Rh6 misses a free rook: the coach must say that, not praise the set-up.
@@ -152,7 +152,7 @@ describe('rook activity', () => {
   });
   both('names the active rook move the engine preferred', ['6k1/p4ppp/8/8/8/8/5PPP/3R2K1 w - - 0 30', 'Rf1', 'a5', 'Rd7 a5'], x => {
     expect(x.selection.kind).toBe('missed-rook-seventh');
-    expect(x.body).toBe("The engine prefers Rd7, which brings the rook to the seventh rank: it attacks the pawns on a7 and f7 and keeps Black's king on the back rank. From f1 your rook has only 5 moves.");
+    expect(x.body).toBe("Better was Rd7, which brings the rook to the seventh rank: it attacks the pawns on a7 and f7 and keeps Black's king on the back rank. From f1 your rook has only 5 moves.");
   });
 });
 
@@ -227,11 +227,11 @@ describe('knights and passed pawns', () => {
   });
   both('reads a knight maneuver from the engine line in an endgame', ['6k1/5ppp/8/8/2P5/8/5PPP/1N4K1 w - - 0 40', 'Nc3', 'Kf8 Nd5 Ke8'], x => {
     expect(x.selection.kind).toBe('piece-plan');
-    expect(x.body).toBe('In one engine line, White routes the knight from b1 through c3 to d5. The pawn on c4 supports the outpost there.');
+    expect(x.body).toBe('In one line, White routes the knight from b1 through c3 to d5. The pawn on c4 supports the outpost there.');
     expect(details(x).topic).toBe('Knight maneuver');
   });
   both('reads a knight route toward a pawn', ['6k1/5ppp/8/8/3p4/6P1/5P1P/1N4K1 w - - 0 40', 'Nd2', 'Kf8 Nf3 Ke7 Nxd4'], x => {
-    expect(x.body).toBe('In one engine line, White routes the knight from b1 through d2 to f3. From there it attacks the pawn on d4.');
+    expect(x.body).toBe('In one line, White routes the knight from b1 through d2 to f3. From there it attacks the pawn on d4.');
   });
   it('falls back to the single move when the line shows no route', () => {
     // Not mirrored: the middlegame activity remark lists central squares in a fixed order.
@@ -244,7 +244,7 @@ describe('knights and passed pawns', () => {
 describe('queens, promotion threats and simplification', () => {
   both('explains a perpetual check from the engine line', ['6k1/Q7/8/8/8/8/5PPK/q7 b - - 0 40', 'Qe5+', 'Kg1 Qe1+ Kh2 Qe5+'], x => {
     expect(x.selection.kind).toBe('perpetual-check');
-    expect(x.body).toBe("Qe5+ starts a perpetual check. In the engine line the checks Qe5+, Qe1+ and Qe5+ bring the same position back, and White's king cannot escape them: a draw by repetition.");
+    expect(x.body).toBe("Qe5+ starts a perpetual check. In the main line the checks Qe5+, Qe1+ and Qe5+ bring the same position back, and White's king cannot escape them: a draw by repetition.");
   });
   both('needs the position to repeat', ['6k1/Q7/8/8/8/8/5PPK/q7 b - - 0 40', 'Qe5+', 'Kg1 Qe1+ Kh2 Qd2'], x => {
     expect(facts(x)).not.toContain('perpetual-check');
@@ -258,7 +258,7 @@ describe('queens, promotion threats and simplification', () => {
     const fen = '6k1/Q7/8/8/8/8/5PPK/q7 w - - 0 40';
     const x = review(fen, 'Qb7', 'Qe5+ Kg1 Qe1+ Kh2 Qe5+', 'Qa8+ Kg7', { type: 'blunder', before: { depth: 18, cp: 600, fen, pv: ['a7a8', 'g8g7'] } });
     expect(x.selection).toMatchObject({ kind: 'allows-perpetual', causalComparison: true });
-    expect(x.body).toBe('Qb7 lets Black give perpetual check. In the engine line the checks Qe5+, Qe1+ and Qe5+ bring the same position back, and your king cannot escape them: a draw by repetition. The engine prefers Qa8+.');
+    expect(x.body).toBe('Qb7 lets Black give perpetual check. In the main line the checks Qe5+, Qe1+ and Qe5+ bring the same position back, and your king cannot escape them: a draw by repetition. Much better was Qa8+.');
     // Not from an equal position: then nothing was given away.
     const level = review(fen, 'Qb7', 'Qe5+ Kg1 Qe1+ Kh2 Qe5+', 'Qa8+ Kg7', { type: 'mistake' });
     expect(facts(level)).not.toContain('allows-perpetual');
@@ -292,7 +292,7 @@ describe('queens, promotion threats and simplification', () => {
   });
   both('explains a trade made while ahead', ['3r4/4bppk/7p/8/8/4BN2/5PPP/3R2K1 w - - 0 30', 'Rxd8', 'Bxd8 Kf1'], x => {
     expect(x.selection.kind).toBe('simplification');
-    expect(x.body).toBe('Rxd8 trades rooks while you are a piece ahead: in the engine line Black takes back with Bxd8. Black is left with a bishop, so your extra material counts for more.');
+    expect(x.body).toBe('Rxd8 trades rooks while you are a piece ahead: in the main line Black takes back with Bxd8. Black is left with a bishop, so your extra material counts for more.');
   });
   both('does not call a trade favorable when material is level', ['3r4/4bppk/7p/8/8/4B3/5PPP/3R2K1 w - - 0 30', 'Rxd8', 'Bxd8 Kf1'], x => {
     expect(facts(x)).not.toContain('simplification');

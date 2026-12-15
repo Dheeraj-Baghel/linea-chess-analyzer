@@ -282,6 +282,28 @@ of each later phase; the largest own change of class as the turning point and
 the largest gift from the opponent; a mistake theme only when it occurs at least
 twice. Phase changes come from `phaseTransitions`.
 
+## The coach's voice (Stage 5 P0)
+
+Fact producers write precise sentences that name their source ("The engine
+prefers Rc1 instead of Kh1."). Those stay in `explanation.reason` and in the
+facts, and the tests of the producers read them there. What the coach says in
+the bubble is `explanation.body`, produced by `coachVoice.js` from the chosen
+sentence in `moveExplanation`:
+
+| Step | Rule |
+| --- | --- |
+| Engine vocabulary | "The engine prefers X" becomes "Slightly better was X" (inaccuracy), "Better was X" (mistake, missed chance), "Much better was X" (blunder) or "The strongest move was X" (sound move); "in the engine line" becomes "in the main line" |
+| Missed move | when the chosen kind is `missed-*` and the sentence starts with the engine's first move, it is introduced as the better move: "Better was Nf6, which attacks the pawn on e4." |
+| Plain words | "without an immediate recapture" becomes "for free"; "has N legal replies" becomes "has N ways to answer"; fallbacks read "Better was X. After Y, play might continue ..." |
+| Hindsight | for errors only, what the better move does is said in the past: "Qc5 would have avoided that." |
+| Second wording | the three commonest sentences have an alternate form, chosen by the move number so that a move always reads the same |
+| Length | `bubble()` keeps two sentences when the text is longer than 230 characters; the rest is `explanation.more`, shown first under Explain |
+
+The voice never adds a claim. Sentences that attribute an estimate to the
+engine on purpose ("the engine rated your position as clearly better") are left
+as they are, because there the source is the content. Headings come from
+`coachHeading` in `chess.js` ("d4 is a book move", "Qb6 is a missed chance").
+
 ## Known unsupported scenarios
 
 - Pawn endings with more than one pawn: no exact results; races, the square and

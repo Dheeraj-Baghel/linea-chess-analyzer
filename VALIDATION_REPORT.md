@@ -218,6 +218,57 @@ the move. Coach dialog inspected at 1180 x 805.
   crosses a class boundary is not named a turning point.
 - Opening names in the narrative come from the PGN headers only.
 
+## Stage 5 P0 - natural language
+
+### Audit
+
+`.scratch/voice-audit.mjs` (development only) ran the coach over 22 games
+(3 fixture games, 5 games of the comparison set, 14 semi-random legal games)
+with seeded legal stand-ins for the engine lines: 1,808 spoken explanations,
+411 distinct sentence shapes.
+
+| Measure | Before the voice layer | After |
+| --- | --- | --- |
+| Bubbles containing "engine", "calculated" or "evaluation" | 574 (32%) | 0 |
+| Bubbles longer than 260 characters | 0 | 0 |
+| Malformed text (undefined, doubled spaces or words, stray punctuation) | 0 | 0 |
+| Mean length | 67 characters, 1.70 sentences | 61 characters, 1.58 sentences |
+
+The stand-in lines are random, so these counts measure wording, not how often
+each explanation occurs in real reviews. One comparison-set game (88 plies) and
+two short games were also reviewed in the running app with the shipped engine
+and read move by move; the wording changes in this stage came from that reading.
+
+### Tests
+
+- `tests/unit/coach-voice.test.js` (43 tests): every rewrite with its input and
+  output, idempotence, grading by label, sound moves never told "better was",
+  hindsight only for errors, the second wording chosen by move number, sentences
+  left untouched when the engine is the content, sentence splitting that does
+  not break after "40.", the two-sentence bubble with nothing lost, headings for
+  every label, and the language rules over a whole game (no engine vocabulary,
+  at most 300 characters, the same text when asked again).
+- 41 existing assertion lines that pinned bubble wording were updated to the spoken
+  form; where a test is about the logic it now reads `reason`, which is unchanged.
+- Browser, shipped engine (`tests/browser/coach-continuity.spec.js`): a nine-ply
+  game is stepped through; every heading reads as a sentence, no bubble contains
+  engine vocabulary, allowing mate in one reads "This allows Nf3#, checkmate on
+  the spot. ... would have prevented it." The king-and-pawn workflow checks that
+  the third sentence moved to Explain.
+
+### Remaining limits (Stage 5 P0)
+
+- The voice works on finished sentences with patterns. A new producer sentence
+  that says "the engine prefers" in a new shape passes through unchanged; the
+  whole-game test catches that only for shapes that occur in its game.
+- Seen in the real-engine reading and left for Stage 5 P1 and Stage 6, because
+  they are about what is selected, not how it is worded: a pin against a
+  defended, less valuable piece can be chosen as the main point of a strong move
+  (4...Qg5 in the test game is explained by a pin on d2 while the attack on g2
+  is the point).
+- "White captures Black's rook on d6." keeps colour names where "you" would be
+  more natural.
+
 ## Stage 3 P2 - advanced endgame coaching
 
 ### Fortress against Syzygy

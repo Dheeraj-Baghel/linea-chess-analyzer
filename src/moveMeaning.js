@@ -19,7 +19,7 @@ import { moveEffects, positionalIdea, observableComparison } from './moveEffects
 // describe an idea; only a supported SAME-ROOT comparison can explain its loss.
 // Default copy stays short; line notation, depth limits and uncertainty live in
 // details (provisional evidence alone receives a prominent notice).
-export const EXPLANATION_VERSION = 'linea-explanations-15';
+export const EXPLANATION_VERSION = 'linea-explanations-16';
 export const EXPLANATION_LIMITS = Object.freeze({ pvPlies: 24, displayPlies: 12, exchangeNodes: 160, exchangePlies: 8, forkReplies: 24 });
 const UCI = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
 const side = color => color === 'w' ? 'White' : 'Black';
@@ -291,7 +291,7 @@ export function moveMeaning(inputMove, record, context = {}) {
   const alternatives = alternative.moves, stronger = alternatives[0]?.uci !== move.uci ? alternatives[0] || null : null;
   const effects = moveEffects(move, beforeBoard, afterBoard);
   const addEffect = (kind, text, evidence, squares) => facts.push({ id: kind, kind, level: 'observable', text, evidence, squares, source: 'board-rules', fen: move.after });
-  if (effects.centralControl.length) addEffect('central-control', `From ${move.to}, the ${PIECE_NAMES[move.piece]} controls ${effects.centralControl.join(', ')}.`, { legalDestinations: effects.centralControl, newlyControlled: effects.newlyControlled, qualityClaimed: false }, [move.to, ...effects.centralControl]);
+  if (effects.centralControl.length) addEffect('central-control', `From ${move.to}, the ${PIECE_NAMES[move.piece]} controls ${effects.centralControl.join(', ').replace(/, ([^,]+)$/, ' and $1')}.`, { legalDestinations: effects.centralControl, newlyControlled: effects.newlyControlled, qualityClaimed: false }, [move.to, ...effects.centralControl]);
   if (effects.opened.length) addEffect('opened-routes', effects.opened.map(route => `The ${PIECE_NAMES[route.piece]} on ${route.from} gains a ${route.diagonal ? 'diagonal' : 'route'} toward ${route.to}.`).join(' '), { routes: effects.opened, qualityClaimed: false }, effects.opened.flatMap(route => [route.from, ...route.newlyAvailable]));
   if (effects.blocked.length) addEffect('blocked-routes', effects.blocked.map(route => `The pawn on ${route.blockedAt} blocks the ${PIECE_NAMES[route.piece]}'s route from ${route.from} toward ${route.to}.`).join(' '), { routes: effects.blocked, qualityClaimed: false }, [move.to, ...effects.blocked.map(route => route.from)]);
   if (effects.rookActivation) addEffect('rook-activation', `The rook on ${effects.rookActivation.to} gains access to ${effects.rookActivation.gained.join(', ')}.`, effects.rookActivation, [effects.rookActivation.to]);

@@ -660,6 +660,7 @@
   .guided-review .gr-eval { padding-right:4px }
 }
 
+.coach-stage .gr-more { margin:0 0 8px; font-size:13px; line-height:1.45; color:var(--text-primary); }
 .coach-stage .gr-story { margin:6px 0 0; padding-left:9px; border-left:2px solid var(--border); font-size:12.5px; line-height:1.4; color:var(--text-secondary); }
 .coach-opening {
   display:flex; align-items:center; gap:6px; margin-top:8px; min-width:0;

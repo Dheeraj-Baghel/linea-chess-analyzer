@@ -133,7 +133,8 @@ describe('selection through real explanations', () => {
   it('gives the same fallback wording in the middlegame and the endgame', () => {
     const middle = review('r2q1rk1/pp2bppp/2n1bn2/8/3P4/2N1BN2/PP2BPPP/R2Q1RK1 w - - 0 14', 'Kh1', 'Qd7 Rc1', 'Rc1 Qd7');
     const ending = review('8/5pk1/6p1/8/8/1B4P1/5PK1/3r4 w - - 0 40', 'Kh2', 'Rd4 Kg1', 'Bc4 Rd4');
-    expect(middle.body).toBe('After Kh1, one line continues Qd7 Rc1. The engine prefers Rc1 instead of Kh1.');
-    expect(ending.body).toBe('After Kh2, one line continues Rd4 Kg1. The engine prefers Bc4 instead of Kh2.');
+    expect(middle.reason).toBe('After Kh1, one line continues Qd7 Rc1. The engine prefers Rc1 instead of Kh1.');
+    expect(middle.body).toBe('Better was Rc1. After Kh1, play might continue Qd7 Rc1.');
+    expect(ending.body).toBe('Better was Bc4. After Kh2, play might continue Rd4 Kg1.');
   });
 });

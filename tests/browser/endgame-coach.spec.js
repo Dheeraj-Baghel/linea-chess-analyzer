@@ -43,7 +43,7 @@ test('a king and pawn ending is explained from the solved table and its proven l
   await load(page, study('King and pawn', '4k3/8/3K4/4P3/8/8/8/8 w - - 0 1', '1. e6 Kd8 2. e7+ Ke8 3. Ke6'));
   await page.getByRole('button', { name: /^Go to 1\. e6/ }).click();
   const text = card(page).locator('.gr-text');
-  await expect(text).toHaveText("e6 throws away the win! Black takes the opposition with Kd8: the kings face each other, you have to move, and your king cannot get past. Only Ke6 wins: the king stands in front of its pawn on the sixth rank, which wins whoever is to move.");
+  await expect(text).toHaveText("e6 throws away the win! Black takes the opposition with Kd8: the kings face each other, you have to move, and your king cannot get past.");
   await expect(card(page).locator('.coach-opening')).toHaveText('Opposition');
   await expect(page.locator('.illustration-arrow')).toHaveCount(1);
   await page.getByRole('button', { name: /^Go to 1(\.\.\.|…) Kd8/ }).click();
@@ -52,6 +52,8 @@ test('a king and pawn ending is explained from the solved table and its proven l
   await expect(text).toHaveText("Ke6 gives stalemate: Black's king has nowhere to move and isn't in check, so the game is drawn.");
   await page.getByRole('button', { name: /^Go to 1\. e6/ }).click();
   await page.getByRole('button', { name: 'Explain', exact: true }).click();
+  // The bubble keeps two sentences; the rest of the explanation is shown here.
+  await expect(page.locator('.gr-more')).toHaveText('Only Ke6 wins: the king stands in front of its pawn on the sixth rank, which wins whoever is to move.');
   const details = page.getByRole('region', { name: 'Endgame coaching' });
   await expect(page.locator('[data-fact-kind="win-to-draw"]')).toHaveAttribute('data-fact-source', 'endgame-proof');
   await details.getByRole('button', { name: /^Explore proven win starting with 1\. Ke6/ }).click();

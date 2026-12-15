@@ -52,7 +52,7 @@ describe('a threat that was left standing', () => {
     const x = explain(3);
     expect(x.story.map(item => item.text)).toEqual([
       'The knight on d4 could already be taken before 40. Kf3: this is the second move in a row that leaves it there.',
-      "Nb3 was already the engine's choice on your previous move.",
+      'Nb3 was already the move to play one turn earlier.',
     ]);
     expect(kinds(x)).toEqual(['threat-stood', 'missed-again']);
     // The first of the two moves has no earlier turn to refer to.
@@ -70,7 +70,8 @@ describe('a threat that was left standing', () => {
   });
   it('speaks in the third person about the other player', () => {
     const { explain } = reviewed(loose, '40. Kf3 Kf6 41. Kg2 Rxd4', { 1: { type: 'mistake', loss: 10, best: 'Nb3 Kf6', reply: 'Kf6' }, 3: { type: 'blunder', loss: 30, best: 'Nb3 Ke5', reply: 'Rxd4' } });
-    expect(explain(3, { coachColor: 'b' }).story[1].text).toBe("Nb3 was already the engine's choice on their previous move.");
+    expect(explain(3, { coachColor: 'b' }).story[0].text).not.toMatch(/\byou(r)?\b/i);
+    expect(explain(3, { coachColor: 'b' }).story[1].text).toBe('Nb3 was already the move to play one turn earlier.');
   });
 });
 

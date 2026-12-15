@@ -19,7 +19,7 @@ function fixture(start, san, best, reply = [], provisional = false) {
 describe('guided review evidence', () => {
   it('teaches the missed fork before the knight moves and shows the targets', () => {
     const { explanation, visuals } = fixture(fen, 'h4', ['d4e6','c5d6','e6f8'], ['c5d6']);
-    expect(explanation.body).toContain('Ne6+ forks the king and rook on f8');
+    expect(explanation.body).toContain('Better was Ne6+, which forks the king and rook on f8');
     expect(explanation.facts.find(f => f.kind === 'missed-fork').evidence.legalCheckReplies).toBe(4);
     expect(visuals.marks.map(m => m.square)).toEqual(['e6','c5','f8']);
     expect(visuals.arrows).toMatchObject([{from:'d4',to:'e6',explanationKind:'instead'}]);
@@ -31,7 +31,7 @@ describe('guided review evidence', () => {
     for (const san of ['d4','Nf6','c4','g6','Nc3','Bg7','Bf4','d6','e3','Bf5','Nf3','Nbd7']) start.move(san);
     const line = ['f3h4','e7e6','h4f5','e6f5'];
     const { explanation, visuals } = fixture(start.fen(), 'Qb3', line);
-    expect(explanation.body).toContain('Nh4 attacks the bishop on f5');
+    expect(explanation.body).toContain('Better was Nh4, which attacks the bishop on f5');
     expect(explanation.body).toContain('doubled pawns on the f-file');
     expect(visuals.marks.map(m => m.square)).toEqual(['h4','f5']);
     expect(visuals.arrows).toMatchObject([{from:'f3',to:'h4',explanationKind:'instead'}]);
@@ -45,7 +45,8 @@ describe('guided review evidence', () => {
   });
   it('shows the actual threat when a queen hangs', () => {
     const { visuals, explanation } = fixture('3qk3/8/8/3p4/8/8/8/3Q2K1 w - - 0 1','Qxd5',['d1h5'],['d8d5']);
-    expect(explanation.body).toContain('cannot recapture');
+    expect(explanation.body).toContain('takes it for free');
+    expect(explanation.reason).toContain('cannot recapture');
     expect(visuals.arrows[0]).toMatchObject({ from:'d8', to:'d5', explanationKind:'threat' });
     expect(coachVisuals(explanation,new Chess()).marks).toEqual([]);
   });

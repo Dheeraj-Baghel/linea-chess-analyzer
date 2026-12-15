@@ -72,7 +72,7 @@ function missedAgain(game, records, ply, explanation) {
   // The same piece must have been making the same move: it stood on the same square both times.
   const then = new Chess(game.moves[ply - 3].before).get(stronger.from);
   if (then?.type !== stronger.piece || then.color !== stronger.color) return null;
-  return note('missed-again', `${stronger.san} was already the engine's choice on your previous move.`, ply - 2, [stronger.from, stronger.to]);
+  return note('missed-again', `${stronger.san} was already the move to play one turn earlier.`, ply - 2, [stronger.from, stronger.to]);
 }
 
 // A pawn that is lost now: since when has it had no pawn beside it?

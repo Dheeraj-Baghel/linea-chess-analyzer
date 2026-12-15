@@ -50,3 +50,20 @@ test('the coach dialog tells the game in short and links to its turning points',
   await expect(page.getByRole('dialog', { name: 'Analysis tools' })).toHaveCount(0);
   await expect(card(page).locator('h3')).toContainText('Kf3');
 });
+
+test('the coach speaks plainly: no engine vocabulary in any bubble of a short game', async ({ page }) => {
+  await load(page, study('Plain words', 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3', '3... Nd4 4. Nxe5 Qg5 5. Nxf7 Qxg2 6. Rf1 Qxe4+ 7. Be2 Nf3#'));
+  const text = card(page).locator('.gr-text'), heading = card(page).locator('h3');
+  const moves = [/^Go to 3(\.\.\.|…) Nd4/, /^Go to 4\. Nxe5/, /^Go to 4(\.\.\.|…) Qg5/, /^Go to 5\. Nxf7/, /^Go to 5(\.\.\.|…) Qxg2/, /^Go to 6\. Rf1/, /^Go to 6(\.\.\.|…) Qxe4\+/, /^Go to 7\. Be2/, /^Go to 7(\.\.\.|…) Nf3#/];
+  for (const name of moves) {
+    await page.getByRole('button', { name }).click();
+    await expect(heading).toHaveText(/ is (a|an|the|brilliant)/);
+    await expect(text).not.toHaveText(/engine|calculated|immediate recapture|legal repl/i);
+    await expect(text).toHaveText(/[.!]$/);
+  }
+  // Allowing mate in one, and the mate itself, in the coach's words.
+  await page.getByRole('button', { name: /^Go to 7\. Be2/ }).click();
+  await expect(text).toHaveText(/^This allows Nf3#, checkmate on the spot\. \S+ would have prevented it\.$/);
+  await page.getByRole('button', { name: /^Go to 7(\.\.\.|…) Nf3#/ }).click();
+  await expect(text).toHaveText(/^Nf3# is checkmate: .*king is in check and has no way out\.$/);
+});

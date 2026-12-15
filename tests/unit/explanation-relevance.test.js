@@ -68,19 +68,19 @@ describe('causal comparison determines relevance', () => {
     const g = parseGame('1. e4 Nc6 2. Nf3 Nf6 3. Nc3 d6 4. Bb5 Bd7 5. d3 e6 6. O-O Be7 7. Re1 O-O 8. Bxc6 Bxc6 *'), move = g.moves[9];
     const record = recordFor(move, { type: 'inaccuracy', preferred: ['e7e5'], response: g.moves.slice(10).map(move => move.uci) });
     const x = moveExplanation(move, record, { game: g, ply: 10 });
-    expect(x.body).toBe('The engine prefers e5. The pawn occupies e5 and controls d4.');
+    expect(x.body).toBe('Slightly better was e5. The pawn occupies e5 and controls d4.');
     expect(x.body).not.toMatch(/Bxc6|captures|loss|gives up/); expect(x.selection.causalComparison).toBe(false);
     expect(x.supportingFactIds).not.toContain('calculated-captures');
     expect(x.facts.find(fact => fact.kind === 'calculated-captures').evidence.causalReasonEstablished).toBe(false);
   });
   it('an equal immediate exchange is not a material loss or a causal explanation', () => {
     const f = fixture('3r2k1/8/8/8/8/8/3R4/3Q2K1 w - - 0 1', 'Rd7', ['Rxd7', 'Qxd7'], 'Rc2', 'inaccuracy');
-    expect(f.explanation.selection.causalComparison).toBe(false); expect(f.explanation.body).toContain('Compare the two');
+    expect(f.explanation.selection.causalComparison).toBe(false); expect(f.explanation.body).toContain('Play through both lines');
     expect(f.explanation.body).not.toMatch(/allows|taken|material|loses/);
   });
   it('a demonstrated immediate queen loss contrasts with the same-root alternative', () => {
     const f = fixture('3qk3/8/8/3p4/8/8/8/3Q2K1 w - - 0 1', 'Qxd5', ['Qxd5'], 'Qh5+', 'blunder');
-    expect(f.explanation.body).toContain('queen on d5 to be taken'); expect(f.explanation.body).toContain('Qh5+ avoids');
+    expect(f.explanation.reason).toContain('queen on d5 to be taken'); expect(f.explanation.body).toBe('This leaves the queen on d5 unprotected: Qxd5 takes it for free. Qh5+ would have avoided that.');
     const fact = f.explanation.facts.find(f => f.kind === 'immediate-capture-comparison');
     expect(fact.level).toBe('comparative'); expect(fact.evidence.root).toBe(f.move.before); expect(fact.evidence.localExchangeGain).toBeGreaterThan(0);
     expect(sentences(f.explanation.body)).toBe(2);
@@ -91,19 +91,19 @@ describe('causal comparison determines relevance', () => {
   });
   it('a development comparison in the summary is not a causal verdict', () => {
     const g = parseGame('1. a3 *'), move = g.moves[0], x = moveExplanation(move, recordFor(move, { type: 'inaccuracy', preferred: ['g1f3'] }));
-    expect(x.body).toBe('The engine prefers Nf3. It develops the knight and controls d4 and e5.');
+    expect(x.body).toBe('Slightly better was Nf3. It develops the knight and controls d4 and e5.');
     expect(x.facts.some(fact => fact.kind === 'development-difference')).toBe(true);
     expect(x.supportingFactIds).not.toContain('development-difference');
     expect(x.selection.causalComparison).toBe(false);
   });
   it('provisional evidence does not turn a board benefit into a confident causal verdict', () => {
     const g = parseGame('1. e4 *'), move = g.moves[0], x = moveExplanation(move, recordFor(move, { type: 'inaccuracy', preferred: ['d2d4'], provisional: true }));
-    expect(x.provisional).toBe(true); expect(x.body).not.toContain('Provisional'); expect(x.body).toContain('Compare the two');
+    expect(x.provisional).toBe(true); expect(x.body).not.toContain('Provisional'); expect(x.body).toContain('Play through both lines');
   });
   it('same-root immediate mate avoidance is a supported comparative reason', () => {
     const g = parseGame('1. f3 e5 2. g4 Qh4# 0-1'), move = g.moves[2];
     const x = moveExplanation(move, recordFor(move, { type: 'blunder', preferred: ['g2g3'], response: ['d8h4'] }), { game: g, ply: 3 });
-    expect(x.body).toContain('allows checkmate on the next reply'); expect(x.body).toContain('g3 avoids'); expect(x.selection.causalComparison).toBe(true);
+    expect(x.reason).toContain('allows checkmate on the next reply'); expect(x.body).toBe('This allows Qh4#, checkmate on the spot. g3 would have prevented it.'); expect(x.selection.causalComparison).toBe(true);
   });
 });
 

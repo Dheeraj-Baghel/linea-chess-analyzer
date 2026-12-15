@@ -147,13 +147,13 @@ Basic checkmates
 
 ### P0 - Natural language
 
-- [ ] Clear, conversational explanations
-- [ ] Short default commentary
-- [ ] Natural grammar for every classification
-- [ ] Context-aware wording
-- [ ] Less engine terminology
-- [ ] Fewer repeated templates
-- [ ] Correct player and opponent perspective
+- [x] Clear, conversational explanations
+- [x] Short default commentary
+- [x] Natural grammar for every classification
+- [x] Context-aware wording
+- [x] Less engine terminology
+- [x] Fewer repeated templates
+- [x] Correct player and opponent perspective
 
 ### P1 - Educational explanations
 

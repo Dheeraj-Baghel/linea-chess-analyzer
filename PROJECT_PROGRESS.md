@@ -5,12 +5,14 @@ a context reset, then check `git status` and `git log`.
 
 ## Where we are
 
-- **Current stage:** Stage 5 (human-like explanations), **P0** next.
-- **Last verified checkpoint:** Stage 4 P2, which completes Stage 4 (see Commits).
-- **Next step:** Stage 5 P0: audit every coach sentence for engine jargon,
-  repeated templates and grammar by classification; then the educational
-  layer (what the move does, what was threatened, the principle) and the
-  beginner / intermediate / advanced levels.
+- **Current stage:** Stage 5 (human-like explanations), **P1** next.
+- **Last verified checkpoint:** Stage 5 P0 (see Commits).
+- **Next step:** Stage 5 P1: the educational layer in Explain (what the move
+  does, what the opponent threatened, why it works or fails, why the
+  alternative is stronger, the principle) and recognising quiet, defensive,
+  preventive and improving moves. Also demote weak pins (see the limits of
+  Stage 5 P0 in `VALIDATION_REPORT.md`). Then P2: beginner / intermediate /
+  advanced levels.
 - **Blockers:** none.
 
 ## How to resume
@@ -123,6 +125,15 @@ definition 13,554 claims, 0 refuted.
 Explanation version is 15. Tests: 758 unit tests; 8 browser workflows in the
 explanations config (6 endgame, 2 continuity).
 
+### Stage 5 - human-like explanations (in progress)
+
+- P0 (done, 16 December 2026): `src/coachVoice.js` turns the chosen sentence
+  into what the coach says (`explanation.body`); the exact sentence stays in
+  `explanation.reason`. Two sentences at most in a long bubble, the rest in
+  `explanation.more` under Explain. Headings read as sentences. Explanation
+  version is 16. Tests: 797 unit tests; 9 browser workflows in the
+  explanations config.
+
 ## Decisions
 
 - **Evidence tiers** (proven / calculated / observed) are carried on every
@@ -168,4 +179,5 @@ explanations config (6 endgame, 2 continuity).
 | `101356d` | Stage 3 P2: outlook, fortress, comparison table, routes, endgame report |
 | `3c0a7eb` | Stage 4 P0: central explanation selection |
 | `3e279f8` | Stage 4 P1: links across the game |
-| (next) | Stage 4 P2: continuity and game narrative |
+| `41d9121` | Stage 4 P2: continuity and game narrative |
+| (next) | Stage 5 P0: the coach's voice |

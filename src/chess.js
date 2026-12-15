@@ -33,9 +33,13 @@ export const FEEDBACK = {
   blunder: { label: 'Blunder', icon: '??', image: '/icons/moves/blunder.png', color: 'var(--feedback-blunder)', description: 'A large loss in estimated winning chances.' },
 };
 
+// A natural heading for every label ("d4 is a book move", "Qb6 is a missed chance").
+const HEADINGS = {
+  book: 'is a book move', forced: 'is the only legal move', brilliant: 'is brilliant', great: 'is a great move', best: 'is the best move',
+  excellent: 'is an excellent move', good: 'is a good move', inaccuracy: 'is an inaccuracy', mistake: 'is a mistake', miss: 'is a missed chance', blunder: 'is a blunder',
+};
 export function coachHeading(san, type) {
-  const article = type === 'inaccuracy' ? 'an ' : ['mistake', 'miss', 'blunder'].includes(type) ? 'a ' : '';
-  return `${san} is ${article}${FEEDBACK[type].label.toLowerCase()}`;
+  return `${san} ${HEADINGS[type] || `is ${FEEDBACK[type].label.toLowerCase()}`}`;
 }
 
 export function uciMove(uci) {
