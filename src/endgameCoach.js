@@ -1,5 +1,7 @@
 import { Chess } from 'chess.js';
 import { PIECE_NAMES, VALUES, toUci } from './chess.js';
+import { described, fact, list, plural, side } from './endgameFacts.js';
+import { passedPawnCompany, pawnTechnique } from './pawnTechnique.js';
 import { kpkResult } from './kpk.js';
 import { opponentView } from './threatDetection.js';
 import {
@@ -7,45 +9,10 @@ import {
   pawnsOnly, pieces, progress, promotionSquare, squareAhead,
 } from './pawnEndings.js';
 
-// Endgame coaching. Three levels of evidence, never an engine score:
-//   proven      a rule of chess, the solved king-and-pawn table, or a mate on the board
-//   calculated  counted by replaying legal moves (pawn runs, races, promotions)
-//   observed    a feature of the position after an engine-approved move
+// Endgame coaching. Evidence tiers and the fact builder live in endgameFacts.js.
 // Engine lines are only quoted as "the engine line", and only when moveMeaning
 // has already replayed them legally from this exact position.
-const LESSONS = {
-  Stalemate: 'When the opponent has only a few moves left, check that one of them is still legal before you play a quiet move.',
-  Opposition: 'When the kings face each other with one square between them, the player who does not have to move holds the opposition.',
-  'Key squares': 'Bring the king to the squares in front of the pawn before pushing it.',
-  'King and pawn ending': 'Lead with the king and keep the pawn behind it until the way is clear.',
-  'Pawn race': 'Count the moves each pawn needs, then check whether either promotion comes with check.',
-  'Square of the pawn': 'Picture a square from the pawn to its promotion square. A king that can step inside it catches the pawn.',
-  'Passed pawn': 'Look for a piece that could stand in front of the pawn before deciding whether to push again.',
-  Blockade: 'The safest way to stop a passed pawn is a piece on the square in front of it.',
-  Promotion: 'Before promoting, check the opponent’s next move. A queen is usually right, unless it gives stalemate.',
-  'King activity': 'With few pieces left the king is a fighting piece. Compare where each king is heading.',
-  'Drawn material': 'Count what is left after every capture. A lone bishop or knight cannot give checkmate.',
-  'Keeping the win': 'Before each move, check which of your pieces the enemy king can reach.',
-  'Rook pawn': 'A pawn on the a- or h-file is the hardest to promote: the defending king only has to reach the corner.',
-  'Into the endgame': 'With fewer pieces left, the kings can come toward the center and passed pawns gain in value.',
-};
-const SOURCES = { proven: 'endgame-proof', calculated: 'legal-calculation', observed: 'board-rules' };
-
-const side = color => color === 'w' ? 'White' : 'Black';
-const list = values => values.length < 2 ? values[0] || '' : `${values.slice(0, -1).join(', ')} and ${values.at(-1)}`;
-const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
-const described = raw => ({ ...raw, uci: toUci(raw), number: Number(raw.before.split(' ')[5]) });
 const clock = board => Number(board.fen().split(' ')[4]);
-
-function fact(kind, tier, topic, text, marks, extra = {}) {
-  const shown = marks.filter(Boolean);
-  return {
-    id: kind, kind, tier, topic, lesson: LESSONS[topic], text,
-    squares: shown.map(([square]) => square), marks: shown.map(([square, tone]) => ({ square, tone })),
-    level: tier === 'observed' ? 'observable' : 'consequence', source: SOURCES[tier],
-    ...extra, evidence: { provesClassification: false, ...extra.evidence },
-  };
-}
 
 // The exact result of a position, or undefined when it is not known exactly.
 // A win is only reported while the fifty-move counter leaves room to finish it.
@@ -116,6 +83,8 @@ function attackerMerit(move, table) {
   const board = new Chess(move.after), keys = keySquares(table.pawn, table.attacker), me = table.attacker;
   if (keys.includes(move.to) && !keys.includes(move.from)) return { topic: 'Key squares', text: `the king reaches ${move.to}, a key square in front of the pawn`, marks: keys.map(square => [square, 'plan']) };
   if (heldOpposition(board, me)) return { topic: 'Opposition', text: `it takes the opposition, so ${side(table.defender)}'s king has to give way`, marks: [[move.to, 'preferred'], [table.defenderKing, 'threat']] };
+  // Any other position where having to move costs the defender the game.
+  if (oppositionMatters(board, me)) return { topic: 'Zugzwang', text: `it puts ${side(table.defender)} in zugzwang, where every legal move gives way. With you to move instead, the pawn could not be forced through`, marks: [[move.to, 'preferred'], [table.defenderKing, 'threat']] };
   // King on the sixth rank in front of a pawn on the fifth: a win whoever is to move.
   const idle = opponentView(board);
   if (progress(move.to, me) === 6 && progress(table.pawn, me) === 5 && Math.abs(fileOf(move.to) - fileOf(table.pawn)) <= 1 &&
@@ -140,6 +109,7 @@ function defenderMerit(move, table, before) {
   if (move.to === squareAhead(table.pawn, attacker)) return { topic: 'King and pawn ending', text: 'the king blocks the path of the pawn', marks: [[move.to, 'preferred'], [table.pawn, 'threat']] };
   const idle = opponentView(before);
   if (idle && outruns(idle, table.pawn) === true && outruns(board, table.pawn) === false) return { topic: 'Square of the pawn', text: 'the king steps into the square of the pawn', marks: [[move.to, 'preferred'], [table.pawn, 'threat']] };
+  if (oppositionMatters(board, me)) return { topic: 'Corresponding squares', text: `with ${side(attacker)}'s king on ${table.king}, ${move.to} is the corresponding square for your king. ${side(attacker)} has to move and can make no progress, while with you to move instead the pawn would get through`, marks: [[move.to, 'preferred'], [table.king, 'threat']] };
   return null;
 }
 
@@ -481,10 +451,16 @@ function passedPawn({ move, before, after }) {
     const guard = after.attackers(move.to, me).find(square => after.get(square).type === 'p');
     let text = was ? `${move.san} advances the passed pawn, now ${plural(left, 'square')} from promotion.`
       : `${move.san} creates a passed pawn: no ${them.toLowerCase()} pawn can block or capture it on the way to ${goal}.`;
-    if (guard) text += ` The pawn on ${guard} protects it.`;
+    const company = free ? null : passedPawnCompany(after, move.to);
+    if (guard && guard === company?.partner) text += ` The passed pawn on ${guard} protects it: connected passed pawns can protect each other as they advance.`;
+    else {
+      if (guard) text += ` The pawn on ${guard} protects it.`;
+      if (company) text += company.text;
+    }
     if (free) text += ` ${them}'s king is too far away to catch it.`;
-    return fact(was ? 'passed-pawn-advance' : 'passed-pawn-created', free ? 'calculated' : 'observed', 'Passed pawn', text,
-      [[move.to, 'plan'], guard && [guard, 'defense'], [goal, 'plan']], { evidence: { created: !was, guard: guard || null, uncatchable: free } });
+    return fact(was ? 'passed-pawn-advance' : 'passed-pawn-created', free ? 'calculated' : 'observed', company?.topic || 'Passed pawn', text,
+      [[move.to, 'plan'], guard && [guard, 'defense'], company?.partner && [company.partner, 'plan'], [goal, 'plan']],
+      { evidence: { created: !was, guard: guard || null, uncatchable: free, partner: company?.partner || null, outside: company?.topic === 'Outside passed pawn' } });
   }
   const born = passedPawns(after, me).find(square => square !== move.to && before.get(square)?.type === 'p' && !isPassed(before, square));
   if (born && move.captured === 'p' && safe(born)) {
@@ -568,7 +544,7 @@ export function endgameCoach(context) {
   if (terminal || legalMoves.length === 1) return terminal;
   const exact = promotion(context) || tableFact(context) || simplification(context);
   if (exact || kpkResult(after) || kpkResult(context.before)) return exact;
-  const counted = promotionTiming(context) || race(context) || pawnSquare(context) || kingOpposition(context);
+  const counted = promotionTiming(context) || race(context) || pawnSquare(context) || pawnTechnique(context) || kingOpposition(context);
   if (counted || errors) return counted;
   return passedPawn(context) || blockade(context) || kingActivity(context) || endgameTransition(context);
 }

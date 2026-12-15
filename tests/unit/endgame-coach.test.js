@@ -401,8 +401,8 @@ describe('opposition with more pawns on the board', () => {
 describe('passed pawns, blockades and the king', () => {
   both('explains a passed pawn created by a capture', ['6k1/5ppp/8/2p5/1P6/8/5PPP/6K1 w - - 0 30', 'bxc5', 'Kf8'], x => {
     expect(x.selection.kind).toBe('passed-pawn-created');
-    expect(x.body).toBe('bxc5 creates a passed pawn: no black pawn can block or capture it on the way to c8.');
-    expect(x.endgame.topic).toBe('Passed pawn');
+    expect(x.body).toBe('bxc5 creates a passed pawn: no black pawn can block or capture it on the way to c8. It is an outside passed pawn: every other pawn is at least three files away, so a king that goes to stop it leaves them behind.');
+    expect(x.endgame.topic).toBe('Outside passed pawn');
   });
   both('explains an advanced passed pawn the king cannot catch', ['6k1/5ppp/8/2P5/8/8/5PPP/6K1 w - - 0 30', 'c6', 'Kf8'], x => {
     expect(x.body).toBe("c6 advances the passed pawn, now 2 squares from promotion. Black's king is too far away to catch it.");
@@ -466,6 +466,78 @@ describe('passed pawns, blockades and the king', () => {
   });
   both('keeps observations off moves the engine marked as errors', ['8/5ppp/4k3/8/3P4/8/5PPP/6K1 b - - 0 30', 'Kd5', 'Kf1', 'Kd6 Kf1'], x => {
     expect(x.facts.some(fact => fact.tier)).toBe(false);
+  });
+});
+
+describe('pawn-ending technique', () => {
+  both('names a zugzwang that is not the opposition', ['k7/8/1P6/2K5/8/8/8/8 w - - 0 1', 'Kc6', 'Kb8 b7'], x => {
+    expect(x.selection.kind).toBe('only-winning-move');
+    expect(x.body).toBe('Kc6 is the only move that wins: it puts Black in zugzwang, where every legal move gives way. With you to move instead, the pawn could not be forced through.');
+    expect(x.endgame.topic).toBe('Zugzwang');
+    expect(opposition(new Chess(x.move.after))).toBeNull();
+  });
+  both('names the corresponding square in a reciprocal zugzwang', ['1k6/8/1PK5/8/8/8/8/8 b - - 0 1', 'Ka8', 'b7+ Kb8'], x => {
+    expect(x.body).toBe("Ka8 holds the draw: with White's king on c6, a8 is the corresponding square for your king. White has to move and can make no progress, while with you to move instead the pawn would get through.");
+    expect(x.endgame.topic).toBe('Corresponding squares');
+  });
+  it('does not call a king race corresponding squares', () => {
+    for (const [fen, move] of [['8/k3p3/8/8/8/8/8/7K w - - 0 1', 'Kg2'], ['8/4p3/8/2K5/8/6k1/8/8 w - - 0 1', 'Kd5']]) {
+      expect(review(fen, move, '').body).not.toMatch(/corresponding|zugzwang/);
+    }
+  });
+  const fine = '8/1p1k4/1P6/2PK4/8/8/8/8 w - - 0 1';
+  both('explains a triangulation from the engine line', [fine, 'Ke5', 'Kc6 Kd4 Kd7 Kd5 Kc8'], x => {
+    expect(x.selection.kind).toBe('triangulation');
+    expect(x.body).toBe("Ke5 starts a triangulation. In the engine line your king goes e5, d4 and back to d5, while Black's king can only step from d7 to c6 and back. The same position returns with Black to move.");
+    expect(x.endgame.topic).toBe('Triangulation');
+    expect(x.facts.find(fact => fact.kind === 'triangulation').evidence.moves).toEqual(['d5e5', 'd7c6', 'e5d4', 'c6d7', 'd4d5']);
+  });
+  both('points to the triangulation the engine preferred', [fine, 'Kc4', 'Kc6', 'Ke5 Kc6 Kd4 Kd7 Kd5 Kc8'], x => {
+    expect(x.selection.kind).toBe('missed-triangulation');
+    expect(x.body).toContain('The engine prefers Ke5, which starts a triangulation.');
+  });
+  both('needs the king to come back to the same position', [fine, 'Ke5', 'Kc6 Kd4 Kd7 Ke5'], x => {
+    expect(x.facts.some(fact => fact.kind === 'triangulation')).toBe(false);
+  });
+  both('does not call a march in a different position a triangle', ['8/1p1k4/1P6/2PK4/8/8/7P/8 w - - 0 1', 'Ke5', 'Kc6 Kd4 Kd7 h3 Kc6'], x => {
+    expect(x.facts.some(fact => fact.kind === 'triangulation')).toBe(false);
+  });
+  const spare = '8/8/4k3/7p/4K2P/8/6P1/8 w - - 0 1';
+  both('explains a spare pawn move that hands over the move', [spare, 'g3', 'Kd6 Kf5'], x => {
+    expect(x.selection.kind).toBe('spare-move');
+    expect(x.body).toBe('g3 uses a spare pawn move. The kings face each other, and now Black has only king moves and must give way. In the engine line, Kd6 lets your king advance to f5.');
+  });
+  both('points to the spare move the engine preferred', [spare, 'Kd4', 'Kd6', 'g3 Kd6 Kf5'], x => {
+    expect(x.selection.kind).toBe('missed-spare-move');
+  });
+  both('sees no spare move when the opponent has a pawn move too', ['8/6p1/4k3/7p/4K2P/8/6P1/8 w - - 0 1', 'g3', 'g6 Kd4'], x => {
+    expect(x.facts.some(fact => fact.kind === 'spare-move')).toBe(false);
+  });
+  both('sees no spare move when the kings are not facing each other', ['8/8/3k4/7p/4K2P/8/6P1/8 w - - 0 1', 'g3', 'Ke6 Kf4'], x => {
+    expect(x.facts.some(fact => fact.kind === 'spare-move')).toBe(false);
+  });
+  const wall = '6k1/ppp5/8/PPP5/8/8/8/7K w - - 0 1';
+  both('explains a pawn breakthrough', [wall, 'b6', 'cxb6 a6 bxa6 c6 Kf7'], x => {
+    expect(x.selection.kind).toBe('breakthrough');
+    expect(x.body).toBe("b6 is a pawn breakthrough. In the engine line, cxb6 a6 bxa6 is followed by c6: that pawn is passed, and Black's king is too far away to catch it.");
+    expect(marks(x)).toEqual({ b6: 'preferred', c7: 'threat', b7: 'threat', c6: 'plan' });
+  });
+  both('points to the breakthrough the engine preferred', [wall, 'Kg2', 'Kf7', 'b6 cxb6 a6 bxa6 c6 Kf7'], x => {
+    expect(x.selection.kind).toBe('missed-breakthrough');
+    expect(x.body).toContain('The engine prefers b6, a pawn breakthrough.');
+  });
+  both('sees no breakthrough when no pawn gets through', [wall, 'b6', 'cxb6 axb6 axb6 cxb6'], x => {
+    expect(x.facts.some(fact => fact.kind === 'breakthrough')).toBe(false);
+  });
+  both('does not say the king is too far when it can catch the pawn', ['8/ppp1k3/8/PPP5/8/8/8/7K w - - 0 1', 'b6', 'cxb6 a6 bxa6 c6 Kd6'], x => {
+    expect(x.body).toBe('b6 is a pawn breakthrough. In the engine line, cxb6 a6 bxa6 is followed by c6: that pawn is passed.');
+  });
+  both('describes connected passed pawns', ['3r2k1/5ppp/8/1PP5/8/8/5PPP/3R2K1 w - - 0 30', 'c6', 'Kf8'], x => {
+    expect(x.body).toBe('c6 advances the passed pawn, now 2 squares from promotion. The passed pawn on b5 protects it: connected passed pawns can protect each other as they advance.');
+    expect(x.endgame.topic).toBe('Connected passed pawns');
+  });
+  both('does not call distant passed pawns connected', ['3r2k1/5ppp/8/P1P5/8/8/5PPP/3R2K1 w - - 0 30', 'c6', 'Kf8'], x => {
+    expect(x.endgame.topic).toBe('Passed pawn');
   });
 });
 

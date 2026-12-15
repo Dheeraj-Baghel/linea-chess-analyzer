@@ -47,15 +47,15 @@ Standing rules (apply to every stage):
 
 Pawn endings
 
-- [ ] Triangulation
-- [ ] Zugzwang
-- [ ] Corresponding squares where verifiable
-- [ ] Pawn breakthroughs
-- [ ] Protected passed pawns
-- [ ] Connected passed pawns
-- [ ] Outside passed pawns
-- [ ] Reserve tempi
-- [ ] Rook-pawn exceptions
+- [x] Triangulation
+- [x] Zugzwang
+- [x] Corresponding squares where verifiable
+- [x] Pawn breakthroughs
+- [x] Protected passed pawns
+- [x] Connected passed pawns
+- [x] Outside passed pawns
+- [x] Reserve tempi
+- [x] Rook-pawn exceptions
 
 Rook endings
 
