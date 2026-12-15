@@ -269,6 +269,13 @@ move-specific engine explanations and explore-the-alternative actions. It uses
 only the selected player's actually reviewed moves; it is not a remote AI chat
 or [Chess.com](http://Chess.com) coaching. Brilliant moments also appear in the move list and board.
 
+Endgame moves get their own coaching in guided review: stalemate traps,
+promotion choices, the opposition, key squares, pawn races, the square of the
+pawn, passed pawns, blockades and king activity. King and pawn against king is
+solved exactly in the browser (`src/kpk.js`), so a thrown win or a lost draw in
+that ending is stated as proven. Everything else is counted with legal moves or
+quoted from the stored engine line, and left unsaid when the evidence is thin.
+
 The public-link helper is mounted by Vite's development server, not by a static
 production export. A future deployment would need an equivalent restricted
 server route for automatic URL-only metadata resolution; username-based archive

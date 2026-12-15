@@ -32,7 +32,7 @@ describe('exact observable move facts', () => {
   });
   it('describes stalemate with the actual no-check/no-legal-move conditions', () => {
     const f = fixture('7k/5K2/8/6Q1/8/8/8/8 w - - 0 1', 'Qg6');
-    expect(kinds(f.explanation)).toContain('stalemate'); expect(f.explanation.reason).toContain('not in check');
+    expect(kinds(f.explanation)).toContain('stalemate'); expect(f.explanation.reason).toMatch(/n[o']t in check/);
   });
   for (const [san, piece] of [['a8=Q+', 'queen'], ['a8=N', 'knight'], ['a8=R+', 'rook'], ['a8=B', 'bishop']]) it(`describes ${piece} promotion without inventing the purpose of underpromotion`, () => {
     const f = fixture('7k/P7/8/8/8/8/8/6K1 w - - 0 1', san);

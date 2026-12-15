@@ -45,3 +45,12 @@ verify cancellation and parser boundaries; browser engine tests load the actual
 vendored WASM and do not synthesize engine scores. Chess.com error-path browser
 tests explicitly intercept HTTP; separately named live tests contact the real
 Published Data API and local metadata resolver.
+
+## Syzygy endgame sample
+
+[endgame-syzygy-sample.tsv](endgame-syzygy-sample.tsv) holds 3,506 positions of
+king and pawn, king and queen, and king and rook against a lone king, each with
+its Syzygy result seen from the side to move (2 win, 0 draw, -2 loss). It is a
+fixed sample of the full reference written by `scripts/endgame-reference.py`
+from the KPvK, KQvK and KRvK tables. The unit suite compares Linea's own solved
+results with it; the app never reads a tablebase.

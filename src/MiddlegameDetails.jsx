@@ -4,7 +4,7 @@ import { ArrowUpRight, History } from 'lucide-react';
 import { moveLabel } from './chess.js';
 
 export default function MiddlegameDetails({ explanation, ply, onCompare, onNavigate, game, records, generation, color, openingGuide }) {
-  const details = explanation.middlegame;
+  const details = explanation.middlegame || explanation.endgame;
   const [match, setMatch] = useState(null);
   useEffect(() => {
     const history = practiceHistory({ explanation, ply, game, records, generation, color, openingGuide });
@@ -18,7 +18,7 @@ export default function MiddlegameDetails({ explanation, ply, onCompare, onNavig
     return () => clearTimeout(timer);
   }, [explanation, ply, game, records, generation, color, openingGuide]);
   const previous = match?.explanation === explanation && match.openingGuide === openingGuide ? match : null;
-  return <section className="middlegame-details" aria-label="Middlegame coaching">
+  return <section className="middlegame-details" aria-label={explanation.middlegame ? 'Middlegame coaching' : 'Endgame coaching'}>
     {previous && <div className="practice-match">
       <button className="text-button" onClick={() => onNavigate(previous.ply)}>
         <History size={14} aria-hidden="true" /> Revisit {previous.label}

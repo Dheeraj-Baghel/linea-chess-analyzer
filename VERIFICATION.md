@@ -1,5 +1,48 @@
 # Linea verification
 
+## Endgame coaching, first stage - 15 December 2026
+
+Lint, build and **613 unit tests pass** (510 before, 103 new). Committed locally;
+not pushed or deployed. Later stages are tracked in `PROJECT_PROGRESS.md` and
+`VALIDATION_REPORT.md`.
+
+Guided review now explains endgame moves (26 material points or fewer): stalemate
+traps, promotion choices, the opposition, key squares, pawn races, the square of
+the pawn, passed pawns, blockades and king activity. Classifications, accuracy and
+the opening and middlegame coaching are unchanged.
+
+- **Exact results.** King and pawn against king is solved in the browser by
+  retrograde analysis (`src/kpk.js`, about 85 ms once). Together with the rules
+  for king and queen or king and rook against a lone king, its results were
+  compared with Syzygy for **all 2,197,832 valid positions** of those three
+  endings, both colors and both sides to move: **0 mismatches**. Reproduce with
+  `scripts/endgame-reference.py` and `scripts/validate-endgames.mjs`; a fixed
+  sample of 3,506 positions stays in the unit suite.
+- **What may be called proven.** "Throws away the win" and "turns a draw into a
+  loss" appear only for those exact results, for a mate in one on the board, or
+  for an engine mate score whose stored line replays to checkmate. A win is not
+  claimed once the fifty-move counter leaves too little room.
+- **What is counted.** Pawn runs and races replay legal pushes and king moves.
+  A race is reported only when neither king can catch the other pawn, and it
+  states who promotes first, never who wins.
+- **Engine lines** are quoted as "the engine line" and only from searches the
+  existing explanation code already accepts as reliable.
+- Every scenario in the new unit file runs for White and again with colors
+  swapped; the two explanations must mirror exactly.
+- **Browser.** Three new workflows in `tests/browser/endgame-coach.spec.js` pass
+  with the shipped Stockfish build: the stalemate example, a king and pawn game
+  with its playable proven line, and a pawn race. They were run with the
+  installed Chrome because this machine's Playwright browser download is out of
+  date. `move-explanations.spec.js` and `branch-review.spec.js` fail 13 of 17
+  tests on the untouched commit `af3368f` and the same 13 here: they still look
+  for the removed Show why button and an older card selector.
+
+Limits: king and pawn endings with more pawns, rook endings and minor-piece
+endings get only the counted and observed facts above; many of their moves still
+fall back to the general engine comparison. Diagonal opposition, triangulation
+and fortress ideas are not recognised. A long drawn or lost king
+and pawn ending repeats the same verdict on each move, with a different reply.
+
 ## GitHub / Vercel release — 26 October 2026
 
 **[Live Linea](https://linea-chess-analyzer.vercel.app)** is deployed from the

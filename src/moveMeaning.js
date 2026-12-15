@@ -1,4 +1,5 @@
 import { positionalCoach } from './positionalCoach.js';
+import { endgameCoach, endgameTransition } from './endgameCoach.js';
 import { completedExchange, linePlan, planFact } from './middlegamePlans.js';
 import { phase } from './gamePhase.js';
 import { middlegameIdea, comparisonDetails } from './moveComparison.js';
@@ -16,7 +17,7 @@ import { moveEffects, positionalIdea, observableComparison } from './moveEffects
 // describe an idea; only a supported SAME-ROOT comparison can explain its loss.
 // Default copy stays short; line notation, depth limits and uncertainty live in
 // details (provisional evidence alone receives a prominent notice).
-export const EXPLANATION_VERSION = 'linea-explanations-12';
+export const EXPLANATION_VERSION = 'linea-explanations-13';
 export const EXPLANATION_LIMITS = Object.freeze({ pvPlies: 24, displayPlies: 12, exchangeNodes: 160, exchangePlies: 8, forkReplies: 24 });
 const UCI = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
 const side = color => color === 'w' ? 'White' : 'Black';
@@ -356,12 +357,16 @@ export function moveMeaning(inputMove, record, context = {}) {
   // Both paths must belong to this exact review position. Avoid turning
   // missing, unstable or rejected search evidence into a tactical lesson.
   const reliable = score => score && (score.exact || score.depth >= 12);
-  const middle = !opening && record.type !== 'book' && !provisional &&
+  const stage = phase(move);
+  const sound = !opening && record.type !== 'book' && !provisional &&
     reliable(record.comparisonBefore || record.recheck?.best || record.before) &&
     reliable(record.comparisonAfter || record.recheck?.played || record.after) &&
     continuation.status === 'legal' && response.length > 0 && alternative.status === 'legal' && alternatives.length > 0 &&
-    (!errors || stronger) && phase(move) === 'middlegame' && !afterBoard.isGameOver();
-  const middleFact = middle && !forkChoice && !fork && (!sequence || sequence.kind === 'deflection') && comparison?.kind !== 'missed-immediate-mate'
+    (!errors || stronger) && !afterBoard.isGameOver();
+  const middle = sound && stage === 'middlegame';
+  // Threats, captures and combinations are the same in an endgame.
+  const tactical = sound && stage !== 'opening';
+  const middleFact = tactical && !forkChoice && !fork && (!sequence || sequence.kind === 'deflection') && comparison?.kind !== 'missed-immediate-mate'
     ? middlegameIdea(move, beforeBoard, afterBoard, errors, alternatives, response) : null;
   if (middleFact) facts.push({ fen: move.after, ...middleFact });
   // Positional observations can fill a quiet move or compare two placements.
@@ -377,16 +382,32 @@ export function moveMeaning(inputMove, record, context = {}) {
     ? linePlan(alternatives) : null;
   const plan = playedPlan && !errors ? planFact(playedPlan) : null;
   if (plan) facts.push(plan);
+  // Endgame coaching rests on the rules, the solved king-and-pawn table and
+  // legal-move counting. Engine lines join in only when the searches are reliable.
+  const ending = !opening && record.type !== 'book' && stage === 'endgame';
+  const bestLine = !provisional && alternative.status === 'legal' && reliable(record.comparisonBefore || record.recheck?.best || record.before);
+  const playedLine = bestLine && continuation.status === 'legal' && reliable(record.comparisonAfter || record.recheck?.played || record.after);
+  const coached = ending ? endgameCoach({ move, before: beforeBoard, after: afterBoard, legalMoves, record, errors,
+    best: bestLine ? alternatives[0] : null, stronger: bestLine ? stronger : null,
+    alternatives: bestLine ? alternatives : [], response: playedLine ? response : [] }) : null;
+  const endFact = coached ? { fen: move.after, ...coached } : null;
+  if (endFact) facts.push(endFact);
+  // The capture that takes a middlegame into an endgame.
+  const entering = !errors && !opening && record.type !== 'book' && stage === 'middlegame'
+    ? endgameTransition({ move, before: beforeBoard, after: afterBoard, previous }) : null;
+  if (entering) facts.push({ fen: move.after, ...entering });
   // Relevance is causal, not chronological. PV events remain in details; a
   // pleasant observable feature does NOT explain an Inaccuracy/Mistake label.
   const decisive = ['checkmate', 'stalemate', 'insufficient-material', 'seventy-five-move-rule', 'fivefold-repetition'].map(kind => facts.find(fact => fact.kind === kind)).find(Boolean);
   const firstFact = (...kinds) => kinds.map(kind => facts.find(f => f.kind === kind)).find(Boolean);
-  const primary = decisive || (errors && sequence) || forkChoice ||
-    (errors && middleFact && !middleFact.kind.startsWith('missed-') && middleFact) ||
-    comparison || (errors && middleFact) || (errors && strategy) || candidate || (!errors && firstFact(
-    'verified-sacrifice', 'checking-fork', 'only-legal-move', 'promotion', 'intermediate-check', 'remove-defender', 'overload', 'deflection', 'favorable-trade', 'prevents-mate', 'forcing-check', 'trapped-piece', 'skewer', 'discovered-check', 'discovered-attack', 'completed-exchange', 'piece-exchange', 'check', 'check-evasion',
+  // A proven endgame result explains the move better than the bare rule.
+  const exact = endFact?.tier === 'proven' && (!decisive || ['stalemate', 'insufficient-material'].includes(decisive.kind)) ? endFact : null;
+  const primary = exact || decisive || (errors && sequence) || forkChoice ||
+    (errors && middleFact && !middleFact.kind.startsWith('missed-') && (middle || !comparison) && middleFact) ||
+    comparison || (errors && middleFact) || (errors && (strategy || endFact)) || candidate || (!errors && firstFact(
+    'verified-sacrifice', 'checking-fork', 'only-legal-move', endFact?.tier === 'calculated' && endFact.kind, 'promotion', 'intermediate-check', 'remove-defender', 'overload', 'deflection', 'favorable-trade', 'prevents-mate', 'forcing-check', 'trapped-piece', 'skewer', 'discovered-check', 'discovered-attack', 'completed-exchange', 'piece-exchange', 'endgame-transition', 'check', 'check-evasion',
     ...(opening?.plan?.kind === 'curated' ? ['opening-plan', 'absolute-pin', 'relative-pin'] : ['absolute-pin', 'relative-pin', 'opening-plan']),
-    'rook-battery', 'answers-threat', 'capture-development', 'tempo-attack', 'new-attack', 'escape-attack', 'new-defense', 'rook-support', strategy?.kind, 'piece-plan', idea?.kind,
+    'rook-battery', 'answers-threat', 'capture-development', 'tempo-attack', 'new-attack', 'escape-attack', 'new-defense', 'rook-support', strategy?.kind, endFact?.kind, 'piece-plan', idea?.kind,
     'castling', 'draw-claim', 'draw-claim-fifty', 'recapture', 'capture', 'development', 'central-pawn', 'central-control'
   ));
   const supporting = primary ? [primary] : [];
@@ -409,13 +430,19 @@ export function moveMeaning(inputMove, record, context = {}) {
     reason = fromOpponent(reason);
     for (const fact of facts) fact.text = fromOpponent(fact.text);
   }
+  // Endgame details reuse the playable comparison rows. A proven table line
+  // replaces the engine row that starts from the same position.
+  const endgame = ending ? comparisonDetails(primary, playedLine ? response : [], bestLine && (!errors || stronger) ? alternatives : [], errors, null, null) : null;
+  const proof = primary === endFact ? endFact?.line : null;
+  if (endgame && proof) endgame.rows = [...endgame.rows.filter(row => row.offset !== proof.offset), { ...proof, insight: null, note: null }];
+  const shownAlternatives = proof?.offset === -1 ? proof.moves : alternatives;
   const neededPly = Math.max(1, ...supporting.map(fact => fact.evidence?.linePly || 1), ...captureEvents.map(event => event.linePly));
   const line = [move, ...response].slice(0, Math.max(EXPLANATION_LIMITS.displayPlies, neededPly));
   const identity = JSON.stringify([EXPLANATION_VERSION, context.game?.id || record.provenance?.gameId || null, generationId || null, move.before, move.uci, move.after, source, line.map(item => item.uci)]);
   return {
-    middlegame: middle ? comparisonDetails(primary, response, alternatives, errors, playedPlan, betterPlan) : null,
-    version: EXPLANATION_VERSION, identity, move, opening, facts, reason, selection: { kind: primary?.kind || 'comparison-fallback', level: primary?.level || null, causalComparison: Boolean(primary && (primary === comparison || primary === forkChoice || (primary === middleFact && errors && !middleFact.kind.startsWith('missed-')))) }, supportingFactIds: supporting.map(fact => fact.id),
-    response, alternatives, alternative: stronger, line, lineSource: source, lineStatus: continuation.status,
+    middlegame: middle ? comparisonDetails(primary, response, alternatives, errors, playedPlan, betterPlan) : null, endgame,
+    version: EXPLANATION_VERSION, identity, move, opening, facts, reason, selection: { kind: primary?.kind || 'comparison-fallback', level: primary?.level || null, causalComparison: Boolean(primary && (primary === comparison || primary === forkChoice || (primary === middleFact && errors && !middleFact.kind.startsWith('missed-')) || (primary === endFact && endFact.causal))) }, supportingFactIds: supporting.map(fact => fact.id),
+    response, alternatives: shownAlternatives, alternative: proof?.offset === -1 ? proof.moves[0] : stronger, line, lineSource: source, lineStatus: continuation.status,
     disclaimer: 'Illustrative engine line, not the recorded game. The opponent may choose another reply; shown captures do not by themselves prove a lasting material win.',
     limitations: 'These are board observations and one accepted calculated line, not proof that every reply follows it. Observable benefits alone do not establish the classification; reached depth and alternative scores may be close.',
     warnings, provisional, cost: { exchangeNodes: EXPLANATION_LIMITS.exchangeNodes - Math.max(0, budget.left), exchangeComplete: budget.complete, maxPvPlies: EXPLANATION_LIMITS.pvPlies },

@@ -36,7 +36,12 @@ export function coachVisuals(explanation, board) {
   const kind = fact?.kind;
   const mark = (square, tone, label) => ({ square, tone, label });
   const reply = explanation.response[0];
-  if (['ignored-threat', 'allowed-fork', 'abandoned-defense', 'immediate-capture-comparison', 'immediate-mate-comparison'].includes(kind) || kind?.startsWith('allows-')) {
+  if (fact?.marks) {
+    // Endgame facts name their own squares; a refuting reply is drawn only if legal here.
+    result.marks = fact.marks.map(item => mark(item.square, item.tone, fact.text));
+    const arrow = fact.reply && legalExplanationArrow(board, fact.reply, 'threat', fact.text);
+    if (arrow) result.arrows.push(arrow);
+  } else if (['ignored-threat', 'allowed-fork', 'abandoned-defense', 'immediate-capture-comparison', 'immediate-mate-comparison'].includes(kind) || kind?.startsWith('allows-')) {
     const arrow = legalExplanationArrow(board, reply, 'threat', fact.text);
     if (arrow) result.arrows.push(arrow);
     result.marks = [mark(reply.to, 'threat', fact.text)];

@@ -154,6 +154,7 @@ function Guided({ coachColor, openingGuide, guidedExplanation, previewLine, onRe
   const record = !variation && accepted(review, ply), move = game.moves[ply - 1];
   const explanation = record ? guidedExplanation : null;
   const lesson = explanation?.opening;
+  const details = explanation?.middlegame || explanation?.endgame;
   const isError = record && ['inaccuracy','mistake','blunder','miss'].includes(record.type);
   const feedback = record ? FEEDBACK[record.type] : null;
   const current = variation ? variationPly : ply, limit = variation ? variation.moves.length : total;
@@ -169,8 +170,8 @@ function Guided({ coachColor, openingGuide, guidedExplanation, previewLine, onRe
             {record && <strong className="gr-eval-box" title="Engine evaluation after this move, White's perspective">{scoreText(record.after)}</strong>}
           </div>
           {lesson && <OpeningLabel lesson={lesson} />}
-          {explanation?.middlegame?.topic && <div className="coach-opening">
-            <Target size={14} aria-hidden="true" /><span>{explanation.middlegame.topic}</span>
+          {details?.topic && <div className="coach-opening">
+            <Target size={14} aria-hidden="true" /><span>{details.topic}</span>
           </div>}
           <p className="gr-text">{explanation ? explanation.body : ply ? 'This move has no engine evidence yet. Run the game review to classify it.' : 'Press Next to step through the game move by move.'}</p>
           {lesson?.option && (!isError || explain) &&
@@ -184,13 +185,13 @@ function Guided({ coachColor, openingGuide, guidedExplanation, previewLine, onRe
           <ExplanationUncertainty explanation={explanation} />
           {explain && explanation && <div className="gr-explain" key={ply}>
             {lesson && <Suspense fallback={null}><OpeningDetails explanation={explanation} onCompare={onCompare} /></Suspense>}
-            {explanation.middlegame && <MiddlegameDetails
+            {details && <MiddlegameDetails
               key={`${review.generation?.id}-${coachColor}`} explanation={explanation} ply={ply} game={game}
               records={review.records} generation={review.generation} color={coachColor} openingGuide={openingGuide}
               onCompare={onCompare} onNavigate={onNavigate} />}
             <ExplanationFacts explanation={explanation} />
             <div className="move-coach-metrics"><span>Evaluation <b>{explanation.before} → {explanation.after}</b></span><span>Move accuracy <b>{Number.isFinite(explanation.accuracy) ? `${explanation.accuracy.toFixed(1)}%` : '—'}</b></span></div>
-            {explanation.alternative && !explanation.middlegame?.rows.some(row => row.offset === -1) && <div className="better-continuation"><span>Engine preferred: <strong>{explanation.alternatives.slice(0, 6).map(moveLabel).join(' ')}</strong></span><button className="text-button" onClick={() => onCompare(ply - 1, explanation.alternatives.slice(0, 6).map(move => move.uci))}>Explore alternative<ArrowUpRight size={13} /></button></div>}
+            {explanation.alternative && !details?.rows.some(row => row.offset === -1) && <div className="better-continuation"><span>Engine preferred: <strong>{explanation.alternatives.slice(0, 6).map(moveLabel).join(' ')}</strong></span><button className="text-button" onClick={() => onCompare(ply - 1, explanation.alternatives.slice(0, 6).map(move => move.uci))}>Explore alternative<ArrowUpRight size={13} /></button></div>}
             {record.type === 'brilliant' && <p className="brilliant-evidence"><Sparkles size={14} />Linea sacrifice check · independent heuristic</p>}
             <MoveReviewEvidence record={record} />
           </div>}

@@ -1,0 +1,68 @@
+import { test, expect } from './fixtures.js';
+import { square } from './helpers.js';
+
+// Constructed endings reviewed by the shipped Stockfish build. The coach text
+// comes from the rules and the solved pawn ending; the engine supplies the label.
+const study = (event, fen, moves) => `[Event "${event}"]\n[White "Me"]\n[Black "Them"]\n[SetUp "1"]\n[FEN "${fen}"]\n[Result "*"]\n\n${moves} *`;
+const card = page => page.locator('.guided-review .coach-stage .commentary-box');
+const mark = (page, name) => page.locator(`[data-explanation-square="${name}"]`);
+async function reviewStatus(page) {
+  return page.evaluate(async () => {
+    const db = await new Promise((resolve, reject) => { const request = indexedDB.open('linea-library'); request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+    try { return await new Promise((resolve, reject) => { const request = db.transaction('reviews').objectStore('reviews').getAll(); request.onsuccess = () => resolve(request.result[0]?.snapshot?.generation.status || null); request.onerror = () => reject(request.error); }); }
+    finally { db.close(); }
+  });
+}
+async function load(page, text) {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Review my game', exact: true }).first().click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'PGN game', exact: true }).first().click();
+  await dialog.locator('#import-text').fill(text);
+  await dialog.getByRole('combobox', { name: 'PGN player to focus on' }).selectOption('w');
+  await dialog.getByRole('button', { name: 'Load game', exact: true }).click();
+  await expect(dialog).not.toBeVisible();
+  await expect.poll(() => reviewStatus(page), { timeout: 45000 }).toBe('completed');
+  const start = page.getByRole('button', { name: 'Start Game Review', exact: true });
+  if (await start.isVisible()) await start.click();
+}
+
+test('a stalemate that throws away a win names the mate that was available', async ({ page }) => {
+  await load(page, study('Stalemate', 'k7/8/2K5/1Q6/8/8/8/8 w - - 0 1', '1. Qb6'));
+  await page.getByRole('button', { name: /^Go to 1\. Qb6/ }).click();
+  await expect(card(page).locator('.gr-text')).toHaveText("Qb6 throws away the win! Black's king has nowhere to move and isn't in check. Qb7# delivers checkmate because your king on c6 protects the queen.");
+  await expect(card(page).locator('.coach-opening')).toHaveText('Stalemate');
+  await expect(mark(page, 'a8')).toHaveAttribute('data-tone', 'threat');
+  await expect(mark(page, 'b7')).toHaveAttribute('data-tone', 'preferred');
+  await card(page).getByRole('button', { name: /Try Qb7# instead/ }).click();
+  await expect(square(page, 'b7')).toHaveAttribute('aria-label', /White queen/);
+});
+
+test('a king and pawn ending is explained from the solved table and its proven line is playable', async ({ page }) => {
+  await load(page, study('King and pawn', '4k3/8/3K4/4P3/8/8/8/8 w - - 0 1', '1. e6 Kd8 2. e7+ Ke8 3. Ke6'));
+  await page.getByRole('button', { name: /^Go to 1\. e6/ }).click();
+  const text = card(page).locator('.gr-text');
+  await expect(text).toHaveText("e6 throws away the win! Black takes the opposition with Kd8: the kings face each other, you have to move, and your king cannot get past. Only Ke6 wins: the king stands in front of its pawn on the sixth rank, which wins whoever is to move.");
+  await expect(card(page).locator('.coach-opening')).toHaveText('Opposition');
+  await expect(page.locator('.illustration-arrow')).toHaveCount(1);
+  await page.getByRole('button', { name: /^Go to 1(\.\.\.|…) Kd8/ }).click();
+  await expect(text).toHaveText("Kd8 is the only move that draws: it takes the opposition, so White's king cannot step forward.");
+  await page.getByRole('button', { name: /^Go to 3\. Ke6/ }).click();
+  await expect(text).toHaveText("Ke6 gives stalemate: Black's king has nowhere to move and isn't in check, so the game is drawn.");
+  await page.getByRole('button', { name: /^Go to 1\. e6/ }).click();
+  await page.getByRole('button', { name: 'Explain', exact: true }).click();
+  const details = page.getByRole('region', { name: 'Endgame coaching' });
+  await expect(page.locator('[data-fact-kind="win-to-draw"]')).toHaveAttribute('data-fact-source', 'endgame-proof');
+  await details.getByRole('button', { name: /^Explore proven win starting with 1\. Ke6/ }).click();
+  await expect(page.getByRole('button', { name: /^Explore 1\. Ke6/ })).toBeVisible();
+  await expect(square(page, 'e6')).toHaveAttribute('aria-label', /White king/);
+});
+
+test('a pawn race is counted with legal pushes', async ({ page }) => {
+  await load(page, study('Race', '6k1/8/8/7p/P7/8/8/1K6 w - - 0 1', '1. Kc2 h4 2. a5 h3'));
+  await page.getByRole('button', { name: /^Go to 1\. Kc2/ }).click();
+  await expect(card(page).locator('.gr-text')).toHaveText("Kc2 loses a move in the pawn race. Counting pushes, Black's h-pawn now promotes first. After a5, your a-pawn would have promoted first.");
+  await expect(card(page).locator('.coach-opening')).toHaveText('Pawn race');
+  await expect(mark(page, 'h1')).toHaveAttribute('data-tone', 'plan');
+});
