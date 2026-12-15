@@ -684,7 +684,12 @@
 .coach-stage .coach-book-option { color:var(--text-primary); background:var(--surface); border-color:var(--border); }
 .coach-stage .coach-book-option:hover { border-color:var(--action); color:var(--action); }
 
-.coach-stage .gr-explain:has(.opening-details, .middlegame-details) {
+.coach-teach { display:grid; gap:6px; margin:0 0 6px; }
+.coach-teach div { display:grid; gap:1px; padding-left:9px; border-left:2px solid var(--border); }
+.coach-teach div[data-point="principle"] { border-left-color:var(--action); }
+.coach-teach dt { font-size:11px; font-weight:600; letter-spacing:.02em; color:var(--text-secondary); }
+.coach-teach dd { margin:0; font-size:13px; line-height:1.4; color:var(--text-primary); }
+.coach-stage .gr-explain:has(.opening-details, .middlegame-details, .coach-teach) {
   max-height:clamp(160px, 30dvh, 340px); overflow:auto; scrollbar-width:thin;
   padding-right:6px; overscroll-behavior:contain;
 }

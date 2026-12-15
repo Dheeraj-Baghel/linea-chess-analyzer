@@ -4,6 +4,7 @@ import { FEEDBACK, PIECE_NAMES, VALUES, moveLabel, scoreText, uciMove } from './
 import { fromOpponent, moveMeaning } from './moveMeaning.js';
 import { gameStory } from './gameStory.js';
 import { bubble, coachVoice } from './coachVoice.js';
+import { teach } from './coachTeach.js';
 import { accuracyFromLoss, accuracySummary, aggregateAccuracy } from './accuracy.js';
 export { accuracySummary } from './accuracy.js';
 
@@ -121,7 +122,9 @@ export function moveExplanation(move, record, context = {}) {
   // What the coach says: conversational wording that fits the label, two sentences at most.
   const { short, more } = bubble(coachVoice(body, record.type, { kind: meaning.selection.kind, stronger: firstSan(move.before, record.before?.pv?.[0]), variant: !context.variation && Number.isInteger(context.ply) ? Math.floor(context.ply / 2) : 0 }));
   body = short;
-  return { ...meaning, story, repeated, more, title: `${move.color === 'w' ? 'White' : 'Black'} · ${moveLabel(move)}`, body, before: scoreText(record.comparisonBefore || record.before), after: scoreText(record.comparisonAfter || record.after), accuracy: moveAccuracy(record) };
+  // The teaching points shown under Explain; they never repeat the bubble.
+  const lessons = teach(meaning, record, [short, more].filter(Boolean).join(' '));
+  return { ...meaning, story, repeated, more, teach: lessons, title: `${move.color === 'w' ? 'White' : 'Black'} · ${moveLabel(move)}`, body, before: scoreText(record.comparisonBefore || record.before), after: scoreText(record.comparisonAfter || record.after), accuracy: moveAccuracy(record) };
 }
 
 // Game-phase performance (overview panel). Reuses the canonical phase() split above and

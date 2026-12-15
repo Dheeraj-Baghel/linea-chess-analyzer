@@ -157,12 +157,12 @@ Basic checkmates
 
 ### P1 - Educational explanations
 
-- [ ] What the move accomplishes
-- [ ] What the opponent threatens
-- [ ] Why the played move succeeds or fails
-- [ ] Why an alternative is stronger
-- [ ] The principle to remember
-- [ ] Quiet, defensive, preventive and improving moves recognized
+- [x] What the move accomplishes
+- [x] What the opponent threatens
+- [x] Why the played move succeeds or fails
+- [x] Why an alternative is stronger
+- [x] The principle to remember
+- [x] Quiet, defensive, preventive and improving moves recognized
 
 ### P2 - Adaptive coaching
 

@@ -304,6 +304,45 @@ engine on purpose ("the engine rated your position as clearly better") are left
 as they are, because there the source is the content. Headings come from
 `coachHeading` in `chess.js` ("d4 is a book move", "Qb6 is a missed chance").
 
+## The teaching layer (Stage 5 P1)
+
+`coachTeach.js` adds `explanation.teach`, shown under Explain as a short list.
+It answers the questions a coach goes through for any move. Each answer comes
+from legal moves on the two boards; none of it changes a label or the chosen
+explanation, and nothing the bubble already says is repeated.
+
+| Point | Source |
+| --- | --- |
+| What the move does | `moveType`: forced, checkmate, check, promotion, capture, answer to a check, defensive, attacking, preventive, improving, quiet (first match in that order) |
+| What was threatened | `standingThreat`: what the opponent could do if the player passed (mate in one, a capture winning two points or more, a safe promotion), and `threatStatus` after the move: stopped, remains, delayed by a check |
+| Why it works | a new threat the move creates beside its main effect (`createdThreat`) |
+| What it cost | errors only: the engine's change of class (`outcomeShift`), worded as the engine's estimate |
+| Why X was stronger | only when the better move meets the threat left standing or wins material at once |
+| What X offered | any other difference: a comparative fact of the explanation without its hedge, or the kind of move it was |
+| Remember | errors only: the lesson of the chosen fact, or a principle for its kind (`principleFor`) |
+
+Definitions, all checked with legal moves:
+
+- **Winning capture**: the piece taken has no defender, or it is worth more
+  than the piece that takes it. One exchange deep.
+- **Threat**: a winning capture worth two points or more, a mate in one, or a
+  promotion whose new queen cannot be taken. A loose pawn is not called a
+  threat: too often it is a gambit or a poisoned pawn.
+- **Defensive**: the standing threat is gone after the move; or the explanation
+  holds an `escape-attack`, `new-defense` or `rook-support` fact.
+- **Attacking**: the move creates a threat that was not on the board before.
+  When the player was in check, only threats by the moved piece count.
+- **Preventive**: a quiet pawn move after which an enemy knight or bishop that
+  could have moved to a square would now be taken there by the pawn (played
+  out legally), or a `king-escape` fact.
+- **Improving**: castling, a minor piece leaving its home square, a rook to an
+  open or half-open file, a king toward the centre in an endgame, a passed pawn
+  advancing, or at least two more legal moves for the piece than before.
+
+Pins and skewers (`coachPatterns.js`) are reported only when they can win
+something: the piece behind has no defender or is worth more than the
+attacker; a pinned pawn must lose a capture or its advance.
+
 ## Known unsupported scenarios
 
 - Pawn endings with more than one pawn: no exact results; races, the square and

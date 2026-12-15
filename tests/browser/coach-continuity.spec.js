@@ -66,4 +66,15 @@ test('the coach speaks plainly: no engine vocabulary in any bubble of a short ga
   await expect(text).toHaveText(/^This allows Nf3#, checkmate on the spot\. \S+ would have prevented it\.$/);
   await page.getByRole('button', { name: /^Go to 7(\.\.\.|…) Nf3#/ }).click();
   await expect(text).toHaveText(/^Nf3# is checkmate: .*king is in check and has no way out\.$/);
+  // The teaching points under Explain are counted on the board, so they do not depend on the engine.
+  const teach = page.locator('.coach-teach');
+  await page.getByRole('button', { name: /^Go to 5\. Nxf7/ }).click();
+  await page.getByRole('button', { name: 'Explain', exact: true }).click();
+  await expect(teach).toHaveAttribute('data-move-type', 'capture');
+  await expect(teach.locator('[data-point="threat"] dd')).toHaveText('Black was threatening Qxe5, taking the knight on e5 for free. Nxf7 deals with it.');
+  await page.getByRole('button', { name: /^Go to 6\. Rf1/ }).click();
+  await expect(teach).toHaveAttribute('data-move-type', 'defensive');
+  await expect(teach.locator('[data-point="does"] dd')).toHaveText('A defensive move: it answers the threat of Qxh1+, taking the rook on h1 for free.');
+  await page.getByRole('button', { name: /^Go to 7(\.\.\.|…) Nf3#/ }).click();
+  await expect(page.locator('.coach-teach')).toHaveCount(0);
 });

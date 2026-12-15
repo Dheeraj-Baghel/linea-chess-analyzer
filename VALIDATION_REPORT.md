@@ -269,6 +269,52 @@ and read move by move; the wording changes in this stage came from that reading.
 - "White captures Black's rook on d6." keeps colour names where "you" would be
   more natural.
 
+## Stage 5 P1 - educational explanations
+
+### Tests (`tests/unit/coach-teach.test.js`, 42 tests)
+
+| Area | Positive | Negative |
+| --- | --- | --- |
+| Winning captures | undefended piece; defended piece taken by a cheaper one | even trade; defended pawn taken by a rook |
+| Standing threat | piece en prise (both colors); mate in one; safe promotion | quiet position; player in check; loose pawn (Queen's Gambit); guarded promotion square |
+| Threat status | piece moved away; defender added; king guards the promotion square | threat ignored; mate still there; capture by the attacked piece is an exchange |
+| Created threat | new capture; new mate; pawn reaching the seventh rank | capture that was already possible; mate that was already possible; pawn two steps away |
+| Kind of move | defensive, attacking, preventive, improving, quiet, each mirrored for Black; castling for both sides; forcing kinds in order | threat left standing is not defensive; no enemy piece could reach the square; square already guarded by a pawn |
+| Answer to a check | block; king step; a block that also attacks | a capture available before the check is not a new threat |
+| Teaching points | threat left standing and the move that met it; cost only on a change of class; mirror image for the other color | bubble never repeated; nothing after mate; no comparison on provisional evidence; same capture by another piece is not "stronger" |
+| Pins and skewers | pin against a queen; against an undefended rook; pawn losing its advance or a capture | pin against a defended bishop behind a pawn; pawn pinned along its own file |
+| Principles | one per common kind | none for a fallback |
+
+The whole-game language test now also checks every teaching point (no engine
+vocabulary, no repetition of the bubble or of another point).
+
+### Real-engine reading
+
+A 119-ply game from the comparison set and a 9-ply miniature were reviewed in
+the running app and every teaching point was read. Corrections made from that
+reading: loose pawns removed from threats; a capture by the attacked piece
+treated as an exchange; threats "created" while answering a check limited to
+the moved piece; promotion threats added; points that only restated the bubble
+removed; "Why X was stronger" reserved for a met threat or won material;
+principles shown for errors only; pins against defended lesser pieces dropped
+(for example 4...Qg5 in the miniature, 8...dxc4 and 35.Qxf5 in the long game).
+
+Browser (`tests/browser/coach-continuity.spec.js`, shipped engine): the
+teaching points for 5.Nxf7 and 6.Rf1 of the miniature are read under Explain,
+and none is shown after checkmate. Explain panel inspected at 1180 x 805.
+
+### Remaining limits (Stage 5 P1)
+
+- Threats are one exchange deep. "For free" means no recapture on that square;
+  a deeper tactic can still make the capture bad, and the engine may judge a
+  "threat left standing" as harmless.
+- A positional threat (a plan, an invasion square, a pawn break) is not a
+  threat here; only mate, material and promotion are.
+- "Preventive" covers a pawn taking a square from a minor piece and an escape
+  square for the king. Other prophylaxis is called quiet or improving.
+- "Why it works" for a sound move is limited to an extra threat; a sound quiet
+  move usually has no such point.
+
 ## Stage 3 P2 - advanced endgame coaching
 
 ### Fortress against Syzygy

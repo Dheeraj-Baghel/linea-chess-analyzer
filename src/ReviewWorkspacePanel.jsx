@@ -10,7 +10,7 @@ import { MoveReviewEvidence } from './ReviewDetails';
 import MoveIcon from './MoveIcon';
 import { reviewCoach } from './reviewCoach';
 import VariationReviewCard from './VariationReviewCard';
-import ExplanationPlayback, { ExplanationFacts, ExplanationUncertainty } from './ExplanationPlayback';
+import ExplanationPlayback, { CoachTeach, ExplanationFacts, ExplanationUncertainty } from './ExplanationPlayback';
 
 const OpeningDetails = lazy(() => import('./OpeningDetails.jsx'));
 
@@ -186,6 +186,7 @@ function Guided({ coachColor, openingGuide, guidedExplanation, previewLine, onRe
           <ExplanationUncertainty explanation={explanation} />
           {explain && explanation && <div className="gr-explain" key={ply}>
             {explanation.more && <p className="gr-more">{explanation.more}</p>}
+            <CoachTeach teach={explanation.teach} />
             {lesson && <Suspense fallback={null}><OpeningDetails explanation={explanation} onCompare={onCompare} /></Suspense>}
             {details && <MiddlegameDetails
               key={`${review.generation?.id}-${coachColor}`} explanation={explanation} ply={ply} game={game}

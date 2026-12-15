@@ -15,6 +15,15 @@ export function ExplanationFacts({ explanation }) {
   </>;
 }
 
+// What a coach would go through for the move: the kind of move, the threat it
+// met, what it cost, why the better move was stronger, what to remember.
+export function CoachTeach({ teach }) {
+  if (!teach?.points.length) return null;
+  return <dl className="coach-teach" aria-label="What to learn from this move" data-move-type={teach.type.id}>
+    {teach.points.map(point => <div key={point.id} data-point={point.id}><dt>{point.label}</dt><dd>{point.text}</dd></div>)}
+  </dl>;
+}
+
 export function ExplanationUncertainty({ explanation }) {
   return explanation?.provisional ? <p className="explanation-uncertainty" role="status">Provisional evidence: the comparison is not stable enough for a firm conclusion.</p> : null;
 }

@@ -182,6 +182,15 @@ describe('language rules over a whole game', () => {
       // The bubble and the rest together say everything; the exact sentence stays as the reason.
       expect(typeof x.reason).toBe('string');
       expect(sentences(`${x.body}${x.more ? ` ${x.more}` : ''}`).length).toBeGreaterThanOrEqual(sentences(x.body).length);
+      // The teaching points follow the same rules and never repeat the bubble or each other.
+      const texts = x.teach.points.map(item => item.text);
+      expect(new Set(texts).size, where).toBe(texts.length);
+      for (const item of x.teach.points) {
+        expect(item.text, `${where} / ${item.label}`).not.toMatch(/\bengine prefers\b|calculated line|stored evidence|undefined|NaN|\[object| {2}/i);
+        expect(item.text).not.toBe(x.body);
+        expect(item.label.length).toBeLessThanOrEqual(40);
+      }
+      expect(x.teach.type.label).toMatch(/move|Capture|Checkmate|Promotion|Answer to a check/);
       // The same move reads the same when asked again.
       expect(moveExplanation(move, records[ply], { game, ply, records, coachColor: 'w' }).body).toBe(x.body);
     });

@@ -5,14 +5,10 @@ a context reset, then check `git status` and `git log`.
 
 ## Where we are
 
-- **Current stage:** Stage 5 (human-like explanations), **P1** next.
-- **Last verified checkpoint:** Stage 5 P0 (see Commits).
-- **Next step:** Stage 5 P1: the educational layer in Explain (what the move
-  does, what the opponent threatened, why it works or fails, why the
-  alternative is stronger, the principle) and recognising quiet, defensive,
-  preventive and improving moves. Also demote weak pins (see the limits of
-  Stage 5 P0 in `VALIDATION_REPORT.md`). Then P2: beginner / intermediate /
-  advanced levels.
+- **Current stage:** Stage 5 (human-like explanations), **P2** next.
+- **Last verified checkpoint:** Stage 5 P1 (see Commits).
+- **Next step:** Stage 5 P2: beginner / intermediate / advanced explanations,
+  the level taken from the rating in the game or an explicit preference.
 - **Blockers:** none.
 
 ## How to resume
@@ -131,8 +127,12 @@ explanations config (6 endgame, 2 continuity).
   into what the coach says (`explanation.body`); the exact sentence stays in
   `explanation.reason`. Two sentences at most in a long bubble, the rest in
   `explanation.more` under Explain. Headings read as sentences. Explanation
-  version is 16. Tests: 797 unit tests; 9 browser workflows in the
-  explanations config.
+  version is 16.
+- P1 (done, 16 December 2026): `src/coachTeach.js` adds `explanation.teach`:
+  the kind of move, the threat that stood before it and what became of it,
+  what an error cost, what the better move offered, and a principle. Pins and
+  skewers are kept only when they can win material. Tests: 843 unit tests;
+  9 browser workflows in the explanations config.
 
 ## Decisions
 
@@ -180,4 +180,5 @@ explanations config (6 endgame, 2 continuity).
 | `3c0a7eb` | Stage 4 P0: central explanation selection |
 | `3e279f8` | Stage 4 P1: links across the game |
 | `41d9121` | Stage 4 P2: continuity and game narrative |
-| (next) | Stage 5 P0: the coach's voice |
+| `2d31d44` | Stage 5 P0: the coach's voice |
+| (next) | Stage 5 P1: the teaching layer |
