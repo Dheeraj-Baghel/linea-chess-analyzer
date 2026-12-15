@@ -101,7 +101,18 @@ export function moveExplanation(move, record, context = {}) {
     ? gameStory(context.game, context.records, context.ply, meaning) : [];
   const focus = context.coachColor || context.game?.source?.color;
   if (focus && focus !== move.color) for (const item of story) item.text = fromOpponent(item.text);
-  return { ...meaning, story, title: `${move.color === 'w' ? 'White' : 'Black'} · ${moveLabel(move)}`, body: meaning.reason, before: scoreText(record.comparisonBefore || record.before), after: scoreText(record.comparisonAfter || record.after), accuracy: moveAccuracy(record) };
+  // When the same player's previous move got the same explanation, say it briefly the second time.
+  let body = meaning.reason, repeated = false;
+  const chosen = meaning.facts.find(fact => meaning.supportingFactIds.includes(fact.id));
+  const earlierMove = story !== null && !context.variation && context.game && context.records ? context.game.moves[context.ply - 3] : null;
+  if (chosen?.brief && earlierMove?.color === move.color && context.records[context.ply - 2]) {
+    const earlier = moveMeaning(earlierMove, context.records[context.ply - 2], { ...context, ply: context.ply - 2, openingLesson: undefined });
+    if (earlier?.selection.kind === meaning.selection.kind) {
+      body = focus && focus !== move.color ? fromOpponent(chosen.brief) : chosen.brief;
+      repeated = true;
+    }
+  }
+  return { ...meaning, story, repeated, title: `${move.color === 'w' ? 'White' : 'Black'} · ${moveLabel(move)}`, body, before: scoreText(record.comparisonBefore || record.before), after: scoreText(record.comparisonAfter || record.after), accuracy: moveAccuracy(record) };
 }
 
 // Game-phase performance (overview panel). Reuses the canonical phase() split above and

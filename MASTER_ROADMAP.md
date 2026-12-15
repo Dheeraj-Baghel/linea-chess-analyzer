@@ -135,13 +135,13 @@ Basic checkmates
 
 ### P2 - Coaching continuity
 
-- [ ] Coaching context kept through a game
-- [ ] Less repetition
-- [ ] Recognize a player following an earlier plan
-- [ ] Recurring tactical and positional patterns
-- [ ] Important turning points
-- [ ] Concise evidence-backed game narrative
-- [ ] Explanations stay correct when navigating back, forward or into a branch
+- [x] Coaching context kept through a game
+- [x] Less repetition
+- [x] Recognize a player following an earlier plan
+- [x] Recurring tactical and positional patterns
+- [x] Important turning points
+- [x] Concise evidence-backed game narrative
+- [x] Explanations stay correct when navigating back, forward or into a branch
 
 ## Stage 5 - Human-like explanations
 

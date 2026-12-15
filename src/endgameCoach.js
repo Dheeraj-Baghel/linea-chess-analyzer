@@ -175,7 +175,7 @@ function tableFact({ move, before, after, stronger, response }) {
     if (!table || move.promotion) return null;
     const turns = played.outcome.plies / 2;
     const detail = reason ? `${reason.text}.` : `with correct play the pawn promotes within ${plural(turns, 'move')}.`;
-    return fact('holds-win', 'calculated', topic, `${move.san} keeps the win: ${detail}`, marks, { evidence });
+    return fact('holds-win', 'calculated', topic, `${move.san} keeps the win: ${detail}`, marks, { evidence, brief: reason ? null : `${move.san} still keeps the win: the pawn promotes within ${plural(turns, 'move')}.` });
   }
   if (!table) return null;
   // No move changes the result. Show the concrete answer the table gives to this one.
@@ -184,13 +184,13 @@ function tableFact({ move, before, after, stronger, response }) {
   const ending = 'King and pawn ending';
   if (best === -1) return fact('lost-ending', 'calculated', ending,
     `No move saves this ending: ${them}'s pawn promotes by force.${reply ? ` After ${move.san}, ${them} wins with ${reply.san}.` : ''}`,
-    [[table.pawn, 'threat'], reply && [reply.to, 'threat']], { reply, evidence });
+    [[table.pawn, 'threat'], reply && [reply.to, 'threat']], { reply, evidence, brief: `Still lost with correct play.${reply ? ` After ${move.san}, ${them} wins with ${reply.san}.` : ''}` });
   const corner = attacking && 'ah'.includes(table.pawn[0]) && distance(table.defenderKing, promotionSquare(table.pawn, me)) <= 1;
   if (attacking) return fact('theoretical-draw', 'calculated', corner ? 'Rook pawn' : ending,
     `No move wins here: this ending is a draw against correct defence.${corner ? ` ${them}'s king is in the corner, and a rook pawn cannot drive it out.` : reply ? ` After ${move.san}, ${them} holds with ${reply.san}.` : ''}`,
-    [[table.defenderKing, 'threat'], reply && [reply.to, 'threat']], { reply, evidence });
+    [[table.defenderKing, 'threat'], reply && [reply.to, 'threat']], { reply, evidence, brief: `Still a draw with correct defence.${reply ? ` After ${move.san}, ${them} holds with ${reply.san}.` : ''}` });
   if (only) return fact('only-drawing-move', 'proven', topic, `${move.san} is the only move that draws${reason ? `: ${reason.text}.` : `. Every other move lets ${them} force the pawn through.`}`, marks, { evidence });
-  return fact('holds-draw', 'calculated', topic, `${move.san} holds the draw${reason ? `: ${reason.text}.` : `. ${them} cannot force the pawn through.`}`, marks, { evidence });
+  return fact('holds-draw', 'calculated', topic, `${move.san} holds the draw${reason ? `: ${reason.text}.` : `. ${them} cannot force the pawn through.`}`, marks, { evidence, brief: reason ? null : `${move.san} still holds the draw.` });
 }
 
 // A capture that leaves king and pawn against king has an exact result.

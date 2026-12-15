@@ -167,6 +167,57 @@ interposition of the bridge, which was only described as "blocks the check".
 - King and knight coordination is limited to the king protecting a knight that
   guards the square in front of a passed pawn.
 
+## Stage 4 - unified coaching intelligence
+
+### P0: one ranking
+
+`src/explanationSelection.js` replaced the inline ranking in `moveMeaning.js`.
+All 720 earlier unit tests passed unchanged after the move, which is the
+evidence that behaviour was preserved. `tests/unit/explanation-selection.test.js`
+(15 tests) then fixes the policy itself: the order of the error rules, the
+order of the sound-move groups, that a fact for sound moves is never chosen for
+an error, the confidence level for every evidence source, the flagging of
+restated facts, the disclosed disagreement between an exact result and the
+engine label, and the six fallback sentences (identical in middlegame and
+endgame).
+
+### P1: links across moves (`tests/unit/game-story.test.js`, 14 tests)
+
+| Link | Positive | Negative |
+| --- | --- | --- |
+| Plan played / completed | knight route b1-c3-d5 over the actual moves, at its first and last move | unrelated moves, the other side |
+| Threat left standing | knight en prise for two moves in a row, counted | threat that only arose on the last move; first move of the pair |
+| Missed again | same engine move on two consecutive errors | earlier move sound; earlier engine move different |
+| Pawn isolated since | own pawn leaving the file; opponent taking the neighbor | pawn that still has a neighbor; pawn that only just arrived |
+| Scope | same result forward and backward | variation, missing records, provisional evidence, another move |
+
+### P2: continuity and narrative (`tests/unit/game-narrative.test.js`, 9 tests)
+
+- Repeated verdicts: full sentence first, brief form afterwards; not shortened
+  when the stated reason differs, in a variation, or without the other records;
+  identical in both navigation directions; third person kept.
+- Narrative: turning point and recurring theme from constructed records; the
+  same game seen from the other side reports gifts instead; opening from the
+  headers; too few reviewed moves or a foreign review give nothing.
+
+### Browser (shipped engine)
+
+`tests/browser/coach-continuity.spec.js`: a drawn pawn ending shows the full
+verdict at move 1 and the brief one at move 2, the same when reached from a
+later move, with "How sure is this? Counted with legal moves" in Explain; the
+coach dialog shows "The game in short" and its turning-point link navigates to
+the move. Coach dialog inspected at 1180 x 805.
+
+### Remaining limits (Stage 4)
+
+- Plans are recognised only in the forms `linePlan` knows (routes, pressure on
+  a pawn, doubling, prepared exchanges).
+- "Earlier decision, later weakness" covers isolated pawns and pieces left en
+  prise; it does not trace weak squares or king shelter over many moves.
+- The narrative uses the engine's change of class; a slow drift that never
+  crosses a class boundary is not named a turning point.
+- Opening names in the narrative come from the PGN headers only.
+
 ## Stage 3 P2 - advanced endgame coaching
 
 ### Fortress against Syzygy

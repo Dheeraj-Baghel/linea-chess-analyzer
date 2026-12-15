@@ -253,6 +253,35 @@ cause of the error.
   side, "you/your" becomes "they/their"; sentences are written so that this
   swap stays grammatical, and a test checks it.
 
+## Across the game (Stage 4)
+
+`moveMeaning` explains one move from its own record. Three modules add what
+only the whole game can show. They read the main line and the accepted records,
+never start a search, and give the same answer whichever way the review is
+navigated. Inside a variation none of them runs.
+
+**Links to earlier and later moves** (`gameStory.js`, attached by
+`moveExplanation` as `explanation.story`, at most two notes):
+
+| Note | Evidence required |
+| --- | --- |
+| `plan-played` | `linePlan` finds a plan in the moves actually played from this move on |
+| `plan-completed` | a plan found from an earlier move of the same player ends exactly with this move |
+| `threat-stood` | the capture that now wins a piece (same piece, same square, same capturer, no recapture) was already legal before the player's earlier moves, counted turn by turn |
+| `missed-again` | this error and the player's previous error share the same engine move, played by the same piece from the same square |
+| `pawn-isolated-since` | the pawn now lost without recapture has stood on its square since before the move that removed its last neighboring pawn; that move was a pawn leaving the file or the capture of the neighbor |
+
+**Continuity** (`moveExplanation`): if the same player's previous move received
+the same kind of explanation and the fact carries a `brief` form, the bubble
+shows the brief form ("Still a draw with correct defence. After e3, Black holds
+with Ke5."). The full sentence stays in `reason` for Explain.
+
+**Narrative** (`gameNarrative.js`, shown as "The game in short" in the coach
+dialog): the opening named in the game headers; the engine's view at the start
+of each later phase; the largest own change of class as the turning point and
+the largest gift from the opponent; a mistake theme only when it occurs at least
+twice. Phase changes come from `phaseTransitions`.
+
 ## Known unsupported scenarios
 
 - Pawn endings with more than one pawn: no exact results; races, the square and

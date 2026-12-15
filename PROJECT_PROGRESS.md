@@ -5,11 +5,12 @@ a context reset, then check `git status` and `git log`.
 
 ## Where we are
 
-- **Current stage:** Stage 4 (unified coaching intelligence), **P0** next.
-- **Last verified checkpoint:** Stage 3 P2, which completes Stage 3 (see Commits).
-- **Next step:** Stage 4 P0: audit how `moveMeaning.js` ranks facts across the
-  opening, middlegame and endgame producers, then centralise the ranking,
-  confidence handling, duplicate removal and contradiction checks.
+- **Current stage:** Stage 5 (human-like explanations), **P0** next.
+- **Last verified checkpoint:** Stage 4 P2, which completes Stage 4 (see Commits).
+- **Next step:** Stage 5 P0: audit every coach sentence for engine jargon,
+  repeated templates and grammar by classification; then the educational
+  layer (what the move does, what was threatened, the principle) and the
+  beginner / intermediate / advanced levels.
 - **Blockers:** none.
 
 ## How to resume
@@ -108,6 +109,20 @@ Files added: `src/endgameOutlook.js`, `src/fortress.js`,
 Tests: 720 unit tests; 6 endgame browser workflows; queen-against-pawn
 definition 13,554 claims, 0 refuted.
 
+### Stage 4 - unified coaching intelligence (done, 16 December 2026)
+
+- P0: `src/explanationSelection.js` owns ranking, fallback sentences,
+  confidence (`selection.confidence`, shown in Explain), restated-fact flagging
+  and disclosed disagreement between exact results and engine labels.
+- P1: `src/gameStory.js` links a move to the recorded game: plans played or
+  completed, a threat left standing for several moves, the same engine move
+  missed twice, the origin of an isolated pawn that falls; `phaseTransitions`.
+- P2: brief form for a repeated verdict; `src/gameNarrative.js` and
+  `src/GameStory.jsx` ("The game in short" in the coach dialog).
+
+Explanation version is 15. Tests: 758 unit tests; 8 browser workflows in the
+explanations config (6 endgame, 2 continuity).
+
 ## Decisions
 
 - **Evidence tiers** (proven / calculated / observed) are carried on every
@@ -150,4 +165,7 @@ definition 13,554 claims, 0 refuted.
 | `68d41bb` | Stage 3 P0: endgame coaching, solved pawn ending, project documents |
 | `77d2e88` | Stage 3 P1a: pawn-ending technique |
 | `4601409` | Stage 3 P1b-d: rook, bishop, knight, queen endings and basic mates |
-| (next) | Stage 3 P2: outlook, fortress, comparison table, routes, endgame report |
+| `101356d` | Stage 3 P2: outlook, fortress, comparison table, routes, endgame report |
+| `3c0a7eb` | Stage 4 P0: central explanation selection |
+| `3e279f8` | Stage 4 P1: links across the game |
+| (next) | Stage 4 P2: continuity and game narrative |

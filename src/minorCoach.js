@@ -27,11 +27,11 @@ function wrongCorner({ move, before, after }) {
   const marks = [[now.corner, 'plan'], [now.defenderKing, me === now.defender ? 'preferred' : 'threat'], [now.bishop, me === now.defender ? 'threat' : 'plan']];
   const evidence = { basis: 'tablebase-checked-definition', corner: now.corner };
   if (me === now.defender) {
-    if (was) return fact('wrong-bishop', 'proven', 'Wrong-colored bishop', `${move.san} stays by the corner. ${them}'s bishop moves on ${tone} squares and can never control ${now.corner}, so the rook pawn cannot be forced through: a known draw.`, marks, { evidence });
+    if (was) return fact('wrong-bishop', 'proven', 'Wrong-colored bishop', `${move.san} stays by the corner. ${them}'s bishop moves on ${tone} squares and can never control ${now.corner}, so the rook pawn cannot be forced through: a known draw.`, marks, { evidence, brief: `${move.san} stays by the corner: still the same known draw.` });
     const how = move.captured ? `takes the ${PIECE_NAMES[move.captured]} and leaves` : 'reaches the corner against';
     return fact('wrong-bishop', 'proven', 'Wrong-colored bishop', `${move.san} ${how} bishop and rook pawn. ${them}'s bishop moves on ${tone} squares and can never control ${now.corner}, so your king cannot be driven out: a known draw.`, marks, { evidence });
   }
-  if (was) return fact('wrong-bishop', 'proven', 'Wrong-colored bishop', `No move wins here: your bishop moves on ${tone} squares and can never control ${now.corner}, and ${them}'s king already holds that corner. A known draw.`, marks, { evidence });
+  if (was) return fact('wrong-bishop', 'proven', 'Wrong-colored bishop', `No move wins here: your bishop moves on ${tone} squares and can never control ${now.corner}, and ${them}'s king already holds that corner. A known draw.`, marks, { evidence, brief: `Still no way to win: the bishop cannot control ${now.corner}.` });
   return fact('wrong-bishop', 'proven', 'Wrong-colored bishop', `${move.san} leaves bishop and rook pawn against the bare king, but the bishop is the wrong color: it moves on ${tone} squares and can never control ${now.corner}, where ${them}'s king already stands. A known draw.`, marks, { evidence });
 }
 

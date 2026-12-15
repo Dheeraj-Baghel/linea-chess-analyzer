@@ -98,6 +98,13 @@
 .coach-note { display: block; margin-top: 16px; color: var(--text-secondary); font-size: 12px; line-height: 1.8; }
 .coach-empty > p { margin-top: 12px; color: var(--text-secondary); font-size: 14px; line-height: 1.8; }
 .coach-empty > .button { margin-top: 12px; }
+.game-story { margin-top: 16px; }
+.game-story > .eyebrow { font-size: 12px; }
+.game-story > p { margin-top: 8px; color: var(--text-primary); font-size: 14px; line-height: 1.7; }
+.game-story ul { padding: 0; margin: 10px 0 0; list-style: none; }
+.game-story li button { display: flex; gap: 8px; width: 100%; min-height: 32px; padding: 4px 0; border: 0; border-bottom: 1px solid var(--border); background: none; color: var(--text-secondary); font-size: 13px; text-align: left; }
+.game-story li button:hover { color: var(--text-primary); }
+.game-story li strong { flex: none; color: var(--text-primary); font-variant-numeric: tabular-nums; }
 .endgame-review { padding-top: 16px; margin-top: 24px; border-top: 1px solid var(--border); }
 .endgame-review > .eyebrow { font-size: 12px; }
 .endgame-review > p { margin-top: 8px; color: var(--text-secondary); font-size: 14px; line-height: 1.7; }

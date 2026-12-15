@@ -31,7 +31,7 @@ export function fortress({ move, before, after }) {
     const kind = held.rookPawn ? 'rook' : 'bishop';
     return fact('fortress', 'proven', 'Fortress',
       `${move.san} keeps a known drawing set-up: a ${kind} pawn one step from promotion with your king beside it. ${them}'s king is too far away to help the queen, and the queen alone cannot win the pawn without allowing stalemate.`,
-      [[held.pawn, 'plan'], [held.defenderKing, 'preferred'], [held.king, 'threat']], { evidence: { basis: 'tablebase-checked-definition', kind: 'queen-against-pawn' } });
+      [[held.pawn, 'plan'], [held.defenderKing, 'preferred'], [held.king, 'threat']], { brief: `${move.san} keeps the same drawing set-up.`, evidence: { basis: 'tablebase-checked-definition', kind: 'queen-against-pawn' } });
   }
   // The queen's side is to move inside it: nothing wins.
   const stuck = queenAgainstPawn(before);
@@ -39,7 +39,7 @@ export function fortress({ move, before, after }) {
     const kind = stuck.rookPawn ? 'rook' : 'bishop';
     return fact('fortress', 'proven', 'Fortress',
       `No move wins here: against a ${kind} pawn one step from promotion with ${them}'s king beside it, the queen needs her own king nearby, and your king is too far away. A known draw.`,
-      [[stuck.pawn, 'threat'], [stuck.defenderKing, 'threat'], [stuck.king, 'plan']], { evidence: { basis: 'tablebase-checked-definition', kind: 'queen-against-pawn' } });
+      [[stuck.pawn, 'threat'], [stuck.defenderKing, 'threat'], [stuck.king, 'plan']], { brief: 'Still no way to win against this set-up.', evidence: { basis: 'tablebase-checked-definition', kind: 'queen-against-pawn' } });
   }
   return null;
 }
