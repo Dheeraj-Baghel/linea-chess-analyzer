@@ -36,13 +36,17 @@ export function coachVisuals(explanation, board) {
   const kind = fact?.kind;
   const mark = (square, tone, label) => ({ square, tone, label });
   const reply = explanation.response[0];
-  if (['allowed-fork', 'abandoned-defense', 'immediate-capture-comparison', 'immediate-mate-comparison'].includes(kind) || kind?.startsWith('allows-')) {
+  if (['ignored-threat', 'allowed-fork', 'abandoned-defense', 'immediate-capture-comparison', 'immediate-mate-comparison'].includes(kind) || kind?.startsWith('allows-')) {
     const arrow = legalExplanationArrow(board, reply, 'threat', fact.text);
     if (arrow) result.arrows.push(arrow);
     result.marks = [mark(reply.to, 'threat', fact.text)];
     if (kind === 'allows-trade' && fact.squares[1]) result.marks.push(mark(fact.squares[1], 'defense', fact.text));
     if (kind === 'abandoned-defense') result.marks.push(mark(fact.squares[2], 'defense', fact.text));
-    if (kind === 'allowed-fork') result.marks.push(...fact.squares.slice(1).map(s => mark(s, 'threat', fact.text)));
+    if (kind === 'allowed-fork' || kind === 'allows-pressure') result.marks.push(...fact.squares.slice(1).map(s => mark(s, 'threat', fact.text)));
+  } else if (['overload', 'trapped-piece', 'forcing-check'].includes(kind)) {
+    result.marks = fact.squares.map((s, i) => mark(s, i ? 'threat' : 'preferred', fact.text));
+  } else if (['answers-threat', 'rook-battery', 'prevents-mate'].includes(kind)) {
+    result.marks = fact.squares.map((s, i) => mark(s, i === 2 ? 'threat' : 'defense', fact.text));
   } else if (kind === 'missed-attack') {
     const [, destination, target] = fact.squares;
     result.marks = [mark(destination, 'preferred', fact.text), mark(target, 'threat', fact.text)];
@@ -50,7 +54,17 @@ export function coachVisuals(explanation, board) {
     const [destination, ...targets] = fact.squares;
     result.marks = [mark(destination, 'preferred', fact.text), ...targets.map(s => mark(s, 'threat', fact.text))];
     // A fork is a relationship, not two playable moves. Mark both victims.
-  } else if (kind === 'opening-plan') {
+  } else if (kind === 'piece-exchange') {
+    const arrow = legalExplanationArrow(board, reply, 'reply', fact.text);
+    if (arrow) result.arrows.push(arrow);
+    result.marks = [mark(reply.to, 'plan', fact.text)];
+  } else if (kind === 'king-exposure') {
+    const arrow = legalExplanationArrow(board, reply, 'threat', fact.text);
+    if (arrow) result.arrows.push(arrow);
+    result.marks = fact.squares.map(s => mark(s, 'threat', fact.text));
+  } else if (fact?.evidence?.alternativeSquares) {
+    result.marks = [mark(explanation.alternative.to, 'preferred', fact.text)];
+  } else if (['opening-plan', 'completed-exchange', 'king-escape', 'knight-outpost', 'open-file', 'semi-open-file', 'pawn-break', 'passed-pawn', 'piece-activity'].includes(kind)) {
     result.marks = fact.squares.map(s => mark(s, 'plan', fact.text));
   } else if (kind === 'rook-support') {
     result.marks = fact.squares.map(s => mark(s, 'defense', fact.text));

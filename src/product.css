@@ -682,7 +682,7 @@
 .coach-stage .coach-book-option { color:var(--text-primary); background:var(--surface); border-color:var(--border); }
 .coach-stage .coach-book-option:hover { border-color:var(--action); color:var(--action); }
 
-.coach-stage .gr-explain:has(.opening-details) {
+.coach-stage .gr-explain:has(.opening-details, .middlegame-details) {
   max-height:clamp(160px, 30dvh, 340px); overflow:auto; scrollbar-width:thin;
   padding-right:6px; overscroll-behavior:contain;
 }
@@ -692,3 +692,27 @@
 .opening-details p { margin:6px 0; color:var(--text-secondary); }
 .opening-details b { color:var(--text-primary); }
 .opening-details .text-button { display:inline-flex; align-items:center; gap:4px; min-height:32px; }
+
+.middlegame-details { display:grid; gap:10px; line-height:1.4; }
+.middlegame-details p { font-size:13px; color:var(--text-secondary); margin:4px 0 0; }
+.middlegame-details .middlegame-lesson { color:var(--text-primary); border-left:2px solid var(--action); padding-left:9px; }
+.middlegame-line { display:grid; gap:3px; text-align:left; padding:8px 10px; background:var(--surface); color:var(--text-primary); width:100%; border:1px solid var(--border); border-radius:8px; }
+.middlegame-line:hover { border-color:var(--action); }
+.middlegame-line span { display:flex; align-items:center; justify-content:space-between; font-size:12px; color:var(--accent-text); font-weight:600; }
+.middlegame-line b { font-size:13px; font-variant-numeric:tabular-nums; }
+
+/* Keep the board, move list and chart in view when a lesson expands. */
+@media (min-width:1000px) {
+  .guided-review:has(.middlegame-details) .coach-stage {
+    flex:0 1 auto; min-height:245px; grid-template-rows:minmax(0,1fr);
+  }
+  .coach-stage .gr-card:has(.middlegame-details) {
+    display:flex; flex-direction:column; max-height:100%;
+  }
+  .coach-stage .gr-explain:has(.middlegame-details) { min-height:72px; }
+  .guided-review:has(.middlegame-details) .gr-moves { flex:1 0 98px; min-height:98px; }
+  .guided-review:has(.middlegame-details) .gr-chart .review-chart { height:clamp(54px,8dvh,80px); }
+}
+.middlegame-details .line-insight strong { display:block; color:var(--text-primary); }
+.middlegame-details .practice-match { padding:8px 10px; background:var(--surface); border:1px solid var(--border); border-radius:8px; }
+.practice-match .text-button { display:inline-flex; gap:5px; align-items:center; color:var(--accent-text); font-weight:700; }

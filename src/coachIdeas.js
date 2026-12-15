@@ -41,7 +41,7 @@ export function boardIdea(move, before, after) {
   }
   if (move.piece === 'k') return null;
   const opponent = after.turn();
-  if (before.isAttacked(move.from, opponent) && !after.isAttacked(move.to, opponent)) {
+  if (!move.captured && before.isAttacked(move.from, opponent) && !after.isAttacked(move.to, opponent)) {
     const threat = captures(before, opponent).find(m => m.to === move.from);
     if (threat) return observation('escape-attack', `Your ${piece} moves out of the ${PIECE_NAMES[threat.piece]}'s attack on ${move.from}. On ${move.to}, no enemy piece attacks it.`, [move.from, move.to, threat.from]);
   }
