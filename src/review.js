@@ -1,7 +1,8 @@
 import { phase } from './gamePhase.js';
 import { Chess } from 'chess.js';
 import { FEEDBACK, PIECE_NAMES, VALUES, moveLabel, scoreText, uciMove } from './chess';
-import { moveMeaning } from './moveMeaning.js';
+import { fromOpponent, moveMeaning } from './moveMeaning.js';
+import { gameStory } from './gameStory.js';
 import { accuracyFromLoss, accuracySummary, aggregateAccuracy } from './accuracy.js';
 export { accuracySummary } from './accuracy.js';
 
@@ -95,7 +96,12 @@ export function withBrilliance(record, candidate, acceptedEvaluation, move) {
 export function moveExplanation(move, record, context = {}) {
   const meaning = moveMeaning(move, record, context);
   if (!meaning) return null;
-  return { ...meaning, title: `${move.color === 'w' ? 'White' : 'Black'} · ${moveLabel(move)}`, body: meaning.reason, before: scoreText(record.comparisonBefore || record.before), after: scoreText(record.comparisonAfter || record.after), accuracy: moveAccuracy(record) };
+  // Links to the rest of the recorded game: main line only, and only when the other records are supplied.
+  const story = !context.variation && context.game && context.records && Number.isInteger(context.ply)
+    ? gameStory(context.game, context.records, context.ply, meaning) : [];
+  const focus = context.coachColor || context.game?.source?.color;
+  if (focus && focus !== move.color) for (const item of story) item.text = fromOpponent(item.text);
+  return { ...meaning, story, title: `${move.color === 'w' ? 'White' : 'Black'} · ${moveLabel(move)}`, body: meaning.reason, before: scoreText(record.comparisonBefore || record.before), after: scoreText(record.comparisonAfter || record.after), accuracy: moveAccuracy(record) };
 }
 
 // Game-phase performance (overview panel). Reuses the canonical phase() split above and

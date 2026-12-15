@@ -29,7 +29,7 @@ const described = raw => ({ ...raw, uci: toUci(raw), number: Number(raw.before.s
 const capturedSquare = move => move.flags.includes('e') ? move.to[0] + move.from[1] : move.to;
 const canonical = fen => new Chess(fen).fen();
 // The coach talks to one player; the other side's moves are described in the third person.
-const fromOpponent = text => text.replace(/\bYour\b/g, 'Their').replace(/\byour\b/g, 'their').replace(/\bYou\b/g, 'They').replace(/\byou\b/g, 'they');
+export const fromOpponent = text => text.replace(/\bYour\b/g, 'Their').replace(/\byour\b/g, 'their').replace(/\bYou\b/g, 'They').replace(/\byou\b/g, 'they');
 function copyBoard(source) {
   const history = source.history({ verbose: true }), board = new Chess(history[0]?.before || source.fen());
   for (const move of history) board.move(uciMove(toUci(move)));

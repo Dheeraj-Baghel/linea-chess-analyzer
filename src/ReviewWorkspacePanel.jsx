@@ -174,6 +174,7 @@ function Guided({ coachColor, openingGuide, guidedExplanation, previewLine, onRe
             <Target size={14} aria-hidden="true" /><span>{details.topic}</span>
           </div>}
           <p className="gr-text">{explanation ? explanation.body : ply ? 'This move has no engine evidence yet. Run the game review to classify it.' : 'Press Next to step through the game move by move.'}</p>
+          {explanation?.story?.[0] && <p className="gr-story">{explanation.story[0].text}</p>}
           {lesson?.option && (!isError || explain) &&
             <button className="coach-book-option" title="Explore this documented continuation from the previous position" onClick={() => onCompare(ply - 1, [lesson.option.uci], true)}>
               Book option · {lesson.option.san} <ArrowUpRight size={14} />
@@ -189,6 +190,7 @@ function Guided({ coachColor, openingGuide, guidedExplanation, previewLine, onRe
               key={`${review.generation?.id}-${coachColor}`} explanation={explanation} ply={ply} game={game}
               records={review.records} generation={review.generation} color={coachColor} openingGuide={openingGuide}
               onCompare={onCompare} onNavigate={onNavigate} />}
+            {explanation.story?.length > 1 && <p className="gr-story">{explanation.story[1].text}</p>}
             <ExplanationFacts explanation={explanation} />
             <div className="move-coach-metrics"><span>Evaluation <b>{explanation.before} → {explanation.after}</b></span><span>Move accuracy <b>{Number.isFinite(explanation.accuracy) ? `${explanation.accuracy.toFixed(1)}%` : '—'}</b></span></div>
             {explanation.alternative && !details?.rows.some(row => row.offset === -1) && <div className="better-continuation"><span>Engine preferred: <strong>{explanation.alternatives.slice(0, 6).map(moveLabel).join(' ')}</strong></span><button className="text-button" onClick={() => onCompare(ply - 1, explanation.alternatives.slice(0, 6).map(move => move.uci))}>Explore alternative<ArrowUpRight size={13} /></button></div>}

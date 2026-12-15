@@ -193,8 +193,8 @@ export default function App() {
   const openingLesson = !variation ? openingGuide?.[ply] : null;
   const gameSignature = !variation ? review.generation?.game?.signature : undefined;
   const boardExplanation = useMemo(() => !shownIllustration && currentFeedback ? moveExplanation(selectedMove, currentFeedback, {
-    game, ply, variation, variationPly, generationId: feedbackGeneration, gameSignature, openingLesson, coachColor,
-  }) : null, [shownIllustration, currentFeedback, selectedMove, game, ply, variation, variationPly, feedbackGeneration, gameSignature, openingLesson, coachColor]);
+    game, ply, variation, variationPly, generationId: feedbackGeneration, gameSignature, openingLesson, coachColor, records: review.records,
+  }) : null, [shownIllustration, currentFeedback, selectedMove, game, ply, variation, variationPly, feedbackGeneration, gameSignature, openingLesson, coachColor, review.records]);
   const validArrow = uci => {
     if (typeof uci !== 'string' || uci.length < 4) return null;
     const from = uci.slice(0, 2), to = uci.slice(2, 4), piece = chess.get(from);

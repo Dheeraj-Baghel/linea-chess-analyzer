@@ -126,12 +126,12 @@ Basic checkmates
 
 ### P1 - Multi-move understanding
 
-- [ ] Plans across consecutive moves
-- [ ] Earlier decisions linked to later weaknesses
-- [ ] Missed opportunities over multiple turns
-- [ ] Transitions between game phases
-- [ ] Consequences of exchanges
-- [ ] Causal links separated from coincidence
+- [x] Plans across consecutive moves
+- [x] Earlier decisions linked to later weaknesses
+- [x] Missed opportunities over multiple turns
+- [x] Transitions between game phases
+- [x] Consequences of exchanges
+- [x] Causal links separated from coincidence
 
 ### P2 - Coaching continuity
 
