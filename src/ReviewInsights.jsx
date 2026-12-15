@@ -7,6 +7,7 @@ import MoveIcon from './MoveIcon';
 import { ExplanationFacts } from './ExplanationPlayback';
 import EndgameReview from './EndgameReview.jsx';
 import GameStory from './GameStory.jsx';
+import PracticePanel from './PracticePanel.jsx';
 
 const percent = value => value === null ? '—' : `${value.toFixed(1)}%`;
 export function AccuracySummary({ game, review, compact = false, detailsOnly = false }) {
@@ -42,13 +43,14 @@ export function MoveCoaching({ game, ply, record, onCompare }) {
   </div>;
 }
 
-export function PersonalCoach({ game, review, onNavigate, onCompare, color, setColor }) {
+export function PersonalCoach({ game, review, onNavigate, onCompare, color, setColor, practice = null, onPractice, onPracticeSession, onForgetPractice }) {
   const summary = useMemo(() => coachingSummary(game, review.records, color), [game, review.records, color]);
   const critical = useMemo(() => (summary?.critical || []).map(entry => ({ ...entry, explanation: moveExplanation(entry.move, entry.record, { game, ply: entry.ply }) })), [summary, game]);
   return <section className="personal-coach" aria-label="Personalized game coaching"><header><span className="coach-icon"><Lightbulb size={17} /></span><div><span className="eyebrow">YOUR GAME, YOUR NEXT STEP</span><h3>A little direction.</h3></div><label className="sr-only" htmlFor="coaching-side">Player to coach</label><select id="coaching-side" aria-label="Choose player for personalized coaching" value={color} onChange={event => setColor(event.target.value)}><option value="w">White</option><option value="b">Black</option></select></header>
     {summary ? <><GameStory game={game} review={review} color={color} onNavigate={onNavigate} /><h4>{summary.headline}</h4><p className="coach-strength"><span>What went well</span>{summary.strength}</p><p><span className="coach-label">Your focus</span>{summary.focus}</p><div className="coach-drill"><Target size={16} /><div><strong>One exercise for your next session</strong><p>{summary.drill}</p></div></div>
       {critical.length > 0 && <div className="critical-moments"><span className="eyebrow">POSITIONS TO REVISIT</span>{critical.map(({ move, record, ply, explanation }) => <div key={ply}><button className="critical-position" onClick={() => onNavigate(ply)}><span style={{ color: FEEDBACK[record.type].color }}><MoveIcon type={record.type} /></span><strong>{moveLabel(move)}</strong><span>{record.loss.toFixed(1)} pp lost</span><ChevronRight size={13} /></button><div className="critical-actions"><button onClick={() => onNavigate(ply - 1)}>Try the position first</button>{explanation?.alternatives.length > 0 && <button onClick={() => onCompare(ply - 1, explanation.alternatives.slice(0, 6).map(move => move.uci))}>Compare engine line<ArrowUpRight size={11} /></button>}</div></div>)}</div>}
       <EndgameReview game={game} review={review} color={color} onNavigate={onNavigate} />
+      {practice && onPractice && <PracticePanel practice={practice} signature={review.generation?.game?.signature} onPractice={onPractice} onSession={onPracticeSession} onForget={onForgetPractice} />}
       {summary.brilliant.length > 0 && <div className="brilliant-moments"><span className="eyebrow">BRILLIANT SACRIFICES · LINEA</span>{summary.brilliant.map(({ move, ply }) => <button key={ply} onClick={() => onNavigate(ply)}><span>!!</span>{moveLabel(move)}<ArrowUpRight size={13} /></button>)}</div>}
       <small className="coach-note">Personalized to {summary.name}’s {summary.reviewed}/{summary.total} reviewed moves. On-device, rule-based guidance grounded in the engine lines—not an AI chat service or Chess.com coaching.</small>
     </> : <div className="coach-empty"><p>Review this game to build a coaching plan for {game.headers[color === 'w' ? 'White' : 'Black'] || (color === 'w' ? 'White' : 'Black')}. Switch sides to coach either player.</p><button className="button secondary full-width" disabled={!game.moves.length || review.running || review.suspended} onClick={review.start}><Sparkles size={14} />{review.running ? 'Review in progress…' : 'Start game review'}</button></div>}

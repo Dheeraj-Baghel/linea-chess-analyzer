@@ -212,32 +212,32 @@ Basic checkmates
 
 ### P0 - Retry mistakes
 
-- [ ] Retry a mistake on the board
-- [ ] Exact position before the mistake restored
-- [ ] Legal alternative attempts accepted
-- [ ] Several sufficiently strong solutions recognized
-- [ ] Immediate evidence-backed feedback
-- [ ] Return to the original review
+- [x] Retry a mistake on the board
+- [x] Exact position before the mistake restored
+- [x] Legal alternative attempts accepted
+- [x] Several sufficiently strong solutions recognized
+- [x] Immediate evidence-backed feedback
+- [x] Return to the original review
 
 ### P1 - Guided exercises
 
-- [ ] Find-the-best-move challenges
-- [ ] Progressive hints
-- [ ] Tactical exercises
-- [ ] Defensive exercises
-- [ ] Positional exercises
-- [ ] Endgame conversion exercises
-- [ ] Guided solution playback
+- [x] Find-the-best-move challenges
+- [x] Progressive hints
+- [x] Tactical exercises
+- [x] Defensive exercises
+- [x] Positional exercises
+- [x] Endgame conversion exercises
+- [x] Guided solution playback
 
 ### P2 - Personalized practice
 
-- [ ] Exercises generated from reviewed games
-- [ ] Exercises saved and revisited locally
-- [ ] Attempts and improvement tracked
-- [ ] Recurring weaknesses prioritized
-- [ ] Spaced repetition
-- [ ] Personalized practice sessions
-- [ ] Solutions never exposed early; original records never overwritten
+- [x] Exercises generated from reviewed games
+- [x] Exercises saved and revisited locally
+- [x] Attempts and improvement tracked
+- [x] Recurring weaknesses prioritized
+- [x] Spaced repetition
+- [x] Personalized practice sessions
+- [x] Solutions never exposed early; original records never overwritten
 
 ## Stage 8 - Personalized player intelligence
 

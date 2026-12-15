@@ -100,6 +100,14 @@ export function sentences(text) {
   return parts;
 }
 
+// During an exercise the review of an attempt must not name the better move.
+// Sentences that do are left out; what the attempt itself does wrong stays.
+const ANSWER = /would have|[Bb]etter was|strongest move was|was (slightly |much )?better here|[Tt]he engine prefers/;
+export function withoutAnswer(text) {
+  if (!text) return text;
+  return sentences(text).filter(sentence => !ANSWER.test(sentence)).join(' ');
+}
+
 // The bubble shows at most two sentences when the text is long; the rest moves
 // to the Explain section so nothing is lost.
 export function bubble(text, maxLength = 230) {

@@ -688,6 +688,18 @@
 .coach-stage .gr-term b { color:var(--text-primary); margin-right:4px; }
 .coach-level { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:6px; padding-top:8px; border-top:1px solid var(--border); font-size:12.5px; color:var(--text-secondary); }
 .coach-level select { min-height:32px; padding:4px 8px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text-primary); font:inherit; }
+.coach-stage .coach-retry { display:inline-flex; align-items:center; gap:6px; align-self:flex-start; min-height:32px; margin-top:8px; padding:4px 10px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text-primary); font-size:13px; font-weight:600; }
+.coach-stage .coach-retry:hover { border-color:var(--action); color:var(--action); }
+.retry-card { display:grid; gap:6px; }
+.variation-review-card > .retry-card { padding-bottom:10px; margin-bottom:8px; border-bottom:1px solid var(--border); }
+.retry-card .retry-context { margin:0; font-size:11px; font-weight:700; letter-spacing:.06em; color:var(--accent-text); }
+.retry-card .retry-context span { margin-left:8px; padding-left:8px; border-left:1px solid var(--border); color:var(--text-secondary); font-weight:600; letter-spacing:.02em; }
+.retry-card h3 { margin:0; font-size:17px; }
+.retry-card[data-retry-status="solved"] h3, .retry-card[data-retry-status="sound"] h3 { color:var(--success); }
+.retry-card .retry-text { margin:2px 0 0; font-size:14px; line-height:1.45; color:var(--text-primary); }
+.retry-card .retry-hints { margin:2px 0 0; padding-left:18px; font-size:13px; line-height:1.45; color:var(--text-secondary); }
+.retry-card .retry-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
+.retry-card .retry-actions .button { min-height:34px; padding:4px 10px; font-size:13px; }
 .coach-teach { display:grid; gap:6px; margin:0 0 6px; }
 .coach-teach div { display:grid; gap:1px; padding-left:9px; border-left:2px solid var(--border); }
 .coach-teach div[data-point="principle"] { border-left-color:var(--action); }

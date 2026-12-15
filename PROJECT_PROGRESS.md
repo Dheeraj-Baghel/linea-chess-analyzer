@@ -5,12 +5,12 @@ a context reset, then check `git status` and `git log`.
 
 ## Where we are
 
-- **Current stage:** Stage 7 (interactive learning), **P0** next.
-- **Last verified checkpoint:** Stage 6, complete (see Commits).
-- **Next step:** Stage 7 P0: retry a mistake on the board from the exact
-  position before it, accept legal attempts, recognise every sufficiently
-  strong solution from the stored evidence, give feedback, and return to the
-  review without changing its records.
+- **Current stage:** Stage 8 (player intelligence), **P0** next.
+- **Last verified checkpoint:** Stage 7, complete (see Commits).
+- **Next step:** Stage 8 P0: a player profile over all locally stored reviews
+  (see what the library holds per game first: `src/library.js`,
+  `src/useLocalLibrary.js`, `src/batchReview.js`), then trends and
+  recommendations.
 - **Blockers:** none.
 
 ## How to resume
@@ -156,6 +156,17 @@ explanations config (6 endgame, 2 continuity).
   `/tmp/linea-sf` (downloaded from the official release; not part of the
   project). `scripts/review-comparison/deep-disputes.mjs` takes its path.
 
+### Stage 7 - interactive learning (done, 16 December 2026)
+
+- `src/exercises.js`: an exercise from a reviewed error, three hints, and the
+  verdict on an attempt. `src/RetryCard.jsx` and wiring in `App.jsx`: "Try this
+  position again" on the normal board, attempts as live variation moves.
+- `src/practiceStore.js`, `src/PracticePanel.jsx`: exercises saved in the
+  browser with spaced repetition, attempts and improvement, practice sessions
+  that start with the weakest kind.
+- Tests: 932 unit tests; 15 browser workflows in the explanations config
+  (6 endgame, 5 continuity and levels, 4 retry and practice).
+
 ### Findings to follow up
 
 Seen while reading real-engine reviews in Stage 5; not yet investigated.
@@ -223,4 +234,5 @@ Seen while reading real-engine reviews in Stage 5; not yet investigated.
 | `2d31d44` | Stage 5 P0: the coach's voice |
 | `c12d289` | Stage 5 P1: the teaching layer |
 | `f921ed3` | Stage 5 P2: coach level |
-| (next) | Stage 6: classification audit, classifier 4, policy 5, calibration |
+| `4090a6c`, `2b9d49e`, `1c6c5b6` | Stage 6: classification audit, classifier 4, policy 5, calibration |
+| (next) | Stage 7: retry on the board, exercises, saved practice |

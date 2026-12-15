@@ -98,6 +98,19 @@
 .coach-note { display: block; margin-top: 16px; color: var(--text-secondary); font-size: 12px; line-height: 1.8; }
 .coach-empty > p { margin-top: 12px; color: var(--text-secondary); font-size: 14px; line-height: 1.8; }
 .coach-empty > .button { margin-top: 12px; }
+.practice-panel { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+.practice-panel .practice-summary { margin: 8px 0; font-size: 14px; line-height: 1.6; color: var(--text-primary); }
+.practice-panel .practice-session { margin: 0 0 10px; min-height: 36px; }
+.practice-panel ul { padding: 0; margin: 0 0 8px; list-style: none; }
+.practice-panel li { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--border); }
+.practice-panel .practice-item { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 0; border: 0; background: none; color: var(--text-secondary); font-size: 13px; text-align: left; }
+.practice-panel .practice-item:hover strong { color: var(--action); }
+.practice-panel .practice-item span { flex: 1; }
+.practice-panel .practice-item strong { color: var(--text-primary); margin-right: 6px; font-variant-numeric: tabular-nums; }
+.practice-panel .practice-item small { display: block; font-size: 12px; }
+.practice-panel .practice-item em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--accent-text); }
+.practice-panel .practice-forget { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 8px; background: none; color: var(--text-secondary); }
+.practice-panel .practice-forget:hover { color: var(--text-primary); background: var(--surface); }
 .game-story { margin-top: 16px; }
 .game-story > .eyebrow { font-size: 12px; }
 .game-story > p { margin-top: 8px; color: var(--text-primary); font-size: 14px; line-height: 1.7; }

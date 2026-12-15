@@ -197,3 +197,17 @@ describe('language rules over a whole game', () => {
     expect(spoken).toBeGreaterThan(40);
   }, 60000);
 });
+
+// Stage 7: while a position is being tried again, the review of an attempt must not give the answer away.
+describe('hiding the answer during an exercise', () => {
+  it('drops the sentences that name the better move and keeps what the attempt does wrong', async () => {
+    const { withoutAnswer } = await import('../../src/coachVoice.js');
+    expect(withoutAnswer('This leaves the knight on d4 unprotected: Rxd4 takes it for free. Nf5 would have avoided that.')).toBe('This leaves the knight on d4 unprotected: Rxd4 takes it for free.');
+    expect(withoutAnswer('Better was Rc1. After Kh1, play might continue Qd7 Rc1.')).toBe('After Kh1, play might continue Qd7 Rc1.');
+    expect(withoutAnswer('After f5 Rd6, the rook on d6 pins the queen on e6 to the king. Slightly better was Kg7.')).toBe('After f5 Rd6, the rook on d6 pins the queen on e6 to the king.');
+    expect(withoutAnswer('Rc1 was much better here. After Kh1, a likely continuation is Qd7 Rc1.')).toBe('After Kh1, a likely continuation is Qd7 Rc1.');
+    expect(withoutAnswer('Slightly better was e5, which attacks the pawn on d4.')).toBe('');
+    expect(withoutAnswer('Nd5 attacks the queen on e7.')).toBe('Nd5 attacks the queen on e7.');
+    expect(withoutAnswer('')).toBe('');
+  });
+});

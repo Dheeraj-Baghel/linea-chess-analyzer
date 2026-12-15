@@ -1,6 +1,6 @@
 import MiddlegameDetails from './MiddlegameDetails.jsx';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowUpRight, BookOpen, Target, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Lightbulb, Pause, Play, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, BookOpen, Target, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Lightbulb, Pause, Play, Sparkles, RotateCcw } from 'lucide-react';
 import { coachHeading, FEEDBACK, moveLabel, scoreText } from './chess';
 import { accuracySummary, phasePerformance, GAME_PHASES } from './review';
 import { experimentalGameRatings } from './gameRating';
@@ -12,6 +12,8 @@ import { reviewCoach } from './reviewCoach';
 import VariationReviewCard from './VariationReviewCard';
 import ExplanationPlayback, { CoachTeach, ExplanationFacts, ExplanationUncertainty } from './ExplanationPlayback';
 import { LEVELS, LEVEL_LABELS, resolveLevel } from './coachLevel';
+import { exerciseFromRecord } from './exercises';
+import RetryCard from './RetryCard';
 
 const OpeningDetails = lazy(() => import('./OpeningDetails.jsx'));
 
@@ -148,7 +150,7 @@ function OpeningLabel({ lesson }) {
   </div>;
 }
 
-function Guided({ coachColor, coachLevel, onCoachLevel, openingGuide, guidedExplanation, previewLine, onReopenLine, game, review, ply, variation, variationPly, variationReview, onShowWhy, onRetryVariation, onVariationNavigate, onNavigate, onCompare, onContinue, playing, togglePlayback }) {
+function Guided({ coachColor, coachLevel, onCoachLevel, retry, onRetry, onRetryHint, onRetryAgain, onRetryReveal, onRetryExit, onRetryNext, openingGuide, guidedExplanation, previewLine, onReopenLine, game, review, ply, variation, variationPly, variationReview, onShowWhy, onRetryVariation, onVariationNavigate, onNavigate, onCompare, onContinue, playing, togglePlayback }) {
   const coach = useMemo(() => reviewCoach(game), [game]);
   const [explain, setExplain] = useState(false);
   const shown = variation ? variation.basePly : ply, total = game.moves.length;
@@ -158,13 +160,16 @@ function Guided({ coachColor, coachLevel, onCoachLevel, openingGuide, guidedExpl
   const details = explanation?.middlegame || explanation?.endgame;
   const isError = record && ['inaccuracy','mistake','blunder','miss'].includes(record.type);
   const feedback = record ? FEEDBACK[record.type] : null;
+  // The same position as an exercise, when this move is a settled error with a known better move.
+  const exercise = useMemo(() => isError ? exerciseFromRecord(game, review.records, ply, review.generation) : null, [isError, game, review.records, review.generation, ply]);
+  const retryCard = retry ? <RetryCard session={retry.session} verdict={retry.verdict} onHint={onRetryHint} onAgain={onRetryAgain} onReveal={onRetryReveal} onExit={onRetryExit} onNext={onRetryNext} /> : null;
   const current = variation ? variationPly : ply, limit = variation ? variation.moves.length : total;
   const go = target => (variation ? onVariationNavigate : onNavigate)(Math.max(0, Math.min(limit, target)));
   return <>
     <div className="gr-body guided-review" role="region" aria-label="Guided game review">
       <div className="coach-stage">
         <img className="coach-portrait" src={`/mascot/coach-${coach}.webp`} alt={`Linea ${coach} coach`} />
-      {variation ? <VariationReviewCard game={game} variation={variation} variationPly={variationPly} variationReview={variationReview} onShowWhy={onShowWhy} onReturn={() => onNavigate(variation.basePly + 1)} onRetryVariation={onRetryVariation} onContinue={onContinue} /> : <section className={`gr-card commentary-box ${feedback ? 'has-feedback' : ''}`} style={feedback ? { '--tone': feedback.color } : undefined} aria-live="polite">
+      {variation ? <VariationReviewCard game={game} variation={variation} variationPly={variationPly} variationReview={variationReview} onShowWhy={onShowWhy} onReturn={() => onNavigate(variation.basePly + 1)} onRetryVariation={onRetryVariation} onContinue={onContinue} exercise={retryCard} hideAnswer={Boolean(retry) && !retry.session.revealed && !retry.verdict?.solved} /> : retry ? <section className="gr-card commentary-box retry-stage">{retryCard}</section> : <section className={`gr-card commentary-box ${feedback ? 'has-feedback' : ''}`} style={feedback ? { '--tone': feedback.color } : undefined} aria-live="polite">
           <div className="gr-card-head">
             {record ? <span className="gr-card-icon"><MoveIcon type={record.type} size={24} /></span> : <span className="gr-card-icon empty" aria-hidden="true" />}
             <div><h3 style={feedback ? { color: feedback.color } : undefined}>{feedback ? coachHeading(move.san, record.type) : ply ? 'Awaiting review' : 'Starting position'}</h3>{!feedback && <p className="gr-move-label">{ply ? moveLabel(move) : 'Before the first move'}</p>}</div>
@@ -180,6 +185,9 @@ function Guided({ coachColor, coachLevel, onCoachLevel, openingGuide, guidedExpl
           {lesson?.option && (!isError || explain) &&
             <button className="coach-book-option" title="Explore this documented continuation from the previous position" onClick={() => onCompare(ply - 1, [lesson.option.uci], true)}>
               Book option · {lesson.option.san} <ArrowUpRight size={14} />
+            </button>}
+          {!explain && exercise && !explanation?.provisional && <button className="coach-retry" onClick={() => onRetry(exercise)}>
+              <RotateCcw size={14} /> Try this position again
             </button>}
           {!explain && explanation?.alternative && !explanation.provisional && isError &&
             <button className="coach-alternative" onClick={() => onCompare(ply - 1, explanation.alternatives.slice(0, 6).map(item => item.uci), true)}>
@@ -209,7 +217,7 @@ function Guided({ coachColor, coachLevel, onCoachLevel, openingGuide, guidedExpl
           </div>}
       </section>}
       </div>
-      {!variation && <div className="gr-actions">
+      {!variation && !retry && <div className="gr-actions">
             <button className="button secondary" aria-expanded={explain} disabled={!explanation} onClick={() => setExplain(value => !value)}><Lightbulb size={16} />{explain ? 'Hide' : 'Explain'}</button>
             <button className="button primary" disabled={ply >= total} onClick={() => go(ply + 1)}><Play size={15} fill="currentColor" />Next</button>
           </div>}
@@ -245,7 +253,7 @@ export default function ReviewWorkspacePanel(props) {
         <div className="gr-head-main"><h2>{variation ? 'Move Review' : 'Game Review'}</h2><div className="gr-stepper"><button className="icon-button" aria-label="Previous move in review" disabled={!current} onClick={() => navigate(current - 1)}><ChevronLeft size={16} /></button><span>{current} / {limit}</span><button className="icon-button" aria-label="Next move in review" disabled={current >= limit} onClick={() => navigate(current + 1)}><ChevronRight size={16} /></button></div></div>
       </> : <div className="gr-head-main"><div><span className="eyebrow">LINEA REVIEW</span><h2>Game Review</h2></div><span className="review-status"><ReviewControl game={game} review={review} /></span></div>}
     </header>
-    {illustration ? <div className="gr-body guided-review"><ExplanationPlayback illustration={illustration} playing={props.playing} onNavigate={onIllustrationNavigate} onToggle={props.togglePlayback} onCompare={onCompareIllustration} onFollow={onFollowIllustration} onReplay={onReplayIllustration} /></div> : !total && !variation ? <div className="gr-body"><section className="product-empty"><h3>Position analysis</h3><p>This FEN has no recorded game to review. Make legal moves on the board, or open Analysis tools for the engine.</p></section></div>
+    {illustration ? <div className="gr-body guided-review"><ExplanationPlayback illustration={illustration} playing={props.playing} onNavigate={onIllustrationNavigate} onToggle={props.togglePlayback} onCompare={onCompareIllustration} onFollow={onFollowIllustration} onReplay={onReplayIllustration} /></div> : !total && !variation && !props.retry ? <div className="gr-body"><section className="product-empty"><h3>Position analysis</h3><p>This FEN has no recorded game to review. Make legal moves on the board, or open Analysis tools for the engine.</p></section></div>
       : guided ? <Guided {...props} /> : <Overview game={game} review={review} ply={ply} onNavigate={onNavigate} onStart={onStart} onJump={jump} />}
   </aside>;
 }

@@ -8,7 +8,7 @@ const base = qaConfig(production ? 'move-explanations-production' : 'move-explan
 const port = production ? 4395 : 4394, baseURL = `http://127.0.0.1:${port}`;
 export default defineConfig({
   ...base,
-  testMatch: ['**/move-explanations.spec.js', '**/branch-review.spec.js', '**/endgame-coach.spec.js', '**/coach-continuity.spec.js'],
+  testMatch: ['**/move-explanations.spec.js', '**/branch-review.spec.js', '**/endgame-coach.spec.js', '**/coach-continuity.spec.js', '**/retry-practice.spec.js'],
   use: { ...base.use, baseURL },
   webServer: { ...base.webServer, command: `npx vite${production ? ' preview' : ''} --host 127.0.0.1 --port ${port} --strictPort`, url: baseURL },
 });

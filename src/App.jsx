@@ -19,6 +19,8 @@ import { createReviewIllustration, illustrationBoard, illustrationIsCurrent, exp
 import { illustrationVisuals, ideaHighlights, coachVisuals, nextMoveRecommendation } from './explanationVisuals';
 import { moveExplanation } from './review';
 import { readLevelPreference, resolveLevel, saveLevelPreference } from './coachLevel';
+import { exercisePrompt, exercisesFromReview, judgeAttempt } from './exercises';
+import { addExercises, readPractice, recordAttempt, removeExercise, writePractice } from './practiceStore';
 import { readDisplaySettings, saveDisplaySettings } from './displaySettings';
 import { advantage, createSample, DEFAULT_POSITION, gameFromFen, materialInfo, moveLabel, parseGame, positionChess, scoreText, timeControl, toUci, uciMove, PIECE_NAMES } from './chess';
 import { createEngineCoordinator } from './engineCoordinator';
@@ -106,6 +108,12 @@ export default function App() {
   const [contentTab, setContentTab] = useState('summary');
   const [coachColor, setCoachColor] = useState('w');
   const [levelPreference, setLevelPreference] = useState(() => readLevelPreference());
+  // Trying a reviewed position again: { exercise, basePly, gameId, tries, hints, revealed, sameAsGame, recorded }.
+  const [retry, setRetry] = useState(null);
+  const [practice, setPractice] = useState(() => readPractice());
+  // The exercises still to come in a practice session.
+  const [practiceQueue, setPracticeQueue] = useState([]);
+  const updatePractice = useCallback(change => setPractice(current => { const next = change(current); if (next !== current) writePractice(next); return next; }), []);
   const layout = useWorkspaceLayout();
   const [focusMode, setFocusMode] = useState(false), [modal, setModal] = useState(null), [promotion, setPromotion] = useState(null);
   const [toast, setToast] = useState(null), [announcement, setAnnouncement] = useState('');
@@ -135,6 +143,33 @@ export default function App() {
   const engine = usePositionEngine({ chess, position, count: candidateCount, enabled: engineEnabled && !isIllustrating, depth, coordinator });
   const variationReview = useVariationReview({ game, variation, variationPly, review, coordinator, active: screen === 'review', enabled: !engineEnabled && !isIllustrating });
   useEffect(() => { if (illustration && !isIllustrating) { setIllustration(null); setPlaying(false); } }, [illustration, isIllustrating]);
+  // The verdict on the current attempt, from the live review of the first branch move.
+  const retryVerdict = useMemo(() => {
+    if (!retry) return null;
+    if (retry.sameAsGame && !variation) return judgeAttempt(retry.exercise, retry.exercise.played);
+    if (!variation || variation.basePly !== retry.basePly || !variation.moves.length || retry.revealed) return null;
+    return judgeAttempt(retry.exercise, variation.moves[0], { record: variationReview.records?.[1] || (variationPly === 1 ? variationReview.record : null), status: variationReview.status });
+  }, [retry, variation, variationPly, variationReview.records, variationReview.record, variationReview.status]);
+  const retrySession = useMemo(() => retry ? { session: retry, verdict: retryVerdict } : null, [retry, retryVerdict]);
+  // Leaving the exercise position by any other route ends the exercise.
+  useEffect(() => {
+    if (retry && (retry.gameId !== undefined && retry.gameId !== game.id || !variation && ply !== retry.basePly)) setRetry(null);
+  }, [retry, game.id, variation, ply]);
+  useEffect(() => { if (retry && retry.gameId === undefined) setRetry(current => current && current.gameId === undefined ? { ...current, gameId: game.id } : current); }, [retry, game.id]);
+  // Save the outcome once: a solve, or the answer being shown.
+  useEffect(() => {
+    if (!retry || retry.recorded || !(retryVerdict?.solved || retry.revealed)) return;
+    const outcome = { solved: Boolean(retryVerdict?.solved) && !retry.revealed, tries: Math.max(1, retry.tries), hints: retry.hints, revealed: retry.revealed };
+    updatePractice(current => recordAttempt(addExercises(current, [retry.exercise]), retry.exercise.id, outcome));
+    setRetry(current => current && { ...current, recorded: true });
+  }, [retry, retryVerdict, updatePractice]);
+  // A finished review adds its exercises for the coached player; saved progress is never overwritten.
+  const reviewFinished = review.generation?.status === 'completed' || Boolean(review.generation?.completedAt);
+  useEffect(() => {
+    if (!reviewFinished || !game.moves.length) return;
+    const found = exercisesFromReview(game, review.records, coachColor, review.generation);
+    if (found.length) updatePractice(current => found.some(exercise => !current.items[exercise.id]) ? addExercises(current, found) : current);
+  }, [reviewFinished, game, review.records, review.generation, coachColor, updatePractice]);
   useEffect(() => { if (sampleAutoId === game.id && screen === 'review') { setSampleAutoId(null); review.start(); } }, [sampleAutoId, game.id, screen, review]);
   useEffect(() => { const timer = setTimeout(() => setEnteredGame(game.id), 600); return () => clearTimeout(timer); }, [game.id]);
   useEffect(() => { if (review.running) setEngineEnabled(false); }, [review.running]);
@@ -207,7 +242,8 @@ export default function App() {
   };
   const liveArrows = (!isIllustrating && (!variation || engineEnabled) ? engine.data?.lines || [] : []).slice(0, multiArrows ? candidateCount : 1).map(line => validArrow(line.pv[0])).filter(Boolean);
   const coaching = activePanel === 'guided' || Boolean(variation);
-  const visuals = shownIllustration ? illustrationVisuals(shownIllustration, chess) : coaching ? coachVisuals(boardExplanation, chess) : { arrows: [], marks: ideaHighlights(boardExplanation, chess) };
+  // During an exercise nothing on the board may point at the answer until it is solved or shown.
+  const visuals = retry && (!variation || !retry.revealed && !retryVerdict?.solved) ? { arrows: [], marks: [] } : shownIllustration ? illustrationVisuals(shownIllustration, chess) : coaching ? coachVisuals(boardExplanation, chess) : { arrows: [], marks: ideaHighlights(boardExplanation, chess) };
   const nextRecommendation = !shownIllustration && !coaching ? nextMoveRecommendation(chess, { generationId: feedbackGeneration, nextRecord: !variation ? review.records[ply + 1] : null, position: !variation ? review.positions?.[ply] : null, currentRecord: currentFeedback }) : null;
   const engineArrows = shownIllustration ? visuals.arrows : bestArrow ? coaching ? visuals.arrows : engineEnabled && liveArrows.length ? liveArrows : nextRecommendation ? [nextRecommendation] : [] : [];
   const notify = useCallback((message, type = 'success') => {
@@ -314,6 +350,15 @@ export default function App() {
   }, [playing, speed, currentIndex, maxIndex, navigate, activePanel, onlyMistakes, variation, game, coachColor, review.records, isIllustrating]);
   const explore = (uciMoves) => {
     setPlaying(false);
+    if (retry && !variation && !shownIllustration && ply === retry.basePly && uciMoves.length === 1) {
+      // The game move again: say so in place, instead of stepping on in the recorded game.
+      if (game.moves[ply]?.uci === uciMoves[0] && uciMoves[0] === retry.exercise.played.uci) {
+        setRetry(current => current && { ...current, tries: current.tries + 1, sameAsGame: true });
+        setAnnouncement(`${retry.exercise.played.san} is the move from the game. Look for something better.`);
+        return;
+      }
+      setRetry(current => current && { ...current, tries: current.tries + 1, sameAsGame: false });
+    }
     if (shownIllustration) {
       try {
         const next = exploreIllustratedMove(game, shownIllustration, shownIllustration.step, uciMoves);
@@ -384,6 +429,31 @@ export default function App() {
     setVariation({ basePly, moves }); setVariationPly(startAtFirst ? 1 : moves.length); setMobileTab('board');
     setAnnouncement('Exploring the suggested continuation. Live move review is starting; the original game is unchanged.');
   };
+  // Exercises: the exact position before a reviewed error, on the normal board.
+  // Attempts are live variation moves, so the recorded game and its review never change.
+  const startRetry = exercise => {
+    const here = exercise.signature === review.generation?.game?.signature && game.moves[exercise.ply - 1]?.before === exercise.fen;
+    if (!here) importGame('fen', exercise.fen);
+    else { if (variation) rememberLine(); setPlaying(false); setIllustration(null); setVariation(null); setVariationPly(0); setPly(exercise.ply - 1); }
+    setRetry({ exercise, basePly: here ? exercise.ply - 1 : 0, own: here, tries: 0, hints: 0, revealed: false, sameAsGame: false, recorded: false });
+    setEngineEnabled(false); setMode('move'); setActivePanel('guided'); setMobileTab('board'); setModal(null);
+    if (!here) setFlipped(exercise.color === 'b');
+    setAnnouncement(`Exercise. ${exercisePrompt(exercise)}`);
+  };
+  const startSession = exercises => { setPracticeQueue(exercises.slice(1)); startRetry(exercises[0]); };
+  const nextExercise = () => { const [next, ...rest] = practiceQueue; if (!next) return; setPracticeQueue(rest); startRetry(next); };
+  const retryAgain = () => { setVariation(null); setVariationPly(0); setPlaying(false); setRetry(current => current && { ...current, sameAsGame: false }); };
+  const retryReveal = () => {
+    if (!retry) return;
+    setRetry({ ...retry, revealed: true, sameAsGame: false });
+    compareReviewLine(retry.basePly, retry.exercise.line, true);
+  };
+  const retryExit = () => {
+    if (!retry) return;
+    const back = retry.own ? retry.exercise.ply : 0;
+    setRetry(null); setPracticeQueue([]); navigateGame(back);
+    setAnnouncement(retry.own ? 'Back to the review. The recorded game and its review are unchanged.' : 'Exercise closed.');
+  };
   const toggleAnnotate = () => { setMode(value => value === 'move' ? 'annotate' : 'move'); setPlaying(false); };
   const annotate = (shape, erase = false) => {
     setAnnotationMap(previous => {
@@ -435,7 +505,7 @@ export default function App() {
   const engineElement = <EnginePanel engine={engine} fen={fen} enabled={engineEnabled} setEnabled={enabled => { if (enabled) review.stop(); setEngineEnabled(enabled); }} count={candidateCount} setCount={setCandidateCount} depth={depth} setDepth={setDepth} bestArrow={bestArrow} setBestArrow={setBestArrow} multiArrows={multiArrows} setMultiArrows={setMultiArrows} onExplore={uciMoves => { explore(uciMoves); setMobileTab('board'); if (modal === 'engine') setModal(null); }} />;
   const navigation = <NavigationBar playing={playing} variation={variation} illustration={isIllustrating} maxIndex={maxIndex} currentIndex={currentIndex} speed={speed} setSpeed={setSpeed} togglePlayback={togglePlayback} navigate={navigate} flipped={flipped} onFlip={() => setFlipped(value => !value)} />;
   const retryVariationReview = () => { if (engineEnabled) setEngineEnabled(false); else variationReview.retry(); };
-  const reportElement = <ReviewWorkspacePanel openingGuide={openingGuide} guidedExplanation={boardExplanation} previewLine={previewLine} onReopenLine={reopenLine} game={game} review={review} ply={ply} variation={variation} variationPly={variationPly} variationReview={variationReview} illustration={shownIllustration} onCompareIllustration={compareIllustration} onFollowIllustration={followIllustration} onShowWhy={showWhy} onBackToReview={backToReview} onIllustrationNavigate={navigate} onReplayIllustration={replayIllustration} onRetryVariation={retryVariationReview} onVariationNavigate={navigate} onReturn={returnToGame} onNavigate={navigateGame} onCompare={compareReviewLine} onContinue={explore} coachColor={coachColor} setCoachColor={setCoachColor} coachLevel={coachLevel} onCoachLevel={chooseCoachLevel} guided={isIllustrating || Boolean(variation) || activePanel === 'guided'} onStart={() => { setPlaying(false); setActivePanel('guided'); }} onOverview={() => { setPlaying(false); setActivePanel('report'); }} engineElement={engineElement} onlyMistakes={onlyMistakes} setOnlyMistakes={setOnlyMistakes} playing={playing} togglePlayback={togglePlayback} preferredTab={contentTab} onTab={setContentTab} opening={<OpeningInfo opening={opening} />} />;
+  const reportElement = <ReviewWorkspacePanel openingGuide={openingGuide} guidedExplanation={boardExplanation} previewLine={previewLine} onReopenLine={reopenLine} game={game} review={review} ply={ply} variation={variation} variationPly={variationPly} variationReview={variationReview} illustration={shownIllustration} onCompareIllustration={compareIllustration} onFollowIllustration={followIllustration} onShowWhy={showWhy} onBackToReview={backToReview} onIllustrationNavigate={navigate} onReplayIllustration={replayIllustration} onRetryVariation={retryVariationReview} onVariationNavigate={navigate} onReturn={returnToGame} onNavigate={navigateGame} onCompare={compareReviewLine} onContinue={explore} coachColor={coachColor} setCoachColor={setCoachColor} coachLevel={coachLevel} onCoachLevel={chooseCoachLevel} retry={retrySession} onRetry={startRetry} onRetryHint={() => setRetry(current => current && { ...current, hints: Math.min(3, current.hints + 1) })} onRetryAgain={retryAgain} onRetryReveal={retryReveal} onRetryExit={retryExit} onRetryNext={practiceQueue.length ? nextExercise : null} guided={isIllustrating || Boolean(variation) || activePanel === 'guided'} onStart={() => { setPlaying(false); setActivePanel('guided'); }} onOverview={() => { setPlaying(false); setActivePanel('report'); }} engineElement={engineElement} onlyMistakes={onlyMistakes} setOnlyMistakes={setOnlyMistakes} playing={playing} togglePlayback={togglePlayback} preferredTab={contentTab} onTab={setContentTab} opening={<OpeningInfo opening={opening} />} />;
   return <div className={`app workspace-new ${focusMode ? 'focus-view' : ''} ${settings.animation ? '' : 'motion-off'}`}>
     <a className="skip-link" href={screen === 'review' ? '#analysis-board' : '#product-main'}>{screen === 'review' ? 'Skip to chessboard' : 'Skip to content'}</a>
     {/* Phase 1 changes presentation only; game/variation/worker owners stay here. */}
@@ -503,7 +573,7 @@ export default function App() {
         <div className="tools-copy"><button className="text-button" onClick={() => { setModal(null); copy('FEN'); }}><Clipboard size={14} />Copy FEN</button><button className="text-button" onClick={() => { setModal(null); copy('PGN'); }}><FileText size={14} />Copy PGN</button><button className="text-button" onClick={() => { imports.store.setTab('fen'); imports.store.setProductDraft({ productSource: 'secondary' }); setModal('import'); }}>Load FEN</button></div></div>
       {isIllustrating ? <p className="subtle-note">Illustration playback uses stored evidence without running the position engine. Back to review restores the source move; deeper analysis remains an explicit action there.</p> : engineElement}
       <ReviewQuality game={game} review={{ ...review, suspended: Boolean(variation) || isIllustrating, illustrating: isIllustrating }} /><ReviewProvenance review={review} />
-      {game.moves.length > 0 && <><ReviewBreakdown game={game} review={review} /><AccuracySummary game={game} review={review} detailsOnly /><PersonalCoach game={game} review={{ ...review, suspended: Boolean(variation) || isIllustrating }} color={coachColor} setColor={setCoachColor} onNavigate={index => { navigateGame(index); setModal(null); }} onCompare={(base, line) => { compareReviewLine(base, line); setModal(null); }} /></>}
+      {game.moves.length > 0 && <><ReviewBreakdown game={game} review={review} /><AccuracySummary game={game} review={review} detailsOnly /><PersonalCoach practice={practice} onPractice={exercise => { setPracticeQueue([]); startRetry(exercise); }} onPracticeSession={startSession} onForgetPractice={id => updatePractice(current => removeExercise(current, id))} game={game} review={{ ...review, suspended: Boolean(variation) || isIllustrating }} color={coachColor} setColor={setCoachColor} onNavigate={index => { navigateGame(index); setModal(null); }} onCompare={(base, line) => { compareReviewLine(base, line); setModal(null); }} /></>}
     </Modal>}
     {modal === 'engine' && <Modal title="Position engine" subtitle="The same local engine, settings and results. Closing this view does not stop or restart it." onClose={() => setModal(null)} className="engine-drawer">{engineElement}</Modal>}
     {modal === 'new-analysis' && <Modal title="Start a new analysis?" subtitle="This clears the current game, variations, marks and review. Export the original PGN first if you need it. Import drafts are retained." onClose={() => setModal(null)}><div className="modal-actions"><button className="button secondary" onClick={() => setModal(null)}>Keep current analysis</button><button className="button primary" onClick={newAnalysis}>Create new analysis</button></div></Modal>}

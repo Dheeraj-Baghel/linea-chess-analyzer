@@ -351,6 +351,50 @@ inspected in the dark theme at 1180 x 805.
   practice drills use the intermediate wording.
 - The glossary explains one word per move and knows 24 words.
 
+## Stage 7 - interactive learning
+
+### Unit tests (`tests/unit/exercises.test.js`, 21 tests)
+
+| Area | Positive | Negative |
+| --- | --- | --- |
+| Exercise from a record | position, game move, engine move and legal line; mirrored for Black; a missed mate in one | sound move; loss of 3 points or less; provisional evidence; engine move equal to the game move; another review's record; missing game |
+| Kinds | defence, tactics, positional play, endgame | |
+| Hints | three steps ending with the square; a mate is named as a mate | the first two hints never name the square or the move |
+| Verdict | engine move; any checkmate; loss up to 1 (solved); loss up to 3 (sound) | game move; move still being checked; failed or provisional live review; an improvement that is not enough; a move that is no better |
+| Saved practice | new exercises due at once; clean solve up a box; top box; due list in order; attempts and improvement | progress never overwritten by a new review; solve with a hint or second try stays; failure or shown answer back to the first box; nothing due before its day; damaged or foreign store entries dropped; blocked storage; bounded at 300 |
+| Session | weakest kind first, then longest waiting | solved exercises not yet due are left out |
+
+`withoutAnswer` (in `tests/unit/coach-voice.test.js`): sentences naming the
+better move are removed from an attempt's review; what the attempt does wrong
+stays.
+
+### Browser, shipped engine (`tests/browser/retry-practice.spec.js`, 4 workflows)
+
+1. A reviewed blunder is tried again: the exact position is restored and no
+   coaching mark is on the board; a hint appears; the game move is recognised
+   without leaving the position; a second bad move is judged from its live
+   review, which neither names nor draws the better move; the knight stepping
+   away is accepted; the attempt is saved with three tries and one hint; back
+   in the review the label of the move is what it was.
+2. "Show the answer" plays the engine line and sends the exercise back to the
+   first box; the practice list in the coach dialog starts it again.
+3. A saved exercise from a game that is not loaded opens as a position and
+   accepts its stored solution.
+4. A practice session runs two due exercises in a row and moves each up a box.
+
+Retry card, verdict and practice list inspected at 1180 x 805.
+
+### Remaining limits (Stage 7)
+
+- An attempt other than the engine move needs a live engine review, which takes
+  a second or two; a provisional live review gives no verdict.
+- An exercise opened from another game replaces the open game with the
+  position; the earlier game has to be reopened from the library.
+- Exercises are saved for the coached side of each finished review. They live
+  in this browser only and are not part of the review export.
+- Kinds come from the engine move alone; there is no separate "conversion"
+  kind beyond endgame.
+
 ## Stage 6 - accuracy and classification
 
 The methodology, the baseline tables and each change with its evidence are in

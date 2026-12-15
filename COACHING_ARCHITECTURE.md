@@ -362,6 +362,56 @@ headers (below 1200 beginner, below 1800 intermediate, otherwise advanced),
 otherwise intermediate. The choice is made under Explain ("Coach level"), where
 the automatic option says which level and rating it uses.
 
+## Exercises and practice (Stage 7)
+
+A reviewed error can be tried again on the normal board. Attempts are ordinary
+variation moves, reviewed live by the same pipeline as any explored move, so
+the recorded game and its review are never touched.
+
+**Exercise** (`exercises.js`). `exerciseFromRecord` makes one from a settled
+error whose review holds a better move from the same position: the position
+before the move, the game move, the engine move and its legally replayed line,
+the loss, and a kind (defence, tactics, positional play, endgame) read from the
+engine move with `moveType`. A missed mate in one is kept although it costs
+nothing on the scale.
+
+**Verdict** (`judgeAttempt`):
+
+| Attempt | Verdict | Source |
+| --- | --- | --- |
+| the engine move, or any checkmate | solved | the stored review, the board |
+| the game move | "that is the move from the game" | the stored review |
+| another move, loss up to 1 point | solved | live review of the attempt |
+| loss up to 3 points | a sound solution (accepted) | live review |
+| at least 3 points better than the game move | better, try again | live review |
+| otherwise | not better than the game move | live review |
+| provisional or failed live review | no firm verdict | live review |
+
+The live review's own explanation of the attempted move is shown beneath the
+verdict. Three hints give away the kind of move, the piece and the square.
+"Show the answer" plays the stored engine line.
+
+**In the app** (`App.jsx`, `RetryCard.jsx`). "Try this position again" on an
+error puts the board on the exact position, hides the coach's arrows and marks,
+and replaces the commentary with the exercise. Leaving the position by any
+route ends the exercise; "Back to the review" returns to the move.
+
+**Saved practice** (`practiceStore.js`, `PracticePanel.jsx`). A finished review
+adds the exercises of the coached player to a store in this browser
+(`linea-practice-v1`, at most 300). Each has a box and a due date: a clean
+solve (first try, no hint) moves it up a box (1, 3, 7, 16, 35 days), a solve
+with help keeps its box, a failure or a shown answer sends it back to the
+first. Saved progress is never overwritten by a new review. The coach dialog
+lists what is due and what came from the open game, with the share of first
+attempts and of latest attempts that were solved. An exercise from another game
+opens as a position; its attempts are reviewed live in the same way. A practice
+session runs up to five due exercises in a row, the kind with the highest
+share of failed latest attempts first (`practiceSession`, `weakestKinds`).
+
+While an exercise is unsolved the board shows no coaching arrows or marks, and
+the live review of an attempt leaves out every sentence that names the better
+move (`withoutAnswer`) and offers no "Explain".
+
 ## Known unsupported scenarios
 
 - Pawn endings with more than one pawn: no exact results; races, the square and
