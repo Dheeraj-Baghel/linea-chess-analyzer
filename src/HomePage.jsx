@@ -38,13 +38,27 @@ export default function HomePage({ onImport, paused, motionEnabled }) {
     return () => preference.removeEventListener('change', change);
   }, []);
   const interactive = motionEnabled && supported && !failed && !reduced;
+  // Cue the headline on the first 3D frame, with a short deadline for slow connections.
+  const [reveal, setReveal] = useState(false);
+  useEffect(() => {
+    if (!interactive || reveal) return;
+    const hero = root.current;
+    const start = () => setReveal(true);
+    hero.addEventListener('linea-board-ready', start);
+    const timer = setTimeout(start, 380);
+    if (hero.querySelector('.hero-scene[data-ready="true"]')) start();
+    return () => {
+      clearTimeout(timer);
+      hero.removeEventListener('linea-board-ready', start);
+    };
+  }, [interactive, reveal]);
   const fallback = <StaticBoard fen={fen} />;
 
   return <main className="homepage" ref={root}>
     <section className="home-hero" aria-labelledby="home-title">
-      <div className="hero-copy">
+      <div className="hero-copy" data-intro={interactive ? (reveal ? 'play' : 'waiting') : undefined}>
         <span className="beta-badge">FREE DURING BETA</span>
-        <h1 id="home-title">Turn your mistakes<br /><em>into better moves.</em></h1>
+        <h1 id="home-title"><span>Turn your mistakes</span> <em>into better moves.</em></h1>
         <p>Review your chess games, understand key mistakes, and find what to work on next.<br />{' '}Import from Chess.com or Lichess, or upload a PGN.</p>
         <div className="hero-actions">
           <button className="button primary" onClick={() => onImport()}>Review my game <span aria-hidden="true">↗</span></button>

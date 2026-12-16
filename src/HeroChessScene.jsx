@@ -130,6 +130,7 @@ function Scene({ fen, active, host, motion, onFailure }) {
     if (host.current && (!host.current.dataset.ready || frames.current % 5 === 0)) {
       const data = host.current.dataset;
       data.ready = 'true';
+      if (frames.current === 1) host.current.dispatchEvent(new Event('linea-board-ready', { bubbles: true }));
       data.frames = String(frames.current);
       data.angle = String(angle);
       data.scrollAngle = String(rotation.offset);

@@ -762,3 +762,28 @@ html:has(.home-screen) { overscroll-behavior-y: none; scroll-padding-top: 64px; 
 @media(max-width:370px) {
   .header-actions:has(.practice-trigger) .import-button { font-size:12px; min-width:0; margin-left:0; padding-inline:5px; }
 }
+
+/* Keep the text in flow while the board rises behind it. */
+.hero-copy h1 > span, .hero-copy h1 > em { display: block; }
+@keyframes hero-arrive {
+  from { opacity: 0; translate: 0 var(--rise, 14px); }
+  to { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-copy[data-intro] .beta-badge {
+    --rise: 7px;
+    animation: hero-arrive .52s cubic-bezier(.2,.75,.25,1) backwards;
+  }
+  .hero-copy[data-intro] h1 > span { --cue: 0ms; --rise: 20px; }
+  .hero-copy[data-intro] h1 > em { --cue: 115ms; --rise: 20px; }
+  .hero-copy[data-intro] > p { --cue: 240ms; }
+  .hero-copy[data-intro] .hero-actions button:first-child { --cue: 365ms; }
+  .hero-copy[data-intro] .hero-actions button:last-child { --cue: 445ms; }
+  .hero-copy[data-intro] :is(h1 > span, h1 > em, p, .hero-actions button) {
+    animation: hero-arrive .68s cubic-bezier(.19,.8,.24,1) var(--cue) backwards;
+  }
+  .hero-copy[data-intro="waiting"] :is(h1 > span, h1 > em, p, .hero-actions button) {
+    animation-play-state: paused;
+  }
+  .hero-copy[data-intro] .hero-actions button:focus-visible { animation: none; }
+}
