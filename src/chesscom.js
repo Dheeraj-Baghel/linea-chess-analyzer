@@ -22,7 +22,8 @@ export function normalizeUsername(value) {
   return username.toLowerCase();
 }
 
-async function publicJson(path, signal) {
+async function publicJson(path, signal, career = false) {
+  const maxBytes = career ? 32000000 : 4000000;
   if (signal?.aborted) throw cancelled();
   const stored = cache.get(path);
   if (stored && Date.now() - stored.time < 120000) return stored.data;
@@ -43,17 +44,18 @@ async function publicJson(path, signal) {
         throw new Error(`Chess.com is rate limiting requests. Wait at least ${Math.ceil((cooldownUntil - Date.now()) / 1000)} seconds, then continue.`);
       }
       if (!response.ok) throw new Error(`Chess.com could not return this archive (HTTP ${response.status}). Try again or import its PGN.`);
-      if (Number(response.headers.get('content-length')) > 4000000) throw new Error('Chess.com archive exceeds the 4 MB response limit. Import a single PGN instead.');
+      if (Number(response.headers.get('content-length')) > maxBytes) throw new Error(career ? 'Archive exceeds 32 MB.' : 'Chess.com archive exceeds the 4 MB response limit. Import a single PGN instead.');
       const reader = response.body?.getReader();
       let text = '';
       if (reader) {
         let bytes = 0; const decoder = new TextDecoder();
-        try { for (;;) { const next = await reader.read(); if (next.done) break; bytes += next.value.byteLength; if (bytes > 4000000) throw new Error('Chess.com archive exceeds the 4 MB response limit. Import a single PGN instead.'); text += decoder.decode(next.value, { stream: true }); } text += decoder.decode(); }
+        try { for (;;) { const next = await reader.read(); if (next.done) break; bytes += next.value.byteLength; if (bytes > maxBytes) throw new Error(career ? 'Archive exceeds 32 MB.' : 'Chess.com archive exceeds the 4 MB response limit. Import a single PGN instead.'); text += decoder.decode(next.value, { stream: true }); } text += decoder.decode(); }
         catch (error) { await reader.cancel().catch(() => {}); throw error; }
         finally { reader.releaseLock(); }
       } else text = await response.text();
-      if (new TextEncoder().encode(text).length > 4000000) throw new Error('Chess.com archive exceeds the response limit.');
+      if (new TextEncoder().encode(text).length > maxBytes) throw new Error('Chess.com archive exceeds the response limit.');
       let data; try { data = JSON.parse(text); } catch { throw new Error('Chess.com returned malformed or truncated JSON. Existing games were not replaced.'); }
+      if (career) return data;
       if (cache.size > 36) cache.delete(cache.keys().next().value);
       cache.set(path, { data, time: Date.now() });
       return data;
@@ -82,11 +84,11 @@ export async function getArchives(username, signal) {
   return { username: name, archives };
 }
 
-export async function getMonthGames(archive, signal) {
+export async function getMonthGames(archive, signal, career = false) {
   if (!/^\/pub\/player\/[a-zA-Z0-9_-]+\/games\/\d{4}\/(0[1-9]|1[0-2])$/.test(archive.path)) throw new Error('Invalid archive month.');
-  const data = await publicJson(archive.path, signal);
+  const data = await publicJson(archive.path, signal, career);
   if (!Array.isArray(data.games)) throw new Error('Chess.com returned an unreadable game archive.');
-  return data.games.filter(game => game.rules === 'chess' && typeof game.pgn === 'string' && game.pgn.trim()).sort((a, b) => (b.end_time || 0) - (a.end_time || 0));
+  return data.games.filter(game => (career || game.rules === 'chess') && typeof game.pgn === 'string' && game.pgn.trim()).sort((a, b) => (b.end_time || 0) - (a.end_time || 0));
 }
 
 function matchesGame(game, target) {
@@ -138,4 +140,8 @@ export async function findGameByUrl({ url, username, month, signal, onProgress }
   }
   if (!foundAccount) throw new Error('Chess.com did not expose the players on this link. Add either player’s username below, then search again. No login is needed.');
   throw new Error('This game was not found in the searched public archives. Check the player, choose the game’s month for an older game, or download its PGN. Ongoing, private and variant games are not available.');
+}
+
+export function careerStats(name) {
+  return publicJson('/pub/player/'+normalizeUsername(name)+'/stats', undefined, true);
 }

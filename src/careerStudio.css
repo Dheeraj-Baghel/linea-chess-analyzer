@@ -1,0 +1,968 @@
+.life.studio {
+  width: min(1190px, 94%);
+  font-variant-numeric: tabular-nums;
+  padding-top: 16px;
+}
+.studio header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  padding: 18px 0 6px;
+}
+.studio header b {
+  font-size: 10px;
+}
+.studio header h1 {
+  font-size: clamp(32px, 4vw, 54px);
+  grid-column: 1;
+  margin: 5px 0;
+}
+.studio form {
+  grid-area: 1/2/3/3;
+  margin: 0;
+}
+.studio form input {
+  width: 200px;
+}
+.studio header small {
+  display: none;
+}
+.studio [role='status'] p {
+  font-size: 12px;
+  margin: 4px 0 14px;
+}
+#career-filters,
+.plot-options,
+.journey-head,
+.journey-values,
+.journey-controls,
+.mode-pills {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#career-filters,
+.plot-options,
+.journey-head {
+  justify-content: space-between;
+}
+#career-filters {
+  border-top: 1px solid var(--border);
+  padding: 13px 0;
+}
+#career-filters .life-tabs,
+.studio section .life-tabs {
+  margin: 0;
+  gap: 3px;
+  background: #f4f1eb;
+  border-radius: 12px;
+  padding: 4px;
+  width: fit-content;
+}
+.studio #career-filters button,
+.studio section .life-tabs button,
+.mode-pills button {
+  font-size: 13px;
+  border: 0;
+  background: transparent;
+  border-radius: 9px;
+  padding: 7px 10px;
+  font-weight: 600;
+  color: #675f55;
+  text-transform: capitalize;
+}
+.studio #career-filters .life-tabs button[aria-pressed='true'],
+.studio section .life-tabs button[aria-pressed='true'] {
+  background: var(--button-pill-fill, white);
+  box-shadow: var(--button-pill-shadow, 0 1px 5px #43250c1c);
+  color: #291e16;
+}
+.life .glide-tabs {
+  --pill-fill: #fff;
+  --pill-shadow: 0 1px 5px #43250c1c;
+  position: relative;
+  isolation: isolate;
+  max-width: 100%;
+}
+.life .glide-tabs[data-glide-ready] { --button-pill-fill: transparent; --button-pill-shadow: none; }
+.glide-pill {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  transform-origin: top left;
+  border-radius: 9px;
+  background: var(--pill-fill);
+  box-shadow: var(--pill-shadow);
+}
+.life .glide-tabs button { position: relative; }
+@media (prefers-reduced-motion: no-preference) {
+  .life .glide-tabs button { transition: transform 110ms ease-out; }
+  .life .glide-tabs button:active { transform: scale(.96); }
+}
+@media (forced-colors: active) {
+  .life .glide-tabs button[aria-pressed='true'] { outline: 1px solid Highlight; outline-offset: -2px; }
+}
+.calendar-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 10px 0 4px;
+}
+.calendar-year, .calendar-year-static {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-primary);
+  font-weight: 650;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.calendar-year > span, .calendar-year-static > span { color: var(--text-secondary); font-weight: 500; }
+.calendar-year { position: relative; }
+.calendar-year-static {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  border-radius: 9px;
+}
+.life .calendar-year > select {
+  appearance: none;
+  float: none;
+  min-height: 36px;
+  padding: 6px 27px 6px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border-control);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font: inherit;
+}
+.life .calendar-year svg { position: absolute; inset-inline-end: 9px; width: 14px; margin: 0; pointer-events: none; }
+@supports (appearance: base-select) {
+  .life .calendar-year > select, .calendar-year select::picker(select) { appearance: base-select; }
+  .calendar-year select::picker-icon { display: none; }
+  .calendar-year select::picker(select) {
+    background: var(--surface);
+    color: var(--text-primary);
+    padding: 4px;
+    border: 1px solid var(--border-control);
+    border-radius: 10px;
+  }
+  .calendar-year option { border-radius: 6px; padding: 7px 10px; }
+  .calendar-year option:checked { background: var(--action); color: var(--on-action); }
+  .calendar-year option:hover:not(:checked) { background: var(--surface-hover); }
+}
+.mode-pills {
+  gap: 4px;
+  margin: 12px 0;
+}
+.mode-pills button,
+.journey-values button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.mode-pills i,
+.journey-values i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--mode);
+}
+.studio .mode-pills button[aria-pressed='true'],
+.studio #career-filters .mode-pills button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--mode, #8c7969) 12%, white);
+  color: color-mix(in srgb, var(--mode, #40332a) 63%, black);
+}
+.mode-pills [aria-pressed='false'] i {
+  background: #d3cbc4;
+}
+.global-modes {
+  margin: 0;
+}
+.life.studio .life-kpis {
+  padding: 0;
+  background: transparent;
+  gap: 10px;
+  margin: 0 0 12px;
+}
+.life-kpis button {
+  background: white;
+  border: 1px solid var(--border);
+  text-align: left;
+  border-radius: 16px;
+  padding: 13px 20px;
+  color: inherit;
+}
+.life-kpis button:hover {
+  border-color: var(--action);
+}
+.life-kpis button strong {
+  font-size: clamp(23px, 2.6vw, 34px);
+  line-height: 1.15;
+  margin-top: 3px;
+}
+.card-host {
+  min-width: 0;
+}
+.card-host.wide {
+  grid-column: 1/-1;
+}
+.life .plot-dialog {
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  position: static;
+  margin: 0;
+  overflow: visible;
+  height: 100%;
+}
+.life .plot-dialog section {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  transition:
+    box-shadow 0.2s,
+    border-color 0.2s;
+}
+.life .plot-dialog:not(:modal) section:hover {
+  border-color: #cea98f;
+  box-shadow: 0 8px 30px #69472e0e;
+  cursor: zoom-in;
+}
+.life .plot-dialog:modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  overflow: auto;
+  border-radius: 22px;
+  width: min(1120px, 94vw);
+  height: fit-content;
+  max-height: 92dvh;
+  background: var(--surface);
+  animation: focus-card 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  overscroll-behavior: contain;
+}
+.life .plot-dialog:modal section {
+  height: auto;
+  padding: clamp(18px, 3vw, 44px);
+  border: 0;
+}
+.life .plot-dialog:modal .career-plot {
+  height: clamp(310px, 52vh, 580px) !important;
+}
+.life .plot-dialog:modal .life-title {
+  position: sticky;
+  top: 0;
+  background: inherit;
+  z-index: 3;
+  padding: 10px 0;
+}
+.life .plot-dialog:modal .expand-title {
+  font-size: clamp(22px, 3vw, 36px);
+}
+body:has(.life dialog:modal) {
+  overflow: hidden;
+}
+.plot-dialog::backdrop,
+.life .life-dialog::backdrop {
+  background: #241e19a6;
+  backdrop-filter: blur(7px);
+}
+.life .life-title {
+  margin: 0;
+  align-items: center;
+}
+.life-title h2 {
+  margin: 0;
+}
+.expand-title {
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-align: left;
+  padding: 0;
+}
+.life .life-foot {
+  margin-top: auto;
+  padding-top: 9px;
+  font-size: 11px;
+}
+.life .plot-dialog p {
+  margin: 0;
+}
+.life .plot-dialog .life-facts {
+  margin: 4px 0;
+}
+.life .plot-dialog .life-facts button {
+  transition:
+    background 0.18s,
+    transform 0.18s;
+}
+.life .life-facts button:enabled:hover {
+  background: #f9e4d6;
+  transform: translateY(-2px);
+}
+.studio .life-row .result-stripe {
+  width: 100%;
+  display: flex;
+  overflow: hidden;
+  height: 5px;
+  background: none;
+}
+.result-stripe em {
+  background: #268578;
+  transition: width 0.38s ease;
+}
+.result-stripe em:nth-child(2) {
+  background: #d6c5ab;
+}
+.result-stripe em:last-child {
+  background: #e17749;
+}
+.life .plot-dialog.spotlight section {
+  background: radial-gradient(ellipse at 80% 120%, #354341 0%, transparent 60%), #232321;
+  color: #fffcf8;
+  border: 0;
+  padding: 22px 30px;
+}
+.life .spotlight .life-title h2 {
+  font-size: 25px;
+}
+.life .spotlight .life-tools svg,
+.life .spotlight p,
+.life .spotlight .life-foot {
+  color: #c9c5bd;
+}
+.life .spotlight .life-foot {
+  border-color: #ffffff20;
+}
+.life .spotlight .life-tools button:hover {
+  background: #ffffff20;
+}
+.life .spotlight .life-tabs {
+  background: #ffffff12;
+  --pill-fill: #fff5e9;
+}
+.life .spotlight .life-tabs button {
+  color: #d6d4d0;
+}
+.life .spotlight .life-tabs button[aria-pressed='true'] {
+  background: var(--button-pill-fill, #fff5e9);
+  color: #372b20;
+}
+.journey-head {
+  gap: 6px;
+}
+.journey button {
+  color: inherit;
+  background: none;
+  border: 0;
+}
+.journey .month-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #ffbc8c;
+  font-weight: 600;
+}
+.life .journey svg {
+  margin: 0;
+  color: inherit;
+}
+.journey .month-link svg {
+  width: 16px;
+}
+.journey-values {
+  margin: 16px 0 2px;
+  gap: 16px;
+}
+.journey-values button {
+  border-radius: 9px;
+  padding: 3px 8px;
+  text-transform: capitalize;
+  color: #eee7dd;
+}
+.journey-values b {
+  color: var(--mode);
+  font-size: 22px;
+  min-width: 4ch;
+}
+.journey-values button[aria-pressed='false'] {
+  opacity: 0.46;
+}
+.journey-values button:hover,
+.month-link:hover {
+  background: #ffffff0e;
+}
+.journey-plot {
+  display: flex;
+  gap: 12px;
+}
+.journey-plot svg {
+  height: 214px;
+  min-width: 0;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.life .spotlight:modal .journey-plot svg {
+  height: 39vh;
+}
+.ticks {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: right;
+  color: #c4bfb7;
+  font-size: 11px;
+  padding: 10px 0;
+  min-width: 34px;
+}
+.journey-controls {
+  color: #d9d4cd;
+  font-size: 12px;
+  flex-wrap: nowrap;
+}
+.journey-controls button {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffffff17;
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+.journey-controls button:first-child {
+  background: #ffb076;
+  color: #302312;
+}
+.journey-controls button svg {
+  width: 16px;
+}
+.journey-controls input {
+  flex: 1;
+  min-width: 40px;
+  padding: 0;
+  accent-color: #ffb076;
+  cursor: ew-resize;
+}
+.journey-line {
+  stroke-dasharray: 1;
+  animation: draw-series 0.82s ease-out;
+}
+.opening-map {
+  background: #fcfaf6;
+  padding: 16px;
+  border-radius: 16px;
+}
+.piece-race button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 38px 60px 1fr 74px 100px;
+  gap: 10px;
+  align-items: center;
+  background: none;
+  border: 0;
+  color: inherit;
+  padding: 6px;
+  text-align: left;
+}
+.piece-race button:hover {
+  background: #faf4eb;
+}
+.piece-race img {
+  width: 36px;
+}
+.piece-race span {
+  background: #f4eee6;
+  border-radius: 12px;
+}
+.piece-race i {
+  display: block;
+  height: 18px;
+  background: linear-gradient(90deg, #efaa77, #c24e20);
+  transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: 12px;
+}
+.piece-race b:nth-last-child(2) {
+  text-align: right;
+}
+@keyframes draw-series {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes focus-card {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 760px) {
+  .studio header {
+    display: block;
+  }
+  .studio form {
+    margin-top: 14px;
+  }
+  .studio form input,
+  .studio form button {
+    flex: 1 1 120px;
+    min-width: 0;
+  }
+  .life .plot-dialog section,
+  .life .plot-dialog.spotlight section {
+    padding: 15px;
+  }
+  .life .spotlight .life-title h2 {
+    font-size: 21px;
+  }
+  .life-kpis button {
+    padding: 12px;
+  }
+  .life .life-title h2 {
+    font-size: 19px;
+  }
+  .journey-values {
+    gap: 4px;
+  }
+  .journey-values button {
+    display: grid;
+    grid-template-columns: 9px auto;
+    gap: 2px 6px;
+    font-size: 12px;
+  }
+  .journey-values b {
+    grid-column: 2;
+    font-size: 18px;
+  }
+  .journey-controls {
+    gap: 6px;
+    font-size: 10px;
+  }
+  .journey-plot svg {
+    height: 180px;
+  }
+  .piece-race button {
+    grid-template-columns: 26px 46px 1fr 52px;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .piece-race img {
+    width: 25px;
+  }
+  .piece-race small {
+    grid-column: 3/-1;
+  }
+  .studio #career-filters button,
+  .studio section .life-tabs button,
+  .mode-pills button {
+    font-size: 12px;
+    padding: 7px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .life .journey-line {
+    animation: none;
+  }
+  .life .plot-dialog:modal {
+    animation: gentle 0.14s ease;
+  }
+  .life .plot-dialog * {
+    transition: none !important;
+  }
+  .life .life-facts button:enabled:hover {
+    transform: none;
+  }
+}
+@keyframes gentle {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.life .journey-plot svg {
+  flex: 1 1 0;
+  width: 0;
+  margin: 0;
+}
+.life .journey {
+  min-width: 0;
+}
+.life.studio .life-kpis + .card-host {
+  margin-bottom: 16px;
+}
+.life .plot-dialog:modal.spotlight .life-title {
+  background: #232321;
+}
+.square-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 5%;
+}
+.square-board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.square-board button {
+  position: relative;
+  aspect-ratio: 1;
+  border: 0;
+  background: color-mix(in srgb, #983717 calc(var(--intensity) * 100%), var(--shade));
+  font-size: clamp(10px, 1.2vw, 16px);
+  font-weight: 650;
+  padding: 0;
+  transition: background 0.26s;
+}
+.square-board button:hover,
+.square-board button:focus-visible {
+  box-shadow: inset 0 0 0 3px #13ba95;
+}
+.square-board span {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  font-size: 10px;
+  opacity: 0.8;
+}
+.square-controls {
+  display: grid;
+  gap: 10px;
+}
+.piece-choice,
+.square-focus,
+.flow-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.piece-choice button {
+  display: grid;
+  place-items: center;
+  width: min(12%, 50px);
+  aspect-ratio: 1;
+  border: 1px solid #e3d5c8;
+  border-radius: 12px;
+  background: white;
+  color: inherit;
+  padding: 3px;
+}
+.piece-choice button[aria-pressed='true'] {
+  background: #ffd9b6;
+  border-color: var(--action);
+}
+.piece-choice img {
+  width: 100%;
+}
+.square-focus b {
+  font-size: 42px;
+  letter-spacing: -0.06em;
+  color: var(--accent-text);
+}
+.square-bar {
+  display: grid;
+  grid-template-columns: 36px 1fr 58px;
+  align-items: center;
+  text-align: right;
+  color: inherit;
+  border: 0;
+  background: none;
+  gap: 8px;
+}
+.square-bar i {
+  display: block;
+  height: 10px;
+  background: #cb673b;
+  border-radius: 10px;
+}
+.square-bar:hover i {
+  background: #198677;
+}
+.flow-label {
+  justify-content: space-between;
+}
+.life .result-flow svg {
+  width: 100%;
+  max-height: 340px;
+  margin: 0;
+}
+.result-flow path {
+  cursor: pointer;
+  transition: opacity 0.24s;
+}
+.result-flow text {
+  fill: #594f45;
+  font-size: 17px;
+  font-weight: 600;
+}
+@media (max-width: 760px) {
+  .square-layout {
+    grid-template-columns: 100%;
+    gap: 18px;
+  }
+  .square-board span {
+    font-size: 8px;
+    top: 0;
+    left: 1px;
+  }
+  .square-board button {
+    padding-top: 6px;
+  }
+  .flow-label {
+    font-size: 11px;
+  }
+  .flow-label b {
+    text-align: center;
+  }
+  .result-flow text {
+    font-size: 21px;
+  }
+  .piece-choice {
+    gap: 5px;
+  }
+}
+
+.career-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.studio .career-top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding-block: 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--canvas);
+}
+html:has(.life.studio) {
+  scroll-padding-top: 72px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.life.studio) { scroll-behavior: smooth; }
+}
+.life .career-theme {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  padding: 0;
+  border-radius: 50%;
+}
+.life .career-theme:hover {
+  border-color: var(--accent-text);
+  background: var(--surface-hover);
+}
+.life .career-theme svg {
+  width: 18px;
+  margin: 0;
+}
+.life .compact-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+  gap: 12px 22px;
+}
+.life .compact-results .life-row {
+  padding: 8px 0 12px;
+  align-items: center;
+}
+.life .compact-results .more {
+  grid-column: 1/-1;
+}
+.life .result-list {
+  display: grid;
+  gap: 12px;
+}
+.life .plot-dialog:not(:modal) section > .career-plot {
+  flex: 1 0 auto;
+  min-height: 0;
+}
+.life .plot-dialog:not(:modal) section:not(:has(.career-plot)) > .life-facts {
+  flex: 1;
+}
+.life .plot-dialog:not(:modal) section > .result-list {
+  flex: 1;
+}
+.life .plot-dialog:not(:modal) section > .result-list .life-row {
+  align-items: center;
+}
+@media (min-width: 761px) {
+  .life .card-host:not(.wide) .compact-results {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  }
+  .life .card-host:not(.wide) .compact-results .life-row {
+    display: grid;
+    gap: 4px;
+  }
+  .life .card-host:not(.wide) .life-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .life .card-host:not(.wide) .life-facts button:last-child:nth-child(odd) {
+    grid-column: 1/-1;
+  }
+}
+:root[data-theme='dark'] .life {
+  .life-kpis button,
+  .piece-choice button {
+    background: var(--surface);
+    border-color: var(--border);
+  }
+  .life-kpis button:hover,
+  .piece-choice button:hover {
+    border-color: var(--accent-text);
+  }
+  .plot-dialog:not(:modal) section:hover {
+    border-color: #845439;
+  }
+  .life-facts button,
+  .opening-map,
+  .piece-race span,
+  .piece-race button:hover {
+    background: #312923;
+  }
+  .life-facts button:enabled:hover,
+  .piece-choice button[aria-pressed='true'] {
+    background: var(--surface-hover);
+    border-color: var(--accent-text);
+  }
+  #career-filters .life-tabs,
+  .plot-dialog:not(.spotlight) section .life-tabs {
+    background: #171412;
+  }
+  #career-filters button,
+  section .life-tabs button,
+  .mode-pills button {
+    color: var(--text-secondary);
+  }
+  #career-filters .life-tabs button[aria-pressed='true'],
+  section .life-tabs button[aria-pressed='true'] {
+    background: var(--button-pill-fill, #48382e);
+    color: #fff3e9;
+  }
+  .glide-tabs { --pill-fill: #48382e; --pill-shadow: 0 1px 4px #120a0660; }
+  #career-filters .mode-pills button[aria-pressed='true'],
+  .mode-pills button[aria-pressed='true'] {
+    background: color-mix(in srgb, var(--mode, #caa484) 22%, #191614);
+    color: color-mix(in srgb, var(--mode, #caa484) 36%, white);
+  }
+  .mode-pills [aria-pressed='false'] i {
+    background: #786b61;
+  }
+  .result-flow text {
+    fill: var(--text-primary);
+  }
+  .piece-choice img,
+  .piece-race img {
+    filter: drop-shadow(0 0 1px #ffeada);
+  }
+  .square-board button {
+    background: color-mix(in srgb, #ff9d59 calc(var(--intensity) * 100%), var(--night-tile));
+    color: var(--night-ink) !important;
+  }
+  .square-board button:nth-child(even) {
+    box-shadow: inset 0 0 0 1px #ffffff0d;
+  }
+  .square-board button:where(:hover, :focus-visible) {
+    outline: 2px solid #56edc0;
+    outline-offset: -2px;
+  }
+}
+
+.life.studio .life-facts strong {
+  font-size: clamp(21px, 2vw, 28px);
+}
+.life.studio .plot-dialog:not(:modal) section > .life-facts button {
+  padding: 14px;
+}
+.life .plot-dialog:not(:modal) .life-row {
+  padding-block: 9px 12px;
+}
+.life .plot-dialog:not(:modal) .life-foot {
+  padding-top: 8px;
+}
+.life .compact-results:has(.life-row:only-child) .life-row span {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+.life .compact-results:has(.life-row:only-child) .life-row small {
+  margin: 0;
+}
+.career-roast {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  margin: 0 0 14px;
+  padding: 16px 22px;
+}
+.career-roast > div:first-child,
+.career-roast h2,
+.career-roast > div:first-child button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.career-roast > div:first-child {
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.life .career-roast h2 {
+  margin: 0;
+  font-size: 19px;
+  letter-spacing: -0.03em;
+}
+.life .career-roast svg {
+  width: auto;
+  margin: 0;
+}
+.career-roast button {
+  display: block;
+  background: none;
+  text-align: left;
+  border: 0;
+  color: var(--text-primary);
+  padding: 5px 0;
+  line-height: 1.45;
+}
+.career-roast > div:first-child button,
+.career-roast button span {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.career-roast button:hover b {
+  text-decoration: underline;
+}
+.career-roast button span {
+  margin-left: 3px;
+}

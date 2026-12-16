@@ -3,12 +3,9 @@ import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import * as THREE from 'three';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Chess } from 'chess.js';
-import { advanceHeroMotion, IDLE_SPEED } from './heroMotion';
+import { advanceHeroMotion, HERO_ANGLE, heroScrollAngle } from './heroMotion';
 
-gsap.registerPlugin(ScrollTrigger);
 // Pieces: Poly Haven "Chess Set" (Riley Queen, CC0) - see public/models/staunton/NOTICE.md.
 // The board is a procedural maple/walnut wooden board (user-selected Staunton + wood direction).
 // Uncompressed source glTF + 1k JPEG textures (user preference: no compression).
@@ -16,6 +13,7 @@ const PIECE_URL = '/models/staunton/chess_pieces_1k.gltf';
 useLoader.preload(GLTFLoader, PIECE_URL);
 // Entrance: board rises/sweeps in, then pieces drop file-by-file.
 const ENTRANCE = { board: 1.4, pieceDelay: .45, stagger: .028, drop: .55, height: 2.2 };
+const ENTRANCE_END = Math.max(ENTRANCE.board, ENTRANCE.pieceDelay + 32 * ENTRANCE.stagger + ENTRANCE.drop);
 const easeOut = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
 const easeBack = t => { t = Math.min(1, Math.max(0, t)); const c = 1.4; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
 const MODEL_SQUARE = 0.0578817; // source grid pitch in metres; scene square = 1 unit
@@ -82,11 +80,13 @@ function Instances({ geometry, material, positions, entrance }) {
   const ref = useRef(null);
   const write = (progress) => { const matrix = new THREE.Matrix4(); positions.forEach(([x, y, z, rotation = 0, order = 0], index) => { const t = entrance ? easeBack((progress - ENTRANCE.pieceDelay - order * ENTRANCE.stagger) / ENTRANCE.drop) : 1; const s = Math.max(.001, t); matrix.makeRotationY(rotation); matrix.scale(new THREE.Vector3(s, s, s)); matrix.setPosition(x, y + (1 - Math.min(1, t)) * ENTRANCE.height, z); ref.current.setMatrixAt(index, matrix); }); ref.current.instanceMatrix.needsUpdate = true; ref.current.computeBoundingSphere(); };
   useLayoutEffect(() => { write(entrance ? entrance.current : 1); }, [positions]); // eslint-disable-line react-hooks/exhaustive-deps
-  useFrame(() => { if (entrance && entrance.current < ENTRANCE.pieceDelay + 32 * ENTRANCE.stagger + ENTRANCE.drop + .1) write(entrance.current); });
+  const previous = useRef(null);
+  useFrame(() => { if (entrance && previous.current !== entrance.current) { previous.current = entrance.current; write(entrance.current); } });
   return <instancedMesh ref={ref} args={[geometry, material, positions.length]} castShadow receiveShadow />;
 }
 function Scene({ fen, active, host, motion, onFailure }) {
-  const group = useRef(null), stage = useRef(null), entrance = useRef(0), particles = useRef(null), frames = useRef(0), { gl, scene, size, invalidate } = useThree();
+  const group = useRef(null), stage = useRef(null), entrance = useRef(0), particles = useRef(null), frames = useRef(0);
+  const { gl, scene, camera, size, invalidate } = useThree();
   const gltf = useLoader(GLTFLoader, PIECE_URL);
   const assets = useMemo(() => {
     const pieces = extractPieces(gltf);
@@ -101,12 +101,11 @@ function Scene({ fen, active, host, motion, onFailure }) {
   useEffect(() => () => { Object.values(assets.pieces).forEach(({ geometry, material }) => { geometry.dispose(); material.dispose(); }); Object.values(assets.materials).forEach(value => value.dispose()); assets.textures.forEach(value => value.dispose()); [assets.tile, assets.frame, assets.inlay, assets.particleGeometry].forEach(value => value.dispose()); }, [assets]);
   useEffect(() => { assets.particleGeometry.setDrawRange(0, size.width < 600 ? 24 : 80); }, [assets, size.width]);
   useEffect(() => {
-    if (!active) return;
-    let frame, last = 0;
-    const tick = time => { if (time - last >= 1000 / 30) { last = time; invalidate(); } frame = requestAnimationFrame(tick); };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [active, invalidate]);
+    camera.zoom = size.width < 768 ? .62 * Math.min(1, size.width / Math.max(1, size.height)) : 1;
+    camera.updateProjectionMatrix();
+    invalidate();
+  }, [camera, size.width, size.height, invalidate]);
+  useEffect(() => { if (active) invalidate(); }, [active, invalidate]);
   useEffect(() => { const lost = event => { event.preventDefault(); onFailure(); }; gl.domElement.addEventListener('webglcontextlost', lost); return () => gl.domElement.removeEventListener('webglcontextlost', lost); }, [gl, onFailure]);
   const tiles = useMemo(() => {
     const result = [[], []]; for (let row = 0; row < 8; row++) for (let file = 0; file < 8; file++) result[(row + file) % 2].push([file - 3.5, .03, row - 3.5, (row * 8 + file) % 4 * Math.PI / 2]); return result;
@@ -116,14 +115,27 @@ function Scene({ fen, active, host, motion, onFailure }) {
   }, [fen]);
   useFrame((_, delta) => {
     if (!active) return;
-    entrance.current += Math.min(delta, 1 / 20);
-    const b = easeOut(entrance.current / ENTRANCE.board); stage.current.position.y = (1 - b) * -2.4; stage.current.rotation.y = (1 - b) * -1.1; stage.current.scale.setScalar(.82 + .18 * b);
-    motion.current = advanceHeroMotion(motion.current, delta); group.current.rotation.y = motion.current.angle;
-    if (particles.current) particles.current.rotation.y = -motion.current.angle * .35;
+    if (entrance.current < ENTRANCE_END) {
+      entrance.current = Math.min(ENTRANCE_END, entrance.current + Math.min(delta, 1 / 20));
+      const b = easeOut(entrance.current / ENTRANCE.board);
+      stage.current.position.y = (1 - b) * -2.4;
+      stage.current.rotation.y = (1 - b) * .22;
+      stage.current.scale.setScalar(.82 + .18 * b);
+    }
+    const rotation = motion.current;
+    const angle = advanceHeroMotion(rotation, delta);
+    group.current.rotation.y = angle;
+    particles.current.rotation.y = -angle * .35;
     frames.current++;
-    if (frames.current === 2 && host.current) host.current.dataset.ready = 'true';
-    if (frames.current % 10 === 0 && host.current) { host.current.dataset.frames = String(frames.current); host.current.dataset.angle = String(motion.current.angle); host.current.dataset.speed = String(motion.current.speed); }
-  });
+    if (host.current && (!host.current.dataset.ready || frames.current % 5 === 0)) {
+      const data = host.current.dataset;
+      data.ready = 'true';
+      data.frames = String(frames.current);
+      data.angle = String(angle);
+      data.scrollAngle = String(rotation.offset);
+    }
+    invalidate();
+  }, -1);
   return <group dispose={null}>
     <ambientLight intensity={.35} /><directionalLight position={[5, 9, 6]} intensity={2.6} color="#fff1d6" /><directionalLight position={[-6, 5, -7]} intensity={1.6} color="#c9d4ff" /><pointLight position={[0, 4, -6]} intensity={18} color="#C45226" distance={14} />
     <group ref={stage}><group ref={group} rotation={[.03, .5, -.02]}><mesh geometry={assets.frame} material={assets.materials.frame} position={[0, -.16, 0]} /><mesh geometry={assets.inlay} material={assets.materials.inlay} position={[0, -.13, 0]} /><Instances geometry={assets.tile} material={assets.materials.light} positions={tiles[0]} /><Instances geometry={assets.tile} material={assets.materials.dark} positions={tiles[1]} />{Object.entries(pieces).filter(([key]) => assets.pieces[key]).map(([key, positions]) => <Instances key={key} geometry={assets.pieces[key].geometry} material={assets.pieces[key].material} positions={positions} entrance={entrance} />)}</group></group>
@@ -131,14 +143,47 @@ function Scene({ fen, active, host, motion, onFailure }) {
   </group>;
 }
 export default function HeroChessScene({ fen, container, onFailure, paused }) {
-  const host = useRef(null), motion = useRef({ angle: .5, speed: IDLE_SPEED, impulse: 0 });
+  const host = useRef(null), motion = useRef({ idle: HERO_ANGLE, offset: 0, target: 0 });
   const [intersecting, setIntersecting] = useState(true), [visible, setVisible] = useState(!document.hidden);
   const active = intersecting && visible && !paused;
   useEffect(() => {
     const observer = new IntersectionObserver(entries => setIntersecting(entries[0].isIntersecting), { threshold: .05 }); observer.observe(host.current);
     const visibility = () => setVisible(!document.hidden); document.addEventListener('visibilitychange', visibility);
-    const context = gsap.context(() => { ScrollTrigger.create({ trigger: container.current, start: 'top bottom', end: 'bottom top', onUpdate: self => { if (!document.hidden) motion.current.impulse = Math.abs(self.getVelocity()) * self.direction; } }); }, container);
-    return () => { observer.disconnect(); document.removeEventListener('visibilitychange', visibility); context.revert(); };
-  }, [container]);
+    return () => { observer.disconnect(); document.removeEventListener('visibilitychange', visibility); };
+  }, []);
+  // DOM listeners belong to the DOM root, not the separate Fiber canvas renderer.
+  useEffect(() => {
+    if (!active) return;
+    const home = container.current, surface = host.current;
+    let touch = null;
+    const turn = angle => { motion.current.target += angle; };
+    const wheel = event => {
+      if (event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      turn(heroScrollAngle(event.deltaY, event.deltaMode, event.deltaMode === 2 ? home.clientHeight : 0));
+    };
+    const start = event => {
+      if (event.pointerType !== 'touch' || !event.isPrimary) return;
+      touch = { id: event.pointerId, y: event.clientY };
+      surface.setPointerCapture(event.pointerId);
+    };
+    const move = event => {
+      if (touch?.id !== event.pointerId) return;
+      turn(heroScrollAngle(touch.y - event.clientY));
+      touch.y = event.clientY;
+    };
+    const stop = event => { if (touch?.id === event.pointerId) touch = null; };
+    home.addEventListener('wheel', wheel, { passive: true });
+    surface.addEventListener('pointerdown', start);
+    surface.addEventListener('pointermove', move);
+    const endEvents = ['pointerup', 'pointercancel', 'lostpointercapture'];
+    endEvents.forEach(type => surface.addEventListener(type, stop));
+    return () => {
+      home.removeEventListener('wheel', wheel);
+      surface.removeEventListener('pointerdown', start);
+      surface.removeEventListener('pointermove', move);
+      endEvents.forEach(type => surface.removeEventListener(type, stop));
+      if (touch && surface.hasPointerCapture(touch.id)) surface.releasePointerCapture(touch.id);
+    };
+  }, [active, container]);
   return <div className="hero-scene" ref={host} data-active={active} aria-hidden="true"><Canvas frameloop="demand" dpr={[1, 1.25]} camera={{ position: [4.6, 6.2, 6.4], fov: 46 }} gl={{ antialias: true, alpha: true, powerPreference: 'low-power', toneMapping: THREE.ACESFilmicToneMapping }}><Scene fen={fen} active={active} host={host} motion={motion} onFailure={onFailure} /></Canvas></div>;
 }

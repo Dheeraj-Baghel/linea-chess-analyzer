@@ -3,6 +3,7 @@ import { ArrowUpRight, Clock3, Zap, Flame, RefreshCw, Users, Layers, Sparkles } 
 import { SUPPORTED_FORMATS } from './gameBrowser';
 import { parseGame } from './chess';
 import { useOpening } from './useOpening';
+import { HistorySkeleton } from './LoadingSkeleton.jsx';
 import './history.css';
 
 const icons = { all: Layers, rapid: Clock3, blitz: Zap, bullet: Flame };
@@ -83,10 +84,11 @@ export default function GamesPage({ state, browser, onOpen, onAnalyze, onImport 
     </div>
     <div role="status" className="browser-status">{state.busy || !/^\d+ eligible games loaded\.$/.test(state.notice) ? state.notice : ''}</div>
     {(state.error || error) && <p className="inline-error" role="alert">{state.error || error}</p>}
-    <section className="history-list" aria-label="Eligible completed games">
+    <section className="history-list" aria-label="Eligible completed games" aria-busy={state.busy && !count}>
       <div className="history-line history-labels"><span aria-label="Select">#</span><span>Opponent</span><span>Opening</span><span>Result</span><span>Time control</span><span>Date ↓</span><span/></div>
       {state.rows.map(row => <HistoryRow key={row.key} row={row} checked={state.selected.includes(row.key)} onSelect={() => browser.select(row.key)} onOpen={onOpen} />)}
       {!count && !state.busy && <div className="product-empty"><h2>No matching games.</h2><p>Try another format or import a different account.</p></div>}
+      {!count && state.busy && <HistorySkeleton />}
     </section>
     <div className="browser-footer">{state.busy ? <button className="button secondary" onClick={() => browser.cancel()}>Cancel request</button> : state.hasMore && state.rows.length < state.limit ? <button className="button secondary" onClick={() => browser.continue()}>Continue search</button> : state.hasMore && state.rows.length < 30 ? <button className="button secondary" onClick={() => browser.more()}>Load more · up to 30</button> : <span>{state.rows.length >= 30 ? '30-game browsing limit reached. Analysis remains limited to 10.' : 'End of the available sample.'}</span>}</div>
     <p className="subtle-note">Public games · Selections and reports stay in this browser. Select up to 10 games to analyze together.</p>

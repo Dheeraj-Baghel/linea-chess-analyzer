@@ -1,0 +1,157 @@
+.life .wide {
+  grid-column: 1/-1;
+}
+.life .life-chapter {
+  font-size: clamp(30px, 4vw, 44px);
+  margin: 48px 0 16px;
+  scroll-margin-top: 68px;
+}
+.life-chapter span {
+  color: var(--accent-text);
+  font-size: 15px;
+  margin-right: 14px;
+}
+.life-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.life-tools {
+  display: flex;
+}
+.life-tools button,
+.life-close,
+.life .more {
+  background: none;
+  color: var(--accent-text);
+  border: 0;
+  padding: 7px;
+}
+.life .more {
+  padding: 14px 0;
+  font-weight: 600;
+}
+.life-tools button:hover,
+.life-close:hover {
+  background: var(--surface-raised);
+  border-radius: 8px;
+}
+.life-foot {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.life .life-tools svg,
+.life .life-close svg {
+  margin: 0;
+  width: auto;
+}
+.life-nav,
+.life-scroll {
+  overflow-x: auto;
+}
+.life-nav {
+  display: flex;
+  gap: 22px;
+  position: sticky;
+  top: 0;
+  background: var(--canvas);
+  padding: 16px 0;
+  z-index: 5;
+  border-block: 1px solid var(--border);
+  white-space: nowrap;
+  font-weight: 600;
+}
+.life-nav a:hover,
+.life-nav a:first-child {
+  color: var(--accent-text);
+}
+.life-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+  gap: 10px;
+  margin: 18px 0;
+}
+.life-facts button {
+  border: 1px solid transparent;
+  border-radius: 12px;
+  text-align: left;
+  background: #faf6f0;
+  color: var(--text-primary);
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+.life-facts button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.life-facts button:enabled:hover {
+  border-color: var(--action);
+}
+.life-facts strong {
+  font-size: clamp(21px, 2vw, 28px);
+  margin: 4px 0;
+}
+.life-row small {
+  display: block;
+  font-size: 12px;
+  margin-top: 4px;
+}
+.life-dialog {
+  width: min(92vw, 600px);
+  max-height: 80vh;
+  border: 0;
+  border-radius: 20px;
+  background: var(--surface);
+  padding: 0;
+  color: inherit;
+}
+.life-dialog > div {
+  padding: 26px;
+}
+.life-dialog::backdrop {
+  background: #20140980;
+}
+.life-close {
+  float: right;
+}
+.life section .life-tabs {
+  margin: 8px 0;
+  gap: 6px;
+}
+.life section .life-tabs button {
+  padding: 7px 12px;
+}
+.life section {
+  min-width: 0;
+}
+.life .life-tabs input {
+  width: auto;
+}
+.life .life-row span {
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  .life-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .life-facts button {
+    padding: 10px;
+  }
+  .life-facts small {
+    font-size: 12px;
+  }
+  .life-tabs button {
+    font-size: 13px;
+  }
+  .life .life-row b {
+    font-size: 12px;
+  }
+  .life .life-dialog > div {
+    padding: 16px;
+  }
+}
