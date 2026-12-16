@@ -1,16 +1,21 @@
 import { test, expect } from './fixtures.js';
 import fs from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
-import { clickMove, counter, currentFen, importText, originalPgn, shortPgn, square, start, advancedReview, guidedReview, tool, reviewed } from './helpers.js';
+import { clickMove, counter, currentFen, importText, originalPgn, shortPgn, square, start, advancedReview, closeTools, guidedReview, tool, reviewed } from './helpers.js';
 
 const screenshots = 'artifacts/screenshots/phase1';
 const evidence = 'artifacts/testing/phase1';
+// Phase 1F reconciliation: these checks were written for the earlier dark/yellow shell.
+// They now assert the same properties (compact shell, exact tokens, state retention,
+// accessibility, dialog focus) against the current cream/burnt-orange design and
+// analysis page v3, where the engine, settings and import moved out of the review header.
+const CANVAS = 'rgb(250, 247, 242)', ACTION = 'rgb(196, 82, 38)', CHART_LINE = 'rgb(130, 132, 127)';
 test.beforeEach(async () => { await fs.mkdir(screenshots, { recursive: true }); await fs.mkdir(evidence, { recursive: true }); });
 
 async function dimensions(page) {
   return page.evaluate(() => {
     const rect = selector => document.querySelector(selector).getBoundingClientRect().toJSON();
-    return { width: innerWidth, height: innerHeight, pageWidth: document.documentElement.scrollWidth, header: rect('.app-header'), board: rect('.chessboard'), evaluation: rect('.eval-track'), transport: rect('.navigation-bar'), shell: rect('.workspace') };
+    return { width: innerWidth, height: innerHeight, pageWidth: document.documentElement.scrollWidth, header: rect('.workspace-topbar'), board: rect('.chessboard'), evaluation: rect('.eval-track'), transport: rect('.navigation-bar'), shell: rect('.workspace') };
   });
 }
 async function scan(page, name) {
@@ -22,28 +27,29 @@ async function scan(page, name) {
 test('L02 compact desktop shell, exact theme tokens and unchanged native engine', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await start(page, { pause: false });
-  await expect(page.locator('.engine-status')).toHaveText('Search complete', { timeout: 30000 });
+  await advancedReview(page); await expect(page.locator('.engine-status')).toHaveText('Search complete', { timeout: 30000 });
+  const engineText = await page.locator('.engine-status, .depth-label').evaluateAll(nodes => nodes.map(node => ({ text: node.textContent.trim(), font: parseFloat(getComputedStyle(node).fontSize) })));
+  await closeTools(page);
   await expect(page.locator('.chessboard')).toHaveClass(/theme-neutral/);
   await expect(page.locator('.workspace-heading, .workspace-mark')).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Ruy Lopez · an open-ended study', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Ruy Lopez · an open-ended study/, level: 1 })).toHaveCount(1);
   await expect(page.getByRole('button', { name: /Threat|Threads|Scan history/i })).toHaveCount(0);
   const size = await dimensions(page);
-  expect(size.header.height).toBeGreaterThanOrEqual(56);
+  expect(size.header.height).toBeGreaterThanOrEqual(44);
   expect(size.header.height).toBeLessThanOrEqual(64);
   expect(size.board.width).toBeGreaterThanOrEqual(480);
   expect(size.board.width).toBeLessThanOrEqual(680);
   expect(Math.abs(size.evaluation.height - size.board.height)).toBeLessThan(1);
   expect(size.transport.bottom).toBeLessThanOrEqual(900);
   expect(size.pageWidth).toBeLessThanOrEqual(1440);
-  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(16, 17, 16)');
-  await expect(page.locator('.button.primary').first()).toHaveCSS('background-color', 'rgb(245, 207, 73)');
-  await expect(page.locator('.move-entry.current')).toHaveCSS('color', 'rgb(22, 24, 15)');
-  const smallText = await page.locator('.game-meta, .player-rating, .engine-status, .depth-label, .accuracy-coverage, .moves-footer').evaluateAll(nodes => nodes.map(node => ({ text: node.textContent.trim(), font: parseFloat(getComputedStyle(node).fontSize) })));
-  expect(smallText.every(item => item.font >= 12)).toBe(true);
+  await expect(page.locator('html')).toHaveCSS('background-color', CANVAS);
+  await expect(page.locator('.button.primary').first()).toHaveCSS('background-color', ACTION);
+  await expect(page.locator('.gr-move.current')).toHaveCount(1); await expect(page.locator('.gr-move.current')).toHaveAttribute('aria-current', 'step');
+  const smallText = [...engineText, ...await page.locator('.player-rating, .move-counter > span').evaluateAll(nodes => nodes.map(node => ({ text: node.textContent.trim(), font: parseFloat(getComputedStyle(node).fontSize) })))];
+  expect(smallText.length).toBeGreaterThanOrEqual(4); expect(smallText.every(item => item.font >= 12), JSON.stringify(smallText)).toBe(true);
   await page.screenshot({ path: `${screenshots}/desktop-1440.png`, fullPage: true });
   await fs.writeFile(`${evidence}/desktop-layout.json`, JSON.stringify({ ...size, smallText }, null, 2));
 });
-
 test('L02 responsive theme has no overflow and preserves visible mobile import/settings', async ({ page }) => {
   await start(page);
   const results = [];
@@ -54,22 +60,28 @@ test('L02 responsive theme has no overflow and preserves visible mobile import/s
     expect(size.pageWidth, `page overflow at ${viewport.width}x${viewport.height}`).toBeLessThanOrEqual(size.width);
     expect(Math.abs(size.board.width - size.board.height)).toBeLessThan(1);
     expect(Math.abs(size.evaluation.height - size.board.height)).toBeLessThan(1);
-    expect(size.shell.width).toBeLessThanOrEqual(1440);
-    await expect(page.getByRole('button', { name: 'Import game', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Display settings', exact: true })).toBeVisible();
+    expect(size.board.width).toBeLessThanOrEqual(760); expect(size.header.height).toBeLessThanOrEqual(64);
+    // Import and Display settings are reached through these two controls at every width.
+    await expect(page.getByRole('button', { name: 'Analysis tools', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^← Back/ })).toBeVisible();
     if (viewport.width === 390) {
-      const controls = await page.locator('.header-actions button, .board-toolbar button, .navigation-bar button').evaluateAll(nodes => nodes.filter(node => node.getClientRects().length).map(node => ({ label: node.getAttribute('aria-label') || node.textContent, width: node.getBoundingClientRect().width, height: node.getBoundingClientRect().height })));
+      const controls = await page.locator('.workspace-topbar button, .mobile-tabs button, .navigation-bar button').evaluateAll(nodes => nodes.filter(node => node.getClientRects().length).map(node => ({ label: node.getAttribute('aria-label') || node.textContent, width: node.getBoundingClientRect().width, height: node.getBoundingClientRect().height })));
+      expect(controls.length).toBeGreaterThanOrEqual(12);
       expect(controls.every(control => control.width >= 44 && control.height >= 44), JSON.stringify(controls)).toBe(true);
       await page.screenshot({ path: `${screenshots}/mobile-390.png`, fullPage: true });
     }
     await expect(counter(page)).toHaveText('28');
   }
+  // The settings dialog opens from Analysis tools on a phone and fits it.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await (await tool(page, 'Display settings')).click();
+  const box = await page.getByRole('dialog').boundingBox(); expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(390);
+  await page.keyboard.press('Escape'); await expect(counter(page)).toHaveText('28');
   await fs.writeFile(`${evidence}/responsive-layouts.json`, JSON.stringify(results, null, 2));
 });
-
 test('L02 saved palettes migrate without changing board state, annotations, original PGN or worker/search identity', async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('linea-display-v1', JSON.stringify({ theme: 'walnut', pieces: 'classic', coordinates: true, animation: false, sound: false, moveBadges: true }));
+    localStorage.setItem('linea-display-v2', JSON.stringify({ theme: 'walnut', pieces: 'classic', coordinates: true, animation: false, sound: false, moveBadges: true }));
     window.__phase1Searches = [];
     const post = Worker.prototype.postMessage;
     Worker.prototype.postMessage = function (message, ...rest) {
@@ -80,31 +92,33 @@ test('L02 saved palettes migrate without changing board state, annotations, orig
   let workers = 0; page.on('worker', () => { workers++; });
   await start(page, { pause: false });
   await expect(page.locator('.chessboard')).toHaveClass(/theme-walnut/);
-  await importText(page, shortPgn); await advancedReview(page);
+  await importText(page, shortPgn, 'PGN game', { guided: false }); await advancedReview(page);
   await page.getByRole('button', { name: 'Resume position analysis', exact: true }).click();
+  await expect(page.locator('.engine-status')).toHaveText('Search complete', { timeout: 30000 }); await closeTools(page);
   await clickMove(page, 'd2', 'd4');
   await (await tool(page, 'Rose annotation color')).click();
   await square(page, 'c4').click();
-  await expect(page.locator('.engine-status')).toHaveText('Search complete', { timeout: 30000 });
+  // A branch move hands the shared engine to the live branch review; wait for its verdict.
+  await expect(page.getByRole('region', { name: 'Live variation move review' }).locator('h3')).toHaveAttribute('data-feedback-type', /.+/, { timeout: 30000 });
   const fen = await currentFen(page), beforeWorkers = workers;
   const searches = await page.evaluate(() => window.__phase1Searches.length);
-  await page.getByRole('button', { name: 'Display settings', exact: true }).click();
+  await (await tool(page, 'Display settings')).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'Neutral', exact: true }).click();
   await dialog.getByRole('button', { name: 'Slate', exact: true }).click();
   await page.keyboard.press('Escape');
   await expect(page.locator('.chessboard')).toHaveClass(/theme-slate/);
-  await expect(page.locator('.variation-banner')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Return to game', exact: true })).toBeVisible();
   await expect(square(page, 'c4').locator('.square-mark')).toHaveCount(1);
   await expect(counter(page)).toHaveText('1');
-  await expect(page.locator('.engine-status')).toHaveText('Search complete');
+  await expect(page.getByRole('region', { name: 'Live variation move review' }).locator('h3')).toHaveAttribute('data-feedback-type', /.+/);
   expect(await currentFen(page)).toBe(fen);
   expect(await originalPgn(page)).toBe(shortPgn);
   expect(workers).toBe(beforeWorkers);
   expect(await page.evaluate(() => window.__phase1Searches.length)).toBe(searches);
-  const stored = await page.evaluate(() => ({ current: JSON.parse(localStorage.getItem('linea-display-v2')), legacy: JSON.parse(localStorage.getItem('linea-display-v1')) }));
+  const stored = await page.evaluate(() => ({ current: JSON.parse(localStorage.getItem('linea-display-v3')), legacy: JSON.parse(localStorage.getItem('linea-display-v2')) }));
   expect(stored.current.theme).toBe('slate'); expect(stored.current.animation).toBe(false); expect(stored.legacy.theme).toBe('walnut');
-  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(16, 17, 16)');
+  await expect(page.locator('html')).toHaveCSS('background-color', CANVAS);
   await fs.writeFile(`${evidence}/preference-state-retention.json`, JSON.stringify({ workers, searches, stored, originalPgnPreserved: true, variationAndMarksPreserved: true }, null, 2));
 });
 
@@ -163,22 +177,24 @@ test('L02 real reviewed selected move, graph, report and mobile insights stay ac
   await scan(page, 'reviewed-yellow-move');
   await page.screenshot({ path: `${screenshots}/reviewed-move.png`, fullPage: true });
   await guidedReview(page);
-  await expect(page.locator('.review-chart polyline')).toHaveCSS('stroke', 'rgb(245, 207, 73)');
+  await expect(page.locator('.review-chart polyline')).toHaveCSS('stroke', CHART_LINE);
   await scan(page, 'desktop-report');
   await page.screenshot({ path: `${screenshots}/desktop-report.png`, fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole('navigation', { name: 'Analysis workspace views' }).getByRole('button', { name: /Insights/ }).click();
+  await page.getByRole('navigation', { name: 'Analysis workspace views' }).getByRole('button', { name: 'Review', exact: true }).click();
   await scan(page, 'mobile-report');
   expect((await dimensions(page)).pageWidth).toBeLessThanOrEqual(390);
   await page.screenshot({ path: `${screenshots}/mobile-report.png`, fullPage: true });
 });
 
 test('L02 short-height keyboard dialogs preserve focus and reduced motion', async ({ page }) => {
+  // These three dialogs are opened from the site header (home and games pages); the review
+  // screen reaches them through Analysis tools, which the product suite covers.
   await page.setViewportSize({ width: 1024, height: 500 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await start(page);
-  for (const label of ['Display settings', 'Keyboard shortcuts and help (?)', 'Import game']) {
-    const invoker = page.getByRole('button', { name: label, exact: true });
+  await page.goto('/'); await expect(page.getByRole('heading', { name: /Turn your mistakes/ })).toBeVisible();
+  for (const label of ['Display settings', 'Keyboard shortcuts and help (?)', 'Review my game']) {
+    const invoker = page.getByRole('banner').getByRole('button', { name: label, exact: true });
     await invoker.click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();

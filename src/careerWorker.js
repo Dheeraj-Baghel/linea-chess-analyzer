@@ -7,7 +7,7 @@ function request(req) {
     req.onerror = () => reject(req.error);
   });
 }
-async function run(name) {
+async function run({ name, loaded = [] }) {
   const { archives, username } = await getArchives(name);
   let db;
   try {
@@ -17,14 +17,18 @@ async function run(name) {
   } catch {
     /* Storage may be disabled. */
   }
+  const complete = new Set(loaded);
+  let retryAt;
   const seen = new Set(),
     missing = [];
-  let done = 0,
+  let done = loaded.length,
     skipped = 0,
     reused = 0,
     pending = [];
   const current = new Date().toISOString().slice(0, 7);
-  for (const archive of archives) {
+  const remaining = archives.filter(a => !complete.has(a.month));
+  const total = done + remaining.length;
+  for (const archive of remaining) {
     const key = 'v4/' + username + '/' + archive.month;
     let entry;
     try {
@@ -67,9 +71,12 @@ async function run(name) {
           db = null;
         }
       } catch (error) {
-        missing.push(archive.month + ' · ' + error.message);
+        missing.push({ month: archive.month, reason: error.message });
         entry = null;
-        if (/rate limiting/.test(error.message)) break;
+        if (error.retryAt) {
+          retryAt = error.retryAt;
+          break;
+        }
       }
     }
     skipped += entry?.skipped || 0;
@@ -79,13 +86,13 @@ async function run(name) {
         pending.push(row);
       }
     }
-    done++;
-    self.postMessage({ done, total: archives.length, reused, missing, skipped, rows: pending });
+    if (entry) { done++; complete.add(archive.month); }
+    self.postMessage({ done, total, reused, skipped, rows: pending });
     pending = [];
   }
   db?.close();
   const stats = missing.length ? null : await careerStats(username).catch(() => null);
-  self.postMessage({ stats, finished: true, done, total: archives.length, missing, skipped, reused });
+  self.postMessage({ stats, finished: true, done, total, missing, skipped, reused, retryAt, loaded: [...complete] });
 }
 self.onmessage = (e) =>
-  run(e.data).catch((error) => self.postMessage({ error: error.message, finished: true }));
+  run(e.data).catch((error) => self.postMessage({ error: error.message, retryAt: error.retryAt, finished: true }));

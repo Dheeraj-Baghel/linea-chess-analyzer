@@ -966,3 +966,88 @@ html:has(.life.studio) {
 .career-roast button span {
   margin-left: 3px;
 }
+
+.life .archive-status:not(:empty) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin-block: 12px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.life .archive-status[data-partial="true"] {
+  padding: 16px;
+  background: var(--surface);
+  border-inline-start: 4px solid var(--action);
+  border-radius: 8px;
+}
+.archive-status summary { cursor: pointer; color: var(--accent-text); }
+.archive-status details[open] { flex-basis: 100%; }
+.life .archive-status strong { font-size: 16px; letter-spacing: -.015em; }
+.life .archive-status progress { max-width: 100%; }
+@media (max-height: 640px) and (max-width: 480px) {
+  .life .career-entry:has(.archive-status:not(:empty)) .career-entry-lede { display: none; }
+}
+
+/* Phase 1B · Responsive Insights. */
+/* Short landscape entry: the username field and its action stay on the first screen. */
+@media (max-height: 560px) and (min-width: 600px) and (orientation: landscape) {
+  .life:has(> .career-entry) { padding-block: 8px 6px; }
+  .life > .career-entry { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(16px, 3vw, 40px); align-items: center; padding-block: 4px; }
+  .life .career-entry h1 { max-width: none; margin: 6px 0 8px; font-size: clamp(34px, 12vh, 60px); }
+  .life .career-entry h1 em { display: inline; }
+  .life .career-entry-lede { max-width: 44ch; font-size: 14px; line-height: 1.4; }
+  .life .career-entry .career-field-label { margin-top: 10px; }
+  .life .career-entry .career-entry-illustration { width: auto; max-width: 100%; max-height: calc(100svh - 96px); margin-inline: auto; }
+}
+@media (max-height: 400px) and (min-width: 600px) and (orientation: landscape) {
+  .life .career-entry:has(.archive-status:not(:empty)) .career-entry-lede { display: none; }
+}
+/* Touch: chapter links, month links, chart titles and filter pills get a real target. */
+@media (pointer: coarse) {
+  .life .life-nav { padding-block: 3px; }
+  .life .life-nav a { display: inline-flex; align-items: center; min-height: 44px; }
+  .life .journey .month-link { min-height: 44px; }
+  .life .expand-title { min-height: 40px; }
+  .life .mode-pills button { min-width: 44px; min-height: 40px; }
+}
+
+/* Phase 1C · Insights navigation. The chapter links stack under the header using
+   its measured height (useChapterNav), instead of both bars sharing top: 0. */
+.life.studio .life-nav { top: var(--insights-header, 55px); z-index: 15; scrollbar-width: none; }
+.life.studio .life-nav::-webkit-scrollbar { display: none; }
+html:has(.life.studio) { scroll-padding-top: calc(var(--insights-header, 55px) + var(--insights-chapters, 56px) + 12px); }
+.life.studio .life-chapter, .life.studio #life-games { scroll-margin-top: 0; }
+.life.studio #career-filters { scroll-margin-top: calc(-1 * var(--insights-chapters, 56px)); }
+.life .life-nav a { position: relative; flex: none; color: var(--text-secondary); text-decoration: none; }
+.life .life-nav a:first-child { color: var(--accent-text); }
+.life .life-nav a:hover, .life .life-nav a[aria-current='true'] { color: var(--text-primary); }
+.life .life-nav a[aria-current='true']::after { content: ''; position: absolute; inset: auto 0 -1px; height: 2px; border-radius: 2px; background: var(--action); }
+@media (forced-colors: active) { .life .life-nav a[aria-current='true'] { text-decoration: underline; } }
+/* Short landscape: only the chapter links stay pinned, so the charts keep the height. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .studio .career-top { position: static; }
+  .life.studio .life-nav { top: 0; }
+  html:has(.life.studio) { scroll-padding-top: calc(var(--insights-chapters, 50px) + 10px); }
+}
+
+/* Phase 1E · Accessibility. The calendar's months and days as real controls. */
+.life .calendar-scroll:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+.calendar-months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; margin-top: 10px; }
+.calendar-months button { display: grid; justify-items: center; gap: 1px; min-width: 0; min-height: 44px; padding: 4px 2px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-raised); color: var(--text-primary); font: inherit; font-size: 11px; line-height: 1.2; }
+.calendar-months button span { color: var(--text-secondary); font-weight: 600; }
+.calendar-months button b { max-width: 100%; overflow: hidden; font-size: 12px; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+.calendar-months button:disabled { border-style: dashed; background: none; color: var(--text-secondary); }
+.calendar-months button:enabled:hover, .calendar-months button[aria-expanded='true'] { border-color: var(--action); }
+.calendar-months button[aria-expanded='true'] { background: color-mix(in srgb, var(--action) 12%, var(--surface-raised)); }
+.calendar-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 6px; max-height: 232px; margin-top: 8px; padding: 2px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.calendar-days button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-raised); color: var(--text-primary); font: inherit; font-size: 13px; text-align: left; }
+.calendar-days button b { color: var(--text-secondary); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.calendar-days button:hover { border-color: var(--action); }
+.calendar-days .calendar-month-all { grid-column: 1 / -1; justify-content: center; color: var(--accent-text); font-weight: 650; }
+@media (max-width: 560px) { .calendar-months { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+/* Piece map: the square name keeps the full contrast of its ink. */
+.square-board span:not(.sr-only) { opacity: 1; font-weight: 500; }
+.calendar-months button[aria-expanded='true'] span:not(.sr-only) { color: var(--text-primary); }
+.calendar-days button span { white-space: nowrap; }

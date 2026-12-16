@@ -1,0 +1,252 @@
+/* ---------------------------------------------------------------------------
+   Phase 1B · Responsive layouts.
+   Loaded after product.css and appearance.css. Three ideas, no device patches:
+   1. The review header is one row at every width (secondary actions collapse).
+   2. A short landscape screen puts the review beside a full-height board.
+   3. Dialog content can always shrink to the dialog (no inner sideways scroll).
+   --------------------------------------------------------------------------- */
+
+/* 1 · Review header: one row at every width ---------------------------------- */
+.workspace-new .workspace-topbar { flex-wrap: nowrap; gap: 6px 12px; }
+.workspace-topbar > * { flex: none; }
+.workspace-topbar .text-button, .workspace-topbar .button { white-space: nowrap; }
+.workspace-topbar .workspace-actions-spacer { flex: 1 1 0; min-width: 0; }
+/* The game label gives way first; the actions never wrap or leave the row. */
+.workspace-topbar .workspace-game { flex: 0 1 auto; overflow: hidden; }
+.workspace-topbar .workspace-game .opening-info { flex: 0 1 auto; overflow: hidden; }
+.workspace-topbar .workspace-game .opening-info h3 { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.workspace-topbar .workspace-back { flex: 0 1 auto; min-width: 44px; overflow: hidden; }
+.workspace-tools > span, .practice-trigger > span { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 899px) {
+  .workspace-new .workspace-topbar { gap: 6px 8px; }
+  .workspace-brand { margin-right: 0; }
+  .workspace-brand strong { display: none; }
+}
+/* Condensed header: icon-sized Practice and Analysis tools, the rest under More. */
+/* Width-driven (the same 719px as CONDENSED_MAX_WIDTH), so the header is already
+   compact in the frame before React swaps the buttons for the More menu. */
+@media (max-width: 719px) {
+  .workspace-new .workspace-topbar { min-height: 0; padding: 0 0 6px; gap: 4px; }
+  .workspace-new .workspace-topbar .workspace-brand { min-height: 44px; }
+  .workspace-new .workspace-topbar .workspace-game { margin-left: 2px; }
+  .workspace-new .workspace-topbar .sample-badge { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 1; min-width: 0; }
+  .workspace-new .workspace-topbar :is(.practice-trigger, .workspace-tools) { width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+  .workspace-new .workspace-topbar :is(.practice-trigger, .workspace-tools) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .workspace-new .workspace-topbar :is(.practice-trigger, .workspace-tools) svg { width: 18px; height: 18px; }
+  .workspace-new .workspace-topbar :is(.workspace-export, .workspace-new-analysis), .workspace-new .workspace-topbar > .appearance-button { display: none; }
+}
+@media (max-width: 349px) { .workspace-new .workspace-topbar .workspace-game { display: none; } }
+
+.overflow-menu { position: relative; }
+.overflow-menu-button[aria-expanded='true'] { color: var(--accent-text); background: var(--surface-hover); }
+.overflow-menu-list { position: absolute; top: calc(100% + 4px); right: 0; z-index: 40; display: grid; min-width: 208px; padding: 6px; border: 1px solid var(--border-control); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-panel); }
+.overflow-menu-list > button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; border-radius: 8px; color: var(--text-primary); font-size: 14px; font-weight: 500; text-align: left; white-space: nowrap; }
+.overflow-menu-list > button svg { flex: none; color: var(--accent-text); }
+.overflow-menu-list > button:hover, .overflow-menu-list > button:focus-visible { background: var(--surface-hover); }
+
+/* Portrait phones: the single-row header returns its height to the board. */
+@media (max-width: 767px) {
+  .workspace-new .mobile-tabs { margin-bottom: 6px; }
+  .workspace-new .mobile-tabs > button { min-height: 44px; padding-block: 4px; }
+}
+
+/* 2 · Short landscape: review beside a full-height board --------------------- */
+/* The class comes from useWorkspaceLayout (landscape, height <= 600px), so the
+   stylesheet and the components always agree on which layout is active.
+   One grid: the board owns the left column for the whole height; players,
+   notices, the review and the transport share the right. The board column spans
+   the grid as a subgrid, so the review (its sibling) can sit between its rows. */
+.workspace-new.layout-short .workspace { max-width: none; padding: 4px 10px 6px; }
+.workspace-new.layout-short .workspace-topbar { min-height: 44px; margin: 0 0 6px; padding: 0 0 2px; }
+.workspace-new.layout-short .workspace-topbar :is(.text-button, .icon-button, .button) { min-height: 40px; }
+.workspace-new.layout-short .mobile-tabs { display: none; }
+.workspace-new.layout-short .local-save-notice { margin: 0 0 4px; overflow: hidden; font-size: 11.5px; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }
+.workspace-new.layout-short .local-save-notice ~ .analysis-layout { --notice-height: 22px; }
+.workspace-new.layout-short .local-save-notice.inline-error ~ .analysis-layout { --notice-height: 48px; }
+.workspace-new.layout-short .local-save-notice.inline-error { display: flex; align-items: center; min-height: 44px; white-space: normal; }
+.workspace-new.layout-short .analysis-layout {
+  --short-side: clamp(292px, 36vw, 360px); /* Room for the transport and the review; never squeezed by the board. */
+  --board-size: max(140px, min(760px, calc(100dvh - 63px - var(--notice-height, 0px)), calc(100vw - 62px - var(--short-side))));
+  display: grid;
+  grid-template-columns: calc(var(--board-size) + 32px) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: repeat(6, auto) minmax(168px, 1fr) auto;
+  gap: 0 10px;
+  align-items: stretch;
+  justify-content: stretch;
+  max-width: 1180px;
+  min-height: calc(100dvh - 63px - var(--notice-height, 0px)); /* Fill the screen even when width limits the board. */
+  margin: 0 auto;
+}
+.workspace-new.layout-short .board-column { display: grid; grid-column: 1 / -1; grid-row: 1 / -1; grid-template-columns: subgrid; grid-template-rows: subgrid; width: auto; max-width: none; margin: 0; }
+.workspace-new.layout-short .board-column > * { grid-column: 2 / -1; min-width: 0; margin-inline: 0; }
+.workspace-new.layout-short .board-column > .board-and-eval { grid-column: 1; grid-row: 1 / -1; align-self: center; }
+.workspace-new.layout-short .board-column > .player-align:first-child { grid-column: 2; grid-row: 1; }
+.workspace-new.layout-short .board-column > .board-and-eval ~ .player-align { grid-column: 3; grid-row: 1; }
+.workspace-new.layout-short .board-column > .navigation-bar { grid-row: 8; }
+.workspace-new.layout-short .review-column { position: relative; grid-column: 2 / -1; grid-row: 7; width: auto; min-width: 0; min-height: 0; margin-block: 6px; }
+.workspace-new.layout-short .review-column > .review-panel { position: absolute; inset: 0; height: auto; }
+.workspace-new.layout-short .review-panel-body, .workspace-new.layout-short .gr-body { overflow: auto; }
+.workspace-new.layout-short .gr-moves { max-height: none; }
+/* Players share one slim row: the clock colour says who is who. */
+.workspace-new.layout-short .player-row { gap: 6px; height: 30px; min-height: 30px; }
+.workspace-new.layout-short .player-name { flex-wrap: nowrap; gap: 0 5px; }
+.workspace-new.layout-short .player-name strong { max-width: none; font-size: 13px; }
+.workspace-new.layout-short .player-rating { flex: none; }
+.workspace-new.layout-short .captured-pieces { display: none; }
+.workspace-new.layout-short .player-clock { min-width: 0; padding: 3px 8px; font-size: 12.5px; }
+/* Transport: one row at the thumb-side corner; speed is secondary on narrow sides. */
+.workspace-new.layout-short .navigation-bar { display: flex; gap: 2px; margin: 0; padding: 0 2px; }
+.workspace-new.layout-short .navigation-bar .move-navigation { display: flex; flex: 1 1 auto; justify-content: center; }
+.workspace-new.layout-short .navigation-bar .icon-button { flex: 1 1 36px; width: auto; min-width: 36px; max-width: 52px; height: 44px; min-height: 44px; }
+.workspace-new.layout-short .navigation-bar .move-counter { flex: 0 1 auto; min-width: 44px; padding-inline: 2px; }
+.workspace-new.layout-short .navigation-bar .playback-control { flex: 0 1 auto; }
+.workspace-new.layout-short .navigation-bar .speed-select { display: none; }
+@media (min-width: 860px) { .workspace-new.layout-short .navigation-bar .speed-select { display: block; height: 44px; min-height: 44px; } }
+.workspace-new.layout-short .annotation-notice { margin-block: 4px 0; padding-block: 2px; font-size: 12px; }
+.workspace-new.layout-short .board-column > .exit-focus { justify-self: start; }
+/* A compact review panel: the heading and footer give their height to the body. */
+.workspace-new.layout-short .review-panel-heading { gap: 2px; padding: 6px 12px; }
+.workspace-new.layout-short .review-panel-heading .eyebrow { display: none; }
+.workspace-new.layout-short .review-panel-heading h2 { margin: 0; font-size: 17px; }
+.workspace-new.layout-short .review-panel-body { padding: 8px 12px 12px; }
+.workspace-new.layout-short .gr-body { padding: 2px 12px 6px; }
+.workspace-new.layout-short .gr-footer { padding: 6px 10px; }
+.workspace-new.layout-short .review-panel .start-review { min-height: 44px; font-size: 15px; }
+.workspace-new.layout-short .gr-transport { gap: 6px; }
+.workspace-new.layout-short .gr-transport .icon-button { height: 44px; min-height: 44px; }
+@media (max-width: 759px) { .workspace-new.layout-short .player-rating { display: none; } }
+/* Focus view on a short screen keeps the same full-height board. */
+.workspace-new.layout-short.focus-view .analysis-layout { display: grid; max-width: 1180px; }
+.workspace-new.layout-short.focus-view .navigation-bar { position: static; box-shadow: none; }
+
+/* 3 · Dialogs ---------------------------------------------------------------- */
+/* Follow the visible viewport, so an on-screen keyboard never covers the form
+   (Modal sets these variables from window.visualViewport while it is open). */
+.modal-backdrop { top: var(--viewport-top, 0px); bottom: auto; height: var(--viewport-height, 100dvh); }
+.modal { max-height: calc(var(--viewport-height, 100dvh) - 48px); overscroll-behavior: contain; }
+.modal > * { min-width: 0; max-width: 100%; }
+@media (max-width: 600px) { .modal { max-height: calc(var(--viewport-height, 100dvh) - 24px); } }
+@media (max-height: 560px) {
+  .modal-backdrop { align-items: flex-start; padding-block: 8px; }
+  .modal { max-height: calc(var(--viewport-height, 100dvh) - 16px); }
+}
+/* Import sources: columns may shrink below their longest label. */
+.import-source-cards, .import-modal-v2 .import-source-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.import-modal-v2 .import-source-cards button { min-width: 0; }
+.import-modal-v2 .src-text strong { overflow-wrap: anywhere; line-height: 1.2; }
+.import-modal-v2 .import-trust li, .import-modal-v2 .import-trust li > span { min-width: 0; }
+@media (max-width: 480px) {
+  .import-modal-v2 .import-source-cards { gap: 8px; margin: 16px 0 18px; }
+  .import-modal-v2 .import-source-cards button { gap: 9px; min-height: 60px; padding: 10px 24px 10px 10px; }
+  .import-modal-v2 .src-icon { width: 32px; height: 32px; border-radius: 8px; }
+  .import-modal-v2 .src-icon.lichess img { width: 32px; height: 32px; }
+  .import-modal-v2 .src-icon.chesscom img { width: 17px; height: 25px; }
+  .import-modal-v2 .src-text strong { font-size: 14px; }
+  .import-modal-v2 .src-text small { font-size: 11px; line-height: 1.25; }
+  .import-modal-v2 .src-check { top: 6px; right: 6px; width: 16px; height: 16px; font-size: 10px; }
+}
+/* Very narrow: the sublabel repeats what the form says, so the label keeps the room. */
+@media (max-width: 380px) {
+  .import-modal-v2 { padding-inline: 14px; }
+  .import-modal-v2 .import-source-cards button { min-height: 52px; padding: 8px 22px 8px 8px; gap: 8px; }
+  .import-modal-v2 .src-icon { width: 28px; height: 28px; }
+  .import-modal-v2 .src-icon.lichess img { width: 28px; height: 28px; }
+  .import-modal-v2 .src-icon.chesscom img { width: 15px; height: 22px; }
+  .import-modal-v2 .src-text strong { font-size: 13px; }
+  .import-modal-v2 .src-text small { display: none; }
+}
+/* A short dialog (landscape phone): four sources in one row, privacy in one line. */
+@media (max-height: 560px) and (min-width: 560px) {
+  .import-modal-v2 { max-width: 720px; padding: 16px 20px; }
+  .import-modal-v2 .modal-header { margin-bottom: 8px; }
+  .import-modal-v2 .modal-header h2 { font-size: 22px; }
+  .import-modal-v2 .modal-header p { margin-top: 2px; }
+  .import-modal-v2 .import-source-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 10px 0 12px; }
+  .import-modal-v2 .import-source-cards button { gap: 8px; min-height: 48px; padding: 6px 22px 6px 8px; }
+  .import-modal-v2 .src-icon { width: 28px; height: 28px; }
+  .import-modal-v2 .src-icon.lichess img { width: 28px; height: 28px; }
+  .import-modal-v2 .src-icon.chesscom img { width: 15px; height: 22px; }
+  .import-modal-v2 .src-text strong { font-size: 13px; }
+  .import-modal-v2 .src-text small { display: none; }
+  .import-modal-v2 .import-username-form .subtle-note { margin-top: 6px; }
+  .import-modal-v2 .import-submit { margin-top: 10px; }
+  .import-modal-v2 .import-trust { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 12px; padding-top: 10px; }
+}
+
+/* Small portrait phones: slimmer player rows keep the transport on the first screen. */
+@media (max-width: 767px) and (max-height: 620px) and (orientation: portrait) {
+  .workspace-new .player-row { height: 38px; min-height: 38px; }
+  .workspace-new .mobile-tabs { margin-bottom: 2px; }
+}
+/* Short screens: the transport beside the board already steps the review, so the
+   panel's duplicate footer transport gives its height to the coaching text. */
+.workspace-new.layout-short .gr-footer.gr-transport { display: none; }
+.workspace-new.layout-short .ov-count { min-height: 32px; }
+
+/* 4 · Homepage on a short landscape screen ------------------------------------ */
+/* Copy on the left, the board on the right: one screen, no scrolling, and the
+   pieces never sit behind the words. The scene and its entrance are unchanged. */
+@media (max-height: 520px) and (min-width: 600px) and (orientation: landscape) {
+  .home-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; padding-block: 6px; }
+  .hero-copy { width: auto; max-width: none; margin: 0; padding: 4px 8px 4px clamp(16px, 4vw, 40px); text-align: left; }
+  .hero-copy::before { display: none; }
+  .hero-copy .beta-badge { padding-block: 4px; }
+  .hero-copy h1 { font-size: clamp(26px, 4.3vw, 40px); margin-block: 8px; }
+  .hero-copy > p { font-size: clamp(13px, 1.6vw, 15px); line-height: 1.4; }
+  .hero-copy > p br { display: none; }
+  .hero-copy .hero-actions { width: min(100%, 420px); gap: 8px; margin: 12px 0 0; }
+  .hero-actions .button { min-height: 44px; padding: 6px 8px; font-size: 13px; }
+  .hero-stage { --hero-board-opacity: 1; position: relative; inset: auto; align-self: stretch; min-height: 0; }
+  .hero-static-board { width: min(34vw, 62dvh); border-width: 8px; }
+}
+
+/* 5 · Touch targets and form controls ----------------------------------------- */
+.import-workspace .field-label > select { display: block; width: 100%; min-height: 44px; margin-top: 6px; padding: 0 12px; border: 1px solid var(--border-control); border-radius: 8px; background: var(--canvas); color: var(--text-primary); font-size: 14px; }
+@media (max-width: 600px) { .import-workspace .field-label > select { font-size: 16px; } }
+@media (pointer: coarse) {
+  .workspace-new:not(.layout-short) .ov-count { min-height: 36px; }
+  .inline-line button[aria-label='Branch starting position'] { min-width: 36px; min-height: 36px; }
+}
+.workspace-new.layout-short .workspace-brand { min-width: 36px; min-height: 40px; justify-content: center; }
+/* Guided review on a short screen: Back and the stepper share one heading row. */
+.workspace-new.layout-short .review-panel-heading:has(.gr-head-top) { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; padding-block: 2px; }
+.workspace-new.layout-short .review-panel-heading:has(.gr-head-top) h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.workspace-new.layout-short .review-panel-heading .gr-head-top, .workspace-new.layout-short .review-panel-heading .gr-head-main { min-width: 0; }
+.workspace-new.layout-short .review-panel-heading .gr-head-main { flex: none; }
+/* WebKit sizes a native menulist by its text; menulist-button honours the touch height. */
+.speed-select, .import-workspace .field-label > select { -webkit-appearance: menulist-button; height: 44px; }
+@media (pointer: coarse) { .modal select { -webkit-appearance: menulist-button; min-height: 40px; } }
+
+/* 6 · Game history header at 360px and below: the icon-only Import button keeps its icon
+   (two narrower rules hid both the label and the icon, leaving a blank button). */
+@media (max-width: 360px) { .app-header:has(~ #product-main .games-page) .header-actions .import-button svg { display: block; } }
+.workspace-brand { min-height: 40px; }
+@media (max-width: 899px) { .workspace-brand { min-width: 40px; justify-content: center; } }
+
+/* The condensed/short classes arrive one frame after a resize or rotation. Until
+   then the unwrapped header may be wider than the screen: clip it instead of
+   letting the page scroll sideways for that frame. Vertical overflow (the More
+   menu) is unaffected. */
+.workspace-new .workspace { overflow-x: clip; }
+
+/* 7 · Phase 1D · Coaching beside the board on phones --------------------------- */
+.board-coach { display: grid; gap: 6px; margin: 8px 0 0 32px; padding: 10px 12px; border: 1px solid var(--border); border-left: 3px solid var(--tone, var(--action)); border-radius: 10px; background: var(--surface); }
+.board-coach-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.board-coach-head h3 { margin: 0; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; }
+.board-coach-text { display: -webkit-box; margin: 0; overflow: hidden; color: var(--text-primary); font-size: 13.5px; line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.board-coach-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.board-coach-actions .coach-retry { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 12px; border: 1px solid var(--border-control); border-radius: 8px; background: var(--surface-raised); color: var(--text-primary); font-size: 13px; font-weight: 600; }
+.board-coach-actions .text-button { min-height: 44px; margin-left: auto; }
+/* Variation feedback: Return to game sits with the feedback and wraps on narrow phones. */
+.variation-feedback-summary { flex-wrap: wrap; gap: 6px 10px; }
+.variation-feedback-summary > div { flex: 1 1 180px; }
+.variation-feedback-summary > .branch-return-button { min-height: 44px; margin-left: auto; color: var(--text-primary); font-weight: 600; }
+
+/* 8 · Phase 1E · Homepage copy over the 3D board ------------------------------- */
+/* A slightly denser, wider veil of the page colour behind the words. The scene,
+   its rotation and the entrance are unchanged; only local contrast rises. */
+@media (min-width: 768px) {
+  .home-hero { --hero-center: 84%; --hero-mid: 61%; }
+  [data-theme="light"] .home-hero { --hero-center: 62%; --hero-mid: 37%; }
+  .hero-copy::before { inset: -16px -36px; }
+}

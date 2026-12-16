@@ -41,7 +41,7 @@ async function publicJson(path, signal, career = false) {
         const retry = response.headers.get('retry-after');
         const ms = /^\d+$/.test(retry || '') ? Number(retry) * 1000 : Math.max(0, Date.parse(retry || '') - Date.now());
         cooldownUntil = Date.now() + Math.max(60000, Number.isFinite(ms) ? ms : 60000);
-        throw new Error(`Chess.com is rate limiting requests. Wait at least ${Math.ceil((cooldownUntil - Date.now()) / 1000)} seconds, then continue.`);
+        throw Object.assign(new Error(`Chess.com is rate limiting requests. Wait at least ${Math.ceil((cooldownUntil - Date.now()) / 1000)} seconds, then continue.`), { retryAt: cooldownUntil });
       }
       if (!response.ok) throw new Error(`Chess.com could not return this archive (HTTP ${response.status}). Try again or import its PGN.`);
       if (Number(response.headers.get('content-length')) > maxBytes) throw new Error(career ? 'Archive exceeds 32 MB.' : 'Chess.com archive exceeds the 4 MB response limit. Import a single PGN instead.');

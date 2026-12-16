@@ -73,6 +73,16 @@ describe('responsive composition budget', () => {
     expect(workspaceLayout(768)).toMatchObject({ tablet: true, phone: false });
     expect(workspaceLayout(390)).toMatchObject({ phone: true, tablet: false });
   });
+  it('treats a short landscape screen as board-beside-review, never as a tabbed phone', () => {
+    for (const [width, height] of [[667, 375], [844, 390], [915, 412], [1024, 500], [568, 320]]) expect(workspaceLayout(width, height)).toMatchObject({ short: true, phone: false });
+    // Portrait phones, tablets and ordinary laptops keep their existing layouts.
+    for (const [width, height] of [[390, 844], [320, 568], [768, 1024], [1024, 768], [1280, 720], [1366, 768], [1440, 900]]) expect(workspaceLayout(width, height).short).toBe(false);
+    expect(workspaceLayout(390, 844)).toMatchObject({ phone: true, condensed: true });
+    // An on-screen keyboard shortens a portrait phone without rotating it.
+    expect(workspaceLayout(412, 400)).toMatchObject({ short: false, phone: true });
+    expect(workspaceLayout(719, 1000).condensed).toBe(true); expect(workspaceLayout(720, 1000).condensed).toBe(false);
+    expect(workspaceLayout(844, 390).condensed).toBe(false); expect(workspaceLayout(667, 375).condensed).toBe(true);
+  });
   it('only docks a fourth column at 1600+ with a >=480px board and 1440px shell cap', () => {
     expect(workspaceLayout(1599).reportColumn).toBe(false);
     for (const width of [1600, 1920, 3000]) { expect(workspaceLayout(width).reportColumn).toBe(true); expect(workspaceLayout(width).reportBoardBudget).toBe(524); }

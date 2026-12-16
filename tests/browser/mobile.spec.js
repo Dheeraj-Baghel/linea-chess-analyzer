@@ -1,10 +1,10 @@
 import { test, expect, devices } from './fixtures.js';
-import { counter, importText, originalPgn, shortPgn, square, advancedReview, tool, reviewed } from './helpers.js';
+import { counter, importText, originalPgn, shortPgn, square, advancedReview, closeTools, tool, reviewed } from './helpers.js';
 import fs from 'node:fs/promises';
 
 test.use({ ...devices['Pixel 7'], viewport: { width: 390, height: 844 } });
 async function open(page) { await page.goto('/sample'); await expect(page.getByRole('gridcell')).toHaveCount(64); await importText(page, shortPgn); }
-async function tab(page, name) { await page.getByRole('navigation', { name: 'Analysis workspace views' }).getByRole('button', { name, exact: name !== 'Insights' }).tap(); }
+async function tab(page, name) { await page.getByRole('navigation', { name: 'Analysis workspace views' }).getByRole('button', { name, exact: true }).tap(); }
 async function touchDrag(page, from, to) {
   const a = await square(page, from).boundingBox(), b = await square(page, to).boundingBox();
   const session = await page.context().newCDPSession(page);
@@ -17,17 +17,19 @@ async function touchDrag(page, from, to) {
 
 test('phone tap-to-move, hints, Return to game and all workspace tabs work', async ({ page }) => {
   await open(page); await square(page, 'd2').tap(); await expect(square(page, 'd4')).toHaveAttribute('aria-label', /legal destination/); await square(page, 'd4').tap();
-  await expect(page.locator('.variation-banner')).toBeVisible(); await expect(counter(page)).toHaveText('1');
-  await tab(page, 'Moves'); await expect(page.locator('.variation-strip')).toBeVisible();
-  await page.locator('.variation-strip').getByRole('button', { name: 'Return to game', exact: true }).tap();
-  await tab(page, 'Board'); await expect(counter(page)).toHaveText('0');
-  await tab(page, 'Insights'); await advancedReview(page); await expect(page.locator('.engine-card')).toBeVisible();
-  await tab(page, 'Board'); expect(await originalPgn(page)).toBe(shortPgn);
+  // A phone shows the branch as live feedback under the board; Return to game sits in it (Phase 1D).
+  await expect(page.getByRole('region', { name: 'Variation move feedback' })).toBeVisible(); await expect(counter(page)).toHaveText('1');
+  await page.getByRole('region', { name: 'Variation move feedback' }).getByRole('button', { name: 'Return to game', exact: true }).tap();
+  await expect(page.getByRole('region', { name: 'Variation move feedback' })).toHaveCount(0); await expect(counter(page)).toHaveText('0');
+  // Both workspace tabs work: Review holds the panel and the tools, Board the position.
+  await tab(page, 'Review'); await expect(page.getByRole('complementary', { name: 'Game review panel' })).toBeVisible();
+  await advancedReview(page); await expect(page.locator('.engine-card')).toBeVisible(); await closeTools(page);
+  await tab(page, 'Board'); await expect(counter(page)).toHaveText('0'); expect(await originalPgn(page)).toBe(shortPgn);
 });
 
 test('real browser touch dragging moves pieces without creating annotations', async ({ page }) => {
   await open(page); await touchDrag(page, 'd2', 'd4'); await expect(square(page, 'd4')).toHaveAttribute('aria-label', /White pawn/); await expect(page.locator('.manual-arrow')).toHaveCount(0);
-  await expect(page.locator('.variation-banner')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Variation move feedback' })).toBeVisible();
 });
 
 test('touch annotation mode, two-tap arrows, highlights and eraser lock piece moves', async ({ page }) => {
@@ -52,13 +54,13 @@ test('touch promotion picker and expanded navigation remain accessible', async (
 
 test('phone review, player coaching and engine continuation navigation are functional', async ({ page }) => {
   await open(page); await importText(page, '1. f3 e5 2. g4 Qh4# 0-1');
-  await tab(page, 'Moves');
+  await tab(page, 'Review');
   await reviewed(page, 40000);
-  await tab(page, 'Insights'); await advancedReview(page); await expect(page.locator('.personal-coach')).toBeVisible();
+  await advancedReview(page); await expect(page.locator('.personal-coach')).toBeVisible();
   await page.getByRole('combobox', { name: 'Choose player for personalized coaching', exact: true }).selectOption('b'); await expect(page.locator('.personal-coach')).toHaveText(/Black/);
   await page.getByRole('combobox', { name: 'Choose player for personalized coaching', exact: true }).selectOption('w');
   await page.locator('.critical-actions button').filter({ hasText: 'Compare engine line' }).first().tap();
-  await expect(page.getByRole('grid')).toBeVisible(); await expect(page.locator('.variation-banner')).toBeVisible();
+  await expect(page.getByRole('grid')).toBeVisible(); await expect(page.getByRole('region', { name: 'Variation move feedback' })).toBeVisible();
   await fs.mkdir('artifacts/screenshots', { recursive: true }); await page.screenshot({ path: 'artifacts/screenshots/mobile-variation.png', fullPage: true });
 });
 

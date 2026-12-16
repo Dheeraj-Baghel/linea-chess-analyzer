@@ -5,7 +5,7 @@ import { currentFen, originalPgn } from './helpers.js';
 
 const output = `artifacts/testing/explanation-relevance/${process.env.LINEA_EXPLANATIONS_PRODUCTION === '1' ? 'production' : 'development'}`;
 const illustration = page => page.getByRole('region', { name: 'Engine illustration', exact: true });
-const reviewCard = page => page.locator('.guided-review > .commentary-box');
+const reviewCard = page => page.locator('.guided-review .coach-stage .commentary-box');
 async function evidence(page) {
   return page.evaluate(async () => {
     const db = await new Promise(resolve => { const r = indexedDB.open('linea-library'); r.onsuccess = () => resolve(r.result); });
@@ -32,16 +32,15 @@ test('opening purposes are position-specific, short, and show their own pieces r
   const text = await reviewCard(page).locator('.gr-text').innerText();
   expect(text).toContain('space in the centre'); expect(text).toContain('bishop'); expect(text).toContain('queen');
   expect(text).not.toMatch(/Stockfish prefers|search depth|captures/); expect(text.length).toBeLessThan(230);
-  await expect(page.locator('.best-move-arrow[data-next-move-recommendation="true"]')).toHaveCount(1);
-  await expect(page.locator('.next-move-hint')).toContainText('Best next move for Black');
+  await expect(page.locator('.best-move-arrow[data-next-move-recommendation="true"]')).toHaveCount(0);
   await expect(page.locator('[data-explanation-square="f1"]')).toHaveCount(1);
-  await expect(page.locator('[data-explanation-square="d1"]')).toHaveCount(1);
+  for (const square of ['e4', 'd5']) await expect(page.locator(`[data-explanation-square="${square}"]`)).toHaveCount(1);
   await expect(reviewCard(page).locator('.explanation-uncertainty')).toHaveCount(0);
   await page.screenshot({ path: `${output}/opening-purpose.png`, fullPage: true });
-  await reviewCard(page).getByRole('button', { name: 'Explain', exact: true }).click();
+  await page.getByRole('button', { name: 'Explain', exact: true }).click();
   await expect(page.locator('[data-fact-kind="opened-routes"][data-evidence-level="observable"]')).toBeVisible();
   await expect(page.getByText('Search limits and interpretation', { exact: true })).toBeVisible();
-  await reviewCard(page).getByRole('button', { name: 'Show why', exact: true }).click();
+  await reviewCard(page).getByRole('button', { name: 'Play reviewed line', exact: true }).click();
   await expect(page.locator('.illustration-arrow')).toHaveCount(0);
   await page.keyboard.press('Home');
   await expect(page.locator('.illustration-arrow[data-explanation-kind="played"]')).toHaveCount(1);
@@ -53,7 +52,9 @@ test('opening purposes are position-specific, short, and show their own pieces r
   await page.getByRole('button', { name: 'Back to review', exact: true }).click(); expect(await currentFen(page)).toBe(sourceFen);
   await page.getByRole('button', { name: /^Go to 2\. Nf3/ }).click();
   const nextText = await reviewCard(page).locator('.gr-text').innerText();
-  expect(nextText).not.toBe(text); expect(nextText).toContain('knight'); expect(nextText).toMatch(/d4|e5|engine prefers/);
+  expect(nextText).not.toBe(text); expect(nextText).toMatch(/knight|develops.*g1/); expect(nextText).toMatch(/d4|e5|engine prefers/);
+  await expect(page.locator('.best-move-arrow[data-next-move-recommendation="true"]')).toHaveCount(0);
+  await page.getByRole("button", { name: "Back to Overview", exact: true }).click();
   await expect(page.locator('.best-move-arrow[data-next-move-recommendation="true"]')).toHaveCount(1);
   expect(await originalPgn(page)).toBe(pgn);
   await fs.writeFile(`${output}/opening-examples.json`, JSON.stringify({ e4: text, Nf3: nextText, searchesUnchanged: true }, null, 2));
@@ -63,11 +64,15 @@ test('causal mistake comparison has separate legal played, alternative and reply
   const pgn = '[SetUp "1"]\n[FEN "3qk3/8/8/3p4/8/8/8/3Q2K1 w - - 0 1"]\n\n1. Qxd5 *'; await load(page, pgn);
   await page.getByRole('button', { name: /^Go to 1\. Qxd5/ }).click();
   const before = await evidence(page), jobs = await searches(page), source = await currentFen(page);
-  await expect(reviewCard(page).locator('.gr-text')).toContainText('queen on d5 to be taken');
-  await expect(reviewCard(page).locator('.gr-text')).toContainText('avoids that immediate capture');
-  await expect(page.locator('.best-move-arrow[data-next-move-recommendation="true"]')).toHaveCount(1);
-  await expect(page.locator('.next-move-hint')).toContainText('Best next move for Black');
-  await reviewCard(page).getByRole('button', { name: 'Show why', exact: true }).click();
+  // The exercise must conceal the answer until the player asks for it.
+  await expect(page.locator('.coach-alternative')).toHaveCount(0);
+  await expect(page.locator('[data-next-move-recommendation="true"]')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Show solution' }).click();
+  await expect(reviewCard(page).locator('.gr-text')).toHaveText(/queen on d5|forced mate .*starting with Qxd5/);
+  await expect(reviewCard(page).locator('.coach-alternative')).toContainText(/Try .+ instead/);
+  await page.getByRole('button', { name: 'Explain', exact: true }).click();
+  await expect(page.locator('.best-move-arrow[data-next-move-recommendation="true"]')).toHaveCount(0);
+  await reviewCard(page).getByRole('button', { name: 'Play reviewed line', exact: true }).click();
   await illustration(page).getByRole('button', { name: 'Preferred alternative', exact: true }).click();
   await expect(page.locator('.illustration-arrow[data-explanation-kind="alternative"]')).toHaveCount(1);
   await expect(illustration(page).locator('.illustration-view-label')).toContainText('same before-position');

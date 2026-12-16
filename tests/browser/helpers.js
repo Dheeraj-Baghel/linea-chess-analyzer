@@ -56,9 +56,26 @@ export async function pauseEngine(page) {
 // The redesigned review screen has no import button: an import starts from the
 // header of the homepage ("Review my game") or of the games page ("Import game").
 export async function openImport(page) {
-  const entry = page.getByRole('button', { name: /^(Import game|Review my game)$/ }).first();
-  if (!(await entry.isVisible())) await page.getByRole('button', { name: /^← Back/ }).click();
+  const entry = page.getByRole('button', { name: /^(Import game|Review my game)$/ }).first(), back = page.getByRole('button', { name: /^← Back/ });
+  // Wait for the page to render one of the two entry points before choosing (the
+  // app shell loads as its own chunk since Phase 1F, shortly after the load event).
+  await expect(entry.or(back).first()).toBeVisible();
+  if (!(await entry.isVisible())) await back.click();
   await entry.click();
+}
+// Phase 1F: imports now start from the homepage or the games page, so the game
+// in the workspace is not on screen while the import dialog is open. Checking
+// that a failed or unfinished import left it alone therefore goes back to the
+// workspace the way a player would (close the dialog, browser Back), checks the
+// same move and source label as before, and reopens the dialog with its drafts
+// and results retained so the test can continue.
+export async function expectExistingGame(page, { ply = '28', badge = null } = {}) {
+  const dialog = page.getByRole('dialog'), wasOpen = await dialog.isVisible();
+  if (wasOpen) { await page.keyboard.press('Escape'); await expect(dialog).toHaveCount(0); }
+  if (!(await counter(page).isVisible())) await page.goBack();
+  await expect(counter(page)).toHaveText(ply);
+  if (badge) await expect(page.locator('.sample-badge')).toHaveText(badge);
+  if (wasOpen) await openImport(page);
 }
 export async function importText(page, text, type = 'PGN game', { guided = true } = {}) {
   await overviewReview(page);
@@ -91,15 +108,22 @@ export async function overviewReview(page) {
   const back = page.getByRole('button', { name: 'Back to Overview', exact: true });
   if (await back.isVisible()) await back.click();
 }
+// Phase 1B: below 720px the header keeps one row, so Export lives under More actions.
+export async function openExport(page) {
+  const direct = page.getByRole('button', { name: 'Export', exact: true });
+  if (await direct.isVisible()) { await direct.click(); return; }
+  await page.getByRole('button', { name: 'More actions', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Export', exact: true }).click();
+}
 export async function currentFen(page) {
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await openExport(page);
   const dialog = page.getByRole('dialog');
   const value = await dialog.locator('#export-text').inputValue();
   await dialog.getByRole('button', { name: 'Close dialog', exact: true }).click();
   return value;
 }
 export async function originalPgn(page) {
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await openExport(page);
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'Game PGN', exact: true }).click();
   const value = await dialog.locator('#export-text').inputValue();

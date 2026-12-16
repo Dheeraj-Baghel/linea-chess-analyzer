@@ -1,5 +1,7 @@
 # Linea — Chess Game Analyzer
 
+**Contributors and coding agents** — Read [worker.md](worker.md) before editing and log each change there with your name and timestamp before committing or handing off.
+
 **[Live Linea](https://linea-chess-analyzer.vercel.app)** — deployed on the user's
 Vercel Hobby account (26 October 2026), with
 [private GitHub source](https://github.com/Dheeraj-Baghel/linea-chess-analyzer).

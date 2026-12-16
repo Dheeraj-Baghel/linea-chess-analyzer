@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useId } from 'react';
 import { Play, Pause, RotateCcw, ArrowUpRight } from 'lucide-react';
 import { Chart, Tabs } from './CareerCharts.jsx';
 import { groups } from './career.js';
+import { mixColor, readableInk } from './contrast.js';
 import { day, openingGroups, wdl } from './careerMetrics.js';
 
 const hues = { bullet: '#c9afff', blitz: '#ff975e', rapid: '#62dac0', daily: '#99c7ff' };
@@ -339,23 +340,27 @@ export function Footprint({ rows, pick }) {
       <div className="square-board" onPointerLeave={() => highlight(null)}>
         {(flip ? [...cells].reverse() : cells).map((c) => {
           const strength = max ? Math.sqrt(c.count / max) : 0;
+          const odd = (Math.floor(c.i / 8) + c.i) % 2;
+          const shade = odd ? '#f1e9df' : '#fcf7f1', night = odd ? '#28221d' : '#362e27';
           return (
             <button
               key={c.i}
               style={{
                 '--intensity': strength,
-                '--night-ink': strength > 0.5 ? '#1b100b' : '#fff7ee',
-                '--night-tile': (Math.floor(c.i / 8) + c.i) % 2 ? '#28221d' : '#362e27',
-                '--shade': (Math.floor(c.i / 8) + c.i) % 2 ? '#f1e9df' : '#fcf7f1',
-                color: strength > 0.62 ? 'white' : '#332c28',
+                // Ink is chosen from the tile's real colour in each theme, so every
+                // intensity keeps at least 4.5:1 for the count and the square name.
+                '--night-ink': readableInk(mixColor('#ff9d59', night, strength), ['#1b100b', '#fff7ee']),
+                '--night-tile': night,
+                '--shade': shade,
+                color: readableInk(mixColor('#983717', shade, strength), ['#332c28', '#ffffff']),
               }}
-              aria-label={c.name + ' · ' + c.count + ' ' + kind}
               onMouseEnter={() => highlight(c.i)}
               onFocus={() => highlight(c.i)}
               onClick={() => pick(c.name + ' · ' + piece + ' ' + kind, c.games)}
             >
-              <span>{c.name}</span>
-              {c.count || ''}
+              <span>{c.name}</span>{' '}
+              {c.count ? c.count.toLocaleString('en-US') : <span className="sr-only">0</span>}
+              <span className="sr-only"> {kind.toLowerCase()}</span>
             </button>
           );
         })}

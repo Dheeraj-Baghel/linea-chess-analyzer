@@ -1,5 +1,5 @@
 import { test, expect } from './fixtures.js';
-import { counter, originalPgn, shortPgn, start, advancedReview, closeTools, openImport as openImportDialog } from './helpers.js';
+import { counter, originalPgn, shortPgn, start, advancedReview, closeTools, reviewed, openImport as openImportDialog, expectExistingGame } from './helpers.js';
 
 // Provider responses are fixtures; local Stockfish and review are real.
 const archiveUrl = month => `https://api.chess.com/pub/player/fixture-player/games/${month}`;
@@ -37,8 +37,10 @@ test('username archives, month/format filters and selected game import start an 
   await dialog.getByRole('combobox', { name: 'Filter games by time format', exact: true }).selectOption('all'); await expect(dialog.locator('.archive-game')).toHaveCount(1);
   await dialog.locator('.archive-game').click(); await expect(dialog).not.toBeVisible();
   await expect(page.locator('.sample-badge')).toHaveText('CHESS.COM'); await expect(counter(page)).toHaveText('0');
-  await expect(page.locator('.accuracy-coverage')).toHaveText(/Loading review engine|Reviewing move|Full game reviewed/);
-  await expect(page.locator('.ov-acc small').last()).toHaveText(/moves reviewed/, { timeout: 15000 });
+  // The review starts by itself and finishes: its status control counts plies, then reads Reviewed.
+  await expect(page.locator('.review-status')).toHaveText(/\d+\/8 · Pause|Reviewed/);
+  await reviewed(page, 15000);
+  await expect(page.locator('.ov-metric-row').filter({ hasText: 'Accuracy' }).locator('span')).toHaveText([/^\d+\.\d$/, /^\d+\.\d$/]);
   await advancedReview(page); await expect(page.locator('.personal-coach select')).toHaveValue('b'); await closeTools(page);
   expect(await originalPgn(page)).toBe(shortPgn);
 });
@@ -49,7 +51,7 @@ test('game URL plus username/month finds exactly the requested live game in the 
   await dialog.locator('#chesscom-url').fill('https://www.chess.com/analysis/game/live/123456/analysis');
   await dialog.locator('#chesscom-user').fill('fixture-player'); await dialog.locator('#chesscom-link-month').fill('2026-10');
   await dialog.getByRole('button', { name: 'Find game', exact: true }).click();
-  await expect(counter(page)).toHaveText('28'); await chooseExact(dialog);
+  await expectExistingGame(page); await chooseExact(dialog);
   await expect(page.locator('.sample-badge')).toHaveText('CHESS.COM'); expect(await originalPgn(page)).toBe(shortPgn);
 });
 
@@ -66,14 +68,14 @@ test('URL-only fallback asks for a player without deleting the existing game', a
   const dialog = await openImport(page); await dialog.getByRole('button', { name: 'By game link', exact: true }).click();
   await dialog.locator('#chesscom-url').fill('https://www.chess.com/game/live/123456');
   await dialog.getByRole('button', { name: 'Find game', exact: true }).click(); await expect(dialog.getByRole('alert')).toHaveText(/Add either player’s username/);
-  await expect(counter(page)).toHaveText('28');
+  await expectExistingGame(page);
   await dialog.locator('#chesscom-user').fill('fixture-player'); await dialog.getByRole('button', { name: 'Find game', exact: true }).click(); await chooseExact(dialog);
 });
 
 for (const status of [404, 429, 503]) test(`Chess.com HTTP ${status} remains a recoverable import error`, async ({ page }) => {
   await fixtures(page, { archiveStatus: status }); await start(page);
   const dialog = await openImport(page); await dialog.locator('#chesscom-user').fill('fixture-player'); await dialog.getByRole('button', { name: 'Find games', exact: true }).click();
-  await expect(dialog.getByRole('alert')).toBeVisible(); await expect(dialog.getByRole('button', { name: 'Find games', exact: true })).toBeEnabled(); await expect(counter(page)).toHaveText('28');
+  await expect(dialog.getByRole('alert')).toBeVisible(); await expect(dialog.getByRole('button', { name: 'Find games', exact: true })).toBeEnabled(); await expectExistingGame(page);
 });
 
 test('Cancel ignores late results; closing the presentation preserves the search without auto-importing', async ({ page }) => {
@@ -84,7 +86,7 @@ test('Cancel ignores late results; closing the presentation preserves the search
   await dialog.getByRole('button', { name: 'Find games', exact: true }).click(); await page.keyboard.press('Escape');
   dialog = await openImport(page); await expect(dialog.locator('#chesscom-user')).toHaveValue('fixture-player');
   await expect(dialog.locator('.archive-game')).toHaveCount(3);
-  await expect(counter(page)).toHaveText('28'); await expect(page.locator('.sample-badge')).toHaveText('SAMPLE GAME');
+  await expectExistingGame(page, { badge: 'SAMPLE GAME' });
 });
 
 test('invalid username, non-Chess.com link and nonexistent game show meaningful feedback', async ({ page }) => {

@@ -15,6 +15,7 @@ import { useGameReview, usePositionEngine } from './useEngine';
 import { useVariationReview } from './useVariationReview';
 import { VariationFeedbackSummary } from './VariationReviewCard';
 import RetryCard from './RetryCard';
+import BoardCoach from './BoardCoach';
 import PracticeDialog from './PracticeDialog';
 import ExplanationPlayback from './ExplanationPlayback';
 import { createReviewIllustration, illustrationBoard, illustrationIsCurrent, exploreIllustratedMove, switchIllustrationLine } from './reviewIllustration';
@@ -22,7 +23,7 @@ import { illustrationVisuals, ideaHighlights, coachVisuals, nextMoveRecommendati
 import { moveExplanation } from './review';
 import { readLevelPreference, resolveLevel, saveLevelPreference } from './coachLevel';
 import { exerciseFromRecord, exercisePrompt, exercisesFromReview, judgeAttempt } from './exercises';
-import { addExercises, readPractice, recordAttempt, removeExercise, writePractice } from './practiceStore';
+import { PRACTICE_KEY, addExercises, readPractice, recordAttempt, removeExercise, writePractice } from './practiceStore';
 import { readDisplaySettings, saveDisplaySettings } from './displaySettings';
 import { advantage, createSample, DEFAULT_POSITION, gameFromFen, materialInfo, moveLabel, parseGame, positionChess, scoreText, timeControl, toUci, uciMove, PIECE_NAMES } from './chess';
 import { createEngineCoordinator } from './engineCoordinator';
@@ -32,6 +33,7 @@ import LibraryDialog from './LibraryDialog';
 import { createGameBrowser } from './gameBrowser';
 import GamesPage from './GamesPage';
 import ProductImportDialog from './ProductImportDialog';
+import OverflowMenu from './OverflowMenu';
 import { readWorkspaceRoute, writeWorkspaceRoute } from './workspaceRoute';
 import ReviewWorkspacePanel from './ReviewWorkspacePanel';
 import { ReviewBreakdown, ReviewProvenance, ReviewQuality } from './ReviewDetails';
@@ -40,6 +42,7 @@ import { createBatchReview } from './batchReview';
 // The saved report and its profile are only needed on their own page.
 const PlayerReportPage = lazy(() => import('./PlayerReportPage'));
 import HomePage from './HomePage';
+import { offlineStatus } from './offline';
 import { PlayerReportLoading } from './LoadingSkeleton.jsx';
 
 // Manual ink keeps its original colors and separate meaning from engine arrows.
@@ -86,10 +89,11 @@ export default function App() {
   const appearanceButton = <IconButton className="appearance-button" icon={dark ? Sun : Moon}
     label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
     onClick={() => setAppearance(dark ? 'light' : 'dark')} />;
-  const [screen, setScreen] = useState(() => { const route = readWorkspaceRoute(); return route.kind === 'sample' || route.kind === 'review' ? 'review' : route.kind === 'games' ? 'games' : route.kind === 'player-report' ? 'player-report' : 'home'; });
+  const [screen, setScreen] = useState(() => { const route = readWorkspaceRoute(); return route.kind === 'review' ? 'opening' : route.kind === 'sample' ? 'review' : route.kind === 'games' ? 'games' : route.kind === 'player-report' ? 'player-report' : 'home'; });
+  const [openError, setOpenError] = useState('');
   const [coordinator] = useState(() => createEngineCoordinator());
-  const [offlineNotice, setOfflineNotice] = useState(import.meta.env.DEV ? 'Offline reload is prepared by the production build, not this development server.' : 'Preparing offline review assets…');
-  useEffect(() => { const status = event => setOfflineNotice(event.detail); window.addEventListener('linea-offline-status', status); return () => window.removeEventListener('linea-offline-status', status); }, []);
+  const [offlineNotice, setOfflineNotice] = useState(() => import.meta.env.DEV ? 'Offline reload is prepared by the production build, not this development server.' : offlineStatus() || 'Preparing offline review assets…');
+  useEffect(() => { const status = event => setOfflineNotice(event.detail); window.addEventListener('linea-offline-status', status); if (offlineStatus()) setOfflineNotice(offlineStatus()); return () => window.removeEventListener('linea-offline-status', status); }, []);
   const [game, setGame] = useState(createSample), [ply, setPly] = useState(28);
   const opening = useOpening(game);
   const [variation, setVariation] = useState(null), [variationPly, setVariationPly] = useState(0);
@@ -195,8 +199,13 @@ export default function App() {
       setAnnotationMap(Object.fromEntries(Object.entries(saved.annotations).map(([fen, marks]) => [`${next.id}|${fen}`, marks])));
       setPlaying(false); setModal(null); setMobileTab('board'); setPromotion(null); setMode('move'); setScreen('review');
     },
-    onRoute(route) {
-      setPlaying(false); setModal(null); setEngineEnabled(false); setRetry(null); setPracticeQueue([]); review.stop();
+    onRoute(route, { initial = false } = {}) {
+      setPlaying(false); if (!initial) setModal(null); setEngineEnabled(false); setRetry(null); setPracticeQueue([]); review.stop();
+      if (route.kind === 'unavailable') {
+        setOpenError(route.message || 'This game is no longer saved in this browser.');
+        setScreen('unavailable');
+        return;
+      }
       if (route.kind === 'root') { setScreen('home'); return; }
       if (route.kind === 'games') { setScreen('games'); browser.search(route.provider, route.username, { restore: true }); return; }
       if (route.kind === 'player-report') { setScreen('player-report'); batch.restore(route.key).catch(reason => setAnnouncement(reason.message)); return; }
@@ -552,7 +561,7 @@ export default function App() {
   const batchReturn = screen !== 'player-report' && batchState.manifest && ['running', 'paused'].includes(batchState.manifest.status)
     ? <div className="batch-background-banner" role="status"><span>{batchState.running ? `Batch running · ${batchState.progress?.game || 1} / ${batchState.manifest.selectedGames.length} games` : 'Batch paused · checkpoints saved; resume explicitly from its report.'}</span><button className="text-button" onClick={() => openReport(batchState.manifest.key)}>Return to player report →</button></div>
     : null;
-  return <div className={`app workspace-new ${screen === 'home' ? 'home-screen' : ''} ${focusMode ? 'focus-view' : ''} ${settings.animation ? '' : 'motion-off'}`}>
+  return <div className={`app workspace-new ${screen === 'home' ? 'home-screen' : ''} ${focusMode ? 'focus-view' : ''} ${screen === 'review' && layout.short ? 'layout-short' : ''} ${settings.animation ? '' : 'motion-off'}`}>
     <a className="skip-link" href={screen === 'review' ? '#analysis-board' : '#product-main'}>{screen === 'review' ? 'Skip to chessboard' : 'Skip to content'}</a>
     {/* Phase 1 changes presentation only; game/variation/worker owners stay here. */}
     {screen !== 'review' && <header className="app-header">
@@ -573,6 +582,15 @@ export default function App() {
       </div>
     </header>}
     <div id="product-main" tabIndex={-1}>
+    {screen === 'opening' && <p role="status">Opening saved game…</p>}
+    {screen === 'unavailable' && <main className="product-page">
+      <h1>Saved review unavailable</h1>
+      <p role="alert">{openError}</p>
+      <div className="modal-actions">
+        <button className="button primary" onClick={() => local.show()}>Choose a saved game</button>
+        <button className="button secondary" onClick={() => setModal('import')}>Import another game</button>
+      </div>
+    </main>}
     {screen === 'home' && <HomePage paused={Boolean(modal)} motionEnabled={settings.animation} onImport={() => setModal('import')} />}
     {screen !== 'home' && batchReturn}
     {screen === 'games' && <GamesPage state={browseState} browser={browser} onImport={() => setModal('import')} onOpen={row => importGame('pgn', row.pgn, { provider: row.provider, id: row.id, url: row.url, username: row.username || browseState.username, color: row.color, autoReview: true })} onAnalyze={async sample => { review.stop(); setEngineEnabled(false); const key = await batch.start(sample); setScreen('player-report'); writeWorkspaceRoute(`/player-report/${encodeURIComponent(key)}`); }} />}
@@ -583,14 +601,21 @@ export default function App() {
       <h1 className="sr-only">{game.isSample ? 'Ruy Lopez · an open-ended study' : game.headers.Event && game.headers.Event !== '?' ? game.headers.Event : 'Your game'} · {resultLabel}</h1>
       <div className="workspace-actions workspace-topbar">
         <a href="/" className="workspace-brand" aria-label="Linea chess analysis" onClick={event => { event.preventDefault(); goHome(); }}><img alt="" src="/favicon.svg" /><strong>linea<span>.</span></strong></a>
-        <button className="text-button" onClick={() => game.source?.returnReportId ? openReport(game.source.returnReportId) : goGames()}>{game.source?.returnReportId ? '← Back to player report' : '← Back'}</button>
+        <button className="text-button workspace-back" onClick={() => game.source?.returnReportId ? openReport(game.source.returnReportId) : goGames()}>{game.source?.returnReportId ? '← Back to player report' : '← Back'}</button>
         <span className="workspace-game"><span className="sample-badge">{game.isSample ? 'SAMPLE GAME' : game.source?.provider === 'chess.com' ? 'CHESS.COM' : game.source?.provider === 'lichess' ? 'LICHESS' : !game.moves.length ? 'POSITION' : 'IMPORTED PGN'}</span><OpeningInfo opening={opening} /></span>
         <span className="workspace-actions-spacer" />
-        {appearanceButton}
+        {!layout.condensed && appearanceButton}
         {practiceButton}
-        <button className="text-button" onClick={() => setModal('tools')}><SlidersHorizontal size={14} />Analysis tools</button>
-        <button className="text-button workspace-export" onClick={() => setModal('export')}><Download size={14} />Export</button>
-        <button className="button primary workspace-new-analysis" onClick={requestNewAnalysis}>New analysis</button>
+        <button className="text-button workspace-tools" aria-label="Analysis tools" title="Analysis tools" onClick={() => setModal('tools')}><SlidersHorizontal size={14} aria-hidden="true" /><span>Analysis tools</span></button>
+        {/* Narrow screens keep one row: Practice and Analysis tools stay, the rest moves into More. */}
+        {layout.condensed ? <OverflowMenu label="More actions" items={[
+          { key: 'export', icon: Download, label: 'Export', onSelect: () => setModal('export') },
+          { key: 'new', icon: FileText, label: 'New analysis', onSelect: requestNewAnalysis },
+          { key: 'appearance', icon: dark ? Sun : Moon, label: dark ? 'Switch to light mode' : 'Switch to dark mode', onSelect: () => setAppearance(dark ? 'light' : 'dark') },
+        ]} /> : <>
+          <button className="text-button workspace-export" onClick={() => setModal('export')}><Download size={14} />Export</button>
+          <button className="button primary workspace-new-analysis" title="Start again on an empty board. To review a different game, choose Import another game." onClick={requestNewAnalysis}>New analysis</button>
+        </>}
       </div>
       {(local.error || local.notice) && <div className={`local-save-notice ${local.error ? 'inline-error' : ''}`} role={local.error ? 'alert' : 'status'}>{local.error || local.notice}{local.error && <button className="text-button" onClick={() => local.retry()}>Retry saving</button>}</div>}
       <nav className="mobile-tabs" aria-label="Analysis workspace views">{[['board', Grid3X3, 'Board'], ['insights', Sparkles, 'Review']].map(([key, Icon, label]) => <button key={key} className={mobileTab === key ? 'selected' : ''} aria-pressed={mobileTab === key} onClick={() => setMobileTab(key)}><Icon size={16} />{label}</button>)}</nav>
@@ -603,8 +628,10 @@ export default function App() {
           {shownIllustration && (layout.phone || focusMode) && <ExplanationPlayback illustration={shownIllustration} compact playing={playing} onNavigate={navigate} onToggle={togglePlayback} onCompare={compareIllustration} onFollow={followIllustration} onReplay={replayIllustration} onBack={backToReview} onDetails={() => { setFocusMode(false); setMobileTab('insights'); }} />}
           {/* On a phone the board and the review are separate tabs: the exercise stays with the board. */}
           {retrySession && !isIllustrating && (layout.phone || focusMode) && <div className="board-retry"><RetryCard session={retrySession.session} verdict={retrySession.verdict} onHint={retryHint} onAgain={retryAgain} onReveal={retryReveal} onExit={retryExit} onNext={practiceQueue.length ? nextExercise : null} /></div>}
-          {!isIllustrating && variation && !retrySession && (layout.phone || focusMode) && <VariationFeedbackSummary review={variationReview} ply={variationPly} onDetails={() => { setFocusMode(false); setMobileTab('insights'); }} onRetry={retryVariationReview} />}
+          {!isIllustrating && variation && !retrySession && (layout.phone || focusMode) && <VariationFeedbackSummary review={variationReview} ply={variationPly} onDetails={() => { setFocusMode(false); setMobileTab('insights'); }} onRetry={retryVariationReview} onReturn={returnToGame} />}
           {!(isIllustrating && layout.phone) && navigation}
+          {/* Phase 1D: the verdict, a short reason and the Try action stay with the board on a phone. */}
+          {(layout.phone || focusMode) && activePanel === 'guided' && !variation && !retrySession && !isIllustrating && ply > 0 && currentFeedback && boardExplanation && game.moves[ply - 1] && <BoardCoach move={game.moves[ply - 1]} record={currentFeedback} explanation={boardExplanation} concealed={concealed} exercise={exercise} onRetry={startRetry} onDetails={() => { setFocusMode(false); setMobileTab('insights'); }} />}
           {focusMode && <button className="text-button exit-focus" onClick={() => setFocusMode(false)}><Minimize2 size={14} />Exit focus view</button>}
           <span className="sr-only">{statusText}. {material.label}</span>
         </section>
@@ -619,7 +646,14 @@ export default function App() {
       onSession={startSession} onForget={id => updatePractice(current => removeExercise(current, id))}
       onImport={() => setModal('import')} onClose={() => setModal(null)} />}
     {modal === 'import' && <ProductImportDialog onClose={() => setModal(null)} imports={imports} onBrowse={(provider, username) => { setPlaying(false); setEngineEnabled(false); review.stop(); browser.search(provider, username); setScreen('games'); setModal(null); writeWorkspaceRoute(`/games/${provider}/${encodeURIComponent(username)}`); }} />}
-    {modal === 'library' && <LibraryDialog local={{ ...local, remove: async key => { const affectsBatch = batchState.manifest?.selectedGames.some(item => item.key === key); if (affectsBatch) await batch.cancel(); await local.remove(key); if (affectsBatch) batch.forget(); }, clear: async () => { await batch.cancel(); browser.cancel(); await local.clear(); browser.clear(); batch.forget(); } }} offlineNotice={offlineNotice} onClose={() => { local.close(); setModal(null); }} />}
+    {modal === 'library' && <LibraryDialog clearPractice={() => {
+      localStorage.removeItem(PRACTICE_KEY);
+      const cleared = readPractice();
+      savedPractice.current = cleared;
+      setPractice(cleared);
+      setPracticeQueue([]);
+      setPracticeSaveFailed(false);
+    }} local={{ ...local, remove: async key => { const affectsBatch = batchState.manifest?.selectedGames.some(item => item.key === key); if (affectsBatch) await batch.cancel(); await local.remove(key); if (affectsBatch) batch.forget(); }, clear: async () => { await batch.cancel(); browser.cancel(); await local.clear(); browser.clear(); batch.forget(); } }} offlineNotice={offlineNotice} onClose={() => { local.close(); setModal(null); }} />}
     {modal === 'tools' && <Modal title="Analysis tools" subtitle="Engine, review quality, evidence, coaching and board marks. Closing this does not stop or restart analysis." onClose={() => setModal(null)} className="tools-drawer">
       <div className="tools-section"><h3>Board</h3><div className="board-toolbar"><button className={`tool-label ${mode === 'annotate' ? 'active' : ''}`} aria-pressed={mode === 'annotate'} onClick={() => { toggleAnnotate(); setModal(null); }}><PencilLine size={16} /><span>Annotate</span><kbd>A</kbd></button><div className="annotation-colors" aria-label="Annotation colors">{COLORS.map(color => <button key={color.name} aria-label={`${color.name} annotation color`} aria-pressed={ink === color.value} className={ink === color.value ? 'chosen' : ''} style={{ '--ink': color.value }} onClick={() => { setInk(color.value); setMode('annotate'); setPlaying(false); setModal(null); }} />)}</div><span className="toolbar-divider" /><IconButton icon={CornerUpRight} label="Two-tap arrow tool: choose the start, then the destination" active={mode === 'annotate' && annotationTool === 'arrow'} onClick={() => { setAnnotationTool(annotationTool === 'arrow' ? 'free' : 'arrow'); setMode('annotate'); setPlaying(false); setModal(null); }} /><IconButton icon={Square} label="Square highlight tool" active={mode === 'annotate' && annotationTool === 'square'} onClick={() => { setAnnotationTool(annotationTool === 'square' ? 'free' : 'square'); setMode('annotate'); setPlaying(false); setModal(null); }} /><IconButton icon={Eraser} label="Eraser: remove annotations touching a square" active={mode === 'erase'} onClick={() => { setMode(mode === 'erase' ? 'move' : 'erase'); setPlaying(false); setModal(null); }} /><IconButton icon={Trash2} label="Clear annotations for this position" onClick={clearAnnotations} disabled={!annotations.length} /><IconButton icon={Grid3X3} label="Toggle board coordinates (C)" active={settings.coordinates} onClick={() => updateSetting('coordinates', !settings.coordinates)} /><IconButton icon={focusMode ? Minimize2 : Maximize2} label={focusMode ? 'Exit expanded board view' : 'Expand board into focus view'} active={focusMode} onClick={() => { setFocusMode(!focusMode); setMobileTab('board'); setModal(null); }} /></div>
         <div className="tools-copy"><button className="text-button" onClick={() => { setModal(null); copy('FEN'); }}><Clipboard size={14} />Copy FEN</button><button className="text-button" onClick={() => { setModal(null); copy('PGN'); }}><FileText size={14} />Copy PGN</button><button className="text-button" onClick={() => { imports.store.setTab('fen'); imports.store.setProductDraft({ productSource: 'secondary' }); setModal('import'); }}>Load FEN</button><button className="text-button" onClick={() => local.show()}>Recent local games</button>
@@ -631,7 +665,7 @@ export default function App() {
       {game.moves.length > 0 && <><ReviewBreakdown game={game} review={review} /><AccuracySummary game={game} review={review} detailsOnly /><PersonalCoach practice={practice} onPractice={exercise => { setPracticeQueue([]); startRetry(exercise); }} onPracticeSession={startSession} onForgetPractice={id => updatePractice(current => removeExercise(current, id))} game={game} review={{ ...review, suspended: Boolean(variation) || isIllustrating }} color={coachColor} setColor={setCoachColor} onNavigate={index => { navigateGame(index); setModal(null); }} onCompare={(base, line) => { compareReviewLine(base, line); setModal(null); }} /></>}
     </Modal>}
     {modal === 'engine' && <Modal title="Position engine" subtitle="The same local engine, settings and results. Closing this view does not stop or restart it." onClose={() => setModal(null)} className="engine-drawer">{engineElement}</Modal>}
-    {modal === 'new-analysis' && <Modal title="Start a new analysis?" subtitle="This clears the current game, variations, marks and review. Export the original PGN first if you need it. Import drafts are retained." onClose={() => setModal(null)}><div className="modal-actions"><button className="button secondary" onClick={() => setModal(null)}>Keep current analysis</button><button className="button primary" onClick={newAnalysis}>Create new analysis</button></div></Modal>}
+    {modal === 'new-analysis' && <Modal title="Start a new analysis?" subtitle="This clears the current game, variations, marks and review. Export the original PGN first if you need it. Import drafts are retained." onClose={() => setModal(null)}><div className="modal-actions"><button className="button secondary" onClick={() => setModal(null)}>Keep current analysis</button><button className="button secondary" onClick={() => setModal('import')}>Import another game</button><button className="button primary" onClick={newAnalysis}>Create new analysis</button></div></Modal>}
     {modal === 'export' && <ExportDialog onClose={() => setModal(null)} fen={fen} pgn={game.rawPgn} filename={filename} notify={notify} isVariation={!!variation} sourceUrl={game.source?.url || game.headers.Link || null} sourceProvider={game.source?.provider || (game.headers.Site === 'Chess.com' ? 'Chess.com' : /lichess\.org/i.test(game.headers.Site || '') ? 'Lichess' : null)} />}
     {modal === 'settings' && <SettingsDialog appearance={appearance} setAppearance={setAppearance} settings={settings} update={updateSetting} onClose={() => setModal(null)} />}
     {modal === 'help' && <HelpDialog onClose={() => setModal(null)} />}

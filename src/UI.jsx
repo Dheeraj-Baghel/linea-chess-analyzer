@@ -52,6 +52,25 @@ export function Modal({ title, subtitle, onClose, children, className = '' }) {
       target?.focus({ preventScroll: true });
     };
   }, []);
+  // An on-screen keyboard shrinks the visual viewport, not the layout viewport.
+  // Fit the dialog to what is visible, then bring the focused field into view,
+  // so inputs, validation messages and submit buttons stay reachable while typing.
+  useEffect(() => {
+    const viewport = window.visualViewport, backdrop = ref.current?.parentElement;
+    if (!viewport || !backdrop) return undefined;
+    let timer;
+    const fit = () => {
+      const covered = viewport.scale <= 1.01 && window.innerHeight - viewport.height > 80;
+      if (covered) { backdrop.style.setProperty('--viewport-height', `${Math.round(viewport.height)}px`); backdrop.style.setProperty('--viewport-top', `${Math.round(viewport.offsetTop)}px`); }
+      else { backdrop.style.removeProperty('--viewport-height'); backdrop.style.removeProperty('--viewport-top'); }
+      const field = document.activeElement;
+      if (covered && ref.current?.contains(field) && field.matches('input, textarea, select')) {
+        clearTimeout(timer); timer = setTimeout(() => field.scrollIntoView({ block: 'center', behavior: 'instant' }), 60);
+      }
+    };
+    viewport.addEventListener('resize', fit); viewport.addEventListener('scroll', fit);
+    return () => { clearTimeout(timer); viewport.removeEventListener('resize', fit); viewport.removeEventListener('scroll', fit); };
+  }, []);
   return createPortal(<div className="modal-backdrop" onPointerDown={event => { if (event.target === event.currentTarget) closeRef.current(); }}><section ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} className={`modal ${className}`}><header className="modal-header"><div><span className="eyebrow">YOUR WORKSPACE</span><h2 id={titleId}>{title}</h2>{subtitle && <p>{subtitle}</p>}</div><IconButton icon={X} label="Close dialog" onClick={onClose} /></header>{children}</section></div>, document.body);
 }
 

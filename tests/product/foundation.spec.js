@@ -95,7 +95,7 @@ test('local game deletion and clear stop stale writes while preserving the open 
   expect((await saved(page)).games).toHaveLength(0);
   await importText(page, shortPgn); await expect.poll(async () => (await saved(page)).games.length).toBe(1);
   await advancedReview(page); await page.getByRole('button', { name: 'Recent local games', exact: true }).click();
-  await page.getByRole('button', { name: 'Clear Linea local data', exact: true }).click(); await page.getByRole('button', { name: 'Delete local data', exact: true }).click();
+  await page.getByRole('button', { name: 'Clear game library', exact: true }).click(); await page.getByRole('button', { name: 'Delete local data', exact: true }).click();
   await expect.poll(async () => (await saved(page)).games.length).toBe(0);
   await page.getByRole('button', { name: 'Close dialog', exact: true }).click(); expect(await originalPgn(page)).toBe(shortPgn);
 });
@@ -175,6 +175,11 @@ test('local library is accessible and fits desktop/phone without horizontal over
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 }); await expect(page.getByRole('dialog')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    // Visibility precedes the end of the modal fade. Measure the final rendered colors.
+    await page.getByRole('dialog').evaluate(async dialog => {
+      const animations = dialog.closest('.modal-backdrop').getAnimations({ subtree: true });
+      await Promise.allSettled(animations.filter(a => Number.isFinite(a.effect.getComputedTiming().endTime)).map(a => a.finished));
+    });
     const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze(); expect(result.violations).toEqual([]);
     await fs.writeFile(`${output}/axe-library-${width}.json`, JSON.stringify(result, null, 2)); await page.screenshot({ path: `${output}/library-${width}.png`, fullPage: true });
   }

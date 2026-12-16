@@ -1,5 +1,10 @@
 // Development deliberately has no service worker. Production prepares only the
 // Linea-owned asset manifest; failed caching does not prevent legal board use.
+// The latest status is kept as well as announced: the review shell loads as its own
+// chunk, so it may start listening after the status was first reported.
+let latest = null;
+export const offlineStatus = () => latest;
+function report(detail) { latest = detail; window.dispatchEvent(new CustomEvent('linea-offline-status', { detail })); }
 export async function registerOfflineReview() {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
   try {
@@ -14,8 +19,8 @@ export async function registerOfflineReview() {
     document.addEventListener('visibilitychange', check);
     window.addEventListener('pageshow', check);
     await navigator.serviceWorker.ready;
-    window.dispatchEvent(new CustomEvent('linea-offline-status', { detail: 'Saved reviews are ready to reopen offline in this browser.' }));
+    report('Saved reviews are ready to reopen offline in this browser.');
   } catch {
-    window.dispatchEvent(new CustomEvent('linea-offline-status', { detail: 'Offline assets could not be prepared. Local saves remain available while the app is open.' }));
+    report('Offline assets could not be prepared. Local saves remain available while the app is open.');
   }
 }

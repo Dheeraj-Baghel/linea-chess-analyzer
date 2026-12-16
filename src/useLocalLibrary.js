@@ -36,7 +36,11 @@ export function useLocalLibrary({ game, review, draft, practicing = false, onOpe
     latest.current.review.stop();
     try {
       const record = await library.getGame(key);
-      if (!record) throw new Error('That local game is no longer saved in this browser. Import it again or choose another recent game.');
+      if (epoch !== opening.current) return;
+      if (!record) {
+        if (route) { latest.current.onRoute({ kind: 'unavailable' }); return; }
+        throw new Error('That game is no longer saved. Choose another recent game.');
+      }
       const savedDraft = await library.read('drafts', key);
       if (epoch !== opening.current) return;
       const value = savedDraft?.signature === record.signature ? savedDraft.value : {};
@@ -44,7 +48,11 @@ export function useLocalLibrary({ game, review, draft, practicing = false, onOpe
       deleted.current.delete(key);
       latest.current.onOpen(next, { ...value, ...(route?.ply !== null && route?.ply !== undefined ? { ply: route.ply } : {}), ...(route ? { activePanel: route.view } : {}) });
       writeWorkspaceRoute(workspaceUrl(key, route?.ply ?? value.ply ?? 0, route?.view ?? value.activePanel), { replace: Boolean(route) });
-    } catch (error) { fail(error); }
+    } catch (error) {
+      if (epoch !== opening.current) return;
+      if (route) latest.current.onRoute({ kind: 'unavailable', message: error.message });
+      else fail(error);
+    }
   };
   const actions = useRef(null);
   actions.current = { refresh, openSaved, persistReview, fail };
@@ -56,18 +64,29 @@ export function useLocalLibrary({ game, review, draft, practicing = false, onOpe
       if (event.error) actions.current.fail(new Error(event.error));
       if (event.kind === 'games') actions.current.refresh();
     });
-    const route = async () => {
+    // `initial` is the first route after the library opens. A dialog the player
+    // opened while it was opening (a quick tap on a slow phone) must stay open.
+    const route = async initial => {
+      const first = { initial: initial === true };
       opening.current++;
       const next = readWorkspaceRoute();
       if (next.kind === 'library') { latest.current.onLibrary(); return; }
       if (next.kind === 'missing') { actions.current.fail(new Error('This Linea page is unavailable. Open Recent local games or import a game.')); return; }
-      if (['root', 'sample', 'games', 'player-report'].includes(next.kind)) { latest.current.onRoute(next); return; }
+      if (['root', 'sample', 'games', 'player-report'].includes(next.kind)) { latest.current.onRoute(next, first); return; }
       if (next.kind === 'review') {
         if (next.key === active.current?.key) latest.current.onRoute(next);
         else await actions.current.openSaved(next.key, next);
       }
     };
-    library.ready().then(async () => { if (!alive) return; await actions.current.refresh(); if (alive) await route(); }).catch(error => { if (alive) actions.current.fail(error); });
+    library.ready().then(async () => {
+      if (!alive) return;
+      await actions.current.refresh();
+      if (alive) await route(true);
+    }).catch(error => {
+      if (!alive) return;
+      if (readWorkspaceRoute().kind === 'review') latest.current.onRoute({ kind: 'unavailable', message: error.message });
+      else actions.current.fail(error);
+    });
     window.addEventListener('popstate', route);
     return () => { alive = false; unsubscribe(); window.removeEventListener('popstate', route); library.close(); };
   }, [library]);
@@ -124,7 +143,8 @@ export function useLocalLibrary({ game, review, draft, practicing = false, onOpe
     if (practicing || !current || deleted.current.has(current.key)) return;
     // Draft writes are small; all mainline evidence commits are saved separately.
     library.saveDraft(current.key, current.signature, draft).catch(error => actions.current.fail(error));
-    if (readWorkspaceRoute().kind === 'review') writeWorkspaceRoute(workspaceUrl(current.key, draft.ply, draft.activePanel), { replace: true });
+    const route = readWorkspaceRoute();
+    if (route.kind === 'review' && route.key === current.key) writeWorkspaceRoute(workspaceUrl(current.key, draft.ply, draft.activePanel), { replace: true });
   }, [draft, library, practicing]);
 
   return { ...state, library,

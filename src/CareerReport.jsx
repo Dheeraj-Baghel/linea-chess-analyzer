@@ -13,7 +13,8 @@ import {
   duration,
   results,
 } from './careerMetrics.js';
-import { modeColor, Tabs, Bars, Trend, Calendar, Heat, Outcomes } from './CareerCharts.jsx';
+import { calendarPng, modeColor, Tabs, Bars, Trend, Calendar, Heat, Outcomes } from './CareerCharts.jsx';
+import { useChapterNav } from './useChapterNav.js';
 import './reportLife.css';
 import { careerRoast } from './careerRoast.js';
 import { SkeletonCharts } from './LoadingSkeleton.jsx';
@@ -46,10 +47,11 @@ function Card({ title, hint, wide, children }) {
     [error, fail] = useState(false);
   async function save() {
     try {
-      const { toPng } = await import('html-to-image');
+      fail(false);
+      const calendar = node.current.querySelector('.calendar-plot[data-year]');
       const a = document.createElement('a');
       a.download = 'Linea-' + title + '.png';
-      a.href = await toPng(node.current, {
+      a.href = calendar ? calendarPng(calendar, stamp) : await (await import('html-to-image')).toPng(node.current, {
         pixelRatio: 2,
         skipFonts: true,
         backgroundColor: getComputedStyle(node.current).getPropertyValue('--surface').trim(),
@@ -314,6 +316,20 @@ function Rivals({ rows }) {
   );
 }
 const chapters = ['Activity', 'Performance', 'Records', 'Accuracy', 'Time', 'Openings', 'Rivals', 'Pieces'];
+const chapterIds = chapters.map((name) => 'life-' + name);
+function ChapterNav() {
+  const { nav, active } = useChapterNav(chapterIds);
+  return (
+    <nav ref={nav} className="life-nav" aria-label="Analysis sections">
+      <a href="#career-filters">↑ Filters</a>
+      {chapters.map((c) => (
+        <a key={c} href={'#life-' + c} aria-current={active === 'life-' + c ? 'true' : undefined}>
+          {c}
+        </a>
+      ))}
+    </nav>
+  );
+}
 const sectionTitle = (name) => (
   <h2 className="life-chapter" id={'life-' + name}>
     <span>0{chapters.indexOf(name) + 1}</span>
@@ -714,10 +730,16 @@ function Roast({ rows, name, pick }) {
     </aside>
   );
 }
-export default function Report({ all, name, stats, partial, busy }) {
-  const [formats, setFormats] = useState([]),
-    [preset, setPreset] = useState('All time'),
-    [range, setRange] = useState(['', '']);
+export default function Report({ all, name, stats, partial, busy, view }) {
+  const [formats, setFormats] = useState(() => view?.formats || []),
+    [preset, setPreset] = useState(view?.preset || 'All time'),
+    [range, setRange] = useState(() => preset === 'Custom' ? view.range : rangeFor(preset));
+  useEffect(() => {
+    try {
+      if (busy) return;
+      sessionStorage.setItem('linea-insights-view', JSON.stringify({ name, formats, preset, range }));
+    } catch { /* The dashboard works without session storage. */ }
+  }, [name, formats, preset, range, busy]);
   const controller = useRef(null);
   const [start, end] = range;
   const modes = [...new Set(all.map((g) => g.format))].sort();
@@ -823,7 +845,7 @@ export default function Report({ all, name, stats, partial, busy }) {
               </button>
             ))}
           </div>
-          {!busy && <Roast key={stamp} rows={rows} name={name} pick={pick} />}
+          {!busy && !partial && <Roast key={stamp} rows={rows} name={name} pick={pick} />}
           {!busy && (
             <Card
               wide
@@ -835,14 +857,7 @@ export default function Report({ all, name, stats, partial, busy }) {
           )}
           {busy ? <SkeletonCharts /> : (
             <div className="loading-handoff">
-              <nav className="life-nav" aria-label="Analysis sections">
-                <a href="#career-filters">↑ Filters</a>
-                {chapters.map((c) => (
-                  <a key={c} href={'#life-' + c}>
-                    {c}
-                  </a>
-                ))}
-              </nav>
+              <ChapterNav />
               <Details rows={rows} format={format} stats={stats} />
             </div>
           )}

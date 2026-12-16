@@ -39,11 +39,11 @@ async function loadDashboard(page, context, { ready, previousYear = false, unava
   await expect(page.getByRole('heading', { name: 'Inside your report' })).toHaveCount(0);
 }
 
-test('a completed import with an unavailable month does not show archive diagnostics above the dashboard', async ({ page, context }) => {
+test('an unavailable month keeps coverage and recovery visible beside the totals', async ({ page, context }) => {
   await loadDashboard(page, context, { unavailable: true });
-  await expect(page.getByText(/^Partial report/)).toHaveCount(0);
-  await expect(page.getByText(/months? unavailable/)).toHaveCount(0);
-  await expect(page.getByText(/months processed/)).toHaveCount(0);
+  await expect(page.getByText(/^Partial report/)).toContainText('1 of 2 months loaded');
+  await expect(page.getByRole('button', { name: 'Retry missing months' })).toBeVisible();
+  await expect(page.getByText(/The roast of/)).toHaveCount(0);
 });
 
 test('Insights hands off its skeleton and glides between date and calendar choices', async ({ page, context }) => {

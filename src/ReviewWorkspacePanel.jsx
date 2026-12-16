@@ -37,7 +37,23 @@ function Player({ game, color }) {
   </div>;
 }
 
+// A review body that overflows (short landscape screens) must be reachable by
+// keyboard; when everything fits it stays out of the tab order.
+function useScrollFocus() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || typeof ResizeObserver === 'undefined') return undefined;
+    const update = () => { if (node.scrollHeight > node.clientHeight + 1) node.tabIndex = 0; else node.removeAttribute('tabindex'); };
+    const observer = new ResizeObserver(update);
+    observer.observe(node); for (const child of node.children) observer.observe(child);
+    update();
+    return () => observer.disconnect();
+  }, []);
+  return ref;
+}
 function Overview({ game, review, onStart, onJump, onNavigate, ply }) {
+  const body = useScrollFocus();
   const generationId = review.generation?.id;
   const summary = useMemo(() => accuracySummary(game, review.records, generationId), [game, review.records, generationId]);
   const ratings = useMemo(() => experimentalGameRatings(game, review), [game, review]);
@@ -48,7 +64,7 @@ function Overview({ game, review, onStart, onJump, onNavigate, ply }) {
     return result;
   }, [game, review]);
   return <>
-    <div className="gr-body ov-body" role="region" aria-label="Game review overview">
+    <div ref={body} className="gr-body ov-body" role="region" aria-label="Game review overview">
       <div className="ov-side-head" aria-hidden="true"><span>{name(game, 'w')}</span><span>Move quality</span><span>{name(game, 'b')}</span></div>
       <div className="ov-table" role="table" aria-label="Move classifications by player">
         {ROWS.filter(type => FEEDBACK[type]).map(type => { const feedback = FEEDBACK[type], w = plies[type].w, b = plies[type].b; return <div className="ov-row" role="row" key={type} style={{ '--tone': feedback.color }}>

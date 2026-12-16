@@ -7,9 +7,9 @@ const info = page => page.getByLabel('Recorded game opening', { exact: true });
 test('F02 detected name/ECO belongs to the recorded game and survives a different analysis branch', async ({ page }) => {
   await start(page); const pgn = '1. e4 e5 2. Nf3 Nc6 3. Bb5 *'; await importText(page, pgn);
   await expect(info(page)).toHaveText(/C60Ruy Lopez/); await expect(info(page)).toHaveAttribute('data-source', 'local');
-  await clickMove(page, 'd2', 'd4'); await expect(page.locator('.variation-banner')).toBeVisible();
+  await clickMove(page, 'd7', 'd5'); // Guided review opens on the first move, so Black branches here. await expect(page.getByRole('button', { name: 'Return to game', exact: true })).toBeVisible();
   await expect(info(page)).toHaveText(/C60Ruy Lopez/); expect(await originalPgn(page)).toBe(pgn);
-  await page.locator('.variation-banner').getByRole('button', { name: 'Return to game' }).click(); await expect(info(page)).toHaveText(/Ruy Lopez/);
+  await page.getByRole('button', { name: 'Return to game', exact: true }).click(); await expect(info(page)).toHaveText(/Ruy Lopez/);
   await fs.mkdir('artifacts/screenshots/phase3b', { recursive: true }); await page.screenshot({ path: 'artifacts/screenshots/phase3b/detected-opening.png', fullPage: true });
 });
 
@@ -25,7 +25,7 @@ test('F02 local opening lookup works with Internet access disabled after loading
   await start(page); await expect(info(page)).toHaveAttribute('data-source', 'local');
   await context.setOffline(true);
   await importText(page, '1. e4 c5 *'); await expect(info(page)).toHaveText(/B20Sicilian Defense/);
-  await importText(page, '1. d4 Nf6 2. c4 e6 3. Nc3 d5 *');
+  await importText(page, '1. d4 Nf6 2. c4 e6 3. Nc3 d5 *', 'PGN game', { guided: false });
   await expect(info(page)).toHaveText(/D35Queen's Gambit Declined.*local transposition/);
   await expect(counter(page)).toHaveText('0');
 });

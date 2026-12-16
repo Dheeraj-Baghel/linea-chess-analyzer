@@ -127,7 +127,7 @@ function palette(option, dark) {
     themed.dataZoom = option.dataZoom.map((z) => ({ ...z, textStyle: { color: text }, borderColor: rule }));
   return themed;
 }
-export function Chart({ option, pick, height = 290, label }) {
+export function Chart({ option, pick, height = 290, label, year, unit }) {
   const dark = useSyncExternalStore(subscribeTheme, () => document.documentElement.dataset.theme === 'dark');
   const el = useRef(null);
   useEffect(() => {
@@ -196,6 +196,8 @@ export function Chart({ option, pick, height = 290, label }) {
   return (
     <div
       ref={el}
+      data-year={year}
+      data-unit={unit}
       role="img"
       aria-label={label}
       className={height === 174 ? 'calendar-plot' : 'career-plot'}
@@ -336,6 +338,36 @@ export function Bars({ rows, by, labels, pick, resultsMode = false, label }) {
     </>
   );
 }
+// Draw the complete year independently of the scroll position and device width.
+// A fresh chart also avoids capturing an unfinished transition or a tooltip.
+export function calendarPng(plot, stamp) {
+  const option = ec.getInstanceByDom(plot).getOption();
+  const dark = document.documentElement.dataset.theme === 'dark';
+  const image = document.createElement('canvas');
+  image.width = 1920;
+  image.height = 600;
+  const ctx = image.getContext('2d');
+  ctx.scale(2, 2);
+  ctx.fillStyle = dark ? '#24201d' : '#fff';
+  ctx.fillRect(0, 0, 960, 300);
+  ctx.fillStyle = dark ? '#fff4e9' : '#352920';
+  ctx.font = '600 24px system-ui';
+  ctx.fillText('Activity calendar · ' + plot.dataset.year + ' · ' + plot.dataset.unit, 26, 42);
+  ctx.font = '15px system-ui';
+  ctx.fillText('linea.   ' + stamp, 26, 270, 908);
+  const chart = ec.init(document.createElement('canvas'), null, { width: 908, height: 174, devicePixelRatio: 2 });
+  try {
+    chart.setOption({ ...option, animation: false, aria: { enabled: false }, tooltip: { show: false } });
+    ctx.drawImage(chart.renderToCanvas({ pixelRatio: 2 }), 26, 58, 908, 174);
+    return image.toDataURL('image/png');
+  } finally {
+    chart.dispose();
+  }
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const dayName = (label) => { const [, m, d] = label.split('-').map(Number); return d + ' ' + MONTH_NAMES[m - 1]; };
 export function Calendar({ rows, pick }) {
   const years = [...new Set(rows.map((g) => day(g).slice(0, 4)))].sort().reverse();
   const [selected, setYear] = useState(''),
@@ -345,6 +377,30 @@ export function Calendar({ rows, pick }) {
     rows.filter((g) => day(g).startsWith(year)),
     day,
   ).map(([label, games]) => ({ label, games, value: [label, measure(games, unit)] }));
+  // The same days as the canvas, as real controls: every month and every active
+  // day can be opened from the keyboard, by voice or with a screen reader.
+  const months = MONTHS.map((short, index) => {
+    const days = data.filter((d) => Number(d.label.slice(5, 7)) === index + 1);
+    return { short, name: MONTH_NAMES[index], days, games: days.flatMap((d) => d.games) };
+  });
+  const [open, setOpen] = useState(null);
+  const shown = open !== null && months[open].days.length ? open : null;
+  const scroller = useRef(null);
+  const reveal = (index) => {
+    const box = scroller.current;
+    if (!box || box.scrollWidth <= box.clientWidth) return;
+    // Month columns are evenly spaced after the 38px weekday gutter.
+    const left = 38 + ((box.scrollWidth - 44) * index) / 12 - box.clientWidth / 2 + (box.scrollWidth - 44) / 24;
+    box.scrollTo({ left: Math.max(0, left), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  // On a phone about half the year fits. Start at the latest month with games
+  // instead of January, so recent activity is never hidden off screen.
+  const latest = months.reduce((last, month, index) => (month.days.length ? index : last), -1);
+  useEffect(() => {
+    const box = scroller.current;
+    if (!box || latest < 0 || box.scrollWidth <= box.clientWidth) return;
+    box.scrollLeft = Math.max(0, 38 + ((box.scrollWidth - 44) * (latest + 1)) / 12 - box.clientWidth);
+  }, [year, latest]);
   return (
     <>
       <div className="calendar-controls">
@@ -359,10 +415,11 @@ export function Calendar({ rows, pick }) {
           </label>
         ) : <span className="calendar-year-static"><span>Year</span> {year}</span>}
       </div>
-      <div className="life-scroll">
+      <div ref={scroller} className="life-scroll calendar-scroll" tabIndex={0} role="region" aria-label="Scrollable activity calendar">
         <div style={{ minWidth: 680 }}>
           <Chart
             height={174}
+            year={year} unit={unit}
             label="Yearly activity calendar"
             pick={pick}
             option={{
@@ -395,6 +452,37 @@ export function Calendar({ rows, pick }) {
           />
         </div>
       </div>
+      <div className="calendar-months" role="group" aria-label={'Months of ' + year}>
+        {months.map((month, index) => (
+          <button
+            type="button"
+            key={month.short}
+            disabled={!month.days.length}
+            aria-expanded={month.days.length ? shown === index : undefined}
+            onClick={() => { setOpen(shown === index ? null : index); reveal(index); }}
+          >
+            <span>{month.short}</span>
+            <b>{month.days.length ? (unit === 'Games' ? month.games.length : duration(sum(month.games, 'duration'))) : <span aria-hidden="true">—</span>}</b>
+            <span className="sr-only">
+              {month.days.length ? (unit === 'Games' ? ' games' : '') + ' on ' + month.days.length + (month.days.length === 1 ? ' day' : ' days') + ' in ' : ' no games in '}
+              {month.name} {year}
+            </span>
+          </button>
+        ))}
+      </div>
+      {shown !== null && (
+        <div className="calendar-days" role="group" aria-label={months[shown].name + ' ' + year + ' by day'}>
+          <button type="button" className="calendar-month-all" onClick={() => pick(months[shown].name + ' ' + year, months[shown].games)}>
+            All of {months[shown].name} · {value(months[shown].games, unit)}
+          </button>
+          {months[shown].days.map((d) => (
+            <button type="button" key={d.label} onClick={() => pick(d.label, d.games)}>
+              <span>{dayName(d.label)}</span>
+              <b>{value(d.games, unit)} · {wdl(d.games)}</b>
+            </button>
+          ))}
+        </div>
+      )}
     </>
   );
 }

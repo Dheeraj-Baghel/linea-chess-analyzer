@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Lightbulb, Play, RefreshCw, Star } from 'lucide-react';
+import { ArrowLeft, Lightbulb, Play, RefreshCw, Star } from 'lucide-react';
 import { coachHeading, FEEDBACK, moveLabel, scoreText } from './chess.js';
 import { moveExplanation } from './review.js';
 import { practicePreview } from './exercises.js';
@@ -48,10 +48,12 @@ export default function VariationReviewCard({ game, variation, variationPly, var
 }
 
 // Phones and focus view keep the live judgment beside the board, not behind a tab.
-export function VariationFeedbackSummary({ review, ply, onDetails, onRetry }) {
+export function VariationFeedbackSummary({ review, ply, onDetails, onRetry, onReturn }) {
   const feedback = review.record && FEEDBACK[review.record.type];
   return <div className="variation-feedback-summary" role="region" aria-label="Variation move feedback">
     <div aria-live="polite" aria-atomic="true">{feedback && <MoveIcon type={review.record.type} size={22} />}<span><strong data-feedback-type={review.record?.type} style={feedback ? { color: feedback.color } : undefined}>{labelFor(review, ply)}</strong><small>{review.record ? `${scoreText(review.record.after)} · ${review.record.provisional ? 'Provisional · ' : ''}Branch move only` : review.error || review.stage}</small></span></div>
     {['error', 'paused'].includes(review.status) ? <button className="text-button" onClick={onRetry}>{review.status === 'error' ? 'Retry' : 'Resume'}</button> : <button className="text-button" onClick={onDetails}>Details</button>}
+    {/* Phase 1D: leaving a detour is one tap from where it started, not on another tab. */}
+    {onReturn && <button type="button" className="branch-return-button" onClick={onReturn}><ArrowLeft size={14} aria-hidden="true" /><span>Return to game</span></button>}
   </div>;
 }
