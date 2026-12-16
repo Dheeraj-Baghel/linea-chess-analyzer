@@ -1,5 +1,5 @@
 import { test, expect } from '../browser/fixtures.js';
-import { openImport } from '../browser/helpers.js';
+import { openImport, reviewed, advancedReview, closeTools } from '../browser/helpers.js';
 import fs from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -10,7 +10,7 @@ async function importPgn(page) {
   await page.getByRole('button', { name: 'PGN game', exact: true }).first().click();
   await page.locator('#import-text').fill(pgn); await page.getByRole('combobox', { name: 'PGN player to focus on' }).selectOption('w');
   await page.getByRole('button', { name: 'Load game', exact: true }).click();
-  await expect(page.locator('.accuracy-coverage')).toHaveText(/Full game reviewed/, { timeout: 40000 });
+  await reviewed(page);
 }
 async function providerFixture(page) {
   const calls = [];
@@ -29,18 +29,27 @@ async function providerFixture(page) {
 test.beforeEach(async () => { await fs.mkdir(output, { recursive: true }); });
 
 test('two-column overview, guided review, graph, branch and responsive geometry use native evidence', async ({ page }) => {
-  await page.goto('/'); await expect(page.getByRole('heading', { name: /Understand/ })).toBeVisible(); await importPgn(page);
+  await page.goto('/'); await expect(page.getByRole('heading', { name: /Turn your mistakes/ })).toBeVisible(); await importPgn(page);
   await expect(page.locator('.tool-rail, .report-column')).toHaveCount(0);
-  await expect(page.locator('.accuracy-player strong')).toHaveCount(2);
+  await expect(page.locator('.ov-metric-row').filter({ hasText: 'Accuracy' }).locator('span')).toHaveCount(2);
   const before = await page.locator('.chessboard').boundingBox();
   await page.screenshot({ path: `${output}/overview-1440.png`, fullPage: true });
-  await page.getByRole('button', { name: 'Start review', exact: true }).click(); await expect(page.getByRole('region', { name: 'Guided game review' })).toBeVisible();
-  await page.locator('.chart-point').last().click(); await expect(page.locator('.move-counter strong')).toHaveText('4');
+  await page.getByRole('button', { name: 'Start Game Review', exact: true }).click(); await expect(page.getByRole('region', { name: 'Guided game review' })).toBeVisible();
+  const chart = page.locator('.interactive-review-chart');
+  const { width, height } = await chart.boundingBox();
+  await chart.click({ position: { x: width - 2, y: height / 2 } }); await expect(page.locator('.move-counter strong')).toHaveText('4');
   await expect(page.locator('.commentary-box')).toContainText('Qh4#');
   await page.screenshot({ path: `${output}/guided-1440.png`, fullPage: true });
-  await page.locator('.chart-point').nth(1).click(); await page.getByRole('button', { name: 'Explore alternative', exact: true }).click();
-  await expect(page.locator('.variation-banner')).toBeVisible(); await page.locator('.variation-banner').getByRole('button', { name: 'Return to game' }).click();
-  await page.getByText('Advanced analysis & evidence', { exact: true }).click();
+  await chart.click({ position: { x: width / 4, y: height / 2 } });
+  await expect(page.locator('.move-counter strong')).toHaveText('1');
+  await chart.press('ArrowRight');
+  await expect(chart).toHaveAttribute('aria-valuenow', '2');
+  await chart.press('ArrowLeft');
+  await expect(chart).toHaveAttribute('aria-valuenow', '1');
+  await page.locator('[data-square="c7"]').click(); await page.locator('[data-square="c5"]').click();
+  await expect(page.locator('.inline-line')).toBeVisible();
+  await page.getByRole('button', { name: 'Return to game', exact: true }).click();
+  await advancedReview(page); await closeTools(page);
   expect((await page.locator('.chessboard').boundingBox()).width).toBe(before.width);
   const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   await fs.writeFile(`${output}/axe-guided.json`, JSON.stringify(scan, null, 2)); expect(scan.violations).toEqual([]);

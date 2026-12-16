@@ -71,7 +71,8 @@ test('v2: source buttons preselect the import provider and the sample CTA opens 
   await expect(page.getByRole('dialog').locator('.import-source-cards').getByRole('button', { name: 'PGN game' })).toHaveAttribute('aria-pressed', 'true'); await page.keyboard.press('Escape');
   await page.getByRole('button', { name: /Open sample review/ }).click();
   await expect(page.getByRole('gridcell')).toHaveCount(64);
-  await expect(page.locator('.move-entry').first()).toContainText('Rxc2+');
+  await page.getByRole('button', { name: 'Start Game Review' }).click();
+  await expect(page.locator('.move-entry').first()).toHaveAccessibleName(/Rxc2\+/);
 });
 
 test('v2: demo clips load lazily and loop with no playback buttons; Coming soon stays labelled', async ({ page }) => {

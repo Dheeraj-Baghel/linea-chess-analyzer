@@ -37,6 +37,9 @@ test('a reviewed mistake is tried again on the board and the review stays as it 
   await page.getByRole('button', { name: /^Go to 40\. h4/ }).click();
   const heading = await card(page).locator('h3').innerText();
   expect(heading).toMatch(/^h4 is a (mistake|blunder)$/);
+  await expect(card(page)).not.toContainText(/N[a-h][1-8]|knight goes to/);
+  await expect(card(page).locator('.coach-alternative')).toHaveCount(0);
+  await expect(page.locator('[data-explanation-square], .illustration-arrow')).toHaveCount(0);
   await page.getByRole('button', { name: 'Try this position again' }).click();
   const retry = retryCard(page);
   await expect(retry.locator('h3')).toHaveText('Your move');
@@ -109,6 +112,7 @@ test('a saved exercise from another game opens as a position and accepts its sto
     if (!localStorage.getItem('linea-practice-v1')) localStorage.setItem('linea-practice-v1', JSON.stringify({ version: 1, items: { [item.id]: { exercise: item, box: 0, due: '2026-01-01T00:00:00.000Z', createdAt: '2026-01-01T00:00:00.000Z', attempts: [] } } }));
   }, exercise);
   await load(page, study('Other', LOOSE, GAME));
+  const before = page.url();
   await page.getByRole('button', { name: 'Analysis tools', exact: true }).click();
   const practice = page.getByRole('dialog', { name: 'Analysis tools' }).getByRole('group', { name: 'Practice' });
   await practice.getByRole('button', { name: /^Practise the position before 4\. Qb7, Ann against Ben/ }).click();
@@ -125,6 +129,10 @@ test('a saved exercise from another game opens as a position and accepts its sto
   expect(store.items['other-game:7'].attempts[0]).toMatchObject({ solved: true, tries: 1, hints: 1 });
   // Solved with a hint: it stays in its box and comes back tomorrow.
   expect(store.items['other-game:7'].box).toBe(0);
+  await retry.getByRole('button', { name: 'Close the exercise' }).click();
+  await expect(page.getByRole('heading', { name: /^Other/ })).toBeVisible();
+  await expect(page).toHaveURL(before);
+  await expect(retry).toHaveCount(0);
 });
 
 test('a practice session runs the due exercises one after another', async ({ page }) => {
@@ -227,4 +235,28 @@ test('coaching, the exercise and the practice list fit a phone screen', async ({
   await page.getByRole('button', { name: 'Analysis tools', exact: true }).click();
   await expect(page.locator('.practice-panel')).toBeVisible();
   await inside(page.locator('.practice-panel')); expect(await overflow()).toBeLessThanOrEqual(0);
+});
+
+test('Practice stays reachable from home, including future exercises, and returns to the list', async ({ page }) => {
+  await page.goto('/');
+  const open = () => page.getByRole('button', { name: 'Practice', exact: true }).click();
+  const list = page.getByRole('dialog', { name: 'Practice' });
+  await open();
+  await expect(list.getByRole('button', { name: 'Import a game' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await load(page, study('Practice from home', LOOSE, GAME));
+  await open();
+  await expect(list.getByRole('button', { name: /Practise the position before 40/ })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.goto('/');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open();
+  await list.getByRole('button', { name: /Practise the position before 40/ }).click();
+  const retry = retryCard(page);
+  await expect(retry.locator('h3')).toHaveText('Your move');
+  await retry.getByRole('button', { name: 'Show the answer' }).click();
+  await retry.getByRole('button', { name: 'Close the exercise' }).click();
+  await expect(list).toContainText('Nothing is due now.');
+  await expect(list.getByRole('button', { name: /Practise the position before 40/ })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });

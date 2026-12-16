@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Lightbulb, Play, RefreshCw, Star } from 'lucide-react';
 import { coachHeading, FEEDBACK, moveLabel, scoreText } from './chess.js';
 import { moveExplanation } from './review.js';
-import { withoutAnswer } from './coachVoice.js';
+import { practicePreview } from './exercises.js';
 import { REVIEW_POLICIES } from './reviewPolicy.js';
 import { MoveReviewEvidence } from './ReviewDetails.jsx';
 import MoveIcon from './MoveIcon.jsx';
@@ -26,10 +26,11 @@ export default function VariationReviewCard({ game, variation, variationPly, var
       <div><h3 data-feedback-type={record?.type} style={feedback ? { color: feedback.color } : undefined}>{feedback ? coachHeading(move.san, record.type) : labelFor(review, variationPly)}</h3>{(!feedback || record?.provisional) && <p className="gr-move-label">{feedback ? null : move ? moveLabel(move) : moveLabel(game.moves[variation.basePly - 1])}{record?.provisional && <span className="variation-provisional">Provisional</span>}</p>}</div>
       {record && <strong className="gr-eval-box" title="Evaluation after this branch move, White's perspective">{scoreText(record.after)}</strong>}
     </div>
-    <p className="gr-text">{explanation ? hideAnswer ? withoutAnswer(explanation.body) || 'There is a stronger move in this position.' : explanation.body : review.error || review.stage}</p>
+    <p className="gr-text">{explanation ? hideAnswer ? practicePreview(explanation) : explanation.body : review.error || review.stage}</p>
     <ExplanationUncertainty explanation={explanation} />
     {record && !hideAnswer && <button className="text-button variation-explain-toggle" aria-expanded={explain} onClick={() => setExplain(value => !value)}><Lightbulb size={15} />{explain ? 'Hide move explanation' : 'Explain this move'}</button>}
     {explain && explanation && !hideAnswer && <div className="gr-explain">
+      <button className="text-button play-review-line" onClick={() => onShowWhy(explanation)}><Play size={14} />Play reviewed line</button>
       <ExplanationFacts explanation={explanation} />
       <div className="move-coach-metrics"><span>Evaluation <b>{explanation.before} → {explanation.after}</b></span><span>Move accuracy <b>{Number.isFinite(explanation.accuracy) ? `${explanation.accuracy.toFixed(1)}%` : '—'}</b></span></div>
       {explanation.alternative && <p>Engine preferred: <strong>{explanation.alternatives.map(moveLabel).join(' ')}</strong></p>}

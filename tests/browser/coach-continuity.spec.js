@@ -59,10 +59,11 @@ test('the coach speaks plainly: no engine vocabulary in any bubble of a short ga
     await page.getByRole('button', { name }).click();
     await expect(heading).toHaveText(/ is (a|an|the|brilliant)/);
     await expect(text).not.toHaveText(/engine|calculated|immediate recapture|legal repl/i);
-    await expect(text).toHaveText(/[.!]$/);
+    await expect(text).toHaveText(/[.!?]$/);
   }
   // Allowing mate in one, and the mate itself, in the coach's words.
   await page.getByRole('button', { name: /^Go to 7\. Be2/ }).click();
+  await page.getByRole('button', { name: 'Show solution' }).click();
   await expect(text).toHaveText(/^This allows Nf3#, checkmate on the spot\. \S+ would have prevented it\.$/);
   await page.getByRole('button', { name: /^Go to 7(\.\.\.|…) Nf3#/ }).click();
   await expect(text).toHaveText(/^Nf3# is checkmate: .*king is in check and has no way out\.$/);
@@ -73,6 +74,9 @@ test('the coach speaks plainly: no engine vocabulary in any bubble of a short ga
   await expect(teach).toHaveAttribute('data-move-type', 'capture');
   await expect(teach.locator('[data-point="threat"] dd')).toHaveText('Black was threatening Qxe5, taking the knight on e5 for free. Nxf7 deals with it.');
   await page.getByRole('button', { name: /^Go to 6\. Rf1/ }).click();
+  // A new exercise always starts with the answer hidden.
+  const explain = page.getByRole('button', { name: 'Explain', exact: true });
+  if (await explain.isVisible()) await explain.click();
   await expect(teach).toHaveAttribute('data-move-type', 'defensive');
   await expect(teach.locator('[data-point="does"] dd')).toHaveText('A defensive move: it answers the threat of Qxh1+, taking the rook on h1 for free.');
   await page.getByRole('button', { name: /^Go to 7(\.\.\.|…) Nf3#/ }).click();

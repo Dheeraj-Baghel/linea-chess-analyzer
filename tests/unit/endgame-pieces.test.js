@@ -80,6 +80,12 @@ describe('named rook-and-pawn positions', () => {
     expect(x.facts.find(fact => fact.kind === 'missed-bridge').tier).toBe('calculated');
     expect(x.body).not.toMatch(/throws away|loses/);
   });
+  both('recognizes a Philidor defence with the attacking rook on the seventh', ['4k3/7R/r7/3KP3/8/8/8/8 b - - 0 1', 'Rb6', 'e6'], x => {
+    expect(x.selection.kind).toBe('philidor');
+  });
+  both('recognizes Philidor rear checks with the attacking rook on the seventh', ['4k3/7R/r3P3/3K4/8/8/8/8 b - - 0 1', 'Ra1', 'Ke5'], x => {
+    expect(x.selection.kind).toBe('philidor-checks');
+  });
   both('explains setting up the Philidor position', ['4k3/8/8/3KP3/8/8/R7/7r b - - 0 1', 'Rh6', 'e6 Rh1'], x => {
     expect(x.selection.kind).toBe('philidor');
     expect(x.body).toBe("Rh6 sets up the Philidor position: your king stands in front of the pawn and the rook on the sixth rank keeps White's king from advancing. This is a known draw. If the pawn steps forward, the rook drops back to check from behind.");

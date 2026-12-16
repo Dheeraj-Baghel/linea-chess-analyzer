@@ -22,6 +22,15 @@ export const ALLOWED_MATE_BANDS = Object.freeze({ blunderAbove: -700, mistakeAbo
 const SEVERITY = { inaccuracy: 1, mistake: 2, miss: 2, blunder: 3 };
 const matedMover = (score, sign) => Number.isFinite(score?.mate) && score.mate !== null && score.mate * sign < 0;
 
+// The label still records a mate, but a very poor initial position is
+// weak evidence for a solvable defensive exercise. A cp score is an
+// estimate, never proof that every defence loses.
+export function mateFromFarBehind(before, after, color) {
+  const sign = color === 'w' ? 1 : -1;
+  return Number.isFinite(before?.cp) && before.cp * sign < ALLOWED_MATE_BANDS.blunderAbove &&
+    !matedMover(before, sign) && matedMover(after, sign);
+}
+
 // Returns the present label when the rule does not apply or would not make it more severe.
 export function allowedMateLabel(before, after, color, current) {
   const sign = color === 'w' ? 1 : -1;

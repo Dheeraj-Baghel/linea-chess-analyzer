@@ -64,7 +64,7 @@ export function philidor(board) {
   // The king must be on the pawn's own file: beside it the tablebase check found wins for the attacker.
   if (progress(defenderKing, attacker) < 7 || fileOf(defenderKing) !== fileOf(pawn)) return null;
   // The rook on the sixth must not be attacked, and the attacking rook must not already be behind the defender's lines giving check.
-  if (board.isAttacked(defenderRook, attacker) || board.isCheck() || progress(rook, attacker) >= 7) return null;
+  if (board.isAttacked(defenderRook, attacker) || board.isCheck() || progress(rook, attacker) > 7) return null;
   return { ...ending, holder: defender, rank: rankOf(defenderRook) };
 }
 
@@ -76,6 +76,6 @@ export function philidorChecks(board) {
   if (!ending) return null;
   const { attacker, pawn, king, rook, defenderKing, defenderRook } = ending;
   if (board.turn() !== attacker || progress(pawn, attacker) !== 6 || progress(king, attacker) > 5 || progress(defenderRook, attacker) > 2) return null;
-  if (defenderKing !== promotionSquare(pawn, attacker) || board.isAttacked(defenderRook, attacker) || board.isCheck() || progress(rook, attacker) >= 7) return null;
+  if (defenderKing !== promotionSquare(pawn, attacker) || board.isAttacked(defenderRook, attacker) || board.isCheck() || progress(rook, attacker) > 7) return null;
   return ending;
 }

@@ -93,10 +93,28 @@ describe('the verdict on an attempt', () => {
   const { game, records, generation } = setup();
   const exercise = exerciseFromRecord(game, records, 1, generation);
   const checked = (loss, extra = {}) => ({ record: { loss, type: 'good', ...extra }, status: 'complete' });
+  it('does not offer a rescue exercise when a mate is found from far behind', () => {
+    const sample = setup(), row = sample.records[1];
+    row.before.cp = -750;
+    row.after.mate = -3;
+    expect(exerciseFromRecord(sample.game, sample.records, 1, sample.generation)).toBeNull();
+    row.before.cp = 0;
+    expect(exerciseFromRecord(sample.game, sample.records, 1, sample.generation)).toBeTruthy();
+  });
   it('accepts the engine move and a checkmate at once', () => {
     expect(judgeAttempt(exercise, play(loose, 'Nf3'))).toMatchObject({ status: 'solved', solved: true, text: 'Nf3 is the engine’s first choice here.' });
     const mate = judgeAttempt({ ...exercise, best: { uci: 'a1a8', san: 'Ra8#' } }, { uci: 'b1b8', san: 'Rb8#' });
     expect(mate).toMatchObject({ solved: true, text: 'Rb8# is checkmate.' });
+  });
+  it('does not grade an uncertain alternative as solved', () => {
+    for (const score of [checked(null),checked(0, { recheck: { provisional: true } }),checked(-1)]) {
+      expect(judgeAttempt(exercise, play(loose, 'Nb3'), score).status).toBe('unknown');
+    }
+  });
+  it('does not credit missed mates or losing attempts at the chance floor', () => {
+    const move = play(loose, 'Nb3');
+    expect(judgeAttempt({ ...exercise, best: { uci: 'a1a8', san: 'Ra8#' } }, move, checked(0)).solved).toBe(false);
+    for (const type of ['miss', 'mistake', 'blunder']) expect(judgeAttempt(exercise, move, checked(0, { type })).solved).toBe(false);
   });
   it('recognises the move from the game', () => {
     expect(judgeAttempt(exercise, play(loose, 'h4'))).toMatchObject({ status: 'same', solved: false, title: 'That is the move from the game' });
@@ -158,6 +176,22 @@ describe('saved practice', () => {
     state = recordAttempt(state, 'sig:1', { solved: true, tries: 1, hints: 0 }, start);
     expect(dueExercises(state, start + day).map(item => item.exercise.id)).toEqual(['sig:5']);
     expect(dueExercises(state, start + 3 * day).map(item => item.exercise.id)).toEqual(['sig:5', 'sig:1']);
+  });
+  it('counts only unassisted first tries and rejects damaged saved boards', () => {
+    const storage = store();
+    let state = addExercises(readPractice(storage), [exercise, other], start);
+    state = recordAttempt(state, 'sig:1', { solved: true, tries: 2 }, start);
+    state = recordAttempt(state, 'sig:5', { solved: true, tries: 1, hints: 1 }, start);
+    expect(practiceStats(state, start)).toMatchObject({ firstAttemptRate: 0, latestAttemptRate: 100 });
+    state.items['sig:5'].exercise = { ...other, fen: 'invalid' };
+    writePractice(state, storage);
+    expect(Object.keys(readPractice(storage).items)).toEqual(['sig:1']);
+  });
+  it('keeps the original first try when the history fills up', () => {
+    let state = addExercises(readPractice(store()), [exercise], start);
+    state = recordAttempt(state, exercise.id, { solved: false, tries: 2 }, start);
+    for (let i = 1; i <= 22; i++) state = recordAttempt(state, exercise.id, { solved: true, tries: 1 }, start + i);
+    expect(practiceStats(state)).toMatchObject({ firstAttemptRate: 0, latestAttemptRate: 100, attempts: 20 });
   });
   it('reports attempts and improvement', () => {
     let state = addExercises(readPractice(store()), [exercise, other], start);

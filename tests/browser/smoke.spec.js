@@ -1,6 +1,6 @@
 import { test, expect } from './fixtures.js';
 import fs from 'node:fs/promises';
-import { advancedReview } from './helpers.js';
+import { advancedReview, closeTools, guidedReview } from './helpers.js';
 
 // Real application and Stockfish worker; no engine or board mocks in these checks.
 test('desktop opens the real board and completes local engine evaluation', async ({ page }) => {
@@ -47,8 +47,8 @@ test('an optional Google Fonts outage does not block the board or real local eng
   await advancedReview(page); await page.getByRole('button', { name: 'Resume position analysis', exact: true }).click();
   await expect(page.locator('.engine-status')).toHaveText('Search complete', { timeout: 30000 });
   await expect(page.locator('.engine-arrow')).toHaveCount(1);
-  await page.getByRole('button', { name: 'Next move (Right arrow)', exact: true }).click();
-  await expect(page.locator('.move-counter strong')).toHaveText('29');
+  await closeTools(page); await page.getByRole('button', { name: 'Next move (Right arrow)', exact: true }).click();
+  await expect(page.locator('.move-counter strong')).toHaveText('29'); await advancedReview(page);
   await expect(page.locator('.engine-status')).toHaveText('Search complete', { timeout: 30000 });
   await expect(page.locator('.engine-error')).toHaveCount(0);
   expect(pageErrors).toEqual([]);
@@ -64,11 +64,11 @@ test.describe('mobile smoke', () => {
     page.on('pageerror', error => errors.push(error.message));
     await page.goto('/sample');
     await expect(page.getByRole('gridcell')).toHaveCount(64);
-    await page.getByRole('navigation', { name: 'Analysis workspace views' }).getByRole('button', { name: 'Moves', exact: true }).tap();
-    await expect(page.locator('.compact-notation')).toBeVisible();
-    await page.getByRole('navigation', { name: 'Analysis workspace views' }).getByRole('button', { name: /Insights/ }).tap();
+    await page.getByRole('navigation', { name: 'Analysis workspace views' }).getByRole('button', { name: 'Review', exact: true }).tap();
+    await guidedReview(page);
+    await expect(page.locator('.gr-moves')).toBeVisible();
     await advancedReview(page); await expect(page.locator('.personal-coach')).toBeVisible();
-    await expect(page.locator('.engine-card')).toBeVisible();
+    await expect(page.locator('.engine-card')).toBeVisible(); await closeTools(page);
     await page.getByRole('navigation', { name: 'Analysis workspace views' }).getByRole('button', { name: 'Board', exact: true }).tap();
     await expect(page.getByRole('grid')).toBeVisible();
     const size = await page.evaluate(() => ({ width: innerWidth, scrollWidth: document.documentElement.scrollWidth }));

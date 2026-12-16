@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { Chess } from 'chess.js';
-import { FEEDBACK, VALUES } from './chess';
+import { phase as phaseOf } from './gamePhase.js';
+import { FEEDBACK } from './chess';
 import { accuracySummary } from './accuracy';
 import { experimentalGameRatings } from './gameRating';
 import { ReviewChart } from './ReportPanel';
@@ -13,14 +13,6 @@ import MoveIcon from './MoveIcon';
 const ROWS = ['brilliant', 'great', 'best', 'excellent', 'good', 'book', 'inaccuracy', 'mistake', 'miss', 'blunder', 'forced'];
 const percent = value => value === null || value === undefined ? '—' : value.toFixed(1);
 
-// Phase split: first 20 plies = opening; endgame once non-pawn, non-king material
-// (both sides) is <= 26 points (e.g. queens off + a few pieces). Otherwise middlegame.
-function phaseOf(game, index) {
-  if (index < 20) return 'opening';
-  const board = new Chess(game.moves[index].before).board().flat();
-  const material = board.reduce((sum, piece) => sum + (piece && piece.type !== 'p' ? VALUES[piece.type] : 0), 0);
-  return material <= 26 ? 'endgame' : 'middlegame';
-}
 // Map a phase accuracy to the nearest classification icon, as a visual summary only.
 function phaseIcon(value) {
   if (value === null) return null;
@@ -43,7 +35,7 @@ export default function ReviewOverview({ game, review, ply, onNavigate, onJump, 
   }, [game, review.records]);
   const phases = useMemo(() => {
     const result = { opening: { w: [], b: [] }, middlegame: { w: [], b: [] }, endgame: { w: [], b: [] } };
-    for (const side of ['w', 'b']) for (const entry of summary[side].entries) result[phaseOf(game, entry.ply - 1)][side].push(entry.accuracy);
+    for (const side of ['w', 'b']) for (const entry of summary[side].entries) result[phaseOf(game.moves[entry.ply - 1])][side].push(entry.accuracy);
     return Object.fromEntries(Object.entries(result).map(([phase, sides]) => [phase, Object.fromEntries(Object.entries(sides).map(([side, values]) => [side, values.length ? values.reduce((a, b) => a + b, 0) / values.length : null]))]));
   }, [game, summary]);
   const jump = (plies) => { if (!plies.length) return; onJump((plies.find(value => value > ply) || plies[0])); };

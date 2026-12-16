@@ -4,7 +4,7 @@ import { readWorkspaceRoute, workspaceUrl, writeWorkspaceRoute } from './workspa
 
 // Persistence is owned above panel presentations. It never uploads data and a
 // failed save must not replace a completed in-memory result with an empty object.
-export function useLocalLibrary({ game, review, draft, onOpen, onRoute, onLibrary }) {
+export function useLocalLibrary({ game, review, draft, practicing = false, onOpen, onRoute, onLibrary }) {
   const subscribeReview = review.subscribe;
   const [library] = useState(() => createLibrary());
   const [state, setState] = useState({ games: [], currentKey: null, status: 'loading', error: '', notice: '' });
@@ -81,7 +81,7 @@ export function useLocalLibrary({ game, review, draft, onOpen, onRoute, onLibrar
     const epoch = ++opening.current;
     const startingPath = window.location.pathname;
     active.current = null;
-    if (game.isSample || deleted.current.has(game.localKey)) return;
+    if (game.isSample || game.source?.practice || deleted.current.has(game.localKey)) return;
     let obsolete = false;
     setState(previous => ({ ...previous, status: 'saving', error: '', notice: '' }));
     library.saveGame(game).then(async record => {
@@ -121,11 +121,11 @@ export function useLocalLibrary({ game, review, draft, onOpen, onRoute, onLibrar
 
   useEffect(() => {
     const current = active.current;
-    if (!current || deleted.current.has(current.key)) return;
+    if (practicing || !current || deleted.current.has(current.key)) return;
     // Draft writes are small; all mainline evidence commits are saved separately.
     library.saveDraft(current.key, current.signature, draft).catch(error => actions.current.fail(error));
     if (readWorkspaceRoute().kind === 'review') writeWorkspaceRoute(workspaceUrl(current.key, draft.ply, draft.activePanel), { replace: true });
-  }, [draft, library]);
+  }, [draft, library, practicing]);
 
   return { ...state, library,
     openSaved,
@@ -145,7 +145,7 @@ export function useLocalLibrary({ game, review, draft, onOpen, onRoute, onLibrar
     async retry() {
       try {
         await library.retry();
-        if (!game.isSample && !deletedSessions.current.has(game.id)) {
+        if (!game.isSample && !game.source?.practice && !deletedSessions.current.has(game.id)) {
           const record = await library.saveGame(game); active.current = record;
           await library.saveDraft(record.key, record.signature, draft);
           setState(previous => ({ ...previous, currentKey: record.key, status: 'saved', error: '' }));

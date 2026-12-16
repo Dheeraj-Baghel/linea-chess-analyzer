@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures.js';
 import fs from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
-import { importText, matePgn, originalPgn, start, advancedReview, reviewed } from './helpers.js';
+import { importText, matePgn, originalPgn, start, advancedReview, reviewed, closeTools } from './helpers.js';
 
 const output = 'artifacts/testing/product-evolution/final/accuracy-regressions';
 const images = 'artifacts/screenshots/product-evolution/accuracy-regressions';
@@ -88,10 +88,10 @@ test('review evidence download, eleven labels, experimental Elo and mobile acces
   expect(evidence.originalPgn).toBe(matePgn); expect(evidence.accuracy.modelVersion).toBe('linea-accuracy-2');
   expect(evidence.experimentalGameElo.w.calibrated).toBe(false); expect(evidence.records).toHaveLength(4);
   await fs.writeFile(`${output}/downloaded-review.json`, JSON.stringify(evidence, null, 2));
-  expect(await originalPgn(page)).toBe(matePgn);
+  await closeTools(page); expect(await originalPgn(page)).toBe(matePgn);
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
-    if (width < 768) await page.getByRole('navigation', { name: 'Analysis workspace views' }).getByRole('button', { name: /Insights/ }).click();
+    if (width < 768) await page.getByRole('navigation', { name: 'Analysis workspace views' }).getByRole('button', { name: 'Review', exact: true }).click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     await fs.writeFile(`${output}/axe-${width}.json`, JSON.stringify({ violations: scan.violations, incomplete: scan.incomplete }, null, 2));

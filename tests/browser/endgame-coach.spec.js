@@ -31,6 +31,8 @@ async function load(page, text) {
 test('a stalemate that throws away a win names the mate that was available', async ({ page }) => {
   await load(page, study('Stalemate', 'k7/8/2K5/1Q6/8/8/8/8 w - - 0 1', '1. Qb6'));
   await page.getByRole('button', { name: /^Go to 1\. Qb6/ }).click();
+  await expect(page.locator('[data-explanation-square], .illustration-arrow')).toHaveCount(0);
+  await card(page).getByRole('button', { name: 'Show solution' }).click();
   await expect(card(page).locator('.gr-text')).toHaveText("Qb6 throws away the win with stalemate! Black's king has nowhere to move and isn't in check. Qb7# delivers checkmate because your king on c6 protects the queen.");
   await expect(card(page).locator('.coach-opening')).toHaveText('Stalemate');
   await expect(mark(page, 'a8')).toHaveAttribute('data-tone', 'threat');
@@ -42,8 +44,10 @@ test('a stalemate that throws away a win names the mate that was available', asy
 test('a king and pawn ending is explained from the solved table and its proven line is playable', async ({ page }) => {
   await load(page, study('King and pawn', '4k3/8/3K4/4P3/8/8/8/8 w - - 0 1', '1. e6 Kd8 2. e7+ Ke8 3. Ke6'));
   await page.getByRole('button', { name: /^Go to 1\. e6/ }).click();
+  await expect(page.locator('[data-explanation-square], .illustration-arrow')).toHaveCount(0);
+  await card(page).getByRole('button', { name: 'Show solution' }).click();
   const text = card(page).locator('.gr-text');
-  await expect(text).toHaveText("e6 throws away the win! Black takes the opposition with Kd8: the kings face each other, you have to move, and your king cannot get past.");
+  await expect(text).toHaveText("e6 throws away the win! Black holds the draw by taking the opposition with Kd8, forcing your king to give way instead of advancing in front of the pawn.");
   await expect(card(page).locator('.coach-opening')).toHaveText('Opposition');
   await expect(page.locator('.illustration-arrow')).toHaveCount(1);
   await page.getByRole('button', { name: /^Go to 1(\.\.\.|…) Kd8/ }).click();
@@ -51,6 +55,7 @@ test('a king and pawn ending is explained from the solved table and its proven l
   await page.getByRole('button', { name: /^Go to 3\. Ke6/ }).click();
   await expect(text).toHaveText("Ke6 gives stalemate: Black's king has nowhere to move and isn't in check, so the game is drawn.");
   await page.getByRole('button', { name: /^Go to 1\. e6/ }).click();
+  await expect(card(page).locator('.coach-opening')).toHaveText('Opposition');
   await page.getByRole('button', { name: 'Explain', exact: true }).click();
   // The bubble keeps two sentences; the rest of the explanation is shown here.
   await expect(page.locator('.gr-more')).toHaveText('Only Ke6 wins: the king stands in front of its pawn on the sixth rank, which wins whoever is to move.');
@@ -64,6 +69,8 @@ test('a king and pawn ending is explained from the solved table and its proven l
 test('a pawn race is counted with legal pushes', async ({ page }) => {
   await load(page, study('Race', '6k1/8/8/7p/P7/8/8/1K6 w - - 0 1', '1. Kc2 h4 2. a5 h3'));
   await page.getByRole('button', { name: /^Go to 1\. Kc2/ }).click();
+  await expect(page.locator('[data-explanation-square], .illustration-arrow')).toHaveCount(0);
+  await card(page).getByRole('button', { name: 'Show solution' }).click();
   await expect(card(page).locator('.gr-text')).toHaveText("Kc2 loses a move in the pawn race. Counting pushes, Black's h-pawn now promotes first. After a5, your a-pawn would have promoted first.");
   await expect(card(page).locator('.coach-opening')).toHaveText('Pawn race');
   await expect(mark(page, 'h1')).toHaveAttribute('data-tone', 'plan');
@@ -91,6 +98,8 @@ test('a rook pawn with the wrong bishop is explained as a known draw', async ({ 
 test('an endgame error shows a comparison table, route arrows and the endgame review', async ({ page }) => {
   await load(page, study('Race review', '6k1/8/8/7p/P7/8/8/1K6 w - - 0 1', '1. Kc2 h4 2. a5 h3 3. a6 h2 4. a7 h1=Q 5. a8=Q+ Kg7'));
   await page.getByRole('button', { name: /^Go to 1\. Kc2/ }).click();
+  await expect(page.locator('[data-explanation-square], .illustration-arrow')).toHaveCount(0);
+  await card(page).getByRole('button', { name: 'Show solution' }).click();
   await expect(page.locator('.illustration-arrow[data-explanation-kind="route"]')).toHaveCount(2);
   await page.getByRole('button', { name: 'Explain', exact: true }).click();
   const table = page.getByRole('table', { name: "The played move compared with the engine's move" });

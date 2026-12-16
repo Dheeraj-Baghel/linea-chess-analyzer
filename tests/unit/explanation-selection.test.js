@@ -159,6 +159,13 @@ describe('a move that allows a forced mate', () => {
     const x = review(mirror, 'Nf6', 'Rd8+ Ne8 Rxe8#', 'h6 Rxd5', { type: 'blunder', loss: 6.3, after: { depth: 16, cp: 99800, mate: 2, fen: next, pv } });
     expect(x.reason).toBe('After Nf6 the engine sees a forced mate in 2 for White, starting with Rd8+. The engine prefers h6.');
   });
+  it('says when the position was already poor before the mate appeared', () => {
+    const x = review(fen, 'Nf3', 'Rd1+ Ne1 Rxe1#', 'h3', {
+      before: { depth: 16, cp: -780, fen, pv: ['h2h3'] }, after: mated(after, 2, 'Rd1+ Ne1 Rxe1#'),
+    });
+    expect(x.reason).toContain('already far behind');
+    expect(x.reason).not.toContain('prefers');
+  });
   it('leaves a mate in one to the immediate comparison', () => {
     const one = '3r2k1/5ppp/8/8/8/8/5PPP/6K1 w - - 0 40';
     const next = new Chess(one).move('Kh1').after;
@@ -173,5 +180,27 @@ describe('a move that allows a forced mate', () => {
     expect(has(review(fen, 'Nf3', 'Rd1+ Ne1 Rxe1#', 'h3 Rxd4', { type: 'blunder', loss: 6.3, after: line, provisional: true }))).toBe(false);
     const board = new Chess(fen), already = { depth: 16, cp: -99500, mate: -5, fen, pv: [board.move('h3').lan, board.move('Rxd4').lan] };
     expect(has(review(fen, 'Nf3', 'Rd1+ Ne1 Rxe1#', 'h3 Rxd4', { type: 'inaccuracy', loss: 0, before: already, after: line }))).toBe(false);
+  });
+});
+
+describe('what happens after the reply', () => {
+  it('spots an immediate stalemate instead of describing a free rook', () => {
+    const x = review('1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1', 'Ra1', 'Rxa1', 'Rc7+');
+    expect(x.selection.kind).toBe('immediate-stalemate');
+    expect(x.body).toMatch(/draw with Rxa1.*stalemate/);
+    expect(x.body).not.toMatch(/for free/);
+  });
+  it('also recognizes the stalemate resource against Black', () => {
+    const x = review('2r5/R7/8/8/8/8/1p1K4/1k6 b - - 0 1', 'Ra8', 'Rxa8', 'Rc2+');
+    expect(x.body).toMatch(/White can draw with Rxa8.*stalemate/);
+  });
+  it('does not assert stalemate if a pawn is still free to move', () => {
+    const x = review('1K6/1P1k4/8/8/8/8/r6P/2R5 w - - 0 1', 'Ra1', 'Rxa1', 'Rc7+');
+    expect(x.body).not.toMatch(/stalemate/);
+  });
+  it('names the checking underpromotion that the queen missed', () => {
+    const fen = '8/1P1q4/K1k5/8/8/8/8/8 w - - 0 1', after = new Chess(fen).move('b8=Q').after;
+    const x = review(fen, 'b8=Q', 'Qd3+', 'b8=N+', { type: 'blunder', after: { depth: 16, cp: -99700, mate: -3, fen: after, pv: ['d7d3'] } });
+    expect(x.body).toContain('promoting to a knight with check');
   });
 });

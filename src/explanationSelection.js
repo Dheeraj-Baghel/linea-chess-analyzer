@@ -29,7 +29,7 @@ const ERROR_RULES = [
   ['positional-or-endgame-cause', c => c.errors && (c.strategy || c.endFact)],
   // Material won or lost in the calculated line, read from its legal moves. It
   // comes after every named cause and before a mere difference between two moves.
-  ['calculated-material', c => c.errors && c.line && !(c.candidate && SPECIFIC_CANDIDATE.test(c.candidate.kind)) && c.line],
+  ['calculated-material', c => c.errors && c.line && (c.line.kind === 'pawn-chase' || !SPECIFIC_CANDIDATE.test(c.candidate?.kind)) && c.line],
   ['candidate-difference', c => c.candidate],
 ];
 

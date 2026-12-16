@@ -150,7 +150,7 @@ function tableFact({ move, before, after, stronger, response }) {
     let why, topic = merit(alternative)?.topic || fallback;
     if (best === 1) {
       if (reply.captured) why = `${them}'s king takes the ${PIECE_NAMES[reply.captured]} with ${reply.san}${pieces(replyBoard).length === 2 ? ', leaving only the kings' : ''}.`;
-      else if (table && heldOpposition(replyBoard, foe)) { why = `${them} takes the opposition with ${reply.san}: the kings face each other, you have to move, and your king cannot get past.`; topic = 'Opposition'; }
+      else if (table && heldOpposition(replyBoard, foe)) { why = `${them} holds the draw by taking the opposition with ${reply.san}, forcing your king to give way instead of advancing in front of the pawn.`; topic = 'Opposition'; }
       else if (table && 'ah'.includes(table.pawn[0]) && distance(reply.to, promotionSquare(table.pawn, me)) <= 1) { why = `${them}'s king reaches the corner with ${reply.san}, and a rook pawn cannot drive it out.`; topic = 'Rook pawn'; }
       else why = `${them} holds the draw with ${reply.san}.`;
       return fact('win-to-draw', 'proven', topic, `${move.san} throws away the win! ${why} ${fix}`,
@@ -562,6 +562,27 @@ function pieceActivity({ move, before, after }) {
 
 // `stronger`, `best`, `response` and `alternatives` must already be legal lines
 // from this exact position; pass null or [] when the engine evidence is not reliable.
+// A king race to two locked pawns. Compare the first actual captures of
+// both verified lines, without turning one continuation into a forced result.
+function lockedPawns({ move, before, errors, response, alternatives, stronger }) {
+  if (!errors || move.piece !== 'k' || stronger?.piece !== 'k' || !pawnsOnly(before)) return null;
+  const firstCapture = line => {
+    for (const step of line.slice(0, 8)) {
+      if (step.piece !== 'k') return null;
+      if (step.captured) return step;
+    }
+    return null;
+  };
+  const lost = firstCapture([move, ...response]), won = firstCapture(alternatives);
+  if (lost?.captured !== 'p' || lost.color === move.color || won?.captured !== 'p' || won.color !== move.color ||
+      squareAhead(lost.to, move.color) !== won.to) return null;
+  const linePly = response.indexOf(lost) + 2;
+  return fact('locked-pawn-race', 'calculated', 'King activity',
+    `In the line after ${move.san}, ${side(lost.color)}'s king reaches ${lost.to} first and takes your pawn with ${lost.san}. In the line with ${stronger.san}, your king takes the opposing pawn first with ${won.san}.`,
+    [[lost.to, 'threat'], [stronger.to, 'preferred']],
+    { evidence: { linePly, lost: lost.uci, won: won.uci, preferred: stronger.uci }, causal: true });
+}
+
 export function endgameCoach(context) {
   const { after, legalMoves, errors } = context;
   if (after.isCheckmate()) return null;
@@ -569,7 +590,7 @@ export function endgameCoach(context) {
   if (terminal || legalMoves.length === 1) return terminal;
   const exact = promotion(context) || tableFact(context) || simplification(context) || minorNamed(context) || fortress(context) || rookNamed(context);
   if (exact || kpkResult(after) || kpkResult(context.before)) return exact;
-  const counted = promotionTiming(context) || race(context) || pawnSquare(context) || pawnTechnique(context) || kingOpposition(context) || heavyCounted(context);
+  const counted = promotionTiming(context) || race(context) || pawnSquare(context) || pawnTechnique(context) || lockedPawns(context) || kingOpposition(context) || heavyCounted(context);
   if (counted || errors) return counted || rookActivity(context) || evaluationShift(context);
   return passedPawn(context) || rookActivity(context) || minorObserved(context) || blockade(context) || heavyObserved(context) ||
     kingActivity(context) || endgameTransition(context) || onlyResource(context) || pieceActivity(context);

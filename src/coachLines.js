@@ -58,11 +58,30 @@ function checkAndAttack(first, line) {
   return { capture, victim };
 }
 
+
+// A pawn can chase a queen away with tempo, advance again and take a
+// different piece. Name the sequence without claiming the capture is forced.
+function pawnChase(move, response) {
+  const [push, retreat, advance, wait, take] = response;
+  if (move.piece !== 'q' || !take || push.piece !== 'p' || push.captured || push.promotion ||
+      retreat.from !== move.to || retreat.piece !== 'q' || advance.from !== push.to ||
+      advance.piece !== 'p' || advance.captured || take.from !== advance.to ||
+      take.piece !== 'p' || !['n', 'b', 'r'].includes(take.captured) || wait.to === take.to) return null;
+  const board = new Chess(advance.after);
+  if (!new Chess(push.after).attackers(move.to, push.color).includes(push.to) ||
+      board.get(take.to)?.type !== take.captured || !board.attackers(take.to, push.color).includes(advance.to)) return null;
+  const text = `In this line, ${push.san} attacks the queen, which moves to ${retreat.to}. The same pawn attacks the ${PIECE_NAMES[take.captured]} with ${advance.san} and captures it with ${take.san} after ${wait.san}.`;
+  return { kind: 'pawn-chase', text, squares: [push.to, advance.to, take.to],
+    evidence: { line: response.slice(0, 5).map(m => m.uci), linePly: 6, provesClassification: false } };
+}
+
 // For an error: what the played move loses, or what the better move wins, in
 // its calculated line. `response` follows the played move; `alternatives`
 // starts with the better move.
 export function lineConsequence(move, response, alternatives) {
   const foe = move.color === 'w' ? 'b' : 'w', them = side(foe);
+  const chase = pawnChase(move, response);
+  if (chase) return chase;
   // The played move's own capture counts; the line shown starts with the reply.
   const whole = response.length >= 2 ? lineBalance([move, ...response], foe, 1) : null;
   const played = whole && { ...whole, lost: whole.lost.filter(item => item !== move) };

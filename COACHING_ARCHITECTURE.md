@@ -438,9 +438,13 @@ opens as a position; its attempts are reviewed live in the same way. A practice
 session runs up to five due exercises in a row, the kind with the highest
 share of failed latest attempts first (`practiceSession`, `weakestKinds`).
 
-While an exercise is unsolved the board shows no coaching arrows or marks, and
-the live review of an attempt leaves out every sentence that names the better
-move (`withoutAnswer`) and offers no "Explain".
+The Practice toolbar button opens the saved list, including positions due later.
+Before a retry, the coach builds a short preview from the move and its legal
+reply. It withholds the full answer and board cues until the player chooses
+Show solution or Explain. During an unsolved retry, the coach uses the same
+preview for an attempted variation. A missed mate or a move classified as an
+error cannot pass on small numerical loss alone. Practice does not save
+temporary FEN positions or overwrite the recorded game's navigation draft.
 
 ## Player profile (Stage 8)
 

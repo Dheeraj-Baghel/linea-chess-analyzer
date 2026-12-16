@@ -15,7 +15,8 @@ test('production saved review reloads fully offline with pinned cached app and e
   expect(manifest.paths).toContain('/index.html'); expect(manifest.paths).toContain('/engine/stockfish-19-lite-single.wasm');
   await importText(page, matePgn);
   await reviewed(page, 40000);
-  await guidedReview(page); await page.locator('.chart-point').last().click();
+  await guidedReview(page); await page.getByRole('button', { name: 'Review: last position' }).click();
+  await advancedReview(page);
   await page.getByRole('button', { name: 'Recent local games', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveText(/ready to reopen offline/);
   await page.getByRole('button', { name: 'Close dialog', exact: true }).click();
@@ -25,7 +26,7 @@ test('production saved review reloads fully offline with pinned cached app and e
   await expect(counter(page)).toHaveText('4'); await expect(page.getByRole('region', { name: 'Guided game review' })).toBeVisible();
   expect(await page.evaluate(() => window.__offlineWorkers)).toBe(0);
   // Explicit live search also starts offline from the exact cached worker/WASM.
-  await page.getByRole('button', { name: 'Go to start', exact: true }).click(); await advancedReview(page); await page.getByRole('button', { name: 'Resume position analysis', exact: true }).click();
+  await page.getByRole('button', { name: 'First position (Home)', exact: true }).click(); await advancedReview(page); await page.getByRole('button', { name: 'Resume position analysis', exact: true }).click();
   await expect(page.locator('.engine-status')).toHaveText('Search complete', { timeout: 30000 });
   expect(await page.evaluate(() => window.__offlineWorkers)).toBe(1);
   await fs.mkdir('artifacts/testing/product-evolution/final', { recursive: true });

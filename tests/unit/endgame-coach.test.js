@@ -205,9 +205,9 @@ describe('promotion decisions', () => {
 describe('proven results in king and pawn endings', () => {
   both('explains a pawn pushed before the king leads it', ['4k3/8/3K4/4P3/8/8/8/8 w - - 0 1', 'e6', 'Kd8 e7+ Ke8', 'Ke6 Kd8'], x => {
     expect(x.selection).toMatchObject({ kind: 'win-to-draw', causalComparison: true });
-    expect(x.reason).toBe("e6 throws away the win! Black takes the opposition with Kd8: the kings face each other, you have to move, and your king cannot get past. Only Ke6 wins: the king stands in front of its pawn on the sixth rank, which wins whoever is to move.");
+    expect(x.reason).toBe("e6 throws away the win! Black holds the draw by taking the opposition with Kd8, forcing your king to give way instead of advancing in front of the pawn. Only Ke6 wins: the king stands in front of its pawn on the sixth rank, which wins whoever is to move.");
     // The bubble keeps two sentences; the rest is shown under Explain.
-    expect(x.body).toBe("e6 throws away the win! Black takes the opposition with Kd8: the kings face each other, you have to move, and your king cannot get past.");
+    expect(x.body).toBe("e6 throws away the win! Black holds the draw by taking the opposition with Kd8, forcing your king to give way instead of advancing in front of the pawn.");
     expect(x.more).toBe('Only Ke6 wins: the king stands in front of its pawn on the sixth rank, which wins whoever is to move.');
     expect(x.endgame.topic).toBe('Opposition');
     expect(x.endgame.rows.map(row => [row.label, row.offset])).toEqual([['After the played move', 0], ['Proven win', -1]]);

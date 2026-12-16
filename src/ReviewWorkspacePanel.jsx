@@ -12,7 +12,7 @@ import { reviewCoach } from './reviewCoach';
 import VariationReviewCard from './VariationReviewCard';
 import ExplanationPlayback, { CoachTeach, ExplanationFacts, ExplanationUncertainty } from './ExplanationPlayback';
 import { LEVELS, LEVEL_LABELS, resolveLevel } from './coachLevel';
-import { exerciseFromRecord } from './exercises';
+import { practicePreview } from './exercises';
 import RetryCard from './RetryCard';
 
 const OpeningDetails = lazy(() => import('./OpeningDetails.jsx'));
@@ -152,9 +152,10 @@ function OpeningLabel({ lesson }) {
   </div>;
 }
 
-function Guided({ coachColor, coachLevel, onCoachLevel, retry, onRetry, onRetryHint, onRetryAgain, onRetryReveal, onRetryExit, onRetryNext, openingGuide, guidedExplanation, previewLine, onReopenLine, game, review, ply, variation, variationPly, variationReview, onShowWhy, onRetryVariation, onVariationNavigate, onNavigate, onCompare, onContinue, playing, togglePlayback }) {
+function Guided({ exercise, concealed, onReveal, coachColor, coachLevel, onCoachLevel, retry, onRetry, onRetryHint, onRetryAgain, onRetryReveal, onRetryExit, onRetryNext, openingGuide, guidedExplanation, previewLine, onReopenLine, game, review, ply, variation, variationPly, variationReview, onShowWhy, onRetryVariation, onVariationNavigate, onNavigate, onCompare, onContinue, playing, togglePlayback }) {
   const coach = useMemo(() => reviewCoach(game), [game]);
-  const [explain, setExplain] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const explain = expanded && !concealed;
   const shown = variation ? variation.basePly : ply, total = game.moves.length;
   const record = !variation && accepted(review, ply), move = game.moves[ply - 1];
   const explanation = record ? guidedExplanation : null;
@@ -162,8 +163,6 @@ function Guided({ coachColor, coachLevel, onCoachLevel, retry, onRetry, onRetryH
   const details = explanation?.middlegame || explanation?.endgame;
   const isError = record && ['inaccuracy','mistake','blunder','miss'].includes(record.type);
   const feedback = record ? FEEDBACK[record.type] : null;
-  // The same position as an exercise, when this move is a settled error with a known better move.
-  const exercise = useMemo(() => isError ? exerciseFromRecord(game, review.records, ply, review.generation) : null, [isError, game, review.records, review.generation, ply]);
   const retryCard = retry ? <RetryCard session={retry.session} verdict={retry.verdict} onHint={onRetryHint} onAgain={onRetryAgain} onReveal={onRetryReveal} onExit={onRetryExit} onNext={onRetryNext} /> : null;
   const current = variation ? variationPly : ply, limit = variation ? variation.moves.length : total;
   const go = target => (variation ? onVariationNavigate : onNavigate)(Math.max(0, Math.min(limit, target)));
@@ -177,6 +176,13 @@ function Guided({ coachColor, coachLevel, onCoachLevel, retry, onRetry, onRetryH
             <div><h3 style={feedback ? { color: feedback.color } : undefined}>{feedback ? coachHeading(move.san, record.type) : ply ? 'Awaiting review' : 'Starting position'}</h3>{!feedback && <p className="gr-move-label">{ply ? moveLabel(move) : 'Before the first move'}</p>}</div>
             {record && <strong className="gr-eval-box" title="Engine evaluation after this move, White's perspective">{scoreText(record.after)}</strong>}
           </div>
+          {concealed ? <>
+            <p className="gr-text" data-coach-level={explanation?.level}>{practicePreview(explanation)}</p>
+            <div className="practice-choice">
+              <button className="coach-retry" onClick={() => onRetry(exercise)}><RotateCcw size={14}/>Try this position again</button>
+              <button className="text-button" onClick={() => { setExpanded(false); onReveal(); }}>Show solution</button>
+            </div>
+          </> : <>
           {lesson && <OpeningLabel lesson={lesson} />}
           {details?.topic && <div className="coach-opening">
             <Target size={14} aria-hidden="true" /><span>{details.topic}</span>
@@ -198,6 +204,7 @@ function Guided({ coachColor, coachLevel, onCoachLevel, retry, onRetry, onRetryH
           <ExplanationUncertainty explanation={explanation} />
           {explain && explanation && <div className="gr-explain" key={ply}>
             {explanation.more && <p className="gr-more">{explanation.more}</p>}
+            <button className="text-button play-review-line" onClick={() => onShowWhy(explanation)}><Play size={14} />Play reviewed line</button>
             <CoachTeach teach={explanation.teach} />
             {lesson && <Suspense fallback={null}><OpeningDetails explanation={explanation} onCompare={onCompare} /></Suspense>}
             {details && <MiddlegameDetails
@@ -208,7 +215,7 @@ function Guided({ coachColor, coachLevel, onCoachLevel, retry, onRetry, onRetryH
             <ExplanationFacts explanation={explanation} />
             <div className="move-coach-metrics"><span>Evaluation <b>{explanation.before} → {explanation.after}</b></span><span>Move accuracy <b>{Number.isFinite(explanation.accuracy) ? `${explanation.accuracy.toFixed(1)}%` : '—'}</b></span></div>
             {explanation.alternative && !details?.rows.some(row => row.offset === -1) && <div className="better-continuation"><span>Engine preferred: <strong>{explanation.alternatives.slice(0, 6).map(moveLabel).join(' ')}</strong></span><button className="text-button" onClick={() => onCompare(ply - 1, explanation.alternatives.slice(0, 6).map(move => move.uci))}>Explore alternative<ArrowUpRight size={13} /></button></div>}
-            {record.type === 'brilliant' && <p className="brilliant-evidence"><Sparkles size={14} />Linea sacrifice check · independent heuristic</p>}
+            {record.type === 'brilliant' && <p className="brilliant-evidence"><Sparkles size={14} />Linea sacrifice check · {record.brilliance?.evaluation?.exact ? 'exact terminal result' : record.brilliance?.depth ? `acceptance search depth ${record.brilliance.depth}` : 'independent heuristic'}</p>}
             <MoveReviewEvidence record={record} />
             {coachLevel && onCoachLevel && <label className="coach-level">Coach level
               <select value={coachLevel.preference} onChange={event => onCoachLevel(event.target.value)}>
@@ -217,10 +224,11 @@ function Guided({ coachColor, coachLevel, onCoachLevel, retry, onRetry, onRetryH
               </select>
             </label>}
           </div>}
+          </> }
       </section>}
       </div>
       {!variation && !retry && <div className="gr-actions">
-            <button className="button secondary" aria-expanded={explain} disabled={!explanation} onClick={() => setExplain(value => !value)}><Lightbulb size={16} />{explain ? 'Hide' : 'Explain'}</button>
+            <button className="button secondary explain-toggle" aria-expanded={explain} disabled={!explanation} onClick={() => { if (concealed) onReveal(); setExpanded(!explain); }}><Lightbulb size={16} />{explain ? 'Hide' : 'Explain'}</button>
             <button className="button primary" disabled={ply >= total} onClick={() => go(ply + 1)}><Play size={15} fill="currentColor" />Next</button>
           </div>}
       {(total > 0 || variation) && <><MoveTable previewLine={previewLine} onReopenLine={onReopenLine} game={game} review={review} ply={shown} onNavigate={onNavigate}

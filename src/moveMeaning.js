@@ -3,6 +3,7 @@ import { endgameCoach, endgameTransition, provenResult } from './endgameCoach.js
 import { endgameContrast } from './endgameContrast.js';
 import { confidence, contradictions, fallbackReason, markRestated, selectPrimary } from './explanationSelection.js';
 import { completedExchange, linePlan, planFact } from './middlegamePlans.js';
+import { mateFromFarBehind } from './classificationRules.js';
 import { phase } from './gamePhase.js';
 import { middlegameIdea, comparisonDetails } from './moveComparison.js';
 import { abandonedDefense, continuationIdea } from './coachContinuations.js';
@@ -240,7 +241,15 @@ function immediateComparison(move, before, after, preferred, response, record, b
   if (alternativeBoard.isCheckmate() && !after.isCheckmate()) return { ...base, id: 'missed-immediate-mate', kind: 'missed-immediate-mate', text: `Your move passes up an immediate checkmate. ${preferred.san} delivers mate instead.` };
   const reply = response[0]; if (!reply) return null;
   const alternativeReply = sameReply(alternativeBoard, reply);
-  if (new Chess(reply.after).isCheckmate() && !alternativeBoard.moves().some(san => san.endsWith('#'))) return { ...base, id: 'immediate-mate-comparison', kind: 'immediate-mate-comparison', text: `Your move allows checkmate on the next reply with ${reply.san}. ${preferred.san} avoids that immediate mate.`, evidence: { ...base.evidence, reply: reply.uci, linePly: 2 } };
+  const afterReply = new Chess(reply.after);
+  // A "free" capture can end the game immediately. State only the result
+  // of the verified reply, never a forced result for the whole position.
+  if (afterReply.isStalemate() && !alternativeReply?.board?.isStalemate()) return {
+    ...base, id: 'immediate-stalemate', kind: 'immediate-stalemate',
+    text: `After ${move.san}, ${side(reply.color)} can draw with ${reply.san}. Your king is not in check, but you have no legal move left, so it is stalemate. The engine prefers ${preferred.san}.`,
+    evidence: { ...base.evidence, reply: reply.uci, linePly: 2 },
+  };
+  if (afterReply.isCheckmate() && !alternativeBoard.moves().some(san => san.endsWith('#'))) return { ...base, id: 'immediate-mate-comparison', kind: 'immediate-mate-comparison', text: `Your move allows checkmate on the next reply with ${reply.san}. ${preferred.san} avoids that immediate mate.`, evidence: { ...base.evidence, reply: reply.uci, linePly: 2 } };
   // Material comparisons are deliberately one-reply and SAME-victim. A distant
   // PV capture or an equal exchange never becomes a causal explanation.
   if (!reply.captured || !after.get(reply.to) || reply.flags.includes('e')) return null;
@@ -304,10 +313,15 @@ export function moveMeaning(inputMove, record, context = {}) {
   const provisional = Boolean(record.provisional || record.recheck?.provisional || !record.before.exact && record.before.depth < 12 || !record.after.exact && record.after.depth < 12);
   // A forced mate the move allows, as the search reports it. Mate in one is the immediate comparison above.
   const matedIn = score => Number.isFinite(score?.mate) && score.mate !== null && score.mate * (move.color === 'w' ? 1 : -1) < 0 ? Math.abs(score.mate) : 0;
-  const mateAfter = matedIn(record.comparisonAfter || record.after), mateBefore = matedIn(record.comparisonBefore || record.before);
+  const priorScore = record.comparisonBefore || record.recheck?.best || record.before;
+  const resultingScore = record.comparisonAfter || record.recheck?.played || record.after;
+  const mateAfter = matedIn(resultingScore), mateBefore = matedIn(priorScore);
+  const farBehind = mateFromFarBehind(priorScore, resultingScore, move.color);
+  const promotionChoice = stronger?.promotion && stronger.promotion !== move.promotion
+    ? `, promoting to a ${PIECE_NAMES[stronger.promotion]}${stronger.san.endsWith('+') ? ' with check' : ''}` : '';
   const allowedMate = errors && !provisional && mateAfter >= 2 && !mateBefore && comparison?.kind !== 'immediate-mate-comparison' ? {
     id: 'allows-forced-mate', kind: 'allows-forced-mate', level: 'consequence', source: 'verified-continuation', fen: move.after, squares: response[0] ? [response[0].to] : [move.to],
-    text: `After ${move.san} the engine sees a forced mate in ${mateAfter} for ${side(other(move.color))}${response[0] ? `, starting with ${response[0].san}` : ''}.${stronger ? ` The engine prefers ${stronger.san}.` : ''}`,
+    text: `${farBehind ? 'You were already far behind. ' : ''}After ${move.san} the engine sees a forced mate in ${mateAfter} for ${side(other(move.color))}${response[0] ? `, starting with ${response[0].san}` : ''}.${stronger && !farBehind ? ` The engine prefers ${stronger.san}${promotionChoice}.` : ''}`,
     evidence: { mate: mateAfter, reply: response[0]?.uci || null, preferred: stronger?.uci || null, provesClassification: false },
   } : null;
   if (allowedMate) facts.push(allowedMate);

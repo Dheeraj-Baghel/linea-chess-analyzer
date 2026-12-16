@@ -123,3 +123,24 @@ describe('a move that gives checkmate is Best (classifier 5)', () => {
     expect(classify(quiet, { depth: 16, cp: 30, mate: null, pv: [] }, { color: 'w', uci: 'b1c3', san: 'Nc3' }, { legalMovesCount: 20 }).type).toBe('excellent');
   });
 });
+
+describe('verified pawn sequences', () => {
+  const chase = 'r1bqkbnr/2p2ppp/p2p4/1p6/3pP3/1B6/PPP2PPP/RNBQK2R w KQkq - 0 8';
+  both('follows the pawn from the queen attack to the bishop capture',
+    [chase, 'Qxd4', 'c5 Qc3 c4 a4 cxb3 axb5', 'a4 Bb7'], x => {
+      expect(x.selection.kind).toBe('pawn-chase');
+      expect(x.body).toMatch(/c5 attacks the queen.*bishop.*cxb3/);
+    });
+  it('does not infer the capture when the saved line stops at the attack', () => {
+    expect(review(chase, 'Qxd4', 'c5 Qc3 c4', 'a4 Bb7').selection.kind).not.toBe('pawn-chase');
+  });
+  const locked = '8/8/8/3p4/3P1K2/8/2k5/8 w - - 0 1';
+  both('compares which king takes a locked pawn first in each line',
+    [locked, 'Kf5', 'Kd3 Ke5 Kc4 Kf5 Kxd4', 'Ke5 Kd3 Kxd5'], x => {
+      expect(x.selection.kind).toBe('locked-pawn-race');
+      expect(x.body).toMatch(/Kxd4.*Ke5.*Kxd5/);
+    });
+  it('requires the capture in both lines', () => {
+    expect(review(locked, 'Kf5', 'Kd3 Ke5 Kc4 Kf5 Kxd4', 'Ke5 Kd3').selection.kind).not.toBe('locked-pawn-race');
+  });
+});

@@ -1,5 +1,8 @@
 # Final benchmark report
 
+See the [follow-up audit](STAGE_AUDIT.md) for the latest local fixes, benchmark scores and remaining verification gaps.
+
+
 Stage 10 of `MASTER_ROADMAP.md`. Every figure here was produced by a script in
 this repository from a recorded run; the commands are at the end. Where
 something was not measured, it says so.

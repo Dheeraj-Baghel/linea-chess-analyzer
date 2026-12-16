@@ -1,5 +1,6 @@
 import { Chess } from 'chess.js';
 import { moveLabel, PIECE_NAMES, uciMove } from './chess.js';
+import { mateFromFarBehind } from './classificationRules.js';
 import { phase } from './gamePhase.js';
 import { moveType, standingThreat } from './coachTeach.js';
 
@@ -20,10 +21,11 @@ function sanOf(fen, uci) {
 // error with a known better move from this exact position.
 export function exerciseFromRecord(game, records, ply, generation = null) {
   const move = game?.moves?.[ply - 1], record = records?.[ply];
-  if (!move || !record || record.provisional || record.recheck?.provisional || !ERRORS.includes(record.type)) return null;
+  if (!move || !record || !Number.isFinite(record.loss) || record.loss < 0 || record.provisional || record.recheck?.provisional || !ERRORS.includes(record.type)) return null;
   if (generation?.id && record.provenance?.generationId !== generation.id) return null;
-  const root = record.comparisonBefore || record.before, uci = root?.pv?.[0];
-  if (!uci || uci === move.uci || (root.fen && root.fen !== move.before)) return null;
+  const root = record.comparisonBefore || record.recheck?.best || record.before, uci = root?.pv?.[0];
+  if (!uci || (generation?.id && root.generationId && root.generationId !== generation.id) || uci === move.uci || (root.fen && root.fen !== move.before)) return null;
+  if (mateFromFarBehind(root, record.comparisonAfter || record.recheck?.played || record.after, move.color)) return null;
   // A mate in one costs nothing on the scale but is still worth finding.
   if (!(record.loss > EXERCISE_LIMITS.minimumLoss) && record.type !== 'miss') return null;
   const best = sanOf(move.before, uci);
@@ -51,6 +53,21 @@ export function exercisesFromReview(game, records, color, generation = null) {
     const exercise = exerciseFromRecord(game, records, index + 1, generation);
     return exercise ? [exercise] : [];
   }).sort((a, b) => b.loss - a.loss || a.ply - b.ply);
+}
+
+// Only use the actual move and the verified opponent reply. Free-form coach
+// text can reveal a solution in SAN, prose, or a line of play.
+export function practicePreview(explanation) {
+  const move = explanation?.move, reply = explanation?.response?.[0];
+  const prompt = 'Can you find a stronger move?';
+  if (!move || explanation.provisional) return prompt;
+  if (explanation.facts?.some(fact => fact.kind === 'stalemate')) return 'This gives stalemate. Can you keep the game going?';
+  if (reply?.san.endsWith('#')) return 'This allows mate in one. Can you find a better defence?';
+  if (reply?.captured && !reply.flags.includes('e')) {
+    return 'After ' + move.san + ', ' + (reply.color === 'w' ? 'White' : 'Black') + ' can take the ' + PIECE_NAMES[reply.captured] + ' on ' + reply.to + '. ' + prompt;
+  }
+  if (reply?.san.endsWith('+')) return 'This gives the opponent a check. ' + prompt;
+  return prompt;
 }
 
 export const exercisePrompt = exercise => `${exercise.color === 'w' ? 'White' : 'Black'} to move. Find a better move than ${exercise.played.san}.`;
@@ -84,7 +101,13 @@ export function judgeAttempt(exercise, attempt, review = {}) {
     return review.status === 'error' ? verdict('unknown', false, 'This move could not be checked', `The engine did not return a verdict for ${attempt.san}. Try again or see the answer.`)
       : verdict('checking', false, 'Checking your move', `The engine is comparing ${attempt.san} with its own choice.`);
   }
-  if (record.provisional) return verdict('unknown', false, 'No firm verdict', `The engine did not settle on ${attempt.san}. Try another move or see the answer.`);
+  if (record.provisional || record.recheck?.provisional || !Number.isFinite(record.loss) || record.loss < 0) return verdict('unknown', false, 'No firm verdict', `The engine did not settle on ${attempt.san}. Try another move or see the answer.`);
+  // Chance loss can round to zero even when a move misses mate in one
+  // or walks into a forced mate in an already losing position.
+  if (exercise.best.san.endsWith('#')) return verdict('worse', false, 'Keep looking', 'There is a checkmate in one move here.');
+  if (ERRORS.includes(record.type) && record.loss <= EXERCISE_LIMITS.sound) {
+    return verdict('worse', false, 'Keep looking', `${attempt.san} still leaves a problem. Try another move.`);
+  }
   if (record.loss <= EXERCISE_LIMITS.equal) return verdict('solved', true, 'Solved', `${attempt.san} is as strong as the engine’s ${best}.`);
   if (record.loss <= EXERCISE_LIMITS.sound) return verdict('sound', true, 'A sound solution', `${attempt.san} is a good move here. The engine’s first choice was ${best}.`);
   if (exercise.loss - record.loss >= EXERCISE_LIMITS.sound) return verdict('better', false, 'Better, but there is more', `${attempt.san} improves on ${exercise.played.san} and still gives something away. Try again.`);

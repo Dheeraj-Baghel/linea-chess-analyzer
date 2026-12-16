@@ -3,7 +3,7 @@ import { Chess } from 'chess.js';
 import fs from 'node:fs/promises';
 import { ENGINE_BUILD } from '../../src/engineBuild.js';
 import { FEEDBACK } from '../../src/chess.js';
-import { collectErrors, counter, currentFen, importText, matePgn, originalPgn, shortPgn, square, start, advancedReview, guidedReview, resumeEngine, openImport, reviewed } from './helpers.js';
+import { collectErrors, counter, currentFen, importText, matePgn, originalPgn, shortPgn, square, start, advancedReview, guidedReview, resumeEngine, openImport, reviewed, closeTools } from './helpers.js';
 
 // These checks use the actual vendored Stockfish WASM, not canned UCI scores.
 test('one shared position/review worker reports the pinned Stockfish 19 Lite UCI identity without cross-origin isolation', async ({ page }) => {
@@ -31,11 +31,12 @@ test('one shared position/review worker reports the pinned Stockfish 19 Lite UCI
     };
   });
   await start(page, { pause: false });
+  await advancedReview(page);
   await expect(page.locator('.engine-status')).toHaveText('Search complete', { timeout: 30000 });
   await expect(page.locator('.engine-identity h3')).toContainText(ENGINE_BUILD.name);
   await expect(page.locator('.engine-identity h3')).toHaveAttribute('title', /19\.0\.1.*lite-single.*one thread/);
   await page.getByRole('button', { name: 'Pause position analysis', exact: true }).click();
-  await importText(page, matePgn);
+  await closeTools(page); await importText(page, matePgn);
   await reviewed(page, 40000);
   const native = await page.evaluate(() => ({ engines: window.__nativeEngineIdentity, crossOriginIsolated }));
   expect(native.crossOriginIsolated).toBe(false);
@@ -58,6 +59,7 @@ test('one shared position/review worker reports the pinned Stockfish 19 Lite UCI
 
 test('real Stockfish evaluates, supports 3 candidate lines, pause/resume and separate engine arrows', async ({ page }) => {
   const errors = collectErrors(page); await start(page, { pause: false });
+  await advancedReview(page);
   await expect(page.locator('.engine-status')).toHaveText('Search complete', { timeout: 30000 });
   await page.getByRole('combobox', { name: 'Number of candidate lines', exact: true }).selectOption('3');
   await expect(page.locator('.candidate-line')).toHaveCount(3, { timeout: 20000 });
@@ -67,37 +69,39 @@ test('real Stockfish evaluates, supports 3 candidate lines, pause/resume and sep
   await page.getByRole('checkbox', { name: 'Best-move arrow', exact: true }).check();
   await page.getByRole('button', { name: 'Pause position analysis', exact: true }).click();
   await expect(page.locator('.engine-status')).toHaveText('Paused');
-  await page.getByRole('button', { name: 'Next move (Right arrow)', exact: true }).click();
-  await expect(page.locator('.engine-evaluation strong')).toHaveText('—'); await expect(page.locator('.engine-arrow')).toHaveCount(0);
+  await closeTools(page); await page.getByRole('button', { name: 'Next move (Right arrow)', exact: true }).click();
+  await advancedReview(page); await expect(page.locator('.engine-evaluation strong')).toHaveText('—'); await expect(page.locator('.engine-arrow')).toHaveCount(0);
   await page.getByRole('button', { name: 'Resume position analysis', exact: true }).click();
   await expect(page.locator('.engine-status')).toHaveText('Search complete', { timeout: 20000 });
   await expect(page.locator('.engine-arrow')).toHaveCount(3);
   await page.getByRole('button', { name: 'Pause position analysis', exact: true }).click();
   const prefix = Number(await counter(page).innerText());
-  const original = await originalPgn(page), recorded = new Chess();
+  await closeTools(page); const original = await originalPgn(page), recorded = new Chess();
   recorded.loadPgn(original);
   // MultiPV rank is not a promise of divergence. The historical failing trace
   // chose 15...c5, exactly the recorded move, so normal navigation was correct.
+  const expected = new Chess(await currentFen(page)); await advancedReview(page);
   const candidates = page.locator('.candidate-line .pv-moves button:first-child');
   const moves = (await candidates.allTextContents()).map(text => text.replace(/^\d+[.\u2026]\s*/, ''));
   const alternative = moves.findIndex(san => san !== recorded.history()[prefix]);
   expect(alternative).toBeGreaterThanOrEqual(0);
-  const expected = new Chess(await currentFen(page));
   expected.move(moves[alternative]);
   await candidates.nth(alternative).click();
-  await expect(page.locator('.variation-banner')).toBeVisible();
+  await expect(page.locator('.branch-return-button')).toBeVisible();
   expect(Number(await counter(page).innerText())).toBe(1);
-  await expect(page.locator('.variation-banner')).toHaveText(/Original game unchanged/);
+  await expect(page.locator('.inline-line')).toBeVisible();
   expect(await currentFen(page)).toBe(expected.fen());
   expect(await originalPgn(page)).toBe(original);
-  await page.locator('.variation-banner').getByRole('button', { name: 'Return to game', exact: true }).click();
+  await page.getByRole('button', { name: 'Return to game', exact: true }).click();
   await expect(counter(page)).toHaveText(String(prefix));
   expect(prefix).toBeGreaterThan(0); expect(errors).toEqual([]);
 });
 
 test('an actual engine candidate matching the recorded move navigates the mainline without a false variation', async ({ page }) => {
   await start(page); await importText(page, '1. e4 *');
+  await page.getByRole('button', { name: 'First position (Home)' }).click();
   await resumeEngine(page);
+  await advancedReview(page);
   await expect(page.locator('.engine-status')).toHaveText('Search complete', { timeout: 30000 });
   await page.getByRole('button', { name: 'Pause position analysis', exact: true }).click();
   const candidate = page.locator('.candidate-line .pv-moves button').first();
@@ -106,12 +110,13 @@ test('an actual engine candidate matching the recorded move navigates the mainli
   expected.move(san);
   // Same initial position/settings reuse the real computed candidate while
   // paused. No UCI result or chess move is fabricated by this regression.
-  await importText(page, original);
+  await closeTools(page); await importText(page, original);
+  await page.getByRole('button', { name: 'First position (Home)' }).click();
   await advancedReview(page);
   await expect(candidate).toHaveText(`1.${san}`);
   await candidate.click();
   await expect(counter(page)).toHaveText('1');
-  await expect(page.locator('.variation-banner')).toHaveCount(0);
+  await expect(page.locator('.branch-return-button')).toHaveCount(0);
   expect(await currentFen(page)).toBe(expected.fen());
   expect(await originalPgn(page)).toBe(original);
 });
@@ -119,12 +124,14 @@ test('an actual engine candidate matching the recorded move navigates the mainli
 test('real engine remains responsive through rapid navigation and keeps score bound to the current position', async ({ page }) => {
   const errors = collectErrors(page); await start(page, { pause: false });
   await importText(page, shortPgn);
+  await page.getByRole('button', { name: 'First position (Home)' }).click();
   await resumeEngine(page);
   for (let i = 0; i < 7; i++) await page.keyboard.press('ArrowRight');
   for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowLeft');
   await expect(counter(page)).toHaveText('3');
+  await advancedReview(page);
   await expect(page.locator('.engine-status')).toHaveText('Search complete', { timeout: 30000 });
-  const fen = await currentFen(page), chess = new Chess(fen);
+  await closeTools(page); const fen = await currentFen(page), chess = new Chess(fen); await advancedReview(page);
   const suggestion = page.locator('.candidate-line').first().getByRole('button').first();
   const text = await suggestion.innerText();
   expect(chess.turn()).toBe('b');
@@ -138,21 +145,24 @@ test('real engine remains responsive through rapid navigation and keeps score bo
 test('full real-engine review yields genuine per-player accuracy, move feedback, coaching and chart navigation', async ({ page }) => {
   const errors = collectErrors(page); await start(page); await importText(page, matePgn);
   await reviewed(page, 40000);
-  await expect(page.locator('.move-entry .feedback-badge')).toHaveCount(4);
-  await expect(page.locator('.accuracy-coverage')).toHaveText(/Full game reviewed/);
+  await expect(page.locator('.move-entry .gr-move-icon > *')).toHaveCount(4);
+  await page.getByRole('button', { name: 'Back to Overview' }).click();
+  const scores = page.locator('.ov-metric-row').filter({ hasText: 'Accuracy' }).locator('span');
+  await expect(scores).toHaveCount(2);
+  for (const score of await scores.all()) await expect(score).toHaveText(/\d/);
   await guidedReview(page); await advancedReview(page);
   await expect(page.locator('.personal-coach')).toHaveText(/Alice/);
   await expect(page.locator('.critical-moments')).toBeVisible();
   await page.getByRole('combobox', { name: 'Choose player for personalized coaching', exact: true }).selectOption('b');
   await expect(page.locator('.personal-coach')).toHaveText(/Bob/);
-  await page.locator('.chart-point').last().click(); await expect(counter(page)).toHaveText('4');
+  await closeTools(page); await page.locator('.interactive-review-chart').press('End'); await expect(counter(page)).toHaveText('4');
   await expect(page.locator('.commentary-box')).toHaveText(/Qh4#/);
-  await page.getByRole('combobox', { name: 'Choose player for personalized coaching', exact: true }).selectOption('w');
-  await page.locator('.critical-position').first().click(); await expect(page.locator('.commentary-box')).toHaveText(/chance|Blunder|Inaccuracy/);
-  await page.locator('.critical-actions button').filter({ hasText: 'Compare engine line' }).first().click();
-  await expect(page.locator('.variation-banner')).toBeVisible();
+  await advancedReview(page); await page.getByRole('combobox', { name: 'Choose player for personalized coaching', exact: true }).selectOption('w');
+  await page.locator('.critical-position').first().click(); await expect(page.locator('.commentary-box')).toHaveText(/mistake|blunder|inaccuracy|miss/i);
+  await advancedReview(page); await page.locator('.critical-actions button').filter({ hasText: 'Compare engine line' }).first().click();
+  await expect(page.locator('.branch-return-button')).toBeVisible();
   expect(await originalPgn(page)).toBe(matePgn);
-  await page.locator('.variation-banner').getByRole('button', { name: 'Return to game' }).click();
+  await page.getByRole('button', { name: 'Return to game' }).click();
   await openImport(page); await page.getByRole('button', { name: 'Close dialog', exact: true }).click();
   await page.screenshot({ path: 'artifacts/screenshots/review-coaching.png', fullPage: true });
   expect(errors).toEqual([]);
@@ -160,25 +170,25 @@ test('full real-engine review yields genuine per-player accuracy, move feedback,
 
 test('review pause and resume preserves coverage and game replacement cancels old work', async ({ page }) => {
   const errors = collectErrors(page); await start(page); await importText(page, shortPgn);
-  await expect(page.getByRole('button', { name: /\d+\/8 · Pause/ })).toBeVisible();
-  await page.getByRole('button', { name: /\d+\/8 · Pause/ }).click();
-  await expect(page.getByRole('button', { name: /Review game|Resume review/ })).toBeVisible();
-  await page.getByRole('button', { name: /Review game|Resume review/ }).click();
+  const tools = await advancedReview(page);
+  await tools.getByRole('button', { name: /^Pause review/ }).click();
+  await tools.getByRole('button', { name: 'Continue game review' }).click();
+  await closeTools(page);
   await reviewed(page, 45000);
   await advancedReview(page);
   const downloaded = page.waitForEvent('download'); await page.getByRole('button', { name: 'Download review evidence (JSON)' }).click();
   const file = await downloaded; const evidence = JSON.parse(await fs.readFile(await file.path(), 'utf8'));
   // All moves must be processed/scored. A time-bounded native recheck can remain
   // provisional after an interrupted search; the UI must not call it final.
-  for (const [index, color] of ['w', 'b'].entries()) {
+  for (const color of ['w', 'b']) {
     const side = evidence.accuracy[color];
     expect(side.reviewed).toBe(4); expect(side.scored).toBe(4); expect(side.total).toBe(4);
     if (!side.complete) expect(side.provisional).toBeGreaterThan(0);
-    await expect(page.locator('.accuracy-player small').nth(index)).toHaveText(`4 / 4 moves · ${side.complete ? 'complete' : 'partial'}`);
+    expect(evidence.records.filter(entry => entry.color === color)).toHaveLength(4);
   }
   await fs.mkdir('artifacts/testing/product-evolution/phase1', { recursive: true });
   await fs.writeFile('artifacts/testing/product-evolution/phase1/native-pause-coverage.json', JSON.stringify(evidence, null, 2));
-  await importText(page, matePgn);
+  await closeTools(page); await importText(page, matePgn);
   await importText(page, '1. d4 d5 *');
   await reviewed(page, 40000);
   await advancedReview(page);
@@ -192,10 +202,11 @@ for (const asset of ['js', 'wasm']) test(`real local engine ${asset} transport f
   const resource = `**${asset === 'js' ? ENGINE_BUILD.workerUrl : ENGINE_BUILD.wasmUrl}*`;
   await page.route(resource, route => route.abort());
   await page.goto('/sample'); await expect(page.getByRole('gridcell')).toHaveCount(64);
-  await resumeEngine(page);
+  await resumeEngine(page); await advancedReview(page);
   await expect(page.locator('.engine-status')).toHaveText('Unavailable', { timeout: 40000 });
-  await page.getByRole('button', { name: 'Next move (Right arrow)', exact: true }).click(); await expect(counter(page)).toHaveText('29');
-  await page.unroute(resource); await page.getByRole('button', { name: 'Retry engine', exact: true }).click();
+  await closeTools(page); await page.getByRole('button', { name: 'Next move (Right arrow)', exact: true }).click(); await expect(counter(page)).toHaveText('29');
+  await advancedReview(page); await page.unroute(resource); await page.getByRole('button', { name: 'Retry engine', exact: true }).click();
+  await advancedReview(page);
   await expect(page.locator('.engine-status')).toHaveText('Search complete', { timeout: 30000 });
   await expect(page.locator('.engine-error')).toHaveCount(0); await expect(counter(page)).toHaveText('29');
 });
@@ -276,8 +287,10 @@ test('historical full-game review UI truthfully shows the new engine classificat
     return Boolean(withBrilliance({ ...record, type: 'excellent' }, record.sacrificeCheck.candidate, record.sacrificeCheck.evaluation, { color: 'w', uci }).brilliance?.verified);
   }, { record, uci: last.uci });
   expect(record.type === 'brilliant').toBe(verified);
-  await expect(page.locator('.move-entry').last()).toContainText(feedback.label);
-  await expect(page.locator('.board-feedback')).toHaveText(feedback.icon);
+  await closeTools(page);
+  await expect(page.locator('.move-entry').last()).toHaveAccessibleName(new RegExp(feedback.label));
+  await expect(page.locator('.board-feedback')).toHaveAttribute('title', feedback.label);
+  await page.getByRole('button', { name: 'Explain', exact: true }).click();
   await expect(page.locator('.brilliant-evidence')).toHaveCount(verified ? 1 : 0);
   await expect(page.locator('.commentary-box')).toContainText('Rxd4');
   if (verified) { expect(record.sacrificeCheck.status).toBe('verified'); expect(record.sacrificeCheck.candidate.cost).toBeGreaterThanOrEqual(1.5); expect(record.loss).toBeLessThanOrEqual(1.5); expect(record.provisional).toBe(false); }
@@ -321,11 +334,13 @@ test('actual game-review UI shows a native Stockfish 19 verified Brilliant witho
   const pgn = (await fs.readFile('tests/fixtures/stockfish19-drawing-sacrifice.pgn', 'utf8')).trim();
   await start(page); await importText(page, pgn);
   await reviewed(page, 30000);
-  await expect(page.locator('.move-entry')).toHaveText(/Rxc2\+\s*!!\s*Brilliant/);
-  await page.locator('.move-entry').click(); await expect(page.locator('.board-feedback')).toHaveText('!!');
-  await guidedReview(page); await advancedReview(page);
+  await expect(page.locator('.move-entry')).toHaveAccessibleName(/Rxc2\+, Brilliant/);
+  await page.locator('.move-entry').click(); await expect(page.locator('.board-feedback')).toHaveAttribute('title', 'Brilliant');
+  await page.getByRole('button', { name: 'Explain', exact: true }).click();
   await expect(page.locator('.brilliant-evidence')).toHaveText(/acceptance search depth 1[2-6]/);
+  await advancedReview(page);
   await expect(page.locator('.brilliant-moments')).toHaveText(/Rxc2\+/);
+  await closeTools(page);
   expect(await originalPgn(page)).toBe(pgn);
   await fs.mkdir('artifacts/screenshots/stockfish19', { recursive: true });
   await page.screenshot({ path: 'artifacts/screenshots/stockfish19/brilliant-review.png', fullPage: true });

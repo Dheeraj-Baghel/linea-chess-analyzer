@@ -89,7 +89,8 @@ describe('hand-checkable mixed-color report aggregates', () => {
     const report = buildPlayerReport(manifest); expect(report.completed).toBe(0); expect(report.meanGameAccuracy).toBeNull(); expect(report.distributionDenominator).toBe(0); h.batch.dispose();
   });
   it('phase rule is explicit, deterministic and actual-material based after move 12', () => {
-    expect(reportPhase({ number: 12 })).toBe('opening'); expect(reportPhase({ number: 13, before: '7k/8/8/8/8/8/P7/K7 w - - 0 13' })).toBe('endgame');
+    expect(reportPhase({ number: 12, before: new Chess().fen() })).toBe('opening');
+    expect(reportPhase({ number: 1, before: '7k/8/8/8/8/8/1P6/K7 w - - 0 1' })).toBe('endgame'); expect(reportPhase({ number: 13, before: '7k/8/8/8/8/8/P7/K7 w - - 0 13' })).toBe('endgame');
     expect(reportPhase({ number: 13, before: new Chess().fen() })).toBe('middlegame');
   });
 });

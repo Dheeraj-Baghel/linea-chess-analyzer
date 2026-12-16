@@ -34,7 +34,9 @@ export function boardIdea(move, before, after) {
   }
   const targets = newTargets(move, before, after).filter(m => m.captured !== 'p');
   const [first, second] = targets;
-  if (first) {
+  // A new attacker that can be captured immediately is not a safe
+  // double attack. Let the tactical reader explain the exchange instead.
+  if (first && !(after.isAttacked(move.to, after.turn()) && captures(after, after.turn()).some(take => take.to === move.to))) {
     const attack = second ? `attacks both the ${target(first)} and the ${target(second)}` : `attacks the ${target(first)}`;
     const lead = move.captured ? `After taking the ${PIECE_NAMES[move.captured]}, your ${piece}` : `From ${move.to}, your ${piece}`;
     return observation('new-attack', `${lead} ${attack}.`, [move.to, ...targets.slice(0, 2).map(m => m.to)]);

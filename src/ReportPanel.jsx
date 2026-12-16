@@ -21,7 +21,22 @@ export function ReviewChart({ game, review, ply, onNavigate }) {
     const index = Math.round((event.clientX - rect.left) / rect.width * total);
     return points.find(point => point.ply === index)?.ply ?? null;
   }
-  return <div className="review-chart interactive-review-chart" aria-label="Game evaluation chart. Positive scores favor White."
+  const selected = points.find(point => point.ply === ply);
+  const last = points.at(-1)?.ply || 0;
+  const onChartKey = event => {
+    const target = { Home: 0, End: last, ArrowLeft: ply - 1, ArrowDown: ply - 1, ArrowRight: ply + 1, ArrowUp: ply + 1 }[event.key];
+    if (!Number.isInteger(target)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const index = Math.min(last, Math.max(0, target));
+    if (points.some(point => point.ply === index)) { setHovered(index); onNavigate(index); }
+  };
+  return <div className="review-chart interactive-review-chart"
+    role={last ? 'slider' : 'group'} tabIndex={last ? 0 : undefined}
+    aria-valuemin={last ? 0 : undefined} aria-valuemax={last || undefined}
+    aria-valuenow={last ? Math.min(ply, last) : undefined}
+    aria-valuetext={last && selected ? `${ply ? moveLabel(game.moves[ply - 1]) : 'Starting position'}, ${scoreText(selected)}` : undefined}
+    onKeyDown={onChartKey} onBlur={() => setHovered(null)} aria-label="Game evaluation chart. Positive scores favor White."
     onPointerMove={event => setHovered(nearest(event))} onPointerLeave={() => setHovered(null)}
     onClick={event => { const index = nearest(event); if (index !== null) onNavigate(index); }}>
     <svg viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">

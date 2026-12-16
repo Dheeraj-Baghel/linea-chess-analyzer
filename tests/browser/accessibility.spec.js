@@ -18,7 +18,7 @@ async function scan(page, name) {
 test('desktop board meets automated WCAG A/AA checks', async ({ page }) => { await start(page); await scan(page, 'desktop-board'); });
 test('Chess.com import dialog meets automated WCAG A/AA checks', async ({ page }) => { await start(page); await openImport(page); await scan(page, 'chesscom-dialog'); });
 test('display settings and promotion picker meet automated WCAG A/AA checks', async ({ page }) => {
-  await start(page); await page.getByRole('button', { name: 'Display settings', exact: true }).click(); await scan(page, 'settings-dialog');
+  await page.goto('/'); await page.getByRole('button', { name: 'Display settings', exact: true }).click(); await scan(page, 'settings-dialog');
   await page.keyboard.press('Escape'); await importText(page, '7k/P7/8/8/8/8/8/6K1 w - - 0 1', 'FEN position');
   await page.locator('[data-square="a7"]').click(); await page.locator('[data-square="a8"]').click(); await scan(page, 'promotion-dialog');
 });
@@ -30,7 +30,7 @@ test('reviewed move list and populated coaching meet automated WCAG A/AA checks'
 });
 test('phone board and insights meet automated WCAG A/AA checks', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); await start(page); await scan(page, 'mobile-board');
-  await page.getByRole('navigation', { name: 'Analysis workspace views' }).getByRole('button', { name: /Insights/ }).click(); await scan(page, 'mobile-insights');
+  await page.getByRole('navigation', { name: 'Analysis workspace views' }).getByRole('button', { name: 'Review', exact: true }).click(); await scan(page, 'mobile-insights');
 });
 
 test('populated archive results, URL error state and PGN/FEN dialogs have accessible labels and contrast', async ({ page }) => {

@@ -668,6 +668,7 @@
 .inline-line .variation-moves { display:flex; align-items:center; flex-wrap:wrap; gap:2px 4px }
 .inline-line button { display:inline-flex; align-items:center; gap:5px; padding:3px 5px; border-radius:5px; min-height:30px }
 .inline-line small { color:var(--text-secondary); font-weight:500; font-size:12px }
+.gr-moves .gr-move.current .gr-san, .inline-line button[aria-current="step"], .inline-line button[aria-current="step"] :is(small, .gr-san) { color:var(--text-primary) }
 .inline-line button:hover { background:var(--surface-hover) }
 .gr-chart .review-chart { height:clamp(65px,10dvh,100px) }
 .review-dot { position:absolute; width:7px; height:7px; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none }
@@ -769,3 +770,35 @@
 .endgame-contrast td:last-child { color:var(--success); font-weight:600; }
 .middlegame-details .practice-match { padding:8px 10px; background:var(--surface); border:1px solid var(--border); border-radius:8px; }
 .practice-match .text-button { display:inline-flex; gap:5px; align-items:center; color:var(--accent-text); font-weight:700; }
+
+/* Entry points in the home and review toolbars share the same practice list. */
+.practice-trigger { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; font-weight:600; }
+.practice-trigger svg { flex:none; }
+.practice-choice { display:flex; align-items:center; flex-wrap:wrap; gap:4px 14px; margin-top:10px; }
+.coach-stage .practice-choice .coach-retry { margin:0; }
+.practice-choice .text-button { font-size:13px; min-height:34px; }
+.practice-dialog .practice-panel { margin:0; }
+.practice-dialog .practice-session { width:100%; margin-block:8px; min-height:44px; }
+.practice-dialog .practice-item { min-width:0; padding-block:11px; }
+.practice-panel .practice-item span { overflow-wrap:anywhere; }
+.practice-start { display:grid; justify-items:center; text-align:center; gap:12px; padding:24px 16px; background:var(--surface-raised); border-radius:14px; }
+.practice-start > svg { color:var(--accent-text); }
+.practice-start p { margin:0 auto 8px; max-width:40ch; color:var(--text-secondary); line-height:1.6; font-size:14px; }
+@media(max-width:1270px) {
+  .header-actions:has(.practice-trigger) .privacy-label { display:none; }
+}
+@media(max-width:1100px) {
+  .home-nav { display:none; }
+}
+@media(max-width:690px) {
+  .header-actions:has(.practice-trigger) .recent-games-button span, .header-actions .practice-trigger svg { display:none; }
+  .header-actions .practice-trigger { font-size:12px; padding-inline:4px; }
+}
+@media(max-width:510px) {
+  .header-inner:has(.practice-trigger) .brand > span { display:none; }
+  .header-inner:has(.practice-trigger) { padding-inline:8px; gap:4px; }
+  .header-actions:has(.practice-trigger) .icon-button { min-width:32px; width:32px; }
+}
+@media(max-width:370px) {
+  .header-actions:has(.practice-trigger) .import-button { font-size:12px; min-width:0; margin-left:0; padding-inline:5px; }
+}

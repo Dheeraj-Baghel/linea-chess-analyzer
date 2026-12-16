@@ -126,17 +126,17 @@ test('rapid moves, backward navigation and branch rewrites show only the selecte
   await traceWorkers(page); await start(page);
   await page.getByRole('button', { name: 'First position (Home)', exact: true }).click();
   await clickMove(page, 'd2', 'd4'); await clickMove(page, 'd7', 'd5'); await clickMove(page, 'c2', 'c4');
-  await ready(page); await expect(card(page).locator('.gr-move-label')).toHaveText('2. c4');
+  await ready(page); await expect(page.locator('.inline-line [aria-current="step"]')).toHaveAccessibleName(/^Explore 2\. c4\b/);
   await expect(square(page, 'c4')).toHaveAttribute('aria-label', / move$/);
-  await card(page).getByRole('button', { name: /^Explore 1\. d4,/ }).click(); await ready(page);
-  await expect(card(page).locator('.gr-move-label')).toHaveText('1. d4');
+  await page.getByRole('button', { name: /^Explore 1\. d4\b/ }).click(); await ready(page);
+  await expect(page.locator('.inline-line [aria-current="step"]')).toHaveAccessibleName(/^Explore 1\. d4\b/);
   await clickMove(page, 'g8', 'f6'); await ready(page);
-  await expect(card(page).locator('.gr-move-label')).toHaveText('1… Nf6');
+  await expect(page.locator('.inline-line [aria-current="step"]')).toHaveAccessibleName(/^Explore 1(?:…|\.\.\.) Nf6\b/);
   await expect(page.locator('.variation-moves')).not.toHaveText(/d5|c4/);
   await page.getByRole('button', { name: 'Previous move in review', exact: true }).click();
-  await ready(page); await expect(card(page).locator('.gr-move-label')).toHaveText('1. d4');
+  await ready(page); await expect(page.locator('.inline-line [aria-current="step"]')).toHaveAccessibleName(/^Explore 1\. d4\b/);
   await page.getByRole('button', { name: 'Review: next move', exact: true }).click();
-  await ready(page); await expect(card(page).locator('.gr-move-label')).toHaveText('1… Nf6');
+  await ready(page); await expect(page.locator('.inline-line [aria-current="step"]')).toHaveAccessibleName(/^Explore 1(?:…|\.\.\.) Nf6\b/);
   expect(await page.evaluate(() => window.__branchWorkers.length)).toBe(1);
 });
 
@@ -196,7 +196,7 @@ test('explicit position analysis and its cancellation do not deadlock live branc
   await expect(tools.locator('.engine-status')).toHaveText(/Analyzing|Search complete/, { timeout: 15000 });
   await tools.getByRole('button', { name: 'Pause position analysis', exact: true }).click();
   await closeTools(page); await ready(page);
-  await expect(card(page).locator('.gr-move-label')).toHaveText('1. d4');
+  await expect(page.locator('.inline-line [aria-current="step"]')).toHaveAccessibleName(/^Explore 1\. d4\b/);
   await page.getByRole('button', { name: 'Return to game', exact: true }).click();
   await expect(counter(page)).toHaveText('0');
 });
@@ -207,6 +207,7 @@ test('a manually paused game stays paused when returning from a reviewed branch'
   await tools.getByRole('button', { name: /^Pause review/ }).click();
   await expect.poll(async () => (await savedReview(page))?.generation.status).toBe('paused');
   const frozen = await savedReview(page); await closeTools(page);
+  await page.getByRole('button', { name: 'First position (Home)', exact: true }).click();
   await clickMove(page, 'd2', 'd4'); await ready(page);
   await page.getByRole('button', { name: 'Return to game', exact: true }).click();
   await page.waitForTimeout(500);

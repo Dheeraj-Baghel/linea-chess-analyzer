@@ -1,5 +1,8 @@
 # Project progress
 
+See the [follow-up audit](STAGE_AUDIT.md) for the latest local fixes, benchmark scores and remaining verification gaps.
+
+
 Living record for the master goal (`MASTER_ROADMAP.md`). Read this first after
 a context reset, then check `git status` and `git log`.
 

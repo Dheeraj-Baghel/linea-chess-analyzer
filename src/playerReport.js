@@ -1,16 +1,13 @@
+import { phase as reportPhase } from './gamePhase.js';
 import { Chess } from 'chess.js';
-import { parseGame, FEEDBACK, VALUES, uciMove } from './chess.js';
+import { parseGame, FEEDBACK, uciMove } from './chess.js';
 import { accuracySummary } from './accuracy.js';
 import { snapshotCompatible } from './library.js';
 import { validateReviewCheckpoint } from './reviewCheckpoint.js';
 
 export const PLAYER_REPORT_VERSION = 'linea-player-report-1';
-export const PHASE_RULE_VERSION = 'linea-phase-heuristic-1';
-export function reportPhase(move) {
-  if (move.number <= 12) return 'opening';
-  const material = new Chess(move.before).board().flat().filter(Boolean).reduce((sum, piece) => sum + VALUES[piece.type], 0);
-  return material <= 26 ? 'endgame' : 'middlegame';
-}
+export const PHASE_RULE_VERSION = 'linea-phase-heuristic-2';
+export { reportPhase };
 function outcome(result, color) { return result === '1/2-1/2' ? 'draw' : result === '1-0' && color === 'w' || result === '0-1' && color === 'b' ? 'win' : ['1-0', '0-1'].includes(result) ? 'loss' : 'unknown'; }
 function errorTheme(move, record) {
   try {

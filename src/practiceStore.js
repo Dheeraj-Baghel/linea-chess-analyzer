@@ -1,14 +1,35 @@
 // Saved practice: exercises from reviewed games, kept in this browser, with a
 // simple spaced-repetition schedule. It stores copies of positions and moves;
 // it never reads or changes a review.
+import { Chess } from 'chess.js';
+import { uciMove } from './chess.js';
+import { EXERCISE_KINDS } from './exercises.js';
+
 export const PRACTICE_KEY = 'linea-practice-v1';
 // Days until an exercise comes back, by box. A clean solve moves it up a box.
 export const PRACTICE_INTERVALS = Object.freeze([1, 3, 7, 16, 35]);
 export const PRACTICE_LIMIT = 300;
 const DAY = 86400000;
 const empty = () => ({ version: 1, items: {} });
-const valid = item => item && typeof item === 'object' && item.exercise?.id && typeof item.exercise.fen === 'string' && item.exercise.best?.uci && item.exercise.played?.uci &&
-  Number.isInteger(item.box) && item.box >= 0 && item.box < PRACTICE_INTERVALS.length && Number.isFinite(Date.parse(item.due)) && Array.isArray(item.attempts);
+function valid(item) {
+  const e = item?.exercise;
+  if (typeof e?.id !== 'string' || typeof e.moveLabel !== 'string' || !Number.isInteger(e.ply) || e.ply < 1 ||
+    !Number.isFinite(e.loss) || e.loss < 0 || !Object.hasOwn(EXERCISE_KINDS, e.kind) || typeof e.fen !== 'string' ||
+    typeof e.players?.white !== 'string' || typeof e.players?.black !== 'string' ||
+    !Array.isArray(e.line) || !e.line.length || e.line.length > 6 || e.line[0] !== e.best?.uci ||
+    ![e.played?.uci, ...e.line].every(uci => typeof uci === 'string' && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) ||
+    e.played.uci === e.best.uci ||
+    !Number.isInteger(item.box) || item.box < 0 || item.box >= PRACTICE_INTERVALS.length ||
+    !Number.isFinite(Date.parse(item.due)) || !Array.isArray(item.attempts) ||
+    !item.attempts.every(entry => typeof entry?.solved === 'boolean')) return false;
+  try {
+    const board = new Chess(e.fen);
+    if (board.turn() !== e.color || board.move(uciMove(e.played.uci)).san !== e.played.san) return false;
+    board.undo();
+    const move = board.move(uciMove(e.best.uci));
+    return move.san === e.best.san && move.to === e.best.to && move.piece === e.best.piece;
+  } catch { return false; }
+}
 
 export function readPractice(storage) {
   try {
@@ -16,7 +37,7 @@ export function readPractice(storage) {
     if (!raw) return empty();
     const parsed = JSON.parse(raw);
     if (parsed?.version !== 1 || !parsed.items || typeof parsed.items !== 'object') return empty();
-    return { version: 1, items: Object.fromEntries(Object.entries(parsed.items).filter(([id, item]) => valid(item) && item.exercise.id === id)) };
+    return { version: 1, items: Object.fromEntries(Object.entries(parsed.items).slice(-PRACTICE_LIMIT).filter(([id, item]) => valid(item) && item.exercise.id === id)) };
   } catch { return empty(); }
 }
 export function writePractice(state, storage) {
@@ -48,7 +69,7 @@ export function recordAttempt(state, id, outcome, now = Date.now()) {
   const solved = Boolean(outcome.solved) && !outcome.revealed, clean = solved && (outcome.tries || 1) === 1 && !(outcome.hints > 0);
   const box = clean ? Math.min(PRACTICE_INTERVALS.length - 1, item.box + 1) : solved ? item.box : 0;
   const attempt = { at: new Date(now).toISOString(), solved, tries: Math.max(1, outcome.tries || 1), hints: Math.max(0, outcome.hints || 0), revealed: Boolean(outcome.revealed) };
-  return { version: 1, items: { ...state.items, [id]: { ...item, box, due: new Date(now + PRACTICE_INTERVALS[box] * DAY).toISOString(), attempts: [...item.attempts, attempt].slice(-20) } } };
+  return { version: 1, items: { ...state.items, [id]: { ...item, box, due: new Date(now + PRACTICE_INTERVALS[box] * DAY).toISOString(), attempts: item.attempts.length < 20 ? [...item.attempts, attempt] : [item.attempts[0], ...item.attempts.slice(-18), attempt] } } };
 }
 export function removeExercise(state, id) {
   const items = { ...state.items }; delete items[id];
@@ -82,7 +103,8 @@ export function practiceSession(state, now = Date.now(), size = 5) {
 export function practiceStats(state, now = Date.now()) {
   const items = Object.values(state.items), attempts = items.flatMap(item => item.attempts);
   const firsts = items.filter(item => item.attempts.length).map(item => item.attempts[0]), lasts = items.filter(item => item.attempts.length).map(item => item.attempts.at(-1));
-  const rate = list => list.length ? Math.round(100 * list.filter(attempt => attempt.solved).length / list.length) : null;
+  const rate = (list, firstTry = false) => list.length ? Math.round(100 * list.filter(attempt =>
+    attempt.solved && (!firstTry || attempt.tries === 1 && !attempt.hints)).length / list.length) : null;
   const byKind = {};
   for (const item of items) {
     const entry = byKind[item.exercise.kind] ||= { total: 0, attempted: 0, solved: 0 };
@@ -93,6 +115,6 @@ export function practiceStats(state, now = Date.now()) {
     total: items.length, due: items.filter(item => Date.parse(item.due) <= now).length, attempted: firsts.length, attempts: attempts.length,
     learned: items.filter(item => item.box >= 3).length,
     // How often the first attempt at an exercise solved it, and the latest one: the difference is the improvement.
-    firstAttemptRate: rate(firsts), latestAttemptRate: rate(lasts), byKind,
+    firstAttemptRate: rate(firsts, true), latestAttemptRate: rate(lasts), byKind,
   };
 }

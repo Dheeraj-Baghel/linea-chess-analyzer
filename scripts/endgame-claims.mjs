@@ -71,9 +71,9 @@ const RULES = {
     for (let pawn = 24; pawn < 40; pawn++) {
       if ((pawn & 7) > 3) continue;
       for (let king = 0; king < 40; king++) for (let defender = 48; defender < 64; defender++) {
-        if (Math.abs((defender & 7) - (pawn & 7)) > 1 || near(king, defender)) continue;
-        for (let enemy = 40; enemy < 48; enemy++) for (let rook = 0; rook < 48; rook++) for (const turn of ['w', 'b']) {
-          const board = position([[pawn, 'P'], [king, 'K'], [defender, 'k'], [rook, 'R'], [enemy, 'r']], turn);
+        if ((defender & 7) !== (pawn & 7) || near(king, defender)) continue;
+        for (let enemy = 40; enemy < 48; enemy++) for (let rook = 0; rook < 56; rook++) {
+          const board = position([[pawn, 'P'], [king, 'K'], [defender, 'k'], [rook, 'R'], [enemy, 'r']], 'w');
           if (board && philidor(board)) emit(board, 'd');
         }
       }
@@ -83,9 +83,9 @@ const RULES = {
   'philidor-checks'(emit) {
     for (let file = 0; file <= 3; file++) {
       const pawn = 40 + file, defender = 56 + file;
-      for (let king = 0; king < 48; king++) for (let enemy = 0; enemy < 16; enemy++) for (let rook = 0; rook < 48; rook++) for (const turn of ['w', 'b']) {
+      for (let king = 0; king < 48; king++) for (let enemy = 0; enemy < 16; enemy++) for (let rook = 0; rook < 56; rook++) {
         if (near(king, defender)) continue;
-        const board = position([[pawn, 'P'], [king, 'K'], [defender, 'k'], [rook, 'R'], [enemy, 'r']], turn);
+        const board = position([[pawn, 'P'], [king, 'K'], [defender, 'k'], [rook, 'R'], [enemy, 'r']], 'w');
         if (board && philidorChecks(board)) emit(board, 'd');
       }
     }
