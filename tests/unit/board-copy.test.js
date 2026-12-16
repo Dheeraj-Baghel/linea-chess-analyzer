@@ -12,8 +12,8 @@ const replay = (game, ply, variation = null, variationPly = 0) => {
   if (variation) for (const move of variation.moves.slice(0, variationPly)) board.move(uciMove(move.uci));
   return board;
 };
-// A recorded game of 99 plies from the comparison set.
-const long = parseGame(readFileSync('tests/fixtures/review-comparison/linea-review-comparison-games.pgn', 'utf8').split(/\n(?=\[Event )/)[0]);
+// A synthetic 99-ply game independent of the comparison archive excluded from deployment.
+const long = parseGame(readFileSync('tests/fixtures/board-copy-long.pgn', 'utf8'));
 const repeated = parseGame('1. Nf3 Nf6 2. Ng1 Ng8 3. Nf3 Nf6 4. Ng1 Ng8 5. Nf3 Nf6 6. e4 e5 *');
 
 describe('an exact copy of a board', () => {
