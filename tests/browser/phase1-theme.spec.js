@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures.js';
 import fs from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
-import { clickMove, counter, currentFen, importText, originalPgn, shortPgn, square, start, advancedReview, guidedReview, tool } from './helpers.js';
+import { clickMove, counter, currentFen, importText, originalPgn, shortPgn, square, start, advancedReview, guidedReview, tool, reviewed } from './helpers.js';
 
 const screenshots = 'artifacts/screenshots/phase1';
 const evidence = 'artifacts/testing/phase1';
@@ -157,7 +157,7 @@ test('L02 every classification stays legible on yellow selected moves', async ({
 
 test('L02 real reviewed selected move, graph, report and mobile insights stay accessible', async ({ page }) => {
   await start(page); await importText(page, '1. f3 e5 2. g4 Qh4# 0-1');
-  await expect(page.getByRole('button', { name: 'Reviewed', exact: true })).toBeVisible({ timeout: 40000 });
+  await reviewed(page, 40000);
   await page.locator('.move-entry').nth(2).click();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await scan(page, 'reviewed-yellow-move');

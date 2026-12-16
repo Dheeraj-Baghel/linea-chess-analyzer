@@ -241,8 +241,10 @@ describe('answering a check and ending the game', () => {
     const block = typeOf(fen, 'Be2');
     expect(block).toMatchObject({ id: 'evasion', label: 'Answer to a check', text: 'It blocks the check.' });
     expect(block.created).toBeNull();
-    // Qe2 also blocks, and the queen itself now attacks the queen on e4.
-    expect(typeOf(fen, 'Qe2').created).toMatchObject({ kind: 'capture' });
+    // Qe2 also blocks and attacks the queen on e4, but the knight on d4 simply takes it: no threat.
+    expect(typeOf(fen, 'Qe2').created).toBeNull();
+    // Without that knight the queen is safe on e2, and it does threaten the queen on e4.
+    expect(typeOf('r1b1kbnr/pppp1Npp/8/8/2B1q3/8/PPPP1P1P/RNBQKR2 w Qkq - 0 7', 'Qe2').created).toMatchObject({ kind: 'capture' });
     expect(typeOf('4k3/8/8/8/8/8/8/4K2r w - - 0 1', 'Ke2')).toMatchObject({ id: 'evasion', text: 'The king steps out of check.' });
     // Taking the checking piece is first of all a capture.
     expect(typeOf('4k3/8/8/8/8/8/4r3/4K3 w - - 0 1', 'Kxe2').id).toBe('capture');

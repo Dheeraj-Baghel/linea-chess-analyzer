@@ -257,7 +257,7 @@ function stalemate({ move, before, after, legalMoves, stronger, alternatives, re
     better = stronger;
     fix = engineMate ? ` The engine had found a forced mate starting with ${stronger.san}.` : ` The engine prefers ${stronger.san}, which leaves ${them} a legal move.`;
   }
-  const text = proof ? `${move.san} throws away the win! ${stuck}.${fix}` : `${move.san} gives stalemate: ${stuck}, so the game is drawn.${fix}`;
+  const text = proof ? `${move.san} throws away the win with stalemate! ${stuck}.${fix}` : `${move.san} gives stalemate: ${stuck}, so the game is drawn.${fix}`;
   return fact(proof ? 'stalemate-trap' : 'stalemate-draw', 'proven', 'Stalemate', text,
     [[target, 'threat'], better && [better.to, 'preferred']],
     { causal: Boolean(proof), line: (mate || tableMove) && { label: mate ? 'Checkmate in one' : 'Winning move', moves: [mate || tableMove], offset: -1 },

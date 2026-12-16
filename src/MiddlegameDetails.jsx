@@ -27,7 +27,8 @@ export default function MiddlegameDetails({ explanation, ply, onCompare, onNavig
     </div>}
     {!previous && details.lesson && <p className="middlegame-lesson">{details.lesson}</p>}
     {details.rows.map(({ label, moves, note, offset, insight }) => <div key={label}>
-      <button className="middlegame-line" aria-label={`Explore ${label.toLowerCase()} starting with ${moveLabel(moves[0])}`}
+      {/* The visible text is the accessible name (WCAG 2.5.3): the kind of line, then its moves. */}
+      <button className="middlegame-line" title="Explore this line on the board"
         onClick={() => onCompare(ply + offset, moves.map(m => m.uci), true)}>
         <span>{label} <ArrowUpRight size={14} aria-hidden="true"/></span>
         <b>{moves.map((move, i) => !i || move.color === 'w' ? moveLabel(move) : move.san).join(' ')}</b>

@@ -22,7 +22,10 @@ export const GREAT_PROBE = Object.freeze({ depth: 10, ms: 150, gap: 10 });
 // a forced mate is at least a Mistake (a Blunder from -700 centipawns up); a mate
 // in one that was not played is a Miss; an obvious capture is never Great.
 // Numeric accuracy is unaffected.
-export const REVIEW_CLASSIFIER_VERSION = 'linea-classifier-4';
+// classifier-5 (16 December 2026, Stage 10 benchmark): a move that gives checkmate
+// is Best even when the search listed a different mating move first; it was
+// Excellent before. Found by the benchmark case mate-queen-takes.
+export const REVIEW_CLASSIFIER_VERSION = 'linea-classifier-5';
 export const REVIEW_ACCURACY_VERSION = 'linea-accuracy-2';
 export const REVIEW_POLICIES = Object.freeze({
   quick: Object.freeze({ id: 'quick', label: 'Quick', version: REVIEW_POLICY_VERSION, targetDepth: 12, positionMs: 450, sacrificeMs: 600, freshHash: true, description: 'Shorter searches; more depth-limited judgments.' }),

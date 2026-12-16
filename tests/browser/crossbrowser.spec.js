@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures.js';
 import AxeBuilder from '@axe-core/playwright';
 import fs from 'node:fs/promises';
-import { clickMove, collectErrors, counter, drag, importText, matePgn, originalPgn, shortPgn, square, start, advancedReview, tool } from './helpers.js';
+import { clickMove, collectErrors, counter, drag, importText, matePgn, originalPgn, shortPgn, square, start, advancedReview, tool, reviewed } from './helpers.js';
 
 test('native engine and actual MultiPV candidates work across browser engines', async ({ page }) => {
   const errors = collectErrors(page); await start(page, { pause: false });
@@ -33,7 +33,7 @@ test('legal click navigation, flip and exact source export work across browser e
 
 test('review accuracy, coaching and keyboard dialogs work across browser engines', async ({ page }) => {
   const errors = collectErrors(page); await start(page); await importText(page, matePgn);
-  await expect(page.getByRole('button', { name: 'Reviewed', exact: true })).toBeVisible({ timeout: 45000 });
+  await reviewed(page, 45000);
   await advancedReview(page); await expect(page.locator('.personal-coach')).toBeVisible();
   await page.getByRole('combobox', { name: 'Choose player for personalized coaching', exact: true }).selectOption('b'); await expect(page.locator('.personal-coach')).toHaveText(/Bob/);
   await page.getByRole('button', { name: 'Display settings', exact: true }).click(); await expect(page.getByRole('dialog')).toBeVisible();

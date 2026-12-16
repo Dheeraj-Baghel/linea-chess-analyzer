@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures.js';
 import { Chess } from 'chess.js';
 import fs from 'node:fs/promises';
-import { clickMove, collectErrors, counter, currentFen, drag, importText, matePgn, originalPgn, shortPgn, square, start, tool, advancedReview, closeTools } from './helpers.js';
+import { clickMove, collectErrors, counter, currentFen, drag, importText, matePgn, originalPgn, shortPgn, square, start, tool, advancedReview, closeTools, openImport } from './helpers.js';
 
 const initial = new Chess().fen();
 
@@ -207,7 +207,7 @@ test('FEN/PGN clipboard and download preserve exact source, including original c
 });
 
 test('invalid import shows feedback without deleting the current game; PGN file upload works', async ({ page }) => {
-  await start(page); await page.getByRole('button', { name: 'Import game', exact: true }).click();
+  await start(page); await openImport(page);
   const dialog = page.getByRole('dialog'); await dialog.getByRole('button', { name: 'Game link / FEN', exact: true }).click(); await dialog.getByRole('button', { name: 'FEN position', exact: true }).click();
   await dialog.locator('#import-text').fill('garbage'); await dialog.getByRole('button', { name: 'Load position', exact: true }).click();
   await expect(dialog.getByRole('alert')).toBeVisible(); await expect(page.locator('.move-counter strong')).toHaveText('28');

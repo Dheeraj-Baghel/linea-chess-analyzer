@@ -1,7 +1,7 @@
 import { test, expect } from '../browser/fixtures.js';
 import fs from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
-import { importText, matePgn, shortPgn, start, counter, originalPgn, advancedReview, guidedReview } from '../browser/helpers.js';
+import { importText, matePgn, shortPgn, start, counter, originalPgn, advancedReview, guidedReview, reviewed } from '../browser/helpers.js';
 
 const output = 'artifacts/testing/product-evolution/final/foundation';
 test.beforeEach(async ({ page }) => {
@@ -26,7 +26,7 @@ test('real IndexedDB restores a finished native review, ply and evidence without
   await start(page); expect(await page.evaluate(() => window.__productWorkers.length)).toBe(0);
   await importText(page, matePgn);
   await expect.poll(async () => (await saved(page)).games.length).toBe(1);
-  await expect(page.getByRole('button', { name: 'Reviewed', exact: true })).toBeVisible({ timeout: 40000 });
+  await reviewed(page, 40000);
   await guidedReview(page); await advancedReview(page);
   await page.locator('.chart-point').last().click(); await expect(counter(page)).toHaveText('4');
   const generation = await page.locator('.review-provenance').getAttribute('data-generation-id');
@@ -39,7 +39,7 @@ test('real IndexedDB restores a finished native review, ply and evidence without
 
 test('pending review quality survives reload without relabelling or launching another generation', async ({ page }) => {
   await start(page); await importText(page, matePgn);
-  await expect(page.getByRole('button', { name: 'Reviewed', exact: true })).toBeVisible({ timeout: 40000 });
+  await reviewed(page, 40000);
   await advancedReview(page);
   const generation = await page.locator('.review-provenance').getAttribute('data-generation-id');
   await page.getByRole('combobox', { name: 'Game review quality', exact: true }).selectOption('deeper');
@@ -63,7 +63,7 @@ test('paused native review reloads with a safe checkpoint and an explicit histor
   await advancedReview(page);
   expect(await page.evaluate(() => window.__productWorkers.length)).toBe(0);
   await page.getByRole('button', { name: 'Continue game review', exact: true }).first().click();
-  await expect(page.getByRole('button', { name: 'Reviewed', exact: true })).toBeVisible({ timeout: 40000 });
+  await reviewed(page, 40000);
   await expect.poll(async () => (await saved(page)).reviews.find(row => row.snapshot.generation.policy.id === 'deeper')?.snapshot.done).toBe(8);
   const after = (await saved(page)).reviews.find(row => row.snapshot.generation.policy.id === 'deeper').snapshot;
   expect(after.generation.id).toBe(before.generation.id); expect(after.records[1]).toEqual(before.records[1]);
@@ -84,7 +84,7 @@ test('live analysis deliberately pauses review and reuses the shared native work
 
 test('local game deletion and clear stop stale writes while preserving the open board', async ({ page }) => {
   await start(page); await importText(page, matePgn); await expect.poll(async () => (await saved(page)).games.length).toBe(1);
-  await expect(page.getByRole('button', { name: 'Reviewed', exact: true })).toBeVisible({ timeout: 40000 });
+  await reviewed(page, 40000);
   await page.getByRole('button', { name: 'Recent local games', exact: true }).click();
   await page.getByRole('button', { name: 'Delete saved Alice versus Bob', exact: true }).click();
   await page.getByRole('button', { name: 'Delete local data', exact: true }).click();
@@ -118,7 +118,7 @@ test('quota-aborted checkpoint keeps completed in-memory results and exposes the
     IDBObjectStore.prototype.put = function (...args) { if (this.name === 'reviews' && window.__failCheckpoint) throw new DOMException('Storage quota injected for transaction regression', 'QuotaExceededError'); return put.apply(this, args); };
   });
   await start(page); await importText(page, matePgn);
-  await expect(page.getByRole('button', { name: 'Reviewed', exact: true })).toBeVisible({ timeout: 40000 });
+  await reviewed(page, 40000);
   await advancedReview(page);
   await expect(page.locator('.local-save-notice')).toHaveText(/quota/i); await expect(page.locator('.accuracy-coverage')).toHaveText(/Full game reviewed/);
   await expect(page.getByRole('button', { name: 'Download review evidence (JSON)' })).toBeEnabled(); expect(await originalPgn(page)).toBe(matePgn);

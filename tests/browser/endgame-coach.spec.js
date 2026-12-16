@@ -31,7 +31,7 @@ async function load(page, text) {
 test('a stalemate that throws away a win names the mate that was available', async ({ page }) => {
   await load(page, study('Stalemate', 'k7/8/2K5/1Q6/8/8/8/8 w - - 0 1', '1. Qb6'));
   await page.getByRole('button', { name: /^Go to 1\. Qb6/ }).click();
-  await expect(card(page).locator('.gr-text')).toHaveText("Qb6 throws away the win! Black's king has nowhere to move and isn't in check. Qb7# delivers checkmate because your king on c6 protects the queen.");
+  await expect(card(page).locator('.gr-text')).toHaveText("Qb6 throws away the win with stalemate! Black's king has nowhere to move and isn't in check. Qb7# delivers checkmate because your king on c6 protects the queen.");
   await expect(card(page).locator('.coach-opening')).toHaveText('Stalemate');
   await expect(mark(page, 'a8')).toHaveAttribute('data-tone', 'threat');
   await expect(mark(page, 'b7')).toHaveAttribute('data-tone', 'preferred');
@@ -56,7 +56,7 @@ test('a king and pawn ending is explained from the solved table and its proven l
   await expect(page.locator('.gr-more')).toHaveText('Only Ke6 wins: the king stands in front of its pawn on the sixth rank, which wins whoever is to move.');
   const details = page.getByRole('region', { name: 'Endgame coaching' });
   await expect(page.locator('[data-fact-kind="win-to-draw"]')).toHaveAttribute('data-fact-source', 'endgame-proof');
-  await details.getByRole('button', { name: /^Explore proven win starting with 1\. Ke6/ }).click();
+  await details.getByRole('button', { name: /^Proven win\s*1\. Ke6/ }).click();
   await expect(page.getByRole('button', { name: /^Explore 1\. Ke6/ })).toBeVisible();
   await expect(square(page, 'e6')).toHaveAttribute('aria-label', /White king/);
 });

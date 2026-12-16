@@ -1,5 +1,5 @@
 import { test, expect } from './fixtures.js';
-import { counter, originalPgn, shortPgn, start, advancedReview, closeTools } from './helpers.js';
+import { counter, originalPgn, shortPgn, start, advancedReview, closeTools, openImport as openImportDialog } from './helpers.js';
 
 // Provider responses are fixtures; local Stockfish and review are real.
 const archiveUrl = month => `https://api.chess.com/pub/player/fixture-player/games/${month}`;
@@ -19,7 +19,7 @@ async function fixtures(page, { archiveStatus = 200, delay = 0, metadata = null 
   });
   if (metadata) await page.route('**/api/chesscom/resolve?**', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify(metadata) }));
 }
-async function openImport(page) { await page.getByRole('button', { name: 'Import game', exact: true }).click(); const dialog = page.getByRole('dialog'); await dialog.getByRole('button', { name: 'Game link / FEN', exact: true }).click(); return dialog; }
+async function openImport(page) { await openImportDialog(page); const dialog = page.getByRole('dialog'); await dialog.getByRole('button', { name: 'Game link / FEN', exact: true }).click(); return dialog; }
 async function chooseExact(dialog, id = '123456') {
   await expect(dialog.locator('.archive-game')).toHaveCount(1);
   await expect(dialog.locator('.archive-game')).toHaveAttribute('data-game-id', id);

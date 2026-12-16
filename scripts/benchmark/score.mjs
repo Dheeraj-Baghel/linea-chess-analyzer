@@ -14,10 +14,13 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Chess } from 'chess.js';
-import { parseGame } from '../../src/chess.js';
-import { moveExplanation } from '../../src/review.js';
+import { createServer } from 'vite';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+// The app's modules use extension-less imports, so they are loaded the way the
+// review runner loads them: through Vite, unbundled and unchanged.
+const server = await createServer({ root, configFile: false, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true, include: [] } });
+const [{ parseGame }, { moveExplanation }] = await Promise.all(['/src/chess.js', '/src/review.js'].map(file => server.ssrLoadModule(file)));
 const label = process.argv[2];
 if (!label) { console.error('usage: score.mjs <run label> [output.json]'); process.exit(2); }
 const set = JSON.parse(readFileSync(path.join(root, 'tests/fixtures/benchmark/benchmark-set.json'), 'utf8'));
@@ -31,7 +34,7 @@ const rows = set.cases.map(item => {
   const records = Object.fromEntries(evidence.records.map(entry => [entry.ply, entry.evidence]));
   const record = records[item.ply], move = game.moves[item.ply - 1];
   const explanation = moveExplanation(move, record, { game, ply: item.ply, records, coachColor: item.color });
-  const text = explanation ? [explanation.body, explanation.more, ...(explanation.teach || []).map(point => point.text || point)].filter(Boolean).join(' ') : '';
+  const text = explanation ? [explanation.body, explanation.more, ...(explanation.teach?.points || []).map(point => point.text)].filter(Boolean).join(' ') : '';
   // The move the app recommends: the same record the explanation reads its alternative from.
   const source = record.comparisonBefore || record.recheck?.best || record.before;
   const suggested = source?.pv?.[0] || null, truth = item.truth;
@@ -66,4 +69,5 @@ const output = process.argv[3] || path.join(dir, 'score.json');
 writeFileSync(output, `${JSON.stringify({ summary, rows }, null, 1)}\n`);
 console.log(JSON.stringify(summary, null, 1));
 const mark = value => value === null ? '-' : value ? 'ok' : 'FAIL';
+await server.close();
 for (const row of rows) console.log(`${row.id.padEnd(28)} ${row.truthVerdict.padEnd(18)} ${row.label.padEnd(11)} verdict ${mark(row.verdictPass).padEnd(4)} best ${mark(row.bestPass).padEnd(4)} words ${mark(row.wordingPass).padEnd(4)} ${row.suggested || ''}`);

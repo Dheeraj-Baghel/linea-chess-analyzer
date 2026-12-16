@@ -3,7 +3,7 @@ import { Chess } from 'chess.js';
 import fs from 'node:fs/promises';
 import { ENGINE_BUILD } from '../../src/engineBuild.js';
 import { FEEDBACK } from '../../src/chess.js';
-import { collectErrors, counter, currentFen, importText, matePgn, originalPgn, shortPgn, square, start, advancedReview, guidedReview, resumeEngine } from './helpers.js';
+import { collectErrors, counter, currentFen, importText, matePgn, originalPgn, shortPgn, square, start, advancedReview, guidedReview, resumeEngine, openImport, reviewed } from './helpers.js';
 
 // These checks use the actual vendored Stockfish WASM, not canned UCI scores.
 test('one shared position/review worker reports the pinned Stockfish 19 Lite UCI identity without cross-origin isolation', async ({ page }) => {
@@ -36,7 +36,7 @@ test('one shared position/review worker reports the pinned Stockfish 19 Lite UCI
   await expect(page.locator('.engine-identity h3')).toHaveAttribute('title', /19\.0\.1.*lite-single.*one thread/);
   await page.getByRole('button', { name: 'Pause position analysis', exact: true }).click();
   await importText(page, matePgn);
-  await expect(page.getByRole('button', { name: 'Reviewed', exact: true })).toBeVisible({ timeout: 40000 });
+  await reviewed(page, 40000);
   const native = await page.evaluate(() => ({ engines: window.__nativeEngineIdentity, crossOriginIsolated }));
   expect(native.crossOriginIsolated).toBe(false);
   expect(native.engines).toHaveLength(1);
@@ -137,7 +137,7 @@ test('real engine remains responsive through rapid navigation and keeps score bo
 
 test('full real-engine review yields genuine per-player accuracy, move feedback, coaching and chart navigation', async ({ page }) => {
   const errors = collectErrors(page); await start(page); await importText(page, matePgn);
-  await expect(page.getByRole('button', { name: 'Reviewed', exact: true })).toBeVisible({ timeout: 40000 });
+  await reviewed(page, 40000);
   await expect(page.locator('.move-entry .feedback-badge')).toHaveCount(4);
   await expect(page.locator('.accuracy-coverage')).toHaveText(/Full game reviewed/);
   await guidedReview(page); await advancedReview(page);
@@ -153,7 +153,7 @@ test('full real-engine review yields genuine per-player accuracy, move feedback,
   await expect(page.locator('.variation-banner')).toBeVisible();
   expect(await originalPgn(page)).toBe(matePgn);
   await page.locator('.variation-banner').getByRole('button', { name: 'Return to game' }).click();
-  await page.getByRole('button', { name: 'Import game', exact: true }).click(); await page.getByRole('button', { name: 'Close dialog', exact: true }).click();
+  await openImport(page); await page.getByRole('button', { name: 'Close dialog', exact: true }).click();
   await page.screenshot({ path: 'artifacts/screenshots/review-coaching.png', fullPage: true });
   expect(errors).toEqual([]);
 });
@@ -164,7 +164,7 @@ test('review pause and resume preserves coverage and game replacement cancels ol
   await page.getByRole('button', { name: /\d+\/8 · Pause/ }).click();
   await expect(page.getByRole('button', { name: /Review game|Resume review/ })).toBeVisible();
   await page.getByRole('button', { name: /Review game|Resume review/ }).click();
-  await expect(page.getByRole('button', { name: 'Reviewed', exact: true })).toBeVisible({ timeout: 45000 });
+  await reviewed(page, 45000);
   await advancedReview(page);
   const downloaded = page.waitForEvent('download'); await page.getByRole('button', { name: 'Download review evidence (JSON)' }).click();
   const file = await downloaded; const evidence = JSON.parse(await fs.readFile(await file.path(), 'utf8'));
@@ -180,7 +180,7 @@ test('review pause and resume preserves coverage and game replacement cancels ol
   await fs.writeFile('artifacts/testing/product-evolution/phase1/native-pause-coverage.json', JSON.stringify(evidence, null, 2));
   await importText(page, matePgn);
   await importText(page, '1. d4 d5 *');
-  await expect(page.getByRole('button', { name: 'Reviewed', exact: true })).toBeVisible({ timeout: 40000 });
+  await reviewed(page, 40000);
   await advancedReview(page);
   const replacementDownload = page.waitForEvent('download'); await page.getByRole('button', { name: 'Download review evidence (JSON)' }).click();
   const replacement = JSON.parse(await fs.readFile(await (await replacementDownload).path(), 'utf8')); expect(replacement.originalPgn).toBe('1. d4 d5 *'); expect(replacement.records.map(move => move.uci)).toEqual(['d2d4', 'd7d5']);
@@ -262,7 +262,7 @@ test('historical full-game review UI truthfully shows the new engine classificat
   const prefix = await fs.readFile('tests/fixtures/kasparov-topalov-1999-prefix.pgn', 'utf8');
   const pgn = prefix.trim().replace(/\*$/, '24. Rxd4 *');
   await start(page); await importText(page, pgn);
-  await expect(page.getByRole('button', { name: 'Reviewed', exact: true })).toBeVisible({ timeout: 100000 });
+  await reviewed(page, 100000);
   await page.locator('.move-entry').last().click();
   await guidedReview(page); await advancedReview(page);
   const downloaded = page.waitForEvent('download'); await page.getByRole('button', { name: 'Download review evidence (JSON)' }).click();
@@ -320,7 +320,7 @@ test('actual game-review UI shows a native Stockfish 19 verified Brilliant witho
   // fixture string, then assert that exact supplied source is preserved.
   const pgn = (await fs.readFile('tests/fixtures/stockfish19-drawing-sacrifice.pgn', 'utf8')).trim();
   await start(page); await importText(page, pgn);
-  await expect(page.getByRole('button', { name: 'Reviewed', exact: true })).toBeVisible({ timeout: 30000 });
+  await reviewed(page, 30000);
   await expect(page.locator('.move-entry')).toHaveText(/Rxc2\+\s*!!\s*Brilliant/);
   await page.locator('.move-entry').click(); await expect(page.locator('.board-feedback')).toHaveText('!!');
   await guidedReview(page); await advancedReview(page);

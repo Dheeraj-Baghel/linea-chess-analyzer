@@ -5,14 +5,13 @@ a context reset, then check `git status` and `git log`.
 
 ## Where we are
 
-- **Current stage:** Stage 9 (performance and production), **P0** next.
-- **Last verified checkpoint:** Stage 8, complete (see Commits).
-- **Next step:** Stage 9: measure before changing. Engine start-up and review
-  time, explanation cost (about 48 ms in middlegames), the time-budget finding
-  below, the 13 stale browser tests of the baseline
-  (`move-explanations.spec.js`, `branch-review.spec.js`), accessibility of the
-  new panels, the full browser suites.
-- **Blockers:** none.
+- **Current stage:** all stages of `MASTER_ROADMAP.md` are done (Stages 3 to 10).
+- **Last verified checkpoint:** Stage 10, the final benchmark and its correction
+  cycle (see Commits and `FINAL_BENCHMARK_REPORT.md`).
+- **Next step:** none planned. The open items are the "Remaining" table in
+  `FINAL_BENCHMARK_REPORT.md` and the limits listed per stage in
+  `VALIDATION_REPORT.md`.
+- **Blockers:** none. Nothing has been pushed or deployed.
 
 ## How to resume
 
@@ -180,6 +179,56 @@ explanations config (6 endgame, 2 continuity).
   this file system; the panel was renamed for that reason.)
 - Tests: 951 unit tests.
 
+### Stage 9 - performance and reliability (done, 16 December 2026)
+
+Measured first, then changed only what the measurements pointed at. Figures and
+methods are in `VALIDATION_REPORT.md`, Stage 9.
+
+- **Explanations 2.3 times faster.** `copyChess` copies a board directly
+  (checked against the original, replay as fallback) and `positionChess` keeps a
+  checkpoint every 16 plies: 480 explanations in 10.3 s instead of 24.2 s, byte
+  for byte the same output.
+- **Less to download.** The saved-report page loads on demand. The 3D homepage
+  module (312 kB gzip) is no longer requested on review, games and report
+  routes; that defect predates the master goal.
+- **Engine and review measured, not changed:** start-up 0.1 s, one worker for a
+  whole review, nothing searched twice after a pause, 549 ms per ply in the
+  browser at the default quality, JS heap 11 MB after a full review.
+- **Review under load:** with every core busy 2 of 99 labels changed and no
+  serious-error verdict did. Documented as a limit of time-limited searches.
+- **Accessibility:** new panels pass axe in both themes and work from the
+  keyboard; two older defects fixed (line buttons and figurine move buttons
+  whose spoken name did not contain their visible text).
+- **Browser suites:** compared test by test with the baseline commit. One
+  regression from this work (a test that listed the exact searches of a
+  review), fixed. The older suites were already failing before the master goal
+  because the redesign moved the import entry point; a shared helper revived 17
+  tests, the rest need rewriting and are documented as stale.
+- "Mistakes only" stepping now stops at a missed mate in one.
+- Tools: `scripts/explanation-timing.mjs`, `scripts/review-timing.mjs`,
+  `scripts/perf-measure.mjs`, `scripts/review-stability.mjs`.
+
+### Stage 10 - final benchmark and quality assurance (done, 16 December 2026)
+
+- **Benchmark set** (`tests/fixtures/benchmark`): 64 curated positions in 11
+  categories, judged by the rules, Syzygy tablebases or a deep reference search,
+  frozen and committed before Linea ran on it. Ten held-out real games (707
+  moves) cover complex middlegames and the range of strengths and time controls.
+- **Results:** labels 63 of 63 and recommended moves 27 of 27 on the curated
+  set; on the held-out games 40 of 42 reference errors labelled as serious
+  errors and 480 of 489 sound moves left unflagged. Figures and method:
+  `FINAL_BENCHMARK_REPORT.md`.
+- **Correction cycle:** reading every explanation found ten defects, four of
+  them kinds of false statement (a pawn "pinned" on its own file, a piece that
+  can be taken said to pin or to threaten, "for free" when it was not, a mating
+  sacrifice said to "only delay"). All ten are fixed with regression tests
+  (`tests/unit/benchmark-corrections.test.js`); `src/coachLines.js` adds the
+  material and mate outcome of the calculated line. Classifier 5: a checkmating
+  move is Best.
+- **Left open:** eight items, ranked, in the report. The largest is that quiet
+  moves often get a generic explanation.
+- Tests: 974 unit tests.
+
 ### Findings to follow up
 
 Seen while reading real-engine reviews in Stage 5; not yet investigated.
@@ -187,14 +236,15 @@ Seen while reading real-engine reviews in Stage 5; not yet investigated.
 - **Stage 6 (resolved in classifier 4).** In `3r2k1/5ppp/8/8/3N4/8/5PPP/6K1 w`
   the move 40. Nf3 allows mate in two and was labelled an inaccuracy. It is now
   a blunder; see `CLASSIFICATION.md`, 4.1.
-- **Stage 9.** A mate-in-one Miss has a loss of zero, so "mistakes only"
-  stepping in the guided review skips it.
-- **Stage 9.** Once, with two browser reviews running at the same time, the
+- **Stage 9 (resolved).** A mate-in-one Miss has a loss of zero, so "mistakes
+  only" stepping in the guided review skipped it. It now stops there.
+- **Stage 9 (reproduced and sized; see `VALIDATION_REPORT.md`, "The same
+  review on a busy machine").** Once, with two browser reviews running at the same time, the
   same position was reviewed as a mistake with 40. Nb3 as the engine's move
   and a line without the mating reply. Alone, three runs gave 40. h3 at depth
   16 to 18. The review is time-budgeted (1100 ms per position), so check what
   depth is reached under load and whether such evidence is marked provisional.
-- **Stage 9.** An explanation costs about 48 ms on middlegame positions
+- **Stage 9 (resolved: now about 21 ms on average).** An explanation cost about 48 ms on middlegame positions
   (818 explanations in 39 s in the language audit) against about 9 ms in
   endgames.
 
@@ -224,9 +274,11 @@ Seen while reading real-engine reviews in Stage 5; not yet investigated.
 ## Known limitations
 
 - See "Remaining inaccuracies and limits" in `VALIDATION_REPORT.md`.
-- 13 of 17 tests in `move-explanations.spec.js` and `branch-review.spec.js` fail
-  on the baseline commit too (removed Show why button, old selector). Repair is
-  planned under Stage 9 P2.
+- The older browser suites are stale against the redesigned interface and were
+  already failing on the baseline commit (default suite: 8 of 94 passed there).
+  After a shared import helper, 72 default, 11 product and 13 coaching-suite
+  tests still fail; none of them passed at baseline. They need rewriting against
+  the new interface. See `VALIDATION_REPORT.md`, Stage 9.
 - Two generated reports were already modified before this work
   (`artifacts/testing/unit-results.json`,
   `artifacts/testing/phase3b/dataset-validation.json`); they are left
@@ -249,4 +301,6 @@ Seen while reading real-engine reviews in Stage 5; not yet investigated.
 | `f921ed3` | Stage 5 P2: coach level |
 | `4090a6c`, `2b9d49e`, `1c6c5b6` | Stage 6: classification audit, classifier 4, policy 5, calibration |
 | `6360f42` | Stage 7: retry on the board, exercises, saved practice |
-| (next) | Stage 8: player profile |
+| `c7832a7` | Stage 8: player profile |
+| `68ac6b5` | Stage 10 P0: benchmark set frozen before any Linea run on it |
+| (this commit) | Stage 9: performance and reliability; Stage 10: benchmark results, correction cycle, final report |

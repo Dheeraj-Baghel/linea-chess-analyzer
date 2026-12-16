@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures.js';
 import fs from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
-import { importText, matePgn, originalPgn, start, advancedReview } from './helpers.js';
+import { importText, matePgn, originalPgn, start, advancedReview, reviewed } from './helpers.js';
 
 const output = 'artifacts/testing/product-evolution/final/accuracy-regressions';
 const images = 'artifacts/screenshots/product-evolution/accuracy-regressions';
@@ -78,7 +78,7 @@ test('accuracy v2 actual Stockfish scenarios, common-root search and policy vari
 
 test('review evidence download, eleven labels, experimental Elo and mobile accessibility', async ({ page }) => {
   await start(page); await importText(page, matePgn);
-  await expect(page.getByRole('button', { name: 'Reviewed', exact: true })).toBeVisible({ timeout: 40000 });
+  await reviewed(page, 40000);
   await advancedReview(page);
   await expect(page.locator('.review-breakdown tbody tr')).toHaveCount(11);
   await page.getByText('Experimental game performance estimate', { exact: true }).click();
@@ -100,7 +100,7 @@ test('review evidence download, eleven labels, experimental Elo and mobile acces
   await page.setViewportSize({ width: 1440, height: 900 });
   const pgn = await fs.readFile('tests/fixtures/accuracy-v2-long-endgame.pgn', 'utf8');
   await importText(page, pgn.trim());
-  await expect(page.getByRole('button', { name: 'Reviewed', exact: true })).toBeVisible({ timeout: 40000 });
+  await reviewed(page, 40000);
   await advancedReview(page);
   await page.getByText('Experimental game performance estimate', { exact: true }).click();
   await expect(page.locator('.experimental-game-rating')).toHaveText(/White: \d+.*Black: \d+/);

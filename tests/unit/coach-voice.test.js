@@ -30,7 +30,7 @@ describe('what the coach says instead of engine vocabulary', () => {
     ['The engine prefers a8=Q: the pawn could promote at once.', 'miss', 'Better was a8=Q: the pawn could promote at once.'],
     ['f8=N+ makes a knight when a queen was available. The engine prefers f8=Q.', 'mistake', 'f8=N+ makes a knight when a queen was available. Better was f8=Q.'],
     ['d6 opens the e8–a4 diagonal toward your king. The engine prefers a6, keeping the pawn on d7 in the way.', 'blunder', 'd6 opens the e8–a4 diagonal toward your king. Much better was a6, keeping the pawn on d7 in the way.'],
-    ["Qc7 throws away the win! Black has no legal move and isn't in check. The engine had found a forced mate starting with Qg2+.", 'blunder', "Qc7 throws away the win! Black has no legal move and isn't in check. There was a forced mate starting with Qg2+."],
+    ["Qc7 throws away the win with stalemate! Black has no legal move and isn't in check. The engine had found a forced mate starting with Qg2+.", 'blunder', "Qc7 throws away the win with stalemate! Black has no legal move and isn't in check. There was a forced mate starting with Qg2+."],
     ['f8=N+ makes a knight to give check, which a queen on f8 would not. The engine prefers it to a queen.', 'best', 'f8=N+ makes a knight to give check, which a queen on f8 would not. Here that is stronger than making a queen.'],
     ['a8=Q makes a queen, but the engine prefers a8=N+, which gives check.', 'mistake', 'a8=Q makes a queen, but a8=N+ was stronger: it gives check.'],
     ['e8=Q makes a new queen. In the engine line Black gives up the rook for it with Rxe8 Rxe8.', 'best', 'e8=Q makes a new queen. In the main line Black gives up the rook for it with Rxe8 Rxe8.'],

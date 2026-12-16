@@ -74,7 +74,9 @@ export function createdThreat(move, before, after) {
   if (mate && !before.moves().some(san => san.endsWith('#')) && (!before.isCheck() || mate.from === move.to)) return { kind: 'mate', move: mate, text: `${mate.san}, checkmate` };
   const earlier = new Set(winningCaptures(before, THREAT).map(item => item.move.to));
   // In check only evasions were legal, so the earlier captures are unknown: count the moved piece alone.
-  const fresh = winningCaptures(view, THREAT).find(item => !earlier.has(item.move.to) && (!before.isCheck() || item.move.from === move.to));
+  // A piece that is simply lost next move threatens nothing: something cheaper can take it, or it has no defender.
+  const loose = square => { const piece = after.get(square); return Boolean(piece) && after.moves({ verbose: true }).some(reply => reply.captured && reply.to === square && (VALUES[reply.piece] < VALUES[piece.type] || after.attackers(square, piece.color).length === 0)); };
+  const fresh = winningCaptures(view, THREAT).find(item => !earlier.has(item.move.to) && (!before.isCheck() || item.move.from === move.to) && !loose(item.move.from));
   if (fresh) return { kind: 'capture', ...fresh, text: captureText(fresh) };
   // A pawn that has just reached the seventh rank threatens to promote.
   const queen = move.piece === 'p' ? promotionBy(view, move.to) : null;
@@ -166,6 +168,10 @@ const PRINCIPLES = [
   [/^(passed-pawn|protected-passed-pawn)/, 'A passed pawn grows stronger with every step. Support it and clear the square in front of it.'],
   [/^(check|forcing-check|short-check)$/, 'A check forces a reply. Make sure it improves your position and does not just chase the king to a better square.'],
   [/^verified-sacrifice/, 'A sacrifice is sound only when you can name what you get back. Calculate the forcing replies first.'],
+  [/^forces-mate/, 'When the king is short of squares, look at every check, even one that gives up material.'],
+  [/^double-attack/, 'One move that attacks two things usually wins one of them. Look for checks that hit a second target.'],
+  [/^line-loses-material/, 'Before you move, follow the forcing replies to the end: checks first, then captures.'],
+  [/^line-wins-material/, 'Look at the forcing moves first: checks, then captures, then threats.'],
   [/^(completed-exchange|piece-exchange|simplification|missed-trade)/, 'Before a trade, ask who is left with the better pieces afterwards.'],
 ];
 export function principleFor(kind) {
@@ -177,7 +183,7 @@ const COST = {
   'level-to-loss': 'By the engine’s estimate a level position became clearly worse.',
 };
 // Where the bubble already says what kind of move it is.
-const SAID = { evasion: /^check-evasion$/, forced: /^only-legal-move$/, check: /^(check|forcing-check|short-check|discovered-check)$/, capture: /^(capture|recapture|completed-exchange)$/, promotion: /promotion/, mate: /./ };
+const SAID = { evasion: /^check-evasion$/, forced: /^only-legal-move$/, check: /^(check|forcing-check|short-check|discovered-check|forces-mate|double-attack)$/, capture: /^(capture|recapture|completed-exchange)$/, promotion: /promotion/, mate: /./ };
 // Kinds whose sentence already answers "what was threatened".
 const THREAT_KINDS = new Set(['answers-threat', 'prevents-mate', 'rook-battery']);
 
@@ -192,8 +198,9 @@ export function teach(meaning, record, spoken = '') {
   if (!SAID[type.id]?.test(kind)) add('does', 'What the move does', type.text);
   // What the opponent was threatening before the move, and what became of it.
   const { threat, status } = type;
-  if (threat && status !== 'exchange' && !THREAT_KINDS.has(kind) && type.id !== 'defensive' && !after.isGameOver()) {
-    const outcome = status === 'stopped' ? ` ${move.san} deals with it.` : status === 'remains' ? ` After ${move.san} that is still possible.` : ' The check only delays it.';
+  // A move that mates in its line has no need to answer what the opponent wanted.
+  if (threat && status !== 'exchange' && !THREAT_KINDS.has(kind) && kind !== 'forces-mate' && type.id !== 'defensive' && !after.isGameOver()) {
+    const outcome = status === 'stopped' ? ` ${move.san} deals with it.` : status === 'remains' ? ` After ${move.san} that is still possible.` : ` ${move.san} gives check, so that has to wait.`;
     add('threat', 'What was threatened', `${them} was threatening ${threat.text}.${outcome}`);
   }
   // Why it works, or what it cost.
@@ -224,7 +231,7 @@ export function teach(meaning, record, spoken = '') {
       // The label says "offered", so the sentence needs neither its hedge nor the engine as its subject.
       else if (comparative) better = coachVoice(comparative.text, record.type).replace(/ This (observed difference alone does not explain the engine's judgment|is an observable difference, not a proven reason for the judgment)\.$/, '').replace(/^(Slightly better|Better|Much better) was \S+\. /, '');
       // When the bubble is already about the better move, its kind adds nothing.
-      else if (!/^(candidate-plan|missed-)/.test(kind) && kindOf.text !== type.text && ['defensive', 'attacking', 'preventive', 'improving', 'check', 'mate'].includes(kindOf.id)) better = `${stronger.san} was ${kindOf.text.charAt(0).toLowerCase()}${kindOf.text.slice(1)}`;
+      else if (!/^(candidate-plan|missed-)/.test(kind) && kindOf.text !== type.text && ['defensive', 'attacking', 'preventive', 'improving', 'check', 'mate'].includes(kindOf.id)) better = kindOf.id === 'mate' ? `${stronger.san} was checkmate.` : `${stronger.san} was ${kindOf.text.charAt(0).toLowerCase()}${kindOf.text.slice(1)}`;
     }
     if (better && !spoken.includes(better)) add('better', causal ? `Why ${stronger.san} was stronger` : `What ${stronger.san} offered`, better);
   }

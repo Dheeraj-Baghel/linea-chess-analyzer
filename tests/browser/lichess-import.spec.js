@@ -2,10 +2,10 @@ import { test, expect } from './fixtures.js';
 import fs from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { lichessRecord } from '../fixtures/lichess-games.js';
-import { counter, originalPgn, start, advancedReview, closeTools } from './helpers.js';
+import { counter, originalPgn, start, advancedReview, closeTools, openImport } from './helpers.js';
 
 async function open(page, mode = 'username') {
-  await page.getByRole('button', { name: 'Import game', exact: true }).click(); const dialog = page.getByRole('dialog');
+  await openImport(page); const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'Game link / FEN', exact: true }).click();
   await dialog.locator('.segmented').getByRole('button', { name: 'Lichess', exact: true }).click();
   if (mode === 'url') await dialog.getByRole('button', { name: 'By game link', exact: true }).click();

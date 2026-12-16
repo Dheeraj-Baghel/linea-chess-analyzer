@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures.js';
+import AxeBuilder from '@axe-core/playwright';
 import { clickMove, square } from './helpers.js';
 
 // Stage 7 with the shipped engine: a reviewed mistake is tried again on the
@@ -156,4 +157,74 @@ test('a practice session runs the due exercises one after another', async ({ pag
   expect(store.items['second:3']).toMatchObject({ box: 1 });
   await retry.getByRole('button', { name: 'Close the exercise', exact: true }).click();
   await expect(retryCard(page)).toHaveCount(0);
+});
+
+// Automated WCAG A/AA checks of the panels added for coaching, in both themes, and keyboard use of the exercise.
+const violations = async (page, selector) => {
+  await page.waitForTimeout(250);
+  const results = await new AxeBuilder({ page }).include(selector).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  return results.violations.map(item => ({ id: item.id, impact: item.impact, nodes: item.nodes.map(node => ({ target: node.target, summary: node.failureSummary })) }));
+};
+for (const theme of ['light', 'dark']) test(`teaching points, coach level, exercise and practice list are accessible in the ${theme} theme`, async ({ page, browserName }) => {
+  // Safari moves to buttons with Option+Tab unless the user has turned on full keyboard access.
+  const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+  await page.addInitScript(value => { localStorage.setItem('linea.appearance', value); }, theme);
+  await load(page, study('Accessible', LOOSE, GAME));
+  await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+  await page.getByRole('button', { name: /^Go to 40\. h4/ }).click();
+  await page.getByRole('button', { name: 'Explain', exact: true }).click();
+  await expect(page.locator('.coach-teach')).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Coach level' })).toBeVisible();
+  expect(await violations(page, '.guided-review .coach-stage .commentary-box')).toEqual([]);
+  // The move list: a figurine move ("Rxd4") must keep its text in the spoken name of its button.
+  expect(await violations(page, '.gr-moves')).toEqual([]);
+  await page.getByRole('button', { name: 'Hide', exact: true }).click();
+
+  // The exercise from the keyboard: start it, ask for a hint, move on with Tab.
+  const again = page.getByRole('button', { name: 'Try this position again' });
+  await again.focus(); await page.keyboard.press('Enter');
+  const retry = retryCard(page);
+  await expect(retry.locator('h3')).toHaveText('Your move');
+  await retry.getByRole('button', { name: 'Hint', exact: true }).focus(); await page.keyboard.press('Enter');
+  await expect(retry.getByRole('list', { name: 'Hints' }).locator('li')).toHaveCount(1);
+  await page.keyboard.press(tab);
+  await expect(retry.getByRole('button', { name: 'Show the answer', exact: true })).toBeFocused();
+  expect(await violations(page, '.retry-card')).toEqual([]);
+  await page.keyboard.press(tab);
+  await expect(retry.getByRole('button', { name: 'Back to the review', exact: true })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(retryCard(page)).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Analysis tools', exact: true }).click();
+  await expect(page.locator('.practice-panel')).toBeVisible();
+  expect(await violations(page, '.practice-panel')).toEqual([]);
+});
+
+// A phone-sized screen: the coach card, the exercise and the practice list fit without sideways scrolling.
+test('coaching, the exercise and the practice list fit a phone screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await load(page, study('Phone', LOOSE, GAME));
+  const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  const inside = async locator => { const box = await locator.boundingBox(); expect(box.x).toBeGreaterThanOrEqual(-1); expect(box.x + box.width).toBeLessThanOrEqual(391); };
+  // A phone shows the board and the review as two tabs. Guided review opens on the first move, 40. h4.
+  await page.getByRole('navigation', { name: 'Analysis workspace views' }).getByRole('button', { name: 'Review', exact: true }).click();
+  await page.getByRole('button', { name: 'Start Game Review', exact: true }).click();
+  await expect(card(page)).toBeVisible();
+  await page.getByRole('button', { name: 'Explain', exact: true }).click();
+  await expect(page.locator('.coach-teach')).toBeVisible();
+  await inside(card(page)); expect(await overflow()).toBeLessThanOrEqual(0);
+  await page.getByRole('button', { name: 'Hide', exact: true }).click();
+  // The exercise moves to the board tab and brings its question and hints with it.
+  await page.getByRole('button', { name: 'Try this position again' }).click();
+  const retry = retryCard(page);
+  await expect(square(page, 'd4')).toBeVisible();
+  await expect(retry.locator('h3')).toHaveText('Your move');
+  await retry.getByRole('button', { name: 'Hint', exact: true }).click();
+  await expect(retry.getByRole('list', { name: 'Hints' }).locator('li')).toHaveCount(1);
+  await inside(retry); expect(await overflow()).toBeLessThanOrEqual(0);
+  await retry.getByRole('button', { name: 'Back to the review', exact: true }).click();
+  await expect(retryCard(page)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Analysis tools', exact: true }).click();
+  await expect(page.locator('.practice-panel')).toBeVisible();
+  await inside(page.locator('.practice-panel')); expect(await overflow()).toBeLessThanOrEqual(0);
 });

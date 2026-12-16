@@ -168,6 +168,19 @@ verification made 2 of them Great and both are confirmed by the deeper search:
 worse position. The third (44...dxe4, gap 6.0, deeper 5.3) stayed Best. Review
 time for the five games rose from 387.7 s to 394.8 s (1.8%).
 
+### 4.6 A move that gives checkmate is Best (classifier 5)
+
+When two moves both mate, the search lists one of them first. The other one
+cost nothing and was labelled Excellent, because Best was reserved for the
+search's first move. A move that ends the game by checkmate cannot be improved
+on, so it is now Best whichever mate the search preferred. Great and Brilliant
+still need their own conditions.
+
+Found by the Stage 10 benchmark (case `mate-queen-takes`: Qxd8# played, Rxd8#
+listed first). None of the 480 moves of the baseline games and none of the 707
+moves of the held-out games is affected: no checkmating move there had a
+different label than Best.
+
 ### Label changes on the baseline (15 of 480)
 
 | Change | Moves |
@@ -194,6 +207,7 @@ qualifies (9...Bxa3 in 185626013138), as in the reference.
 | --- | --- |
 | `linea-classifier-3` | labels from the loss, Forced, Book, Great, Miss |
 | `linea-classifier-4` | adds 4.1 to 4.3 |
+| `linea-classifier-5` | adds 4.6 |
 | `linea-review-policy-4` | searches and verification as in section 1, steps 1 to 4, gap accepted within 1 point |
 | `linea-review-policy-5` | adds 4.4 and 4.5 |
 

@@ -277,81 +277,81 @@ Basic checkmates
 
 ### P0 - Engine performance
 
-- [ ] Stockfish initialization
-- [ ] Analysis speed
-- [ ] Worker scheduling
-- [ ] CPU usage
-- [ ] Memory management
-- [ ] Background analysis
-- [ ] Cancellation and recovery
-- [ ] Engine request deduplication
-- [ ] Safe evaluation caching
+- [x] Stockfish initialization
+- [x] Analysis speed
+- [x] Worker scheduling
+- [x] CPU usage
+- [x] Memory management
+- [x] Background analysis
+- [x] Cancellation and recovery
+- [x] Engine request deduplication
+- [x] Safe evaluation caching
 
 ### P1 - Application performance
 
-- [ ] React rendering efficiency
-- [ ] Board animation responsiveness
-- [ ] Homepage Three.js performance
-- [ ] Large game imports
-- [ ] Long move lists
-- [ ] Chart performance
-- [ ] Lazy loading
-- [ ] Bundle size
-- [ ] Mobile responsiveness
+- [x] React rendering efficiency
+- [x] Board animation responsiveness
+- [x] Homepage Three.js performance
+- [x] Large game imports
+- [x] Long move lists
+- [x] Chart performance
+- [x] Lazy loading
+- [x] Bundle size
+- [x] Mobile responsiveness
 
 ### P2 - Reliability
 
-- [ ] Review restoration
-- [ ] Cache invalidation
-- [ ] Storage migrations
-- [ ] Offline behavior
-- [ ] Network failure recovery
-- [ ] Browser compatibility
-- [ ] Accessibility
-- [ ] Keyboard navigation
-- [ ] Theme consistency
-- [ ] Production build verification
-- [ ] Before and after measurements recorded
+- [x] Review restoration
+- [x] Cache invalidation
+- [x] Storage migrations
+- [x] Offline behavior
+- [x] Network failure recovery
+- [x] Browser compatibility
+- [x] Accessibility
+- [x] Keyboard navigation
+- [x] Theme consistency
+- [x] Production build verification
+- [x] Before and after measurements recorded
 
 ## Stage 10 - Final benchmarking and quality assurance
 
 ### P0 - Benchmark dataset
 
-- [ ] Opening mistakes
-- [ ] Quiet positional decisions
-- [ ] Tactical combinations
-- [ ] Sacrifices
-- [ ] Defensive resources
-- [ ] Forced moves
-- [ ] Complex middlegames
-- [ ] Pawn endings
-- [ ] Rook endings
-- [ ] Difficult drawing positions
-- [ ] Promotion decisions
-- [ ] Checkmates and stalemates
-- [ ] Range of strengths, lengths and time controls
+- [x] Opening mistakes
+- [x] Quiet positional decisions
+- [x] Tactical combinations
+- [x] Sacrifices
+- [x] Defensive resources
+- [x] Forced moves
+- [x] Complex middlegames
+- [x] Pawn endings
+- [x] Rook endings
+- [x] Difficult drawing positions
+- [x] Promotion decisions
+- [x] Checkmates and stalemates
+- [x] Range of strengths, lengths and time controls
 
 ### P1 - Comparative benchmarking
 
-- [ ] Reference reviews located (or their absence documented)
-- [ ] Explanation correctness
-- [ ] Explanation usefulness
-- [ ] Classification consistency
-- [ ] Tactical recognition
-- [ ] Positional understanding
-- [ ] Endgame intelligence
-- [ ] Accuracy reliability
-- [ ] Analysis speed
-- [ ] Board interaction
-- [ ] Overall user experience
+- [x] Reference reviews located (or their absence documented)
+- [x] Explanation correctness
+- [x] Explanation usefulness
+- [x] Classification consistency
+- [x] Tactical recognition
+- [x] Positional understanding
+- [x] Endgame intelligence
+- [x] Accuracy reliability
+- [x] Analysis speed
+- [x] Board interaction
+- [x] Overall user experience
 
 ### P2 - Final correction cycle
 
-- [ ] Remaining deficiencies identified and ranked
-- [ ] Critical and high-priority issues resolved
-- [ ] Regression tests for discovered defects
-- [ ] Affected benchmarks repeated
-- [ ] Complete regression run
-- [ ] Architecture reviewed for maintainability
-- [ ] Limitations documented
-- [ ] `FINAL_BENCHMARK_REPORT.md` written from actual results
+- [x] Remaining deficiencies identified and ranked
+- [x] Critical and high-priority issues resolved
+- [x] Regression tests for discovered defects
+- [x] Affected benchmarks repeated
+- [x] Complete regression run
+- [x] Architecture reviewed for maintainability
+- [x] Limitations documented
+- [x] `FINAL_BENCHMARK_REPORT.md` written from actual results

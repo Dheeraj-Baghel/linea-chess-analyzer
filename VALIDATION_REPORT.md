@@ -351,6 +351,286 @@ inspected in the dark theme at 1180 x 805.
   practice drills use the intermediate wording.
 - The glossary explains one word per move and knows 24 words.
 
+## Stage 9 - performance and reliability
+
+Every figure below was measured on this machine (Apple M1, 8 cores, Chromium
+156 headless, Node 26). Scripts: `scripts/explanation-timing.mjs`,
+`scripts/review-timing.mjs`, `scripts/perf-measure.mjs`,
+`scripts/review-stability.mjs`.
+
+### Explanations
+
+More than half the time of an explanation went into copying a board by
+replaying the whole game. `copyChess` in `src/chess.js` now copies the board
+directly, checks the copy against the original, and falls back to the replay
+if they differ. `positionChess` keeps a checkpoint every 16 plies.
+
+| 480 moves of the five comparison games | Before | After |
+| --- | --- | --- |
+| Total | 24.2 s | 10.3 s |
+| Mean per move | 50.4 ms | 21.4 ms |
+| 95th percentile | 107.1 ms | 60.3 ms |
+| Slowest move | 183.2 ms | 93.8 ms |
+
+Both columns were measured in one session under the same conditions. The Stage
+10 correction cycle then added the reading of calculated lines, which costs
+about 2.5 ms per move: 11.5 s in total, 23.9 ms on average, 71.1 ms at the 95th
+percentile, 146.1 ms for the slowest move. The 480
+explanations are byte-identical before and after the Stage 9 change (reason, facts, lines,
+alternatives, warnings; SHA-256 prefix `97c0fab0ac1a1ec1`).
+`tests/unit/board-copy.test.js` (9 tests) checks the copy on real games,
+castling rights, en passant, repetition and the fifty-move counter.
+
+### Download size (production build)
+
+| | Baseline `af3368f` | Stage 8 | Now |
+| --- | --- | --- | --- |
+| Main script | 598.4 kB (195.3 kB gzip) | 744.9 kB (243.6 kB) | 719.9 kB (235.6 kB) after Stage 9; 725.3 kB (237.2 kB) after Stage 10 |
+| Style sheet | 126.0 kB (23.5 kB) | 134.0 kB (24.6 kB) | 134.0 kB (24.6 kB) |
+
+- The coaching code of Stages 3 to 8 added 146.5 kB to the main script (48.3 kB
+  gzip). The saved-report page and the player profile now load on demand
+  (25.4 kB, 8.7 kB gzip), which takes 25.0 kB back.
+- The 3D homepage module (1,096 kB, 311.8 kB gzip) was requested on every
+  route, because `HomePage.jsx` warmed it when the module was imported. It is
+  now warmed only when the homepage is the first screen. This defect predates
+  the master goal; the product test that checks it failed on the baseline and
+  passes now.
+
+| Production build, local server, cold | Requests | Transferred | First contentful paint |
+| --- | --- | --- | --- |
+| `/` (homepage with 3D scene) | 22 | 890 kB | 468 ms |
+| `/sample` (review screen) | 31 | 363 kB | 344 ms |
+
+There is no network delay in these figures.
+
+### Engine
+
+| | Measured |
+| --- | --- |
+| Engine start (worker created to `readyok`) | 103 ms cold, 99 ms warm |
+| Search speed in the browser | 783,000 nodes per second, one thread |
+| Start position to depth 16 | 187 ms of a 1,100 ms limit |
+| Review of a 99-ply game, default quality, production build | 54.3 s (549 ms per ply) |
+| Workers used by that review | 1, for all 145 searches, never restarted |
+| Five comparison games in the Node harness, 480 plies | 394.8 s (823 ms per ply; slowest game 1,258 ms per ply) |
+| Share of review time spent verifying moves | 74% |
+| Cost of review policy 5 against policy 4 | +1.8% (387.7 s to 394.8 s) |
+| Quick / Deeper quality | 119 ms / 3,122 ms per ply |
+
+The engine is created on the first search, not on page load. One worker is
+shared by live analysis, variation review, game review and batch review; the
+coordinator gives it to the highest of those and Web Locks keep a second tab
+from starting another.
+
+**Stopping and resuming** (Deeper quality, stopped after 4 moves): `stop()`
+returns in 0.1 ms and marks the review paused; no search was started after it;
+resuming continued the same generation, left earlier records unchanged, and
+searched no position that had already been reviewed. Two more moves were
+reviewed 1.07 s after the resume.
+
+**Memory** (production build, JS heap after a forced collection): 5.1 MB on
+the homepage, 9.4 MB after reviewing the 99-ply game, 11.3 MB after stepping
+through every move. The engine's hash table is fixed at 24 MB.
+
+### Stepping through a game
+
+Arrow-right through all 99 plies of a reviewed game in guided review, timed
+from the key press to the second animation frame after it (about 33 ms is the
+floor of this method):
+
+| | Production build |
+| --- | --- |
+| Median | 33.4 ms |
+| Mean | 42.7 ms |
+| 95th percentile | 82.7 ms |
+| Slowest step | 117.3 ms |
+| Tasks over 50 ms | 13 of 99 steps, longest 115 ms |
+
+The slow steps are moves with an expensive explanation. They are not cached
+ahead of time; see the limits below.
+
+### Importing
+
+Parsing the 37 real games of the validation set (2,449 plies) takes 190 ms in
+total, 5.1 ms per game on average, 29.0 ms for the slowest. A 406-ply game
+parses in 45 ms.
+
+### The same review on a busy machine
+
+Review searches are limited by time, so a slower or busier machine reaches
+less depth. The 99-ply game was reviewed twice on an idle machine and twice
+with a busy loop on every one of the 8 cores:
+
+| | Idle | Every core busy |
+| --- | --- | --- |
+| Review time | 52 s, 52 s | 66 s, 73 s |
+| Searches stopped by their time limit | 5 | 10 |
+| Same label as the first idle run | 99 of 99 | 97 of 99 |
+| Same serious-error verdict | 99 of 99 | 99 of 99 |
+| Same first engine move | 99 of 99 | 98 of 99 |
+| Accuracy, White / Black | 90.79 / 98.48 | 90.37 / 98.37 and 90.34 / 98.37 |
+
+The two changed labels were Inaccuracy to Good and Best to Great. This
+reproduces the earlier observation that a review under load can differ, and
+puts a size on it: 2% of labels, none of them a serious error. Two runs under
+the same conditions were identical in both cases.
+
+### Accessibility and keyboard
+
+- The teaching points, the coach-level selector, the exercise card and the
+  practice list pass the automated WCAG A/AA checks (axe) in the light and the
+  dark theme (`tests/browser/retry-practice.spec.js`).
+- The exercise can be started, a hint requested, the answer requested and the
+  review resumed from the keyboard alone (same spec).
+- The checks found two defects in code from before this work, both the same
+  rule (WCAG 2.5.3, the visible text must be part of the spoken name):
+  - the "explore this line" buttons, fixed in `MiddlegameDetails.jsx`;
+  - every piece move in the move list. The button showed a figurine and "f3"
+    while its name said "Nf3". The text of the move is now its letters and CSS
+    draws the figurine over the piece letter, so the two agree and a copied
+    move reads "Nf3". The move list passes the automated check in both themes.
+- **Phone.** On a 390-pixel screen the coach card, the exercise and the
+  practice list fit without sideways scrolling. The test found a defect in the
+  Stage 7 exercise: a phone shows the board and the review as two tabs, and
+  starting an exercise switched to the board while its question, hints and
+  buttons stayed on the review tab. The exercise card now appears under the
+  board on a phone and in the expanded board view.
+
+### Browser suites against the baseline commit
+
+Each suite was run on the baseline commit `af3368f` in a separate checkout and
+compared test by test.
+
+| Suite | Baseline | Now | Passed at baseline, failing now |
+| --- | --- | --- | --- |
+| Default (`playwright.config.js`) | 8 of 94 | 42 of 113 | 0 |
+| Product (`playwright.product.config.js`) | 13 of 27 | 17 of 27 | 0 |
+| Coaching (`playwright.explanations.config.js`) | not run as a whole | 23 of 36 | 0 of the 4 that passed in the default run |
+| Engine (`playwright.engine.config.js`) | 5 of 18 | 5 of 18 | 0 |
+| Production (`playwright.production.config.js`) | 0 of 3 | 1 of 3 | 0 |
+| Offline (`playwright.product-production.config.js`) | 0 of 1 | 1 of 2 (the new test passes, the old one does not) | 0 |
+
+The "Now" column is the final run at the end of Stage 10, after both shared
+helpers and the new tests.
+
+- The default and product suites were already failing before the master goal.
+  The redesign removed the header, and with it the "Import game" button, from
+  the review screen; 60 of the 86 baseline failures of the default suite waited
+  for that button.
+- One regression came from this work: `phase4-review.spec.js` F03 listed the
+  exact searches of a review, and review policy 5 adds a short probe. The
+  expectation was updated; the test passes.
+- A shared helper (`openImport` in `tests/browser/helpers.js`) opens the import
+  dialog the way the redesigned interface does. In the first run with it, 14
+  tests of the default suite and 2 of the product suite passed again; a third
+  product test passes because of the 3D-module fix.
+- The 19 coaching workflows added in Stages 3 to 9 pass (6 endgame, 5
+  continuity and level, 7 exercise and practice, 1 restore after a reload),
+  and so does the offline test on the production build.
+- A second shared helper (`reviewed`) covers the 27 places where older tests
+  wait for the "Reviewed" button. The button still exists, but only on the
+  review overview, while the old import helper goes straight to guided review.
+  With it the product suite is at 17 of 27 and the production suite at 1 of 3:
+  the production test that reviews a game and runs the automated accessibility
+  check on the compiled build passes.
+
+### Restore, offline and the production build
+
+The older tests for these behaviours assert controls the redesign removed, so
+two tests were written against the interface as it is now.
+
+- `tests/browser/reliability.spec.js`: a game is imported and reviewed, the
+  second move is opened in guided review, and the page is reloaded. The same
+  move is selected, the coach card has the same heading and text, the address
+  is unchanged, no engine worker is created, and the saved review has the same
+  identity, timestamps of creation and completion, and labels.
+- `tests/product-production/offline-coach.spec.js`, on the production build
+  with its service worker: a reviewed game is reloaded with the network off and
+  shows the same coaching without starting the engine; an exercise is then
+  started and solved offline, which starts the engine from the offline cache.
+- On the production build: it loads, a game is imported through the interface,
+  a full review runs on the shipped engine in one worker, and the whole game is
+  stepped through (`scripts/perf-measure.mjs` against `vite preview`).
+- Already passing in the product suite, on both commits: a ten-game batch
+  pauses, restores after a reload and reuses its checkpoints; foreground
+  analysis preempts batch work; cancelling a batch keeps processed results;
+  saved evidence from an older policy is kept but never used; the IndexedDB
+  upgrade keeps existing records; a second tab cannot start a second engine job.
+- Still failing: 71 tests of the default suite, 10 of the product suite, 13
+  of the coaching suite, 13 of the engine suite, 2 production tests and the old
+  offline test. They assert flows or elements that the redesign
+  removed (importing on top of an open review, a "Reviewed" button, the "Show
+  why" button). They need rewriting against the new interface, not a selector
+  change, and were left as they are.
+
+### Remaining limits (Stage 9)
+
+- 13 of 99 steps through a game take longer than 50 ms (longest 115 ms),
+  because the explanation of the move is computed when the move is selected.
+  Computing explanations ahead of time in idle periods would remove this; it
+  was not done.
+- Review results depend on how deep the searches get in their time limit. On
+  a machine with every core busy, 2 of 99 labels changed. A fixed node budget
+  would make a review identical on every machine, at the price of a review time
+  that grows on slow devices; that is a policy change and was not made.
+- Frame rate of the 3D homepage scene was not measured: the headless browser
+  renders it in software, so a figure from here would not describe a real
+  device. The existing product tests confirm that the scene stops when it is
+  off screen, is replaced by a static board under reduced motion and survives
+  a WebGL failure.
+- The older browser tests are stale against the redesigned interface (see
+  above): 97 across the default, product, engine, production and offline suites
+  still fail, none of which passed at baseline. The features they covered are
+  exercised by the unit tests, by the tests that do pass and by the two new
+  tests above; a failed import from a provider, the local library dialog and
+  the phone layout of the older panels have no passing browser test.
+- Firefox and WebKit run only the coaching workflows (see below); the rest of
+  the interface was not run there, because its older tests are stale.
+
+### Firefox and WebKit
+
+`playwright.coach-crossbrowser.config.js` runs the 19 coaching workflows of
+`retry-practice`, `reliability`, `endgame-coach` and `coach-continuity` in
+Firefox and in WebKit, with the shipped engine: 19 of 19 pass in each. In the
+first run two WebKit tests failed on the keyboard steps: Safari moves to
+buttons with Option+Tab unless full keyboard access is turned on. The test now
+uses that key in WebKit; the product was not changed.
+- The evaluation chart was not timed on its own.
+- Timings are from one machine and a local server.
+
+## Stage 10 - final benchmark and quality assurance
+
+Method, figures, the ranked list of defects and the limits are in
+`FINAL_BENCHMARK_REPORT.md`. In short:
+
+| | Result |
+| --- | --- |
+| Curated set, 64 positions with independent ground truth: label | 63 of 63 scored |
+| Curated set: recommended move | 27 of 27 |
+| Curated set: expected words in the explanation | 22 of 33 before the correction cycle, 28 of 33 after |
+| Held-out games, 707 moves: reference errors labelled as serious errors | 40 of 42 |
+| Held-out games: reference-sound moves not flagged | 480 of 489 |
+| Held-out games: recommended move for an error | 40 of 41 |
+| Defects found by reading the explanations | 10 fixed with regression tests, 8 documented |
+
+### Regression after the correction cycle
+
+- 974 unit tests pass (`tests/unit/benchmark-corrections.test.js` adds 14, one
+  or more for each fixed defect); lint and the production build are clean.
+- The coach's main sentence changed on 50 of 1,187 recorded real-game moves and
+  teaching points on another 36; the changed sentences were read.
+- Labels: one curated label changed (a checkmating move, Excellent to Best). On
+  the held-out games 706 of 707 labels are the same as in the Stage 6 run of
+  the same games.
+- Browser suites: the table under Stage 9 is this final run. No test that
+  passed on the baseline commit fails.
+
+### Remaining limits (Stage 10)
+
+The eight open items of `FINAL_BENCHMARK_REPORT.md`, section 5, and the limits
+of the benchmark itself in its section 7.
+
 ## Stage 8 - player intelligence
 
 ### Tests (`tests/unit/player-profile.test.js`, 19 tests)

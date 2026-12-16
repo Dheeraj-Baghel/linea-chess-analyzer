@@ -115,10 +115,59 @@ export function gameFromFen(fen) {
   };
 }
 
+// An exact copy of a board with its history and repetition counts.
+//
+// Replaying a game from its first move costs a legal-move generation per ply,
+// and the coach needs several such boards for every explanation. chess.js keeps
+// its whole state in plain fields, so a structured clone is the same board at a
+// fraction of the cost. The clone is compared with a replayed copy once; if
+// they ever differ (another chess.js version), every copy falls back to replay.
+export function replayedCopy(source) {
+  const history = source.history({ verbose: true }), board = new Chess(history[0]?.before || source.fen());
+  for (const move of history) board.move({ from: move.from, to: move.to, promotion: move.promotion });
+  return board;
+}
+const structuredCopy = source => Object.assign(Object.create(Chess.prototype), structuredClone(source));
+let structuredCopyWorks = null;
+function checkStructuredCopy() {
+  try {
+    const probe = new Chess();
+    for (const san of ['Nf3', 'Nf6', 'Ng1', 'Ng8', 'Nf3', 'Nf6', 'Ng1', 'Ng8']) probe.move(san);
+    const fast = structuredCopy(probe), slow = replayedCopy(probe);
+    const same = () => fast.fen() === slow.fen() && fast.isThreefoldRepetition() === slow.isThreefoldRepetition() && fast.isDrawByFiftyMoves() === slow.isDrawByFiftyMoves() &&
+      JSON.stringify(fast.moves()) === JSON.stringify(slow.moves()) && JSON.stringify(fast.history({ verbose: true })) === JSON.stringify(slow.history({ verbose: true }));
+    if (!same() || !fast.isThreefoldRepetition()) return false;
+    for (const board of [fast, slow]) { board.move('e4'); board.move('c5'); board.undo(); }
+    if (!same()) return false;
+    for (const board of [fast, slow]) { board.undo(); board.undo(); }
+    return same() && probe.history().length === 8;
+  } catch { return false; }
+}
+export function copyChess(source) {
+  structuredCopyWorks ??= typeof structuredClone === 'function' && checkStructuredCopy();
+  return structuredCopyWorks ? structuredCopy(source) : replayedCopy(source);
+}
+
+// The board at a ply of the game, with the game's real history. Boards at
+// every sixteenth ply are kept per game, so a later position is a copy of the
+// nearest earlier one plus at most fifteen moves, not a replay from move one.
+const CHECKPOINT = 16, checkpoints = new WeakMap();
+function mainlineBoard(game, ply) {
+  let saved = checkpoints.get(game);
+  if (!saved || saved.moves !== game.moves || saved.initialFen !== game.initialFen) { saved = { moves: game.moves, initialFen: game.initialFen, boards: new Map() }; checkpoints.set(game, saved); }
+  const from = Math.floor(ply / CHECKPOINT) * CHECKPOINT;
+  let start = from;
+  while (start > 0 && !saved.boards.has(start)) start -= CHECKPOINT;
+  const chess = start > 0 ? copyChess(saved.boards.get(start)) : new Chess(game.initialFen);
+  for (let index = start; index < ply; index++) {
+    chess.move(uciMove(game.moves[index].uci));
+    if ((index + 1) % CHECKPOINT === 0 && !saved.boards.has(index + 1)) saved.boards.set(index + 1, copyChess(chess));
+  }
+  return chess;
+}
 export function positionChess(game, ply, variation, variationPly) {
-  const chess = new Chess(game.initialFen);
-  const mainPly = variation ? variation.basePly : ply;
-  for (const move of game.moves.slice(0, mainPly)) chess.move(uciMove(move.uci));
+  const mainPly = Math.min(variation ? variation.basePly : ply, game.moves.length);
+  const chess = mainlineBoard(game, Math.max(0, mainPly));
   if (variation) for (const move of variation.moves.slice(0, variationPly)) chess.move(uciMove(move.uci));
   return chess;
 }
@@ -162,7 +211,9 @@ export function classify(before, after, move, context = {}) {
   const comparisonBefore = context.comparisonBefore || before, comparisonAfter = context.comparisonAfter || after;
   const loss = chanceLoss(comparisonBefore, comparisonAfter, move.color);
   if (loss === null) return null;
-  const best = comparisonBefore.pv?.[0] === move.uci && loss <= 1;
+  // A move that gives checkmate cannot be improved on, whichever mate the search listed first (classifier 5).
+  const mates = after.reason === 'checkmate' || comparisonAfter.reason === 'checkmate';
+  const best = mates || comparisonBefore.pv?.[0] === move.uci && loss <= 1;
   const sign = move.color === 'w' ? 1 : -1;
   const missedMate = comparisonBefore.mate * sign > 0 && !(comparisonAfter.mate * sign > 0) && loss > 3;
   const moverChanceBefore = whiteWinPercent(comparisonBefore) === null ? null : sign > 0 ? whiteWinPercent(comparisonBefore) : 100 - whiteWinPercent(comparisonBefore);

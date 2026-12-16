@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures.js';
 import AxeBuilder from '@axe-core/playwright';
 import fs from 'node:fs/promises';
-import { collectErrors, counter, importText, matePgn, originalPgn, shortPgn, square, start, advancedReview } from './helpers.js';
+import { collectErrors, counter, importText, matePgn, originalPgn, shortPgn, square, start, advancedReview, reviewed } from './helpers.js';
 
 test('compiled production bundle loads with its real Stockfish worker and working board controls', async ({ page, baseURL }) => {
   const errors = collectErrors(page), missing = [];
@@ -18,7 +18,7 @@ test('compiled production bundle loads with its real Stockfish worker and workin
 
 test('production review computes accuracy and coaching and has no detected accessibility failures', async ({ page }) => {
   const errors = collectErrors(page); await start(page); await importText(page, matePgn);
-  await expect(page.getByRole('button', { name: 'Reviewed', exact: true })).toBeVisible({ timeout: 40000 });
+  await reviewed(page, 40000);
   await advancedReview(page); await expect(page.locator('.personal-coach')).toHaveText(/Alice/);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();

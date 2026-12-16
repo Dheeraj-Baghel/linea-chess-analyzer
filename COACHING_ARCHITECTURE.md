@@ -215,6 +215,7 @@ Rules, in order:
 | `immediate-comparison` | the same-root one-reply comparison |
 | `missed-tactic` | an error where the engine's line contained a tactic |
 | `positional-or-endgame-cause` | a positional comparison, or a calculated or engine-tier endgame cause |
+| `calculated-material` | an error whose calculated line, or whose better line, wins two points of material or more; skipped when the candidate fact already names a missed tactic, an allowed pin or skewer, or an opened king |
 | `candidate-difference` | an observable difference between the two moves |
 | `sound-*` | for sound moves, the first fact present in this order: forcing, calculated endgame, tactics, exchanges, checks, pins and opening plan (a curated opening plan first), threats, position (positional idea, observed endgame fact, engine-line plan, filler), observations |
 | `fallback` | nothing established: one of six fixed sentences from `fallbackReason` |
@@ -243,6 +244,35 @@ note and the explanation follows the exact result.
 
 `selection.causalComparison` is true only when the primary fact is a verified
 cause of the error.
+
+## Material and mate in the calculated line (Stage 10)
+
+`src/coachLines.js` reads the legally replayed engine lines themselves. Its
+sentences say what happens "in the main line"; they never say a line is forced,
+except for a mate where the only legal reply is followed by checkmate on the
+board.
+
+| Kind | For | Says | Requires |
+| --- | --- | --- | --- |
+| `line-loses-material` | an error | what the opponent wins after the move, and whether the first reply is a check that also attacks the piece | a balance of two points or more against the mover, the played move's own capture included |
+| `line-wins-material` | an error | what the better move wins | the same balance for the mover in the better line, and the played line must not win as much |
+| `double-attack` | a sound move | a check that also attacks a piece worth at least a minor piece, taken by the same piece on its next move | the capture is in the line and the balance holds |
+| `forces-mate` | a sound move | the line ends in checkmate | a mate score for the mover of three or fewer, and checkmate on the board at the end of the replayed line |
+
+`lineBalance` counts captures and promotions over at most eight plies and takes
+the balance at the last point where the line is quiet: the side to move is not
+in check, cannot retake on the last square without losing material, and has no
+winning capture. A line that never becomes quiet gives no fact.
+
+Three guards were added with it, each for a false statement the benchmark
+found:
+
+- No pin or skewer is reported while the attacking piece can simply be taken
+  (by something cheaper, or with no defender). A pinned pawn must have a move
+  the pin stops, for a pin to a piece as well as to the king.
+- A piece that can simply be taken creates no threat (`createdThreat`).
+- "Takes it for free" is not said when the capture lets the mover take a piece
+  or more somewhere else; the whole line is used instead.
 
 ## Confidence and fallback
 
@@ -456,6 +486,11 @@ Shown by `PlayerProfilePanel.jsx` on the saved report page.
   exact results.
 - Bishop and knight mating technique beyond the shrinking net.
 - Results that depend on the fifty-move rule beyond the simple counter check.
+- A piece that is trapped and only lost after more than eight plies of the
+  line (for example the Noah's Ark trap) is not explained by the line facts.
+- Pawn endings with pawns on both sides: a single pawn decides there, but the
+  line facts start at two points, so a losing king move is described only by
+  the change in the evaluation.
 
 ## Tablebase decision (Stage 3 P0)
 

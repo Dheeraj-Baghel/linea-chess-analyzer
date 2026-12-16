@@ -1,5 +1,5 @@
 import { test, expect, devices } from './fixtures.js';
-import { counter, importText, originalPgn, shortPgn, square, advancedReview, tool } from './helpers.js';
+import { counter, importText, originalPgn, shortPgn, square, advancedReview, tool, reviewed } from './helpers.js';
 import fs from 'node:fs/promises';
 
 test.use({ ...devices['Pixel 7'], viewport: { width: 390, height: 844 } });
@@ -53,7 +53,7 @@ test('touch promotion picker and expanded navigation remain accessible', async (
 test('phone review, player coaching and engine continuation navigation are functional', async ({ page }) => {
   await open(page); await importText(page, '1. f3 e5 2. g4 Qh4# 0-1');
   await tab(page, 'Moves');
-  await expect(page.getByRole('button', { name: 'Reviewed', exact: true })).toBeVisible({ timeout: 40000 });
+  await reviewed(page, 40000);
   await tab(page, 'Insights'); await advancedReview(page); await expect(page.locator('.personal-coach')).toBeVisible();
   await page.getByRole('combobox', { name: 'Choose player for personalized coaching', exact: true }).selectOption('b'); await expect(page.locator('.personal-coach')).toHaveText(/Black/);
   await page.getByRole('combobox', { name: 'Choose player for personalized coaching', exact: true }).selectOption('w');

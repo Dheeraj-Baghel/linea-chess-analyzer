@@ -3,7 +3,10 @@ import { Chess } from 'chess.js';
 import { SAMPLE_PGN } from './chess';
 import ProductDemo, { TiltCard } from './ProductDemo';
 const loadHeroScene = () => import('./HeroChessScene');
-if (typeof window !== 'undefined' && !matchMedia('(prefers-reduced-motion: reduce)').matches) loadHeroScene();
+// Warm the 3D module early only where the homepage is the first screen. A direct
+// review, games or report route never shows it, and the module is over a megabyte.
+const startsAtHome = () => !/^\/(sample$|review\/|games\/|player-report\/)/.test(window.location.pathname);
+if (typeof window !== 'undefined' && startsAtHome() && !matchMedia('(prefers-reduced-motion: reduce)').matches) loadHeroScene();
 const HeroChessScene = lazy(loadHeroScene);
 class SceneBoundary extends Component {
   constructor(props) { super(props); this.state = { failed: false }; }

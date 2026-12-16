@@ -119,7 +119,7 @@ describe('pawn geometry from legal moves', () => {
 
 describe('stalemate', () => {
   both('explains the thrown win and the mate that was available', ['k7/8/2K5/1Q6/8/8/8/8 w - - 0 1', 'Qb6'], x => {
-    expect(x.body).toBe("Qb6 throws away the win! Black's king has nowhere to move and isn't in check. Qb7# delivers checkmate because your king on c6 protects the queen.");
+    expect(x.body).toBe("Qb6 throws away the win with stalemate! Black's king has nowhere to move and isn't in check. Qb7# delivers checkmate because your king on c6 protects the queen.");
     expect(x.selection).toMatchObject({ kind: 'stalemate-trap', causalComparison: true });
     expect(x.facts.map(fact => fact.kind)).toContain('stalemate');
     expect(x.endgame.topic).toBe('Stalemate');
@@ -128,10 +128,10 @@ describe('stalemate', () => {
     expect(marks(x)).toEqual({ a8: 'threat', b7: 'preferred' });
   });
   both('explains a distant mate through the squares the king covers', ['8/6R1/8/8/8/8/5K2/7k w - - 0 1', 'Rg2'], x => {
-    expect(x.body).toBe("Rg2 throws away the win! Black's king has nowhere to move and isn't in check. Rh7# delivers checkmate because your king on f2 covers g1 and g2.");
+    expect(x.body).toBe("Rg2 throws away the win with stalemate! Black's king has nowhere to move and isn't in check. Rh7# delivers checkmate because your king on f2 covers g1 and g2.");
   });
   both('finds the promotion that wins when a queen stalemates', ['8/6P1/8/8/8/8/2K5/k7 w - - 0 1', 'g8=Q'], x => {
-    expect(x.body).toBe("g8=Q throws away the win! Black's king has nowhere to move and isn't in check. g8=R wins instead: with a rook on g8, Black's king can still play Ka2.");
+    expect(x.body).toBe("g8=Q throws away the win with stalemate! Black's king has nowhere to move and isn't in check. g8=R wins instead: with a rook on g8, Black's king can still play Ka2.");
     expect(x.facts.find(fact => fact.kind === 'stalemate-trap').evidence).toMatchObject({ proof: 'exact-result', alternative: 'g7g8r' });
   });
   both('does not call a win thrown away without proof', ['k7/8/1K6/8/7p/7P/7Q/8 w - - 0 1', 'Qc7'], x => {
@@ -142,7 +142,7 @@ describe('stalemate', () => {
     const fen = 'k7/8/1K6/8/7p/7P/7Q/8 w - - 0 1';
     const mate = { depth: 18, cp: 99998, mate: 2, fen, pv: ['h2g2', 'a8b8', 'g2b7'] };
     const proven = review(fen, 'Qc7', '', 'Qg2+ Kb8 Qb7#', { before: mate });
-    expect(proven.body).toBe("Qc7 throws away the win! Black has no legal move and isn't in check. There was a forced mate starting with Qg2+.");
+    expect(proven.body).toBe("Qc7 throws away the win with stalemate! Black has no legal move and isn't in check. There was a forced mate starting with Qg2+.");
     const cut = review(fen, 'Qc7', '', 'Qg2+ Kb8', { before: { ...mate, pv: ['h2g2', 'a8b8'] } });
     expect(cut.selection.kind).toBe('stalemate-draw');
     expect(cut.body).toContain('Better was Qg2+, which leaves Black a legal move.');

@@ -32,6 +32,10 @@ function pawnCaptures(board, pawn) {
     .filter(square => /^[a-h][1-8]$/.test(square) && board.get(square) && board.get(square).color !== pawn.color);
 }
 
+// The piece is simply lost next move: something cheaper can take it, or it has no defender.
+const takeable = (board, piece) => board.moves({ verbose: true }).some(reply => reply.captured && reply.to === piece.square &&
+  (VALUES[reply.piece] < VALUES[piece.type] || board.attackers(piece.square, piece.color).length === 0));
+
 export function linePatterns(move, before, after) {
   const found = [];
   if (after.isCheckmate() || after.isStalemate() || after.isInsufficientMaterial()) return found;
@@ -59,18 +63,22 @@ export function linePatterns(move, before, after) {
       const [oldFront, oldRear] = ray(before, origin, direction);
       if (before.get(origin)?.type === slider.type && oldFront?.square === front.square && oldRear?.square === rear.square) continue;
       const squares = [slider.square, front.square, rear.square];
+      // No pin or skewer while the attacking piece can simply be taken.
+      if (takeable(after, slider)) continue;
+      // A pinned pawn only loses something if it had a move off the line: a capture,
+      // or its advance when the pin does not run along its own file.
+      let pawnHeld = false;
+      if (front.type === 'p') {
+        const capture = pawnCaptures(after, front).some(square => !front.path.includes(square) && square !== slider.square);
+        const ahead = front.square[0] + (Number(front.square[1]) + (front.color === 'w' ? 1 : -1));
+        const advance = slider.square[0] !== front.square[0] && /^[a-h][1-8]$/.test(ahead) && !after.get(ahead);
+        pawnHeld = capture || advance;
+      }
       // The piece behind only matters if taking it would win material: it has
       // no defender, or it is worth more than the piece that would take it.
       const winnable = VALUES[rear.type] > VALUES[slider.type] || after.attackers(rear.square, rear.color).length === 0;
       if (rear.type === 'k') {
-        // A pinned pawn only loses something if it had a move off the line: a capture,
-        // or its advance when the pin does not run along its own file.
-        if (front.type === 'p') {
-          const capture = pawnCaptures(after, front).some(square => !front.path.includes(square) && square !== slider.square);
-          const ahead = front.square[0] + (Number(front.square[1]) + (front.color === 'w' ? 1 : -1));
-          const advance = slider.square[0] !== front.square[0] && /^[a-h][1-8]$/.test(ahead) && !after.get(ahead);
-          if (!capture && !advance) continue;
-        }
+        if (front.type === 'p' && !pawnHeld) continue;
         found.push(pattern('absolute-pin', `The ${describe(slider)} pins the ${describe(front)} to the king. Moving off this line would expose the king to check.`, squares));
       } else if (front.type === 'k' || VALUES[front.type] > VALUES[rear.type]) {
         // Without a piece to win behind it, this is only a check or an attack on the front piece.
@@ -78,7 +86,7 @@ export function linePatterns(move, before, after) {
         found.push(pattern('skewer', `The ${describe(slider)} skewers the ${describe(front)} and the ${describe(rear)}. If the ${PIECE_NAMES[front.type]} steps aside, the piece behind it is exposed.`, squares));
       } else if (VALUES[front.type] < VALUES[rear.type]) {
         // If the piece behind is defended and worth no more than the attacker, the front piece is free to move.
-        if (!winnable) continue;
+        if (!winnable || front.type === 'p' && !pawnHeld) continue;
         found.push(pattern('relative-pin', `The ${describe(slider)} pins the ${describe(front)} to the ${describe(rear)}. Moving off the line would expose the more valuable ${PIECE_NAMES[rear.type]}.`, squares));
       }
     }

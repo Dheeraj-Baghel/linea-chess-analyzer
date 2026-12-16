@@ -12,6 +12,9 @@ import { FEEDBACK, PIECE_NAMES } from './chess.js';
 //      opening plans, positional ideas and plain observations;
 //   4. with nothing established, a fixed set of fallback sentences is used.
 const missed = fact => fact.kind.startsWith('missed-');
+// Candidate facts that name a concrete cause by themselves: a tactic missed, a pin
+// or skewer allowed, or an opened king. Other allowed patterns say less than the line.
+const SPECIFIC_CANDIDATE = /^(missed-|allows-(absolute-pin|relative-pin|skewer)|king-diagonal)/;
 const ERROR_RULES = [
   ['proven-endgame', c => c.exact],
   ['terminal-rule', c => c.decisive],
@@ -24,6 +27,9 @@ const ERROR_RULES = [
   ['immediate-comparison', c => c.comparison],
   ['missed-tactic', c => c.errors && c.tactic],
   ['positional-or-endgame-cause', c => c.errors && (c.strategy || c.endFact)],
+  // Material won or lost in the calculated line, read from its legal moves. It
+  // comes after every named cause and before a mere difference between two moves.
+  ['calculated-material', c => c.errors && c.line && !(c.candidate && SPECIFIC_CANDIDATE.test(c.candidate.kind)) && c.line],
   ['candidate-difference', c => c.candidate],
 ];
 
@@ -32,7 +38,7 @@ const ERROR_RULES = [
 function soundOrder(c) {
   const openingFirst = c.opening?.plan?.kind === 'curated';
   return [
-    ['forcing', ['verified-sacrifice', 'checking-fork', 'only-legal-move']],
+    ['forcing', ['forces-mate', 'verified-sacrifice', 'checking-fork', 'double-attack', 'only-legal-move']],
     ['calculated-endgame', [c.endFact?.tier === 'calculated' && c.endFact.kind]],
     ['tactics', ['promotion', 'intermediate-check', 'remove-defender', 'overload', 'deflection', 'favorable-trade', 'prevents-mate', 'forcing-check',
       'trapped-piece', 'skewer', 'discovered-check', 'discovered-attack']],

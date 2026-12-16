@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs/promises';
-import { matePgn, importText, counter, guidedReview, advancedReview } from '../browser/helpers.js';
+import { matePgn, importText, counter, guidedReview, advancedReview, reviewed } from '../browser/helpers.js';
 
 test('production saved review reloads fully offline with pinned cached app and engine', async ({ page, context }) => {
   await page.route('https://fonts.googleapis.com/**', route => route.fulfill({ status: 200, contentType: 'text/css', body: '' }));
@@ -14,7 +14,7 @@ test('production saved review reloads fully offline with pinned cached app and e
   });
   expect(manifest.paths).toContain('/index.html'); expect(manifest.paths).toContain('/engine/stockfish-19-lite-single.wasm');
   await importText(page, matePgn);
-  await expect(page.getByRole('button', { name: 'Reviewed', exact: true })).toBeVisible({ timeout: 40000 });
+  await reviewed(page, 40000);
   await guidedReview(page); await page.locator('.chart-point').last().click();
   await page.getByRole('button', { name: 'Recent local games', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveText(/ready to reopen offline/);

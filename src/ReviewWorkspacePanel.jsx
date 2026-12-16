@@ -77,7 +77,9 @@ function Overview({ game, review, onStart, onJump, onNavigate, ply }) {
 
 function Notation({ move }) {
   const glyph = { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞' }[move.san[0]];
-  return glyph ? <><span className="notation-piece" aria-hidden="true">{glyph}</span>{move.san.slice(1)}</> : move.san;
+  // The text of the move stays its letters ("Nf3"), as in the spoken name of its
+  // button (WCAG 2.5.3); CSS shows the figurine in place of the piece letter.
+  return glyph ? <><span className="notation-piece" data-glyph={glyph}>{move.san[0]}</span>{move.san.slice(1)}</> : move.san;
 }
 
 function MoveTable({ previewLine, onReopenLine, game, review, ply, onNavigate, variation, variationPly, variationReview, onVariationNavigate }) {

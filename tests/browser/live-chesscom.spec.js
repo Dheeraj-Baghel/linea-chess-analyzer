@@ -1,6 +1,6 @@
 import { test, expect } from './fixtures.js';
 import fs from 'node:fs/promises';
-import { originalPgn, start } from './helpers.js';
+import { originalPgn, start, openImport } from './helpers.js';
 
 // Real public API and resolver calls. These tests are opt-in and serial. The
 // second test uses only this run's selection, never a stale success artifact.
@@ -18,7 +18,7 @@ test('live Chess.com username import and exact-ID link lookup', async ({ page })
     if (/\/games\/\d{4}\/\d{2}$/.test(response.url()) && response.status() === 200) archiveResponses.push(response);
   });
   await start(page);
-  await page.getByRole('button', { name: 'Import game', exact: true }).click();
+  await openImport(page);
   let dialog = page.getByRole('dialog');
   await dialog.locator('#chesscom-user').fill(username);
   await dialog.getByRole('button', { name: 'Find games', exact: true }).click();
@@ -36,7 +36,7 @@ test('live Chess.com username import and exact-ID link lookup', async ({ page })
   // A fresh page intentionally tests URL import rather than duplicate-selection
   // protection on the game that is already loaded by the preceding check.
   await start(page);
-  await page.getByRole('button', { name: 'Import game', exact: true }).click();
+  await openImport(page);
   dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'By game link', exact: true }).click();
   await dialog.locator('#chesscom-url').fill(expected.url);
@@ -64,7 +64,7 @@ test('live URL-only resolver either imports verified archive game or shows the d
   test.setTimeout(60000);
   expect(selectedGame, 'A successful fresh username import must precede URL-only verification').toBeDefined();
   await start(page);
-  await page.getByRole('button', { name: 'Import game', exact: true }).click();
+  await openImport(page);
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'By game link', exact: true }).click();
   await dialog.locator('#chesscom-url').fill(selectedGame.exactGameUrl);

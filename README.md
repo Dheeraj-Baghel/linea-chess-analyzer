@@ -110,6 +110,11 @@ batch reports and lazy 3D homepage. Those later phases are **not implemented yet
 Hero direction: **classic Staunton pieces + realistic wooden board**; exact model
 and finish approval remains pending. No deployment, purchase or dependency upgrade.
 
+**Final benchmark (16 December 2026).** 64 curated positions with independent
+ground truth and ten held-out real games; see
+[FINAL_BENCHMARK_REPORT.md](FINAL_BENCHMARK_REPORT.md). `linea-classifier-5`
+adds one rule to the audit below: a move that gives checkmate is Best.
+
 **Classification audit (16 December 2026).** `linea-classifier-4` and
 `linea-review-policy-5`: a move that allows a forced mate is at least a Mistake,
 a mate in one that was not played is a Miss, an obvious capture is never Great,

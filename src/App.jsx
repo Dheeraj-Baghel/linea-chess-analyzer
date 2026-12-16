@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { ArrowDownUp, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, CircleHelp, Clipboard, CornerUpLeft, CornerUpRight, Download, Eraser, Expand, FileText, Flag, Focus, Grid3X3, Keyboard, Maximize2, Minimize2, Moon, Sun, MoreHorizontal, MousePointer2, Pause, PencilLine, Play, RotateCcw, Settings2, ShieldCheck, SlidersHorizontal, Sparkles, Square, Trash2, Upload, X } from 'lucide-react';
 import Board, { EvaluationBar, Piece } from './Board';
 import { EnginePanel, PanelTabs, ReviewControl } from './Panels';
@@ -14,6 +14,7 @@ import { ExportDialog, HelpDialog, IconButton, ImportDialog, Modal, PromotionDia
 import { useGameReview, usePositionEngine } from './useEngine';
 import { useVariationReview } from './useVariationReview';
 import { VariationFeedbackSummary } from './VariationReviewCard';
+import RetryCard from './RetryCard';
 import ExplanationPlayback from './ExplanationPlayback';
 import { createReviewIllustration, illustrationBoard, illustrationIsCurrent, exploreIllustratedMove, switchIllustrationLine } from './reviewIllustration';
 import { illustrationVisuals, ideaHighlights, coachVisuals, nextMoveRecommendation } from './explanationVisuals';
@@ -35,7 +36,8 @@ import ReviewWorkspacePanel from './ReviewWorkspacePanel';
 import { ReviewBreakdown, ReviewProvenance, ReviewQuality } from './ReviewDetails';
 import { AccuracySummary, PersonalCoach } from './ReviewInsights';
 import { createBatchReview } from './batchReview';
-import PlayerReportPage from './PlayerReportPage';
+// The saved report and its profile are only needed on their own page.
+const PlayerReportPage = lazy(() => import('./PlayerReportPage'));
 import HomePage, { HOME_SECTIONS } from './HomePage';
 // Clips that have been recorded/encoded into public/previews (see scripts/record-demos.mjs).
 import demoManifest from './demo-manifest.json';
@@ -151,6 +153,7 @@ export default function App() {
     return judgeAttempt(retry.exercise, variation.moves[0], { record: variationReview.records?.[1] || (variationPly === 1 ? variationReview.record : null), status: variationReview.status });
   }, [retry, variation, variationPly, variationReview.records, variationReview.record, variationReview.status]);
   const retrySession = useMemo(() => retry ? { session: retry, verdict: retryVerdict } : null, [retry, retryVerdict]);
+  const retryHint = () => setRetry(current => current && { ...current, hints: Math.min(3, current.hints + 1) });
   // Leaving the exercise position by any other route ends the exercise.
   useEffect(() => {
     if (retry && (retry.gameId !== undefined && retry.gameId !== game.id || !variation && ply !== retry.basePly)) setRetry(null);
@@ -343,7 +346,7 @@ export default function App() {
   useEffect(() => {
     if (!playing) return;
     if (currentIndex >= maxIndex) { setPlaying(false); return; }
-    const next = activePanel === 'guided' && onlyMistakes && !variation && !isIllustrating ? game.moves.findIndex((move, index) => index + 1 > currentIndex && move.color === coachColor && review.records[index + 1]?.loss > 3) + 1 : currentIndex + 1;
+    const next = activePanel === 'guided' && onlyMistakes && !variation && !isIllustrating ? game.moves.findIndex((move, index) => index + 1 > currentIndex && move.color === coachColor && (review.records[index + 1]?.loss > 3 || review.records[index + 1]?.type === 'miss')) + 1 : currentIndex + 1;
     if (!next) { setPlaying(false); return; }
     const timer = setTimeout(() => navigate(next, false), 1500 / speed);
     return () => clearTimeout(timer);
@@ -483,7 +486,7 @@ export default function App() {
       const tag = event.target.tagName;
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) || event.target.isContentEditable) return;
       const key = event.key.toLowerCase();
-      const mistakes = activePanel === 'guided' && onlyMistakes && !variation && !isIllustrating ? game.moves.flatMap((move, index) => move.color === coachColor && review.records[index + 1]?.loss > 3 ? [index + 1] : []) : null;
+      const mistakes = activePanel === 'guided' && onlyMistakes && !variation && !isIllustrating ? game.moves.flatMap((move, index) => move.color === coachColor && (review.records[index + 1]?.loss > 3 || review.records[index + 1]?.type === 'miss') ? [index + 1] : []) : null;
       if (key === 'arrowleft') { event.preventDefault(); navigate(mistakes ? mistakes.filter(index => index < currentIndex).at(-1) ?? currentIndex : currentIndex - 1); }
       else if (key === 'arrowright') { event.preventDefault(); navigate(mistakes ? mistakes.find(index => index > currentIndex) ?? currentIndex : currentIndex + 1); }
       else if (key === 'home') { event.preventDefault(); navigate(0); }
@@ -505,7 +508,7 @@ export default function App() {
   const engineElement = <EnginePanel engine={engine} fen={fen} enabled={engineEnabled} setEnabled={enabled => { if (enabled) review.stop(); setEngineEnabled(enabled); }} count={candidateCount} setCount={setCandidateCount} depth={depth} setDepth={setDepth} bestArrow={bestArrow} setBestArrow={setBestArrow} multiArrows={multiArrows} setMultiArrows={setMultiArrows} onExplore={uciMoves => { explore(uciMoves); setMobileTab('board'); if (modal === 'engine') setModal(null); }} />;
   const navigation = <NavigationBar playing={playing} variation={variation} illustration={isIllustrating} maxIndex={maxIndex} currentIndex={currentIndex} speed={speed} setSpeed={setSpeed} togglePlayback={togglePlayback} navigate={navigate} flipped={flipped} onFlip={() => setFlipped(value => !value)} />;
   const retryVariationReview = () => { if (engineEnabled) setEngineEnabled(false); else variationReview.retry(); };
-  const reportElement = <ReviewWorkspacePanel openingGuide={openingGuide} guidedExplanation={boardExplanation} previewLine={previewLine} onReopenLine={reopenLine} game={game} review={review} ply={ply} variation={variation} variationPly={variationPly} variationReview={variationReview} illustration={shownIllustration} onCompareIllustration={compareIllustration} onFollowIllustration={followIllustration} onShowWhy={showWhy} onBackToReview={backToReview} onIllustrationNavigate={navigate} onReplayIllustration={replayIllustration} onRetryVariation={retryVariationReview} onVariationNavigate={navigate} onReturn={returnToGame} onNavigate={navigateGame} onCompare={compareReviewLine} onContinue={explore} coachColor={coachColor} setCoachColor={setCoachColor} coachLevel={coachLevel} onCoachLevel={chooseCoachLevel} retry={retrySession} onRetry={startRetry} onRetryHint={() => setRetry(current => current && { ...current, hints: Math.min(3, current.hints + 1) })} onRetryAgain={retryAgain} onRetryReveal={retryReveal} onRetryExit={retryExit} onRetryNext={practiceQueue.length ? nextExercise : null} guided={isIllustrating || Boolean(variation) || activePanel === 'guided'} onStart={() => { setPlaying(false); setActivePanel('guided'); }} onOverview={() => { setPlaying(false); setActivePanel('report'); }} engineElement={engineElement} onlyMistakes={onlyMistakes} setOnlyMistakes={setOnlyMistakes} playing={playing} togglePlayback={togglePlayback} preferredTab={contentTab} onTab={setContentTab} opening={<OpeningInfo opening={opening} />} />;
+  const reportElement = <ReviewWorkspacePanel openingGuide={openingGuide} guidedExplanation={boardExplanation} previewLine={previewLine} onReopenLine={reopenLine} game={game} review={review} ply={ply} variation={variation} variationPly={variationPly} variationReview={variationReview} illustration={shownIllustration} onCompareIllustration={compareIllustration} onFollowIllustration={followIllustration} onShowWhy={showWhy} onBackToReview={backToReview} onIllustrationNavigate={navigate} onReplayIllustration={replayIllustration} onRetryVariation={retryVariationReview} onVariationNavigate={navigate} onReturn={returnToGame} onNavigate={navigateGame} onCompare={compareReviewLine} onContinue={explore} coachColor={coachColor} setCoachColor={setCoachColor} coachLevel={coachLevel} onCoachLevel={chooseCoachLevel} retry={retrySession} onRetry={startRetry} onRetryHint={retryHint} onRetryAgain={retryAgain} onRetryReveal={retryReveal} onRetryExit={retryExit} onRetryNext={practiceQueue.length ? nextExercise : null} guided={isIllustrating || Boolean(variation) || activePanel === 'guided'} onStart={() => { setPlaying(false); setActivePanel('guided'); }} onOverview={() => { setPlaying(false); setActivePanel('report'); }} engineElement={engineElement} onlyMistakes={onlyMistakes} setOnlyMistakes={setOnlyMistakes} playing={playing} togglePlayback={togglePlayback} preferredTab={contentTab} onTab={setContentTab} opening={<OpeningInfo opening={opening} />} />;
   return <div className={`app workspace-new ${focusMode ? 'focus-view' : ''} ${settings.animation ? '' : 'motion-off'}`}>
     <a className="skip-link" href={screen === 'review' ? '#analysis-board' : '#product-main'}>{screen === 'review' ? 'Skip to chessboard' : 'Skip to content'}</a>
     {/* Phase 1 changes presentation only; game/variation/worker owners stay here. */}
@@ -530,7 +533,7 @@ export default function App() {
     {screen === 'home' && <HomePage paused={Boolean(modal)} demos={DEMO_CLIPS} onImport={source => { if (source) { imports.store.setProductDraft({ productSource: source }); if (source === 'pgn') imports.store.setTab('pgn'); } setModal('import'); }} onLibrary={() => local.show()} onReport={() => setModal('reports')} onReviewSample={() => importGame('pgn', BRILLIANT_SAMPLE_PGN.trim(), { provider: 'pgn', autoReview: true, color: 'w' })} onSample={() => { review.stop(); setEngineEnabled(false); const next = createSample(); setGame(next); setSampleAutoId(next.id); setPly(0); setVariation(null); setVariationPly(0); setScreen('review'); setActivePanel('report'); writeWorkspaceRoute('/sample'); }} />}
     {screen !== 'player-report' && batchState.manifest && ['running', 'paused'].includes(batchState.manifest.status) && <div className="batch-background-banner" role="status"><span>{batchState.running ? `Batch running · ${batchState.progress?.game || 1} / ${batchState.manifest.selectedGames.length} games` : 'Batch paused · checkpoints saved; resume explicitly from its report.'}</span><button className="text-button" onClick={() => openReport(batchState.manifest.key)}>Return to player report →</button></div>}
     {screen === 'games' && <GamesPage state={browseState} browser={browser} onImport={() => setModal('import')} onOpen={row => importGame('pgn', row.pgn, { provider: row.provider, id: row.id, url: row.url, username: row.username || browseState.username, color: row.color, autoReview: true })} onAnalyze={async sample => { review.stop(); setEngineEnabled(false); const key = await batch.start(sample); setScreen('player-report'); writeWorkspaceRoute(`/player-report/${encodeURIComponent(key)}`); }} />}
-    {screen === 'player-report' && <PlayerReportPage state={batchState} batch={batch} onBack={goGames} onPractise={exercises => { updatePractice(current => addExercises(current, exercises)); notify(`${exercises.length} positions added to practice.`); }} onOpen={(item, selectedPly, reportId, quality) => { review.setQuality(quality); importGame('pgn', item.pgn, { provider: item.provider, id: item.id, url: item.url, username: batchState.manifest.username, color: item.color, returnReportId: reportId, autoReview: true }, { ply: selectedPly, snapshot: item.snapshot }); }} />}
+    {screen === 'player-report' && <Suspense fallback={<main className="product-page"><p role="status">Loading the saved report…</p></main>}><PlayerReportPage state={batchState} batch={batch} onBack={goGames} onPractise={exercises => { updatePractice(current => addExercises(current, exercises)); notify(`${exercises.length} positions added to practice.`); }} onOpen={(item, selectedPly, reportId, quality) => { review.setQuality(quality); importGame('pgn', item.pgn, { provider: item.provider, id: item.id, url: item.url, username: batchState.manifest.username, color: item.color, returnReportId: reportId, autoReview: true }, { ply: selectedPly, snapshot: item.snapshot }); }} /></Suspense>}
     {screen === 'review' && <main className="workspace">
       {/* Analysis page (user mockups, 22 Oct 2026): board column + review panel only. Secondary
           tools (engine, quality, evidence, coaching, annotations, copy) live in Analysis tools. */}
@@ -554,7 +557,9 @@ export default function App() {
           <div className="player-align"><PlayerRow color={bottomColor} game={game} chess={chess} history={history} mainPly={mainPly} settings={settings} material={material} /></div>
           {mode !== 'move' && <div className="annotation-notice"><PencilLine size={14} /><span><strong>{mode === 'erase' ? 'Eraser mode.' : 'Annotation mode.'}</strong> {mode === 'erase' ? 'Tap a square to erase its marks.' : annotationTool === 'arrow' ? 'Tap a start, then a destination.' : 'Tap to highlight. Drag to draw.'} Moves are locked.</span><IconButton icon={X} label="Exit annotation mode" onClick={() => setMode('move')} /></div>}
           {shownIllustration && (layout.phone || focusMode) && <ExplanationPlayback illustration={shownIllustration} compact playing={playing} onNavigate={navigate} onToggle={togglePlayback} onCompare={compareIllustration} onFollow={followIllustration} onReplay={replayIllustration} onBack={backToReview} onDetails={() => { setFocusMode(false); setMobileTab('insights'); }} />}
-          {!isIllustrating && variation && (layout.phone || focusMode) && <VariationFeedbackSummary review={variationReview} ply={variationPly} onDetails={() => { setFocusMode(false); setMobileTab('insights'); }} onRetry={retryVariationReview} />}
+          {/* On a phone the board and the review are separate tabs: the exercise stays with the board. */}
+          {retrySession && !isIllustrating && (layout.phone || focusMode) && <div className="board-retry"><RetryCard session={retrySession.session} verdict={retrySession.verdict} onHint={retryHint} onAgain={retryAgain} onReveal={retryReveal} onExit={retryExit} onNext={practiceQueue.length ? nextExercise : null} /></div>}
+          {!isIllustrating && variation && !retrySession && (layout.phone || focusMode) && <VariationFeedbackSummary review={variationReview} ply={variationPly} onDetails={() => { setFocusMode(false); setMobileTab('insights'); }} onRetry={retryVariationReview} />}
           {!(isIllustrating && layout.phone) && navigation}
           {focusMode && <button className="text-button exit-focus" onClick={() => setFocusMode(false)}><Minimize2 size={14} />Exit focus view</button>}
           <span className="sr-only">{statusText}. {material.label}</span>

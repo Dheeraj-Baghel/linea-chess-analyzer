@@ -1,8 +1,8 @@
 import { test, expect } from './fixtures.js';
 import fs from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
-import { REVIEW_POLICIES } from '../../src/reviewPolicy.js';
-import { clickMove, counter, importText, matePgn, originalPgn, shortPgn, square, start, advancedReview, guidedReview, tool } from './helpers.js';
+import { GREAT_PROBE, REVIEW_POLICIES } from '../../src/reviewPolicy.js';
+import { clickMove, counter, importText, matePgn, originalPgn, shortPgn, square, start, advancedReview, guidedReview, tool, reviewed } from './helpers.js';
 
 // Accuracy v2 intentionally changes scoring version and adds bounded rechecks.
 // Keep earlier Phase 4 delivery evidence separate from this regression rerun.
@@ -47,7 +47,7 @@ async function tableTotals(page) {
 
 test('F03 pending quality, panel toggles and position depth never relabel or rerun an existing review', async ({ page }) => {
   await traceWorkers(page); await start(page); await importText(page, matePgn);
-  await expect(page.getByRole('button', { name: 'Reviewed', exact: true })).toBeVisible({ timeout: 40000 });
+  await reviewed(page, 40000);
   await showReport(page); const generation = await provenance(page).getAttribute('data-generation-id');
   const baselineJobs = await jobs(page), scores = await page.locator('.accuracy-player strong').allTextContents();
   await expect(page.getByRole('combobox', { name: 'Game review quality', exact: true })).toHaveValue('balanced');
@@ -72,7 +72,7 @@ test('F03 pending quality, panel toggles and position depth never relabel or rer
   await page.getByRole('button', { name: 'Rerun game review', exact: true }).click();
   await expect(provenance(page)).not.toHaveAttribute('data-generation-id', generation);
   await expect(provenance(page)).toHaveAttribute('data-policy', 'deeper');
-  await expect(page.getByRole('button', { name: 'Reviewed', exact: true })).toBeVisible({ timeout: 40000 });
+  await reviewed(page, 40000);
   const updatedJobs = await jobs(page); expect(updatedJobs).toHaveLength(1);
   const rerunCommands = updatedJobs[0].searches.slice(separated[0].searches.length);
   expect(rerunCommands.every(command => policySearch(command, REVIEW_POLICIES.deeper))).toBe(true);
@@ -105,7 +105,8 @@ test('F03 each policy drives native before/after/acceptance searches and records
     for (const evaluation of [record.before, record.after, record.sacrificeCheck.evaluation]) {
       expect(evaluation.source).toBe('engine'); expect(evaluation.depth).toBeGreaterThanOrEqual(12); expect(evaluation.depth).toBeLessThanOrEqual(policy.targetDepth); expect(evaluation.targetDepth).toBe(policy.targetDepth);
     }
-    expect(workerJobs[index].searches).toEqual([`go depth ${policy.targetDepth} movetime ${policy.positionMs}`, `go depth ${policy.targetDepth} movetime ${policy.positionMs}`, `go depth ${policy.targetDepth} movetime ${policy.sacrificeMs}`]);
+    // Review policy 5 adds one short two-line probe before the sacrifice check, to see whether the played move was the only good one.
+    expect(workerJobs[index].searches).toEqual([`go depth ${policy.targetDepth} movetime ${policy.positionMs}`, `go depth ${policy.targetDepth} movetime ${policy.positionMs}`, `go depth ${GREAT_PROBE.depth} movetime ${GREAT_PROBE.ms}`, `go depth ${policy.targetDepth} movetime ${policy.sacrificeMs}`]);
   }
   expect(hashes.size).toBe(1); expect(generations.size).toBe(3);
   await fs.writeFile(`${output}/native-policy-evidence.json`, JSON.stringify({ observed, workerJobs }, null, 2));
@@ -132,7 +133,7 @@ test('F03 same-generation pause/resume preserves evidence and an active rerun re
   const rerunSearchStart = (await jobs(page))[0].searches.length;
   await page.getByRole('button', { name: 'Rerun game review', exact: true }).click();
   await expect(provenance(page)).not.toHaveAttribute('data-generation-id', generation); await expect(provenance(page)).toHaveAttribute('data-policy', 'quick');
-  await expect(page.getByRole('button', { name: 'Reviewed', exact: true })).toBeVisible({ timeout: 60000 });
+  await reviewed(page, 60000);
   await provenance(page).locator('summary').click(); await expect(provenance(page)).toHaveText(new RegExp(`Quick.*${REVIEW_POLICIES.quick.version}`));
   await expect(page.locator('.inline-error')).toHaveCount(0);
   const evidence = await page.evaluate(() => window.__phase4Workers); expect(evidence).toHaveLength(1); expect(evidence[0].terminated).toBe(false);
@@ -145,7 +146,7 @@ test('F04 every category totals by actual mover color including a Black-start FE
   await start(page);
   const pgn = '[Event "Black-start phase 4 regression"]\n[White "Fixture White"]\n[Black "Fixture Black"]\n[SetUp "1"]\n[FEN "rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 34"]\n[Result "0-1"]\n\n34... Qh4# 0-1';
   await importText(page, pgn);
-  await expect(page.getByRole('button', { name: 'Reviewed', exact: true })).toBeVisible({ timeout: 30000 });
+  await reviewed(page, 30000);
   await guidedReview(page); await page.locator('.move-entry').click(); await showReport(page);
   const totals = await tableTotals(page); expect(totals.w).toEqual({ reviewed: 0, unreviewed: 0, total: 0 }); expect(totals.b).toEqual({ reviewed: 1, unreviewed: 0, total: 1 });
   expect(totals.categories.reduce((sum, row) => sum + row.w + row.b, 0)).toBe(1);
@@ -160,7 +161,7 @@ test('F04 every category totals by actual mover color including a Black-start FE
 test('F04 partial counts, full totals and provenance remain accessible across report layouts', async ({ page }) => {
   await start(page); await importText(page, shortPgn); await showReport(page);
   const empty = await tableTotals(page); expect(empty.w.total).toBe(4); expect(empty.b.total).toBe(4);
-  await expect(page.getByRole('button', { name: 'Reviewed', exact: true })).toBeVisible({ timeout: 40000 });
+  await reviewed(page, 40000);
   const full = await tableTotals(page); expect(full.w).toEqual({ reviewed: 4, total: 4, unreviewed: 0 }); expect(full.b).toEqual({ reviewed: 4, total: 4, unreviewed: 0 });
   expect(full.categories.reduce((sum, row) => sum + row.w, 0)).toBe(4); expect(full.categories.reduce((sum, row) => sum + row.b, 0)).toBe(4);
   await page.emulateMedia({ reducedMotion: 'reduce' }); await provenance(page).locator('summary').click();
@@ -184,9 +185,9 @@ test('F04 partial counts, full totals and provenance remain accessible across re
 test('F03 rerun preserves original PGN, board branch and manual marks; replacement clears review provenance', async ({ page }) => {
   await start(page); await importText(page, matePgn); await clickMove(page, 'd2', 'd4');
   await (await tool(page, 'Rose annotation color')).click(); await square(page, 'c4').click();
-  await expect(page.getByRole('button', { name: 'Reviewed', exact: true })).toBeVisible({ timeout: 30000 });
+  await reviewed(page, 30000);
   await showReport(page); const oldGeneration = await provenance(page).getAttribute('data-generation-id'); await page.getByRole('combobox', { name: 'Game review quality', exact: true }).selectOption('quick');
-  await page.getByRole('button', { name: 'Rerun game review', exact: true }).click(); await expect(page.getByRole('button', { name: 'Reviewed', exact: true })).toBeVisible({ timeout: 30000 });
+  await page.getByRole('button', { name: 'Rerun game review', exact: true }).click(); await reviewed(page, 30000);
   await expect(page.locator('.variation-banner')).toBeVisible(); await expect(counter(page)).toHaveText('1'); await expect(square(page, 'c4').locator('.square-mark')).toHaveCount(1); expect(await originalPgn(page)).toBe(matePgn);
   await importText(page, shortPgn); await showReport(page); await expect(provenance(page)).not.toHaveAttribute('data-generation-id', oldGeneration);
   const download = page.waitForEvent('download'); await page.getByRole('button', { name: 'Download review evidence (JSON)' }).click();

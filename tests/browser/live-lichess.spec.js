@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures.js';
 import fs from 'node:fs/promises';
 import { parseGame } from '../../src/chess.js';
-import { counter, originalPgn, start } from './helpers.js';
+import { counter, originalPgn, start, openImport } from './helpers.js';
 
 test.skip(process.env.LINEA_LIVE_PROVIDER !== '1', 'Run npm run test:lichess-live explicitly.');
 
@@ -9,7 +9,7 @@ test('live public Lichess export imports a longer completed game with exact PGN 
   test.setTimeout(90000);
   const responses = [];
   page.on('response', response => { if (response.url().startsWith('https://lichess.org/game/export/')) responses.push(response); });
-  await start(page); await page.getByRole('button', { name: 'Import game', exact: true }).click();
+  await start(page); await openImport(page);
   const dialog = page.getByRole('dialog'); await dialog.getByRole('button', { name: 'Lichess', exact: true }).click();
   await dialog.getByRole('button', { name: 'By game link', exact: true }).click(); await dialog.locator('#lichess-url').fill('https://lichess.org/q7ZvsdUF');
   await dialog.getByRole('button', { name: 'Find game', exact: true }).click(); await expect(dialog.locator('.archive-game')).toHaveCount(1, { timeout: 40000 });
@@ -31,7 +31,7 @@ test('live public Lichess username history is bounded, non-authenticated and sel
   test.setTimeout(90000);
   const responses = [];
   page.on('response', response => { if (response.url().startsWith('https://lichess.org/api/games/user/')) responses.push(response); });
-  await start(page); await page.getByRole('button', { name: 'Import game', exact: true }).click(); const dialog = page.getByRole('dialog');
+  await start(page); await openImport(page); const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'Lichess', exact: true }).click(); await dialog.locator('#lichess-user').fill('Lance5500');
   await dialog.getByRole('button', { name: 'Find games', exact: true }).click(); await expect(dialog.locator('.archive-game').first()).toBeVisible({ timeout: 40000 });
   expect(responses).toHaveLength(1); expect(new URL(responses[0].url()).searchParams.get('max')).toBe('20');

@@ -53,9 +53,16 @@ export async function pauseEngine(page) {
   if (await button.isVisible()) await button.click();
   await closeTools(page);
 }
+// The redesigned review screen has no import button: an import starts from the
+// header of the homepage ("Review my game") or of the games page ("Import game").
+export async function openImport(page) {
+  const entry = page.getByRole('button', { name: /^(Import game|Review my game)$/ }).first();
+  if (!(await entry.isVisible())) await page.getByRole('button', { name: /^← Back/ }).click();
+  await entry.click();
+}
 export async function importText(page, text, type = 'PGN game', { guided = true } = {}) {
   await overviewReview(page);
-  await page.getByRole('button', { name: 'Import game', exact: true }).click();
+  await openImport(page);
   const dialog = page.getByRole('dialog');
   if (type === 'FEN position') { await dialog.getByRole('button', { name: 'Game link / FEN', exact: true }).click(); }
   await dialog.getByRole('button', { name: type, exact: true }).first().click();
@@ -71,6 +78,14 @@ export async function advancedReview(page) { return openTools(page); }
 export async function guidedReview(page) {
   const start = page.getByRole('button', { name: 'Start Game Review', exact: true });
   if (await start.isVisible()) await start.click();
+}
+// The "Reviewed" state is shown on the review overview only. From guided review,
+// look at the overview and come back, so a test continues where it expects to be.
+export async function reviewed(page, timeout = 40000) {
+  const back = page.getByRole('button', { name: 'Back to Overview', exact: true }), wasGuided = await back.isVisible();
+  if (wasGuided) await back.click();
+  await expect(page.getByRole('button', { name: 'Reviewed', exact: true })).toBeVisible({ timeout });
+  if (wasGuided) await guidedReview(page);
 }
 export async function overviewReview(page) {
   const back = page.getByRole('button', { name: 'Back to Overview', exact: true });

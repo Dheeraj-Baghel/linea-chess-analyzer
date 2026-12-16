@@ -6,10 +6,12 @@ import { completedExchange, linePlan, planFact } from './middlegamePlans.js';
 import { phase } from './gamePhase.js';
 import { middlegameIdea, comparisonDetails } from './moveComparison.js';
 import { abandonedDefense, continuationIdea } from './coachContinuations.js';
+import { doubleAttack, lineConsequence, matingLine } from './coachLines.js';
+import { winningCaptures } from './coachTeach.js';
 import { alternativeAttack, boardIdea, candidateIdea, kingDiagonal } from './coachIdeas.js';
 import { linePatterns, positionalCost, sacrificeIdea } from './coachPatterns.js';
 import { Chess } from 'chess.js';
-import { PIECE_NAMES, VALUES, positionChess, toUci, uciMove } from './chess.js';
+import { PIECE_NAMES, VALUES, positionChess, toUci, uciMove, copyChess } from './chess.js';
 import { reviewTerminalEvaluation } from './reviewPolicy.js';
 import { moveEffects, positionalIdea, observableComparison } from './moveEffects.js';
 
@@ -19,7 +21,7 @@ import { moveEffects, positionalIdea, observableComparison } from './moveEffects
 // describe an idea; only a supported SAME-ROOT comparison can explain its loss.
 // Default copy stays short; line notation, depth limits and uncertainty live in
 // details (provisional evidence alone receives a prominent notice).
-export const EXPLANATION_VERSION = 'linea-explanations-17';
+export const EXPLANATION_VERSION = 'linea-explanations-18';
 export const EXPLANATION_LIMITS = Object.freeze({ pvPlies: 24, displayPlies: 12, exchangeNodes: 160, exchangePlies: 8, forkReplies: 24 });
 const UCI = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
 const side = color => color === 'w' ? 'White' : 'Black';
@@ -30,11 +32,7 @@ const capturedSquare = move => move.flags.includes('e') ? move.to[0] + move.from
 const canonical = fen => new Chess(fen).fen();
 // The coach talks to one player; the other side's moves are described in the third person.
 export const fromOpponent = text => text.replace(/\bYour\b/g, 'Their').replace(/\byour\b/g, 'their').replace(/\bYou\b/g, 'They').replace(/\byou\b/g, 'they');
-function copyBoard(source) {
-  const history = source.history({ verbose: true }), board = new Chess(history[0]?.before || source.fen());
-  for (const move of history) board.move(uciMove(toUci(move)));
-  return board;
-}
+const copyBoard = copyChess;
 
 // Unlike pvToSan's UI-friendly legal-prefix behavior, a malformed evidence PV
 // is rejected as a whole. A cap is explicitly marked, never a quiet endpoint.
@@ -256,6 +254,10 @@ function immediateComparison(move, before, after, preferred, response, record, b
   const localGain = materialTaken(reply) - materialTaken(move)
     - exchange(replyBoard, reply.to, EXPLANATION_LIMITS.exchangePlies, budget);
   if (!budget.complete || localGain < 1) return null;
+  // The capture is not free when it lets the mover take as much somewhere else:
+  // the capturing piece was pinned, or was the defender of something. That is a
+  // longer story, told from the whole line.
+  if (winningCaptures(replyBoard, 1).some(item => item.move.to !== reply.to && item.gain >= Math.max(3, localGain + 1))) return null;
   const canRecapture = replyBoard.moves({ verbose: true }).some(m => m.captured && m.to === reply.to);
   const consequence = canRecapture
     ? `the local exchange still favors ${side(reply.color)} by ${localGain} ${localGain === 1 ? 'point' : 'points'}`
@@ -315,6 +317,18 @@ export function moveMeaning(inputMove, record, context = {}) {
   const sequence = !provisional && !fork && !forkChoice && (!errors || stronger) && (!comparison || comparison.kind === 'immediate-capture-comparison')
     ? continuationIdea(move, beforeBoard, afterBoard, previous, response, errors, stronger) : null;
   if (sequence) facts.push(sequence);
+  // What the calculated lines do to the material, when nothing nearer explains the label.
+  const bothLines = continuation.status === 'legal' && alternative.status === 'legal';
+  const lineFact = errors && stronger && !provisional && !comparison && !forkChoice && !sequence && !allowedMate && bothLines
+    ? lineConsequence(move, response, alternatives) : null;
+  if (lineFact) facts.push({ id: lineFact.kind, ...lineFact, level: 'consequence', source: 'verified-continuation', fen: move.after });
+  // A sound move whose line ends in checkmate on the board, or a check that wins a second target.
+  const matesIn = score => Number.isFinite(score?.mate) && score.mate !== null && score.mate * (move.color === 'w' ? 1 : -1) > 0 ? Math.abs(score.mate) : 0;
+  const forcing = !errors && !provisional && !afterBoard.isGameOver() && continuation.status === 'legal'
+    ? matingLine(move, response, matesIn(record.comparisonAfter || record.after)) : null;
+  if (forcing) facts.push({ id: forcing.kind, ...forcing, level: 'consequence', source: 'verified-continuation', fen: move.after });
+  const double = !errors && !provisional && !fork && !forcing && !afterBoard.isGameOver() && continuation.status === 'legal' ? doubleAttack(move, response) : null;
+  if (double) facts.push({ id: double.kind, ...double, level: 'consequence', source: 'verified-continuation', fen: move.after });
   const tactic = !errors && !fork ? boardIdea(move, beforeBoard, afterBoard) : null;
   if (tactic) addEffect(tactic.kind, tactic.text, { provesClassification: false }, tactic.squares);
   const patterns = linePatterns(move, beforeBoard, afterBoard);
@@ -345,7 +359,9 @@ export function moveMeaning(inputMove, record, context = {}) {
         exposure = { kind: 'missed-capture', squares: [stronger.from, stronger.to],
           text: `${stronger.san} takes the ${PIECE_NAMES[stronger.captured]} on ${stronger.to}. ${side(preferredBoard.turn())} has no immediate recapture on that square.` };
       } else if (replyPattern && !persists) {
-        exposure = { ...replyPattern, kind: 'allows-' + replyPattern.kind, text: `After ${move.san} ${reply.san}, ${replyPattern.text.split('.')[0].replace(/^The /, 'the ')}. The engine prefers ${stronger.san} instead of ${move.san}.` };
+        // A pattern sentence that begins with the reply itself is not introduced by naming the reply twice.
+        const lead = replyPattern.text.startsWith(`${reply.san} `) ? `After ${move.san}, ` : `After ${move.san} ${reply.san}, `;
+        exposure = { ...replyPattern, kind: 'allows-' + replyPattern.kind, text: `${lead}${replyPattern.text.split('.')[0].replace(/^The /, 'the ')}. The engine prefers ${stronger.san} instead of ${move.san}.` };
       } else if (missed && !exposure && !reply?.captured) {
         exposure = { ...missed, kind: 'missed-' + missed.kind, text: `The engine prefers ${stronger.san}. ${missed.text.split('.')[0]}.` };
       }
@@ -416,7 +432,7 @@ export function moveMeaning(inputMove, record, context = {}) {
   // A proven endgame result explains the move better than the bare rule.
   const exact = endFact?.tier === 'proven' && (!decisive || ['stalemate', 'insufficient-material'].includes(decisive.kind)) ? endFact : null;
   // Ranking, confidence, repetition and fallbacks are decided in one place.
-  const { primary, rule } = selectPrimary({ facts, errors, middle, opening, decisive, exact, allowedMate, sequence, forkChoice, tactic: middleFact, comparison, strategy, endFact, candidate, idea });
+  const { primary, rule } = selectPrimary({ facts, errors, middle, opening, decisive, exact, allowedMate, sequence, forkChoice, tactic: middleFact, comparison, line: lineFact, strategy, endFact, candidate, idea });
   const supporting = primary ? [primary] : [];
   markRestated(facts, primary);
   const conflicts = contradictions(primary, record);

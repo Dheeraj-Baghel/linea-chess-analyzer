@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures.js';
 import fs from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
-import { clickMove, counter, currentFen, importText, matePgn, originalPgn, shortPgn, square, start, advancedReview, guidedReview, resumeEngine, tool } from './helpers.js';
+import { clickMove, counter, currentFen, importText, matePgn, originalPgn, shortPgn, square, start, advancedReview, guidedReview, resumeEngine, tool, openImport, reviewed } from './helpers.js';
 
 // Earlier rail/four-column presentation was intentionally superseded. Preserve
 // legality, worker/provenance ownership and draft regressions in the new product.
@@ -40,19 +40,19 @@ test('advanced toggles and breakpoints retain branch, marks, focus player and sh
 test('PGN/FEN/provider drafts and one pending request survive closing and resizing without auto-import', async ({ page }) => {
   let release; const held = new Promise(resolve => { release = resolve; }); const calls = [];
   await page.route('https://api.chess.com/pub/player/draft-player/games/**', async route => { const url = route.request().url(); calls.push(url); if (url.endsWith('/archives')) await held; await route.fulfill({ json: url.endsWith('/archives') ? { archives: ['https://api.chess.com/pub/player/draft-player/games/2026/10'] } : { games: [{ url: 'https://www.chess.com/game/live/778899', rules: 'chess', pgn: shortPgn, white: { username: 'Alice' }, black: { username: 'draft-player' }, time_class: 'rapid' }] } }); });
-  await start(page); await page.getByRole('button', { name: 'Import game', exact: true }).click();
+  await start(page); await openImport(page);
   let dialog = page.getByRole('dialog'); await dialog.getByRole('button', { name: 'Game link / FEN', exact: true }).click();
   await dialog.locator('.segmented').getByRole('button', { name: 'PGN game', exact: true }).click(); await dialog.locator('#import-text').fill(shortPgn);
   await dialog.getByRole('button', { name: 'FEN position', exact: true }).click(); await dialog.locator('#import-text').fill('7k/P7/8/8/8/8/8/6K1 w - - 0 1');
   await dialog.locator('.segmented').getByRole('button', { name: 'Chess.com', exact: true }).click(); await dialog.locator('#chesscom-user').fill('draft-player'); await dialog.getByRole('button', { name: 'Find games', exact: true }).click(); await expect.poll(() => calls.length).toBe(1);
-  await page.keyboard.press('Escape'); await page.setViewportSize({ width: 390, height: 844 }); await page.getByRole('button', { name: 'Import game', exact: true }).click(); dialog = page.getByRole('dialog');
+  await page.keyboard.press('Escape'); await page.setViewportSize({ width: 390, height: 844 }); await openImport(page); dialog = page.getByRole('dialog');
   await expect(dialog.locator('#chesscom-user')).toHaveValue('draft-player'); release(); await expect(dialog.locator('.archive-game')).toHaveCount(1); expect(calls).toHaveLength(2); await expect(counter(page)).toHaveText('28');
   await dialog.getByRole('button', { name: 'FEN position', exact: true }).click(); await expect(dialog.locator('#import-text')).toHaveValue('7k/P7/8/8/8/8/8/6K1 w - - 0 1');
   await dialog.locator('.segmented').getByRole('button', { name: 'PGN game', exact: true }).click(); await expect(dialog.locator('#import-text')).toHaveValue(shortPgn);
 });
 
 test('guided graph and notation synchronize board without resetting focus or review generation', async ({ page }) => {
-  await start(page); await importText(page, matePgn); await expect(page.getByRole('button', { name: 'Reviewed', exact: true })).toBeVisible({ timeout: 40000 }); await guidedReview(page);
+  await start(page); await importText(page, matePgn); await reviewed(page, 40000); await guidedReview(page);
   await page.getByRole('combobox', { name: 'Focus player', exact: true }).selectOption('b'); await page.locator('.chart-point').last().click(); await expect(counter(page)).toHaveText('4'); await expect(page.locator('.turn-info')).toContainText('Checkmate');
   await page.getByRole('tab', { name: 'Moves', exact: true }).click(); await expect(page.locator('.move-entry.current')).toContainText('Qh4#');
   await page.getByRole('button', { name: '← Back to overview', exact: true }).click(); await expect(page.getByRole('combobox', { name: 'Focus player', exact: true })).toHaveValue('b'); await axe(page, 'overview-focus');

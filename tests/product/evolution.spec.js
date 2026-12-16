@@ -1,11 +1,12 @@
 import { test, expect } from '../browser/fixtures.js';
+import { openImport } from '../browser/helpers.js';
 import fs from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 
 const pgn = '[Event "Product review fixture"]\n[White "Alice"]\n[Black "Bob"]\n[WhiteElo "1500"]\n[BlackElo "1600"]\n\n1. f3 e5 2. g4 Qh4# 0-1';
 const output = 'artifacts/testing/product-evolution/final';
 async function importPgn(page) {
-  await page.getByRole('button', { name: 'Import game', exact: true }).click();
+  await openImport(page);
   await page.getByRole('button', { name: 'PGN game', exact: true }).first().click();
   await page.locator('#import-text').fill(pgn); await page.getByRole('combobox', { name: 'PGN player to focus on' }).selectOption('w');
   await page.getByRole('button', { name: 'Load game', exact: true }).click();
@@ -58,7 +59,7 @@ test('two-column overview, guided review, graph, branch and responsive geometry 
 
 test('public browser crosses months, browses 30 but freezes at most ten and runs a real mixed-color report', async ({ page }) => {
   const calls = await providerFixture(page); await page.emulateMedia({ reducedMotion: 'reduce' }); await page.goto('/');
-  await page.getByRole('button', { name: 'Import game', exact: true }).click(); await page.getByLabel('Chess.com username').fill('Alice'); await page.getByRole('button', { name: 'Find recent games', exact: true }).click();
+  await openImport(page); await page.getByLabel('Chess.com username').fill('Alice'); await page.getByRole('button', { name: 'Find recent games', exact: true }).click();
   await expect(page.locator('.game-browser-row')).toHaveCount(10); expect(calls.filter(url => !url.endsWith('/archives'))).toHaveLength(2);
   await page.getByRole('button', { name: 'Load more · up to 30', exact: true }).click(); await expect(page.locator('.game-browser-row')).toHaveCount(20);
   await page.getByRole('button', { name: 'Load more · up to 30', exact: true }).click(); await expect(page.locator('.game-browser-row')).toHaveCount(30);
@@ -88,7 +89,7 @@ test('public browser crosses months, browses 30 but freezes at most ten and runs
 
 test('provider browsing selection is restored from IndexedDB after reload without another history request', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); const calls = await providerFixture(page); await page.goto('/');
-  await page.getByRole('button', { name: 'Import game', exact: true }).click(); await page.getByLabel('Chess.com username').fill('Alice'); await page.getByRole('button', { name: 'Find recent games', exact: true }).click();
+  await openImport(page); await page.getByLabel('Chess.com username').fill('Alice'); await page.getByRole('button', { name: 'Find recent games', exact: true }).click();
   await expect(page.locator('.game-browser-row')).toHaveCount(10); await page.locator('.game-check input').first().check();
   await expect(page.getByRole('button', { name: 'Analyze selected (1)', exact: true })).toBeVisible();
   await page.reload(); await expect(page.locator('.game-browser-row')).toHaveCount(10); await expect(page.locator('.game-check input').first()).toBeChecked(); expect(calls).toHaveLength(3);

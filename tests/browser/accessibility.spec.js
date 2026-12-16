@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures.js';
 import AxeBuilder from '@axe-core/playwright';
 import fs from 'node:fs/promises';
-import { importText, matePgn, start, advancedReview, guidedReview } from './helpers.js';
+import { importText, matePgn, start, advancedReview, guidedReview, openImport, reviewed } from './helpers.js';
 
 async function scan(page, name) {
   // Sample the settled interface rather than transient modal fade opacity.
@@ -16,7 +16,7 @@ async function scan(page, name) {
 }
 
 test('desktop board meets automated WCAG A/AA checks', async ({ page }) => { await start(page); await scan(page, 'desktop-board'); });
-test('Chess.com import dialog meets automated WCAG A/AA checks', async ({ page }) => { await start(page); await page.getByRole('button', { name: 'Import game', exact: true }).click(); await scan(page, 'chesscom-dialog'); });
+test('Chess.com import dialog meets automated WCAG A/AA checks', async ({ page }) => { await start(page); await openImport(page); await scan(page, 'chesscom-dialog'); });
 test('display settings and promotion picker meet automated WCAG A/AA checks', async ({ page }) => {
   await start(page); await page.getByRole('button', { name: 'Display settings', exact: true }).click(); await scan(page, 'settings-dialog');
   await page.keyboard.press('Escape'); await importText(page, '7k/P7/8/8/8/8/8/6K1 w - - 0 1', 'FEN position');
@@ -24,7 +24,7 @@ test('display settings and promotion picker meet automated WCAG A/AA checks', as
 });
 test('reviewed move list and populated coaching meet automated WCAG A/AA checks', async ({ page }) => {
   await start(page); await importText(page, matePgn);
-  await expect(page.getByRole('button', { name: 'Reviewed', exact: true })).toBeVisible({ timeout: 40000 });
+  await reviewed(page, 40000);
   await scan(page, 'reviewed-moves');
   await guidedReview(page); await advancedReview(page); await scan(page, 'coaching');
 });
@@ -35,7 +35,7 @@ test('phone board and insights meet automated WCAG A/AA checks', async ({ page }
 
 test('populated archive results, URL error state and PGN/FEN dialogs have accessible labels and contrast', async ({ page }) => {
   await page.route('https://api.chess.com/pub/player/qa-player/games/**', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify(route.request().url().endsWith('/archives') ? { archives: ['https://api.chess.com/pub/player/qa-player/games/2026/10'] } : { games: [{ url: 'https://www.chess.com/game/live/12345', rules: 'chess', pgn: '1. e4 e5 *', white: { username: 'QA White', result: 'win' }, black: { username: 'QA Black', result: 'resigned' }, end_time: 1790000000, time_class: 'rapid', time_control: '600' }] }) }));
-  await start(page); await page.getByRole('button', { name: 'Import game', exact: true }).click();
+  await start(page); await openImport(page);
   const dialog = page.getByRole('dialog'); await dialog.getByRole('button', { name: 'Game link / FEN', exact: true }).click(); await dialog.locator('#chesscom-user').fill('qa-player'); await dialog.getByRole('button', { name: 'Find games', exact: true }).click();
   await expect(dialog.locator('.archive-game')).toHaveCount(1); await scan(page, 'archive-results');
   await dialog.getByRole('button', { name: 'By game link', exact: true }).click(); await dialog.locator('#chesscom-url').fill('https://wrong.example/game/live/1'); await dialog.getByRole('button', { name: 'Find game', exact: true }).click(); await scan(page, 'url-error');
