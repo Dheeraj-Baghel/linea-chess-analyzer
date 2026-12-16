@@ -303,4 +303,4 @@ Seen while reading real-engine reviews in Stage 5; not yet investigated.
 | `6360f42` | Stage 7: retry on the board, exercises, saved practice |
 | `c7832a7` | Stage 8: player profile |
 | `68ac6b5` | Stage 10 P0: benchmark set frozen before any Linea run on it |
-| (this commit) | Stage 9: performance and reliability; Stage 10: benchmark results, correction cycle, final report |
+| `c1063f0` | Stage 9: performance and reliability; Stage 10: benchmark results, correction cycle, final report |
