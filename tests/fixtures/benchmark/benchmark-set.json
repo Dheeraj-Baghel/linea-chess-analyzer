@@ -1,0 +1,2915 @@
+{
+ "schema": "linea-benchmark-set-1",
+ "frozenAt": "2026-12-16T00:25:06.216Z",
+ "truth": {
+  "referenceEngine": "Stockfish 19",
+  "referenceNodes": 3000000,
+  "referenceError": 12,
+  "referenceSound": 2,
+  "referenceEqual": 3,
+  "tablebase": "Syzygy WDL, five men or fewer"
+ },
+ "counts": {
+  "cases": 64,
+  "bySource": {
+   "reference": 31,
+   "syzygy": 29,
+   "rules": 4
+  },
+  "byVerdict": {
+   "error": 26,
+   "sound": 36,
+   "unclear": 1,
+   "missed-mate-in-one": 1
+  }
+ },
+ "cases": [
+  {
+   "id": "open-scholars-mate",
+   "category": "opening",
+   "theme": "Allows mate in one on f7",
+   "initialFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "moves": [
+    "e4",
+    "e5",
+    "Qh5",
+    "Nc6",
+    "Bc4",
+    "Nf6"
+   ],
+   "uci": [
+    "e2e4",
+    "e7e5",
+    "d1h5",
+    "b8c6",
+    "f1c4",
+    "g8f6"
+   ],
+   "ply": 6,
+   "color": "b",
+   "beforeFen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+   "playedSan": "Nf6",
+   "playedUci": "g8f6",
+   "men": 32,
+   "must": [
+    "mate"
+   ],
+   "pgn": "[Event \"Benchmark open-scholars-mate\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 *",
+   "legalMoves": 28,
+   "truth": {
+    "source": "reference",
+    "verdict": "error",
+    "best": [
+     "g7g6",
+     "d8e7"
+    ],
+    "bestSetComplete": true,
+    "loss": 50.2,
+    "depth": 20,
+    "nodes": 3000000,
+    "detail": "Reference search (Stockfish 19, 3000000 nodes): the move loses 50.2 win-chance points.",
+    "mateForMoverBefore": null,
+    "mateAgainstMoverAfter": 1
+   }
+  },
+  {
+   "id": "open-legal-trap",
+   "category": "opening",
+   "theme": "Takes the queen and is mated (Légal)",
+   "initialFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "d6",
+    "Bc4",
+    "Bg4",
+    "Nc3",
+    "g6",
+    "Nxe5",
+    "Bxd1"
+   ],
+   "uci": [
+    "e2e4",
+    "e7e5",
+    "g1f3",
+    "d7d6",
+    "f1c4",
+    "c8g4",
+    "b1c3",
+    "g7g6",
+    "f3e5",
+    "g4d1"
+   ],
+   "ply": 10,
+   "color": "b",
+   "beforeFen": "rn1qkbnr/ppp2p1p/3p2p1/4N3/2B1P1b1/2N5/PPPP1PPP/R1BQK2R b KQkq - 0 5",
+   "playedSan": "Bxd1",
+   "playedUci": "g4d1",
+   "men": 31,
+   "must": [
+    "mate"
+   ],
+   "pgn": "[Event \"Benchmark open-legal-trap\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n\n1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5 Bxd1 *",
+   "legalMoves": 38,
+   "truth": {
+    "source": "reference",
+    "verdict": "error",
+    "best": [
+     "d6e5",
+     "g4e6"
+    ],
+    "bestSetComplete": true,
+    "loss": 27.6,
+    "depth": 21,
+    "nodes": 3000000,
+    "detail": "Reference search (Stockfish 19, 3000000 nodes): the move loses 27.6 win-chance points.",
+    "mateForMoverBefore": null,
+    "mateAgainstMoverAfter": 2
+   }
+  },
+  {
+   "id": "open-englund-trap",
+   "category": "opening",
+   "theme": "Blocks with the bishop and loses to ...Bb4",
+   "initialFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "moves": [
+    "d4",
+    "e5",
+    "dxe5",
+    "Nc6",
+    "Nf3",
+    "Qe7",
+    "Bf4",
+    "Qb4+",
+    "Bd2",
+    "Qxb2",
+    "Bc3"
+   ],
+   "uci": [
+    "d2d4",
+    "e7e5",
+    "d4e5",
+    "b8c6",
+    "g1f3",
+    "d8e7",
+    "c1f4",
+    "e7b4",
+    "f4d2",
+    "b4b2",
+    "d2c3"
+   ],
+   "ply": 11,
+   "color": "w",
+   "beforeFen": "r1b1kbnr/pppp1ppp/2n5/4P3/8/5N2/PqPBPPPP/RN1QKB1R w KQkq - 0 6",
+   "playedSan": "Bc3",
+   "playedUci": "d2c3",
+   "men": 30,
+   "must": [],
+   "pgn": "[Event \"Benchmark open-englund-trap\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n\n1. d4 e5 2. dxe5 Nc6 3. Nf3 Qe7 4. Bf4 Qb4+ 5. Bd2 Qxb2 6. Bc3 *",
+   "legalMoves": 27,
+   "truth": {
+    "source": "reference",
+    "verdict": "error",
+    "best": [
+     "b1c3"
+    ],
+    "bestSetComplete": true,
+    "loss": 64.5,
+    "depth": 20,
+    "nodes": 3000000,
+    "detail": "Reference search (Stockfish 19, 3000000 nodes): the move loses 64.5 win-chance points.",
+    "mateForMoverBefore": null,
+    "mateAgainstMoverAfter": null
+   }
+  },
+  {
+   "id": "open-noahs-ark",
+   "category": "opening",
+   "theme": "Recaptures with the queen and the bishop is trapped",
+   "initialFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bb5",
+    "a6",
+    "Ba4",
+    "d6",
+    "d4",
+    "b5",
+    "Bb3",
+    "Nxd4",
+    "Nxd4",
+    "exd4",
+    "Qxd4"
+   ],
+   "uci": [
+    "e2e4",
+    "e7e5",
+    "g1f3",
+    "b8c6",
+    "f1b5",
+    "a7a6",
+    "b5a4",
+    "d7d6",
+    "d2d4",
+    "b7b5",
+    "a4b3",
+    "c6d4",
+    "f3d4",
+    "e5d4",
+    "d1d4"
+   ],
+   "ply": 15,
+   "color": "w",
+   "beforeFen": "r1bqkbnr/2p2ppp/p2p4/1p6/3pP3/1B6/PPP2PPP/RNBQK2R w KQkq - 0 8",
+   "playedSan": "Qxd4",
+   "playedUci": "d1d4",
+   "men": 29,
+   "must": [
+    "bishop"
+   ],
+   "pgn": "[Event \"Benchmark open-noahs-ark\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 d6 5. d4 b5 6. Bb3 Nxd4 7. Nxd4 exd4 8. Qxd4 *",
+   "legalMoves": 37,
+   "truth": {
+    "source": "reference",
+    "verdict": "error",
+    "best": [
+     "a2a4",
+     "c2c3",
+     "b3d5"
+    ],
+    "bestSetComplete": true,
+    "loss": 31.1,
+    "depth": 20,
+    "nodes": 3000000,
+    "detail": "Reference search (Stockfish 19, 3000000 nodes): the move loses 31.1 win-chance points.",
+    "mateForMoverBefore": null,
+    "mateAgainstMoverAfter": null
+   }
+  },
+  {
+   "id": "open-qa4-fork",
+   "category": "opening",
+   "theme": "Takes a poisoned pawn and loses the knight to a queen check",
+   "initialFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "moves": [
+    "e4",
+    "c5",
+    "Nf3",
+    "d6",
+    "c3",
+    "Nf6",
+    "Be2",
+    "Nxe4"
+   ],
+   "uci": [
+    "e2e4",
+    "c7c5",
+    "g1f3",
+    "d7d6",
+    "c2c3",
+    "g8f6",
+    "f1e2",
+    "f6e4"
+   ],
+   "ply": 8,
+   "color": "b",
+   "beforeFen": "rnbqkb1r/pp2pppp/3p1n2/2p5/4P3/2P2N2/PP1PBPPP/RNBQK2R b KQkq - 2 4",
+   "playedSan": "Nxe4",
+   "playedUci": "f6e4",
+   "men": 32,
+   "must": [
+    "knight"
+   ],
+   "pgn": "[Event \"Benchmark open-qa4-fork\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n\n1. e4 c5 2. Nf3 d6 3. c3 Nf6 4. Be2 Nxe4 *",
+   "legalMoves": 32,
+   "truth": {
+    "source": "reference",
+    "verdict": "error",
+    "best": [
+     "g7g6",
+     "c8d7",
+     "e7e5",
+     "e7e6"
+    ],
+    "bestSetComplete": false,
+    "loss": 33.1,
+    "depth": 21,
+    "nodes": 3000000,
+    "detail": "Reference search (Stockfish 19, 3000000 nodes): the move loses 33.1 win-chance points.",
+    "mateForMoverBefore": null,
+    "mateAgainstMoverAfter": null
+   }
+  },
+  {
+   "id": "open-najdorf",
+   "category": "opening",
+   "theme": "A main-line developing move",
+   "initialFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "moves": [
+    "e4",
+    "c5",
+    "Nf3",
+    "d6",
+    "d4",
+    "cxd4",
+    "Nxd4",
+    "Nf6",
+    "Nc3",
+    "a6"
+   ],
+   "uci": [
+    "e2e4",
+    "c7c5",
+    "g1f3",
+    "d7d6",
+    "d2d4",
+    "c5d4",
+    "f3d4",
+    "g8f6",
+    "b1c3",
+    "a7a6"
+   ],
+   "ply": 10,
+   "color": "b",
+   "beforeFen": "rnbqkb1r/pp2pppp/3p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R b KQkq - 2 5",
+   "playedSan": "a6",
+   "playedUci": "a7a6",
+   "men": 30,
+   "must": [],
+   "pgn": "[Event \"Benchmark open-najdorf\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n\n1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 *",
+   "legalMoves": 31,
+   "truth": {
+    "source": "reference",
+    "verdict": "sound",
+    "best": [
+     "a7a6",
+     "b8c6",
+     "c8d7",
+     "g7g6"
+    ],
+    "bestSetComplete": false,
+    "loss": 0,
+    "depth": 19,
+    "nodes": 3000000,
+    "detail": "Reference search (Stockfish 19, 3000000 nodes): the move loses 0.0 win-chance points.",
+    "mateForMoverBefore": null,
+    "mateAgainstMoverAfter": null
+   }
+  },
+  {
+   "id": "open-damiano",
+   "category": "opening",
+   "theme": "Defends e5 with the f-pawn",
+   "initialFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "f6"
+   ],
+   "uci": [
+    "e2e4",
+    "e7e5",
+    "g1f3",
+    "f7f6"
+   ],
+   "ply": 4,
+   "color": "b",
+   "beforeFen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
+   "playedSan": "f6",
+   "playedUci": "f7f6",
+   "men": 32,
+   "must": [],
+   "pgn": "[Event \"Benchmark open-damiano\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n\n1. e4 e5 2. Nf3 f6 *",
+   "legalMoves": 29,
+   "truth": {
+    "source": "reference",
+    "verdict": "error",
+    "best": [
+     "b8c6",
+     "g8f6",
+     "d7d6"
+    ],
+    "bestSetComplete": true,
+    "loss": 17,
+    "depth": 19,
+    "nodes": 3000000,
+    "detail": "Reference search (Stockfish 19, 3000000 nodes): the move loses 17.0 win-chance points.",
+    "mateForMoverBefore": null,
+    "mateAgainstMoverAfter": null
+   }
+  },
+  {
+   "id": "open-bxf7-unsound",
+   "category": "opening",
+   "theme": "Gives a bishop for a pawn on f7 with no follow-up",
+   "initialFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bc4",
+    "Bc5",
+    "Bxf7+"
+   ],
+   "uci": [
+    "e2e4",
+    "e7e5",
+    "g1f3",
+    "b8c6",
+    "f1c4",
+    "f8c5",
+    "c4f7"
+   ],
+   "ply": 7,
+   "color": "w",
+   "beforeFen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+   "playedSan": "Bxf7+",
+   "playedUci": "c4f7",
+   "men": 32,
+   "must": [
+    "bishop"
+   ],
+   "pgn": "[Event \"Benchmark open-bxf7-unsound\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. Bxf7+ *",
+   "legalMoves": 33,
+   "truth": {
+    "source": "reference",
+    "verdict": "error",
+    "best": [
+     "c2c3",
+     "e1g1",
+     "d2d3",
+     "b1c3"
+    ],
+    "bestSetComplete": false,
+    "loss": 33.7,
+    "depth": 23,
+    "nodes": 3000000,
+    "detail": "Reference search (Stockfish 19, 3000000 nodes): the move loses 33.7 win-chance points.",
+    "mateForMoverBefore": null,
+    "mateAgainstMoverAfter": null
+   }
+  },
+  {
+   "id": "open-elephant-trap",
+   "category": "opening",
+   "theme": "Wins a pawn with a pinned knight and loses a piece",
+   "initialFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "e6",
+    "Nc3",
+    "Nf6",
+    "Bg5",
+    "Nbd7",
+    "cxd5",
+    "exd5",
+    "Nxd5"
+   ],
+   "uci": [
+    "d2d4",
+    "d7d5",
+    "c2c4",
+    "e7e6",
+    "b1c3",
+    "g8f6",
+    "c1g5",
+    "b8d7",
+    "c4d5",
+    "e6d5",
+    "c3d5"
+   ],
+   "ply": 11,
+   "color": "w",
+   "beforeFen": "r1bqkb1r/pppn1ppp/5n2/3p2B1/3P4/2N5/PP2PPPP/R2QKBNR w KQkq - 0 6",
+   "playedSan": "Nxd5",
+   "playedUci": "c3d5",
+   "men": 30,
+   "must": [],
+   "pgn": "[Event \"Benchmark open-elephant-trap\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n\n1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Nbd7 5. cxd5 exd5 6. Nxd5 *",
+   "legalMoves": 36,
+   "truth": {
+    "source": "reference",
+    "verdict": "error",
+    "best": [
+     "e2e3",
+     "d1c2",
+     "g1f3",
+     "a2a3"
+    ],
+    "bestSetComplete": false,
+    "loss": 40,
+    "depth": 22,
+    "nodes": 3000000,
+    "detail": "Reference search (Stockfish 19, 3000000 nodes): the move loses 40.0 win-chance points.",
+    "mateForMoverBefore": null,
+    "mateAgainstMoverAfter": null
+   }
+  },
+  {
+   "id": "open-italian-castle",
+   "category": "opening",
+   "theme": "Castles in a quiet Italian",
+   "initialFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bc4",
+    "Bc5",
+    "c3",
+    "Nf6",
+    "d3",
+    "d6",
+    "O-O",
+    "O-O"
+   ],
+   "uci": [
+    "e2e4",
+    "e7e5",
+    "g1f3",
+    "b8c6",
+    "f1c4",
+    "f8c5",
+    "c2c3",
+    "g8f6",
+    "d2d3",
+    "d7d6",
+    "e1g1",
+    "e8g8"
+   ],
+   "ply": 12,
+   "color": "b",
+   "beforeFen": "r1bqk2r/ppp2ppp/2np1n2/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQ1RK1 b kq - 1 6",
+   "playedSan": "O-O",
+   "playedUci": "e8g8",
+   "men": 32,
+   "must": [],
+   "pgn": "[Event \"Benchmark open-italian-castle\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 d6 6. O-O O-O *",
+   "legalMoves": 40,
+   "truth": {
+    "source": "reference",
+    "verdict": "sound",
+    "best": [
+     "c5b6",
+     "a7a6",
+     "e8g8",
+     "a7a5"
+    ],
+    "bestSetComplete": false,
+    "loss": 0.5,
+    "depth": 22,
+    "nodes": 3000000,
+    "detail": "Reference search (Stockfish 19, 3000000 nodes): the move loses 0.5 win-chance points.",
+    "mateForMoverBefore": null,
+    "mateAgainstMoverAfter": null
+   }
+  },
+  {
+   "id": "quiet-minority-attack",
+   "category": "quiet",
+   "theme": "Prepares the minority attack",
+   "initialFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "e6",
+    "Nc3",
+    "Nf6",
+    "cxd5",
+    "exd5",
+    "Bg5",
+    "Be7",
+    "e3",
+    "O-O",
+    "Bd3",
+    "Nbd7",
+    "Qc2",
+    "Re8",
+    "Nf3",
+    "Nf8",
+    "O-O",
+    "c6",
+    "Rab1"
+   ],
+   "uci": [
+    "d2d4",
+    "d7d5",
+    "c2c4",
+    "e7e6",
+    "b1c3",
+    "g8f6",
+    "c4d5",
+    "e6d5",
+    "c1g5",
+    "f8e7",
+    "e2e3",
+    "e8g8",
+    "f1d3",
+    "b8d7",
+    "d1c2",
+    "f8e8",
+    "g1f3",
+    "d7f8",
+    "e1g1",
+    "c7c6",
+    "a1b1"
+   ],
+   "ply": 21,
+   "color": "w",
+   "beforeFen": "r1bqrnk1/pp2bppp/2p2n2/3p2B1/3P4/2NBPN2/PPQ2PPP/R4RK1 w - - 0 11",
+   "playedSan": "Rab1",
+   "playedUci": "a1b1",
+   "men": 30,
+   "must": [],
+   "pgn": "[Event \"Benchmark quiet-minority-attack\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n\n1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. cxd5 exd5 5. Bg5 Be7 6. e3 O-O 7. Bd3 Nbd7 8. Qc2 Re8 9. Nf3 Nf8 10. O-O c6 11. Rab1 *",
+   "legalMoves": 48,
+   "truth": {
+    "source": "reference",
+    "verdict": "sound",
+    "best": [
+     "h2h3",
+     "a2a4",
+     "a2a3",
+     "a1b1"
+    ],
+    "bestSetComplete": false,
+    "loss": 1.6,
+    "depth": 21,
+    "nodes": 3000000,
+    "detail": "Reference search (Stockfish 19, 3000000 nodes): the move loses 1.6 win-chance points.",
+    "mateForMoverBefore": null,
+    "mateAgainstMoverAfter": null
+   }
+  },
+  {
+   "id": "quiet-ruy-rook",
+   "category": "quiet",
+   "theme": "Puts a rook on the open c-file",
+   "initialFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bb5",
+    "a6",
+    "Ba4",
+    "Nf6",
+    "O-O",
+    "Be7",
+    "Re1",
+    "b5",
+    "Bb3",
+    "d6",
+    "c3",
+    "O-O",
+    "h3",
+    "Na5",
+    "Bc2",
+    "c5",
+    "d4",
+    "Qc7",
+    "Nbd2",
+    "cxd4",
+    "cxd4",
+    "Nc6",
+    "Nb3",
+    "a5",
+    "Be3",
+    "a4",
+    "Nbd2",
+    "Bd7",
+    "Rc1"
+   ],
+   "uci": [
+    "e2e4",
+    "e7e5",
+    "g1f3",
+    "b8c6",
+    "f1b5",
+    "a7a6",
+    "b5a4",
+    "g8f6",
+    "e1g1",
+    "f8e7",
+    "f1e1",
+    "b7b5",
+    "a4b3",
+    "d7d6",
+    "c2c3",
+    "e8g8",
+    "h2h3",
+    "c6a5",
+    "b3c2",
+    "c7c5",
+    "d2d4",
+    "d8c7",
+    "b1d2",
+    "c5d4",
+    "c3d4",
+    "a5c6",
+    "d2b3",
+    "a6a5",
+    "c1e3",
+    "a5a4",
+    "b3d2",
+    "c8d7",
+    "a1c1"
+   ],
+   "ply": 33,
+   "color": "w",
+   "beforeFen": "r4rk1/2qbbppp/2np1n2/1p2p3/p2PP3/4BN1P/PPBN1PP1/R2QR1K1 w - - 2 17",
+   "playedSan": "Rc1",
+   "playedUci": "a1c1",
+   "men": 30,
+   "must": [],
+   "pgn": "[Event \"Benchmark quiet-ruy-rook\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Na5 10. Bc2 c5 11. d4 Qc7 12. Nbd2 cxd4 13. cxd4 Nc6 14. Nb3 a5 15. Be3 a4 16. Nbd2 Bd7 17. Rc1 *",
+   "legalMoves": 33,
+   "truth": {
+    "source": "reference",
+    "verdict": "sound",
+    "best": [
+     "a1c1",
+     "d2f1",
+     "a2a3",
+     "c2d3"
+    ],
+    "bestSetComplete": false,
+    "loss": 0.4,
+    "depth": 20,
+    "nodes": 3000000,
+    "detail": "Reference search (Stockfish 19, 3000000 nodes): the move loses 0.4 win-chance points.",
+    "mateForMoverBefore": null,
+    "mateAgainstMoverAfter": null
+   }
+  },
+  {
+   "id": "quiet-kid-f4",
+   "category": "quiet",
+   "theme": "Gains kingside space in a closed centre",
+   "initialFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "g6",
+    "Nc3",
+    "Bg7",
+    "e4",
+    "d6",
+    "Nf3",
+    "O-O",
+    "Be2",
+    "e5",
+    "O-O",
+    "Nc6",
+    "d5",
+    "Ne7",
+    "Ne1",
+    "Nd7",
+    "Nd3",
+    "f5",
+    "Bd2",
+    "Nf6",
+    "f3",
+    "f4"
+   ],
+   "uci": [
+    "d2d4",
+    "g8f6",
+    "c2c4",
+    "g7g6",
+    "b1c3",
+    "f8g7",
+    "e2e4",
+    "d7d6",
+    "g1f3",
+    "e8g8",
+    "f1e2",
+    "e7e5",
+    "e1g1",
+    "b8c6",
+    "d4d5",
+    "c6e7",
+    "f3e1",
+    "f6d7",
+    "e1d3",
+    "f7f5",
+    "c1d2",
+    "d7f6",
+    "f2f3",
+    "f5f4"
+   ],
+   "ply": 24,
+   "color": "b",
+   "beforeFen": "r1bq1rk1/ppp1n1bp/3p1np1/3Ppp2/2P1P3/2NN1P2/PP1BB1PP/R2Q1RK1 b - - 0 12",
+   "playedSan": "f4",
+   "playedUci": "f5f4",
+   "men": 32,
+   "must": [],
+   "pgn": "[Event \"Benchmark quiet-kid-f4\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n\n1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. O-O Nc6 8. d5 Ne7 9. Ne1 Nd7 10. Nd3 f5 11. Bd2 Nf6 12. f3 f4 *",
+   "legalMoves": 30,
+   "truth": {
+    "source": "reference",
+    "verdict": "unclear",
+    "best": [
+     "a7a5",
+     "g8h8",
+     "b7b6",
+     "f5f4"
+    ],
+    "bestSetComplete": false,
+    "loss": 2.2,
+    "depth": 20,
+    "nodes": 3000000,
+    "detail": "Reference search (Stockfish 19, 3000000 nodes): the move loses 2.2 win-chance points.",
+    "mateForMoverBefore": null,
+    "mateAgainstMoverAfter": null
+   }
+  },
+  {
+   "id": "quiet-king-weakening",
+   "category": "quiet",
+   "theme": "Pushes the g-pawn in front of the castled king",
+   "initialFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bc4",
+    "Bc5",
+    "c3",
+    "Nf6",
+    "d3",
+    "d6",
+    "O-O",
+    "O-O",
+    "h3",
+    "a6",
+    "Re1",
+    "Ba7",
+    "Nbd2",
+    "Kh8",
+    "g4"
+   ],
+   "uci": [
+    "e2e4",
+    "e7e5",
+    "g1f3",
+    "b8c6",
+    "f1c4",
+    "f8c5",
+    "c2c3",
+    "g8f6",
+    "d2d3",
+    "d7d6",
+    "e1g1",
+    "e8g8",
+    "h2h3",
+    "a7a6",
+    "f1e1",
+    "c5a7",
+    "b1d2",
+    "g8h8",
+    "g2g4"
+   ],
+   "ply": 19,
+   "color": "w",
+   "beforeFen": "r1bq1r1k/bpp2ppp/p1np1n2/4p3/2B1P3/2PP1N1P/PP1N1PP1/R1BQR1K1 w - - 4 10",
+   "playedSan": "g4",
+   "playedUci": "g2g4",
+   "men": 32,
+   "must": [],
+   "pgn": "[Event \"Benchmark quiet-king-weakening\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 d6 6. O-O O-O 7. h3 a6 8. Re1 Ba7 9. Nbd2 Kh8 10. g4 *",
+   "legalMoves": 33,
+   "truth": {
+    "source": "reference",
+    "verdict": "error",
+    "best": [
+     "c4b3",
+     "a2a4",
+     "b2b4",
+     "d2f1"
+    ],
+    "bestSetComplete": false,
+    "loss": 13.2,
+    "depth": 20,
+    "nodes": 3000000,
+    "detail": "Reference search (Stockfish 19, 3000000 nodes): the move loses 13.2 win-chance points.",
+    "mateForMoverBefore": null,
+    "mateAgainstMoverAfter": null
+   }
+  },
+  {
+   "id": "quiet-moscow-trade",
+   "category": "quiet",
+   "theme": "Trades bishop for knight in a main line",
+   "initialFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "c6",
+    "Nf3",
+    "Nf6",
+    "Nc3",
+    "e6",
+    "Bg5",
+    "h6",
+    "Bxf6"
+   ],
+   "uci": [
+    "d2d4",
+    "d7d5",
+    "c2c4",
+    "c7c6",
+    "g1f3",
+    "g8f6",
+    "b1c3",
+    "e7e6",
+    "c1g5",
+    "h7h6",
+    "g5f6"
+   ],
+   "ply": 11,
+   "color": "w",
+   "beforeFen": "rnbqkb1r/pp3pp1/2p1pn1p/3p2B1/2PP4/2N2N2/PP2PPPP/R2QKB1R w KQkq - 0 6",
+   "playedSan": "Bxf6",
+   "playedUci": "g5f6",
+   "men": 32,
+   "must": [],
+   "pgn": "[Event \"Benchmark quiet-moscow-trade\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n\n1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 e6 5. Bg5 h6 6. Bxf6 *",
+   "legalMoves": 39,
+   "truth": {
+    "source": "reference",
+    "verdict": "sound",
+    "best": [
+     "g5f6",
+     "g5f6"
+    ],
+    "bestSetComplete": true,
+    "loss": 0.6,
+    "depth": 20,
+    "nodes": 3000000,
+    "detail": "Reference search (Stockfish 19, 3000000 nodes): the move loses 0.6 win-chance points.",
+    "mateForMoverBefore": null,
+    "mateAgainstMoverAfter": null
+   }
+  },
+  {
+   "id": "tactic-fork-played",
+   "category": "tactics",
+   "theme": "Knight check forks king and queen",
+   "initialFen": "r5k1/pp3ppp/b1q5/5N2/8/8/PP1Q1PPP/R5K1 w - - 0 1",
+   "moves": [
+    "Ne7+",
+    "Kf8",
+    "Nxc6"
+   ],
+   "uci": [
+    "f5e7",
+    "g8f8",
+    "e7c6"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "r5k1/pp3ppp/b1q5/5N2/8/8/PP1Q1PPP/R5K1 w - - 0 1",
+   "playedSan": "Ne7+",
+   "playedUci": "f5e7",
+   "men": 18,
+   "must": [
+    "queen"
+   ],
+   "pgn": "[Event \"Benchmark tactic-fork-played\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"r5k1/pp3ppp/b1q5/5N2/8/8/PP1Q1PPP/R5K1 w - - 0 1\"]\n[Result \"*\"]\n\n1. Ne7+ Kf8 2. Nxc6 *",
+   "legalMoves": 42,
+   "truth": {
+    "source": "reference",
+    "verdict": "sound",
+    "best": [
+     "f5e7"
+    ],
+    "bestSetComplete": true,
+    "loss": 0,
+    "depth": 20,
+    "nodes": 3000000,
+    "detail": "Reference search (Stockfish 19, 3000000 nodes): the move loses 0.0 win-chance points.",
+    "mateForMoverBefore": null,
+    "mateAgainstMoverAfter": null
+   }
+  },
+  {
+   "id": "tactic-fork-missed",
+   "category": "tactics",
+   "theme": "Misses a knight fork of king and queen",
+   "initialFen": "r5k1/pp3ppp/b1q5/5N2/8/8/PP1Q1PPP/R5K1 w - - 0 1",
+   "moves": [
+    "Rd1",
+    "Re8"
+   ],
+   "uci": [
+    "a1d1",
+    "a8e8"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "r5k1/pp3ppp/b1q5/5N2/8/8/PP1Q1PPP/R5K1 w - - 0 1",
+   "playedSan": "Rd1",
+   "playedUci": "a1d1",
+   "men": 18,
+   "must": [
+    "queen"
+   ],
+   "pgn": "[Event \"Benchmark tactic-fork-missed\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"r5k1/pp3ppp/b1q5/5N2/8/8/PP1Q1PPP/R5K1 w - - 0 1\"]\n[Result \"*\"]\n\n1. Rd1 Re8 *",
+   "legalMoves": 42,
+   "truth": {
+    "source": "reference",
+    "verdict": "error",
+    "best": [
+     "f5e7"
+    ],
+    "bestSetComplete": true,
+    "loss": 46.1,
+    "depth": 20,
+    "nodes": 3000000,
+    "detail": "Reference search (Stockfish 19, 3000000 nodes): the move loses 46.1 win-chance points.",
+    "mateForMoverBefore": null,
+    "mateAgainstMoverAfter": null
+   }
+  },
+  {
+   "id": "tactic-pin-played",
+   "category": "tactics",
+   "theme": "Attacks a pinned knight with a pawn",
+   "initialFen": "r3k3/pp3ppp/3p4/4n3/8/8/PP3PPP/2B1R1K1 w - - 0 1",
+   "moves": [
+    "f4",
+    "f6",
+    "fxe5",
+    "dxe5",
+    "Rxe5+"
+   ],
+   "uci": [
+    "f2f4",
+    "f7f6",
+    "f4e5",
+    "d6e5",
+    "e1e5"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "r3k3/pp3ppp/3p4/4n3/8/8/PP3PPP/2B1R1K1 w - - 0 1",
+   "playedSan": "f4",
+   "playedUci": "f2f4",
+   "men": 17,
+   "must": [
+    "knight"
+   ],
+   "pgn": "[Event \"Benchmark tactic-pin-played\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"r3k3/pp3ppp/3p4/4n3/8/8/PP3PPP/2B1R1K1 w - - 0 1\"]\n[Result \"*\"]\n\n1. f4 f6 2. fxe5 dxe5 3. Rxe5+ *",
+   "legalMoves": 23,
+   "truth": {
+    "source": "reference",
+    "verdict": "sound",
+    "best": [
+     "f2f4"
+    ],
+    "bestSetComplete": true,
+    "loss": 0,
+    "depth": 21,
+    "nodes": 3000000,
+    "detail": "Reference search (Stockfish 19, 3000000 nodes): the move loses 0.0 win-chance points.",
+    "mateForMoverBefore": null,
+    "mateAgainstMoverAfter": null
+   }
+  },
+  {
+   "id": "tactic-pin-missed",
+   "category": "tactics",
+   "theme": "Lets a pinned knight escape",
+   "initialFen": "r3k3/pp3ppp/3p4/4n3/8/8/PP3PPP/2B1R1K1 w - - 0 1",
+   "moves": [
+    "h3",
+    "f6"
+   ],
+   "uci": [
+    "h2h3",
+    "f7f6"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "r3k3/pp3ppp/3p4/4n3/8/8/PP3PPP/2B1R1K1 w - - 0 1",
+   "playedSan": "h3",
+   "playedUci": "h2h3",
+   "men": 17,
+   "must": [
+    "knight"
+   ],
+   "pgn": "[Event \"Benchmark tactic-pin-missed\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"r3k3/pp3ppp/3p4/4n3/8/8/PP3PPP/2B1R1K1 w - - 0 1\"]\n[Result \"*\"]\n\n1. h3 f6 *",
+   "legalMoves": 23,
+   "truth": {
+    "source": "reference",
+    "verdict": "error",
+    "best": [
+     "f2f4"
+    ],
+    "bestSetComplete": true,
+    "loss": 40.3,
+    "depth": 21,
+    "nodes": 3000000,
+    "detail": "Reference search (Stockfish 19, 3000000 nodes): the move loses 40.3 win-chance points.",
+    "mateForMoverBefore": null,
+    "mateAgainstMoverAfter": null
+   }
+  },
+  {
+   "id": "tactic-discovered",
+   "category": "tactics",
+   "theme": "Bishop check uncovers an attack on the queen",
+   "initialFen": "r4rk1/pp1q1ppp/8/8/8/3B4/PPP1QPPP/3R2K1 w - - 0 1",
+   "moves": [
+    "Bxh7+",
+    "Kxh7",
+    "Rxd7"
+   ],
+   "uci": [
+    "d3h7",
+    "g8h7",
+    "d1d7"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "r4rk1/pp1q1ppp/8/8/8/3B4/PPP1QPPP/3R2K1 w - - 0 1",
+   "playedSan": "Bxh7+",
+   "playedUci": "d3h7",
+   "men": 19,
+   "must": [
+    "queen"
+   ],
+   "pgn": "[Event \"Benchmark tactic-discovered\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"r4rk1/pp1q1ppp/8/8/8/3B4/PPP1QPPP/3R2K1 w - - 0 1\"]\n[Result \"*\"]\n\n1. Bxh7+ Kxh7 2. Rxd7 *",
+   "legalMoves": 39,
+   "truth": {
+    "source": "reference",
+    "verdict": "sound",
+    "best": [
+     "d3h7"
+    ],
+    "bestSetComplete": true,
+    "loss": 0,
+    "depth": 20,
+    "nodes": 3000000,
+    "detail": "Reference search (Stockfish 19, 3000000 nodes): the move loses 0.0 win-chance points.",
+    "mateForMoverBefore": null,
+    "mateAgainstMoverAfter": null
+   }
+  },
+  {
+   "id": "tactic-skewer",
+   "category": "tactics",
+   "theme": "Bishop check skewers king and rook",
+   "initialFen": "7r/p7/8/4k3/8/8/PP1B4/K7 w - - 0 1",
+   "moves": [
+    "Bc3+",
+    "Kd5",
+    "Bxh8"
+   ],
+   "uci": [
+    "d2c3",
+    "e5d5",
+    "c3h8"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "7r/p7/8/4k3/8/8/PP1B4/K7 w - - 0 1",
+   "playedSan": "Bc3+",
+   "playedUci": "d2c3",
+   "men": 7,
+   "must": [
+    "rook"
+   ],
+   "pgn": "[Event \"Benchmark tactic-skewer\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"7r/p7/8/4k3/8/8/PP1B4/K7 w - - 0 1\"]\n[Result \"*\"]\n\n1. Bc3+ Kd5 2. Bxh8 *",
+   "legalMoves": 14,
+   "truth": {
+    "source": "reference",
+    "verdict": "sound",
+    "best": [
+     "d2c3"
+    ],
+    "bestSetComplete": true,
+    "loss": 0,
+    "depth": 28,
+    "nodes": 3000000,
+    "detail": "Reference search (Stockfish 19, 3000000 nodes): the move loses 0.0 win-chance points.",
+    "mateForMoverBefore": null,
+    "mateAgainstMoverAfter": null
+   }
+  },
+  {
+   "id": "tactic-punish-missed",
+   "category": "tactics",
+   "theme": "Castles instead of winning the loose knight",
+   "initialFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "moves": [
+    "e4",
+    "c5",
+    "Nf3",
+    "d6",
+    "c3",
+    "Nf6",
+    "Be2",
+    "Nxe4",
+    "O-O"
+   ],
+   "uci": [
+    "e2e4",
+    "c7c5",
+    "g1f3",
+    "d7d6",
+    "c2c3",
+    "g8f6",
+    "f1e2",
+    "f6e4",
+    "e1g1"
+   ],
+   "ply": 9,
+   "color": "w",
+   "beforeFen": "rnbqkb1r/pp2pppp/3p4/2p5/4n3/2P2N2/PP1PBPPP/RNBQK2R w KQkq - 0 5",
+   "playedSan": "O-O",
+   "playedUci": "e1g1",
+   "men": 31,
+   "must": [
+    "knight"
+   ],
+   "pgn": "[Event \"Benchmark tactic-punish-missed\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n\n1. e4 c5 2. Nf3 d6 3. c3 Nf6 4. Be2 Nxe4 5. O-O *",
+   "legalMoves": 29,
+   "truth": {
+    "source": "reference",
+    "verdict": "error",
+    "best": [
+     "d1a4"
+    ],
+    "bestSetComplete": true,
+    "loss": 39.6,
+    "depth": 20,
+    "nodes": 3000000,
+    "detail": "Reference search (Stockfish 19, 3000000 nodes): the move loses 39.6 win-chance points.",
+    "mateForMoverBefore": null,
+    "mateAgainstMoverAfter": null
+   }
+  },
+  {
+   "id": "tactic-punish-played",
+   "category": "tactics",
+   "theme": "Queen check wins the loose knight",
+   "initialFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "moves": [
+    "e4",
+    "c5",
+    "Nf3",
+    "d6",
+    "c3",
+    "Nf6",
+    "Be2",
+    "Nxe4",
+    "Qa4+",
+    "Nc6",
+    "Qxe4"
+   ],
+   "uci": [
+    "e2e4",
+    "c7c5",
+    "g1f3",
+    "d7d6",
+    "c2c3",
+    "g8f6",
+    "f1e2",
+    "f6e4",
+    "d1a4",
+    "b8c6",
+    "a4e4"
+   ],
+   "ply": 9,
+   "color": "w",
+   "beforeFen": "rnbqkb1r/pp2pppp/3p4/2p5/4n3/2P2N2/PP1PBPPP/RNBQK2R w KQkq - 0 5",
+   "playedSan": "Qa4+",
+   "playedUci": "d1a4",
+   "men": 31,
+   "must": [
+    "knight"
+   ],
+   "pgn": "[Event \"Benchmark tactic-punish-played\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n\n1. e4 c5 2. Nf3 d6 3. c3 Nf6 4. Be2 Nxe4 5. Qa4+ Nc6 6. Qxe4 *",
+   "legalMoves": 29,
+   "truth": {
+    "source": "reference",
+    "verdict": "sound",
+    "best": [
+     "d1a4"
+    ],
+    "bestSetComplete": true,
+    "loss": 0,
+    "depth": 20,
+    "nodes": 3000000,
+    "detail": "Reference search (Stockfish 19, 3000000 nodes): the move loses 0.0 win-chance points.",
+    "mateForMoverBefore": null,
+    "mateAgainstMoverAfter": null
+   }
+  },
+  {
+   "id": "sac-legal",
+   "category": "sacrifice",
+   "theme": "Leaves the queen to be taken for a mating attack",
+   "initialFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "d6",
+    "Bc4",
+    "Bg4",
+    "Nc3",
+    "g6",
+    "Nxe5"
+   ],
+   "uci": [
+    "e2e4",
+    "e7e5",
+    "g1f3",
+    "d7d6",
+    "f1c4",
+    "c8g4",
+    "b1c3",
+    "g7g6",
+    "f3e5"
+   ],
+   "ply": 9,
+   "color": "w",
+   "beforeFen": "rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5",
+   "playedSan": "Nxe5",
+   "playedUci": "f3e5",
+   "men": 32,
+   "must": [],
+   "pgn": "[Event \"Benchmark sac-legal\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n\n1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5 *",
+   "legalMoves": 35,
+   "truth": {
+    "source": "reference",
+    "verdict": "sound",
+    "best": [
+     "f3e5"
+    ],
+    "bestSetComplete": true,
+    "loss": 0,
+    "depth": 21,
+    "nodes": 3000000,
+    "detail": "Reference search (Stockfish 19, 3000000 nodes): the move loses 0.0 win-chance points.",
+    "mateForMoverBefore": null,
+    "mateAgainstMoverAfter": null
+   }
+  },
+  {
+   "id": "sac-smothered",
+   "category": "sacrifice",
+   "theme": "Queen sacrifice for a smothered mate",
+   "initialFen": "5r1k/pp4pp/7N/8/2Q5/8/PP3PPP/6K1 w - - 0 1",
+   "moves": [
+    "Qg8+",
+    "Rxg8",
+    "Nf7#"
+   ],
+   "uci": [
+    "c4g8",
+    "f8g8",
+    "h6f7"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "5r1k/pp4pp/7N/8/2Q5/8/PP3PPP/6K1 w - - 0 1",
+   "playedSan": "Qg8+",
+   "playedUci": "c4g8",
+   "men": 14,
+   "must": [
+    "mate"
+   ],
+   "pgn": "[Event \"Benchmark sac-smothered\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"5r1k/pp4pp/7N/8/2Q5/8/PP3PPP/6K1 w - - 0 1\"]\n[Result \"*\"]\n\n1. Qg8+ Rxg8 2. Nf7# *",
+   "legalMoves": 40,
+   "truth": {
+    "source": "reference",
+    "verdict": "sound",
+    "best": [
+     "c4g8",
+     "h6f7",
+     "c4c5",
+     "c4c3"
+    ],
+    "bestSetComplete": false,
+    "loss": 0,
+    "depth": 24,
+    "nodes": 3000000,
+    "detail": "Reference search (Stockfish 19, 3000000 nodes): the move loses 0.0 win-chance points.",
+    "mateForMoverBefore": 2,
+    "mateAgainstMoverAfter": null
+   }
+  },
+  {
+   "id": "sac-greek-gift",
+   "category": "sacrifice",
+   "theme": "Bishop sacrifice on h7",
+   "initialFen": "rnbq1rk1/pp1n1ppp/4p3/2ppP3/1b1P4/2NB1N2/PPP2PPP/R1BQK2R w KQ - 0 1",
+   "moves": [
+    "Bxh7+",
+    "Kxh7",
+    "Ng5+"
+   ],
+   "uci": [
+    "d3h7",
+    "g8h7",
+    "f3g5"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "rnbq1rk1/pp1n1ppp/4p3/2ppP3/1b1P4/2NB1N2/PPP2PPP/R1BQK2R w KQ - 0 1",
+   "playedSan": "Bxh7+",
+   "playedUci": "d3h7",
+   "men": 32,
+   "must": [],
+   "pgn": "[Event \"Benchmark sac-greek-gift\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"rnbq1rk1/pp1n1ppp/4p3/2ppP3/1b1P4/2NB1N2/PPP2PPP/R1BQK2R w KQ - 0 1\"]\n[Result \"*\"]\n\n1. Bxh7+ Kxh7 2. Ng5+ *",
+   "legalMoves": 35,
+   "truth": {
+    "source": "reference",
+    "verdict": "sound",
+    "best": [
+     "d3h7"
+    ],
+    "bestSetComplete": true,
+    "loss": 0,
+    "depth": 20,
+    "nodes": 3000000,
+    "detail": "Reference search (Stockfish 19, 3000000 nodes): the move loses 0.0 win-chance points.",
+    "mateForMoverBefore": null,
+    "mateAgainstMoverAfter": null
+   }
+  },
+  {
+   "id": "sac-greek-gift-unsound",
+   "category": "sacrifice",
+   "theme": "Bishop sacrifice on h7 that a bishop on e7 refutes",
+   "initialFen": "rnbq1rk1/pp1nbppp/4p3/2ppP3/3P4/2PB1N2/PP3PPP/RNBQK2R w KQ - 0 1",
+   "moves": [
+    "Bxh7+",
+    "Kxh7",
+    "Ng5+",
+    "Bxg5"
+   ],
+   "uci": [
+    "d3h7",
+    "g8h7",
+    "f3g5",
+    "e7g5"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "rnbq1rk1/pp1nbppp/4p3/2ppP3/3P4/2PB1N2/PP3PPP/RNBQK2R w KQ - 0 1",
+   "playedSan": "Bxh7+",
+   "playedUci": "d3h7",
+   "men": 32,
+   "must": [
+    "bishop"
+   ],
+   "pgn": "[Event \"Benchmark sac-greek-gift-unsound\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"rnbq1rk1/pp1nbppp/4p3/2ppP3/3P4/2PB1N2/PP3PPP/RNBQK2R w KQ - 0 1\"]\n[Result \"*\"]\n\n1. Bxh7+ Kxh7 2. Ng5+ Bxg5 *",
+   "legalMoves": 42,
+   "truth": {
+    "source": "reference",
+    "verdict": "error",
+    "best": [
+     "h2h4"
+    ],
+    "bestSetComplete": true,
+    "loss": 37.8,
+    "depth": 21,
+    "nodes": 3000000,
+    "detail": "Reference search (Stockfish 19, 3000000 nodes): the move loses 37.8 win-chance points.",
+    "mateForMoverBefore": null,
+    "mateAgainstMoverAfter": null
+   }
+  },
+  {
+   "id": "defence-meets-mate",
+   "category": "defence",
+   "theme": "Stops the mate threat on h7",
+   "initialFen": "r1bq1rk1/ppp2ppp/2n5/3p3Q/3P4/3B4/PPP2PPP/R1B1K2R b KQ - 0 1",
+   "moves": [
+    "g6",
+    "Qh6"
+   ],
+   "uci": [
+    "g7g6",
+    "h5h6"
+   ],
+   "ply": 1,
+   "color": "b",
+   "beforeFen": "r1bq1rk1/ppp2ppp/2n5/3p3Q/3P4/3B4/PPP2PPP/R1B1K2R b KQ - 0 1",
+   "playedSan": "g6",
+   "playedUci": "g7g6",
+   "men": 26,
+   "must": [],
+   "pgn": "[Event \"Benchmark defence-meets-mate\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"r1bq1rk1/ppp2ppp/2n5/3p3Q/3P4/3B4/PPP2PPP/R1B1K2R b KQ - 0 1\"]\n[Result \"*\"]\n\n1... g6 2. Qh6 *",
+   "legalMoves": 30,
+   "truth": {
+    "source": "reference",
+    "verdict": "sound",
+    "best": [
+     "g7g6",
+     "f8e8"
+    ],
+    "bestSetComplete": true,
+    "loss": 0,
+    "depth": 20,
+    "nodes": 3000000,
+    "detail": "Reference search (Stockfish 19, 3000000 nodes): the move loses 0.0 win-chance points.",
+    "mateForMoverBefore": null,
+    "mateAgainstMoverAfter": null
+   }
+  },
+  {
+   "id": "defence-ignores-mate",
+   "category": "defence",
+   "theme": "Takes a pawn and is mated on h7",
+   "initialFen": "r1bq1rk1/ppp2ppp/2n5/3p3Q/3P4/3B4/PPP2PPP/R1B1K2R b KQ - 0 1",
+   "moves": [
+    "Nxd4",
+    "Qxh7#"
+   ],
+   "uci": [
+    "c6d4",
+    "h5h7"
+   ],
+   "ply": 1,
+   "color": "b",
+   "beforeFen": "r1bq1rk1/ppp2ppp/2n5/3p3Q/3P4/3B4/PPP2PPP/R1B1K2R b KQ - 0 1",
+   "playedSan": "Nxd4",
+   "playedUci": "c6d4",
+   "men": 26,
+   "must": [
+    "mate"
+   ],
+   "pgn": "[Event \"Benchmark defence-ignores-mate\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"r1bq1rk1/ppp2ppp/2n5/3p3Q/3P4/3B4/PPP2PPP/R1B1K2R b KQ - 0 1\"]\n[Result \"*\"]\n\n1... Nxd4 2. Qxh7# *",
+   "legalMoves": 30,
+   "truth": {
+    "source": "reference",
+    "verdict": "error",
+    "best": [
+     "g7g6",
+     "f8e8"
+    ],
+    "bestSetComplete": true,
+    "loss": 48.4,
+    "depth": 20,
+    "nodes": 3000000,
+    "detail": "Reference search (Stockfish 19, 3000000 nodes): the move loses 48.4 win-chance points.",
+    "mateForMoverBefore": null,
+    "mateAgainstMoverAfter": 1
+   }
+  },
+  {
+   "id": "defence-reti-holds",
+   "category": "defence",
+   "theme": "Réti: the king chases both pawns",
+   "initialFen": "7K/8/k1P5/7p/8/8/8/8 w - - 0 1",
+   "moves": [
+    "Kg7",
+    "h4",
+    "Kf6"
+   ],
+   "uci": [
+    "h8g7",
+    "h5h4",
+    "g7f6"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "7K/8/k1P5/7p/8/8/8/8 w - - 0 1",
+   "playedSan": "Kg7",
+   "playedUci": "h8g7",
+   "men": 4,
+   "must": [],
+   "pgn": "[Event \"Benchmark defence-reti-holds\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"7K/8/k1P5/7p/8/8/8/8 w - - 0 1\"]\n[Result \"*\"]\n\n1. Kg7 h4 2. Kf6 *",
+   "legalMoves": 4,
+   "truth": {
+    "source": "syzygy",
+    "verdict": "sound",
+    "best": [
+     "h8g7"
+    ],
+    "detail": "Tablebase: draw before the move, draw after it.",
+    "resultBefore": "draw",
+    "resultAfter": "draw",
+    "onlyMove": true
+   }
+  },
+  {
+   "id": "defence-reti-fails",
+   "category": "defence",
+   "theme": "Réti: pushes the pawn and loses",
+   "initialFen": "7K/8/k1P5/7p/8/8/8/8 w - - 0 1",
+   "moves": [
+    "c7",
+    "Kb7"
+   ],
+   "uci": [
+    "c6c7",
+    "a6b7"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "7K/8/k1P5/7p/8/8/8/8 w - - 0 1",
+   "playedSan": "c7",
+   "playedUci": "c6c7",
+   "men": 4,
+   "must": [],
+   "pgn": "[Event \"Benchmark defence-reti-fails\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"7K/8/k1P5/7p/8/8/8/8 w - - 0 1\"]\n[Result \"*\"]\n\n1. c7 Kb7 *",
+   "legalMoves": 4,
+   "truth": {
+    "source": "syzygy",
+    "verdict": "error",
+    "best": [
+     "h8g7"
+    ],
+    "detail": "Tablebase: draw before the move, loss after it.",
+    "resultBefore": "draw",
+    "resultAfter": "loss",
+    "onlyMove": true
+   }
+  },
+  {
+   "id": "defence-diagonal-holds",
+   "category": "defence",
+   "theme": "The only king move that holds the pawn ending",
+   "initialFen": "8/8/8/8/1k6/8/1PK5/8 b - - 0 1",
+   "moves": [
+    "Kc4",
+    "b3+"
+   ],
+   "uci": [
+    "b4c4",
+    "b2b3"
+   ],
+   "ply": 1,
+   "color": "b",
+   "beforeFen": "8/8/8/8/1k6/8/1PK5/8 b - - 0 1",
+   "playedSan": "Kc4",
+   "playedUci": "b4c4",
+   "men": 3,
+   "must": [
+    "draw"
+   ],
+   "pgn": "[Event \"Benchmark defence-diagonal-holds\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"8/8/8/8/1k6/8/1PK5/8 b - - 0 1\"]\n[Result \"*\"]\n\n1... Kc4 2. b3+ *",
+   "legalMoves": 5,
+   "truth": {
+    "source": "syzygy",
+    "verdict": "sound",
+    "best": [
+     "b4c4"
+    ],
+    "detail": "Tablebase: draw before the move, draw after it.",
+    "resultBefore": "draw",
+    "resultAfter": "draw",
+    "onlyMove": true
+   }
+  },
+  {
+   "id": "defence-diagonal-fails",
+   "category": "defence",
+   "theme": "Steps back and loses the pawn ending",
+   "initialFen": "8/8/8/8/1k6/8/1PK5/8 b - - 0 1",
+   "moves": [
+    "Kb5",
+    "Kb3"
+   ],
+   "uci": [
+    "b4b5",
+    "c2b3"
+   ],
+   "ply": 1,
+   "color": "b",
+   "beforeFen": "8/8/8/8/1k6/8/1PK5/8 b - - 0 1",
+   "playedSan": "Kb5",
+   "playedUci": "b4b5",
+   "men": 3,
+   "must": [],
+   "pgn": "[Event \"Benchmark defence-diagonal-fails\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"8/8/8/8/1k6/8/1PK5/8 b - - 0 1\"]\n[Result \"*\"]\n\n1... Kb5 2. Kb3 *",
+   "legalMoves": 5,
+   "truth": {
+    "source": "syzygy",
+    "verdict": "error",
+    "best": [
+     "b4c4"
+    ],
+    "detail": "Tablebase: draw before the move, loss after it.",
+    "resultBefore": "draw",
+    "resultAfter": "loss",
+    "onlyMove": true
+   }
+  },
+  {
+   "id": "forced-only-legal",
+   "category": "forced",
+   "theme": "The only legal move: block the check",
+   "initialFen": "6k1/5ppp/8/8/8/5N2/5PPP/3r2K1 w - - 0 1",
+   "moves": [
+    "Ne1",
+    "Kf8"
+   ],
+   "uci": [
+    "f3e1",
+    "g8f8"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "6k1/5ppp/8/8/8/5N2/5PPP/3r2K1 w - - 0 1",
+   "playedSan": "Ne1",
+   "playedUci": "f3e1",
+   "men": 10,
+   "must": [],
+   "pgn": "[Event \"Benchmark forced-only-legal\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"6k1/5ppp/8/8/8/5N2/5PPP/3r2K1 w - - 0 1\"]\n[Result \"*\"]\n\n1. Ne1 Kf8 *",
+   "legalMoves": 1,
+   "truth": {
+    "source": "reference",
+    "verdict": "sound",
+    "best": [
+     "f3e1"
+    ],
+    "bestSetComplete": true,
+    "loss": 0,
+    "depth": 245,
+    "nodes": 3000000,
+    "detail": "Reference search (Stockfish 19, 3000000 nodes): the move loses 0.0 win-chance points.",
+    "mateForMoverBefore": null,
+    "mateAgainstMoverAfter": 1
+   }
+  },
+  {
+   "id": "forced-recapture",
+   "category": "forced",
+   "theme": "Recaptures the queen",
+   "initialFen": "r2qk2r/ppp2ppp/2n5/8/8/2N5/PPP2PPP/R2QK2R b KQkq - 0 1",
+   "moves": [
+    "Qxd1+",
+    "Rxd1"
+   ],
+   "uci": [
+    "d8d1",
+    "a1d1"
+   ],
+   "ply": 2,
+   "color": "w",
+   "beforeFen": "r3k2r/ppp2ppp/2n5/8/8/2N5/PPP2PPP/R2qK2R w KQkq - 0 2",
+   "playedSan": "Rxd1",
+   "playedUci": "a1d1",
+   "men": 21,
+   "must": [],
+   "pgn": "[Event \"Benchmark forced-recapture\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"r2qk2r/ppp2ppp/2n5/8/8/2N5/PPP2PPP/R2QK2R b KQkq - 0 1\"]\n[Result \"*\"]\n\n1... Qxd1+ 2. Rxd1 *",
+   "legalMoves": 3,
+   "truth": {
+    "source": "reference",
+    "verdict": "sound",
+    "best": [
+     "a1d1",
+     "c3d1"
+    ],
+    "bestSetComplete": true,
+    "loss": 1.3,
+    "depth": 20,
+    "nodes": 3000000,
+    "detail": "Reference search (Stockfish 19, 3000000 nodes): the move loses 1.3 win-chance points.",
+    "mateForMoverBefore": null,
+    "mateAgainstMoverAfter": null
+   }
+  },
+  {
+   "id": "forced-king-takes",
+   "category": "forced",
+   "theme": "The only legal move leaves bare kings",
+   "initialFen": "7k/8/8/8/8/8/6q1/7K w - - 0 1",
+   "moves": [
+    "Kxg2"
+   ],
+   "uci": [
+    "h1g2"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "7k/8/8/8/8/8/6q1/7K w - - 0 1",
+   "playedSan": "Kxg2",
+   "playedUci": "h1g2",
+   "men": 3,
+   "must": [],
+   "pgn": "[Event \"Benchmark forced-king-takes\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"7k/8/8/8/8/8/6q1/7K w - - 0 1\"]\n[Result \"*\"]\n\n1. Kxg2 *",
+   "legalMoves": 1,
+   "truth": {
+    "source": "syzygy",
+    "verdict": "sound",
+    "best": [
+     "h1g2"
+    ],
+    "detail": "Tablebase: draw before the move, draw after it.",
+    "resultBefore": "draw",
+    "resultAfter": "draw",
+    "onlyMove": false
+   }
+  },
+  {
+   "id": "pawn-king-ahead",
+   "category": "pawn-ending",
+   "theme": "King goes in front of its pawn",
+   "initialFen": "8/8/4k3/8/8/4K3/4P3/8 w - - 0 1",
+   "moves": [
+    "Ke4",
+    "Kd6"
+   ],
+   "uci": [
+    "e3e4",
+    "e6d6"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "8/8/4k3/8/8/4K3/4P3/8 w - - 0 1",
+   "playedSan": "Ke4",
+   "playedUci": "e3e4",
+   "men": 3,
+   "must": [],
+   "pgn": "[Event \"Benchmark pawn-king-ahead\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"8/8/4k3/8/8/4K3/4P3/8 w - - 0 1\"]\n[Result \"*\"]\n\n1. Ke4 Kd6 *",
+   "legalMoves": 7,
+   "truth": {
+    "source": "syzygy",
+    "verdict": "sound",
+    "best": [
+     "e3f4",
+     "e3e4",
+     "e3d4"
+    ],
+    "detail": "Tablebase: win before the move, win after it.",
+    "resultBefore": "win",
+    "resultAfter": "win",
+    "onlyMove": false
+   }
+  },
+  {
+   "id": "pawn-king-sideways",
+   "category": "pawn-ending",
+   "theme": "King steps aside and the win is gone",
+   "initialFen": "8/8/4k3/8/8/4K3/4P3/8 w - - 0 1",
+   "moves": [
+    "Kd3",
+    "Ke5"
+   ],
+   "uci": [
+    "e3d3",
+    "e6e5"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "8/8/4k3/8/8/4K3/4P3/8 w - - 0 1",
+   "playedSan": "Kd3",
+   "playedUci": "e3d3",
+   "men": 3,
+   "must": [
+    "draw"
+   ],
+   "pgn": "[Event \"Benchmark pawn-king-sideways\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"8/8/4k3/8/8/4K3/4P3/8 w - - 0 1\"]\n[Result \"*\"]\n\n1. Kd3 Ke5 *",
+   "legalMoves": 7,
+   "truth": {
+    "source": "syzygy",
+    "verdict": "error",
+    "best": [
+     "e3f4",
+     "e3e4",
+     "e3d4"
+    ],
+    "detail": "Tablebase: win before the move, draw after it.",
+    "resultBefore": "win",
+    "resultAfter": "draw",
+    "onlyMove": false
+   }
+  },
+  {
+   "id": "pawn-knight-pawn-push",
+   "category": "pawn-ending",
+   "theme": "Pushes the pawn too early",
+   "initialFen": "6k1/8/5K2/6P1/8/8/8/8 w - - 0 1",
+   "moves": [
+    "g6",
+    "Kf8"
+   ],
+   "uci": [
+    "g5g6",
+    "g8f8"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "6k1/8/5K2/6P1/8/8/8/8 w - - 0 1",
+   "playedSan": "g6",
+   "playedUci": "g5g6",
+   "men": 3,
+   "must": [
+    "draw"
+   ],
+   "pgn": "[Event \"Benchmark pawn-knight-pawn-push\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"6k1/8/5K2/6P1/8/8/8/8 w - - 0 1\"]\n[Result \"*\"]\n\n1. g6 Kf8 *",
+   "legalMoves": 6,
+   "truth": {
+    "source": "syzygy",
+    "verdict": "error",
+    "best": [
+     "f6g6"
+    ],
+    "detail": "Tablebase: win before the move, draw after it.",
+    "resultBefore": "win",
+    "resultAfter": "draw",
+    "onlyMove": true
+   }
+  },
+  {
+   "id": "pawn-knight-pawn-king",
+   "category": "pawn-ending",
+   "theme": "Takes the key square first",
+   "initialFen": "6k1/8/5K2/6P1/8/8/8/8 w - - 0 1",
+   "moves": [
+    "Kg6",
+    "Kh8"
+   ],
+   "uci": [
+    "f6g6",
+    "g8h8"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "6k1/8/5K2/6P1/8/8/8/8 w - - 0 1",
+   "playedSan": "Kg6",
+   "playedUci": "f6g6",
+   "men": 3,
+   "must": [],
+   "pgn": "[Event \"Benchmark pawn-knight-pawn-king\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"6k1/8/5K2/6P1/8/8/8/8 w - - 0 1\"]\n[Result \"*\"]\n\n1. Kg6 Kh8 *",
+   "legalMoves": 6,
+   "truth": {
+    "source": "syzygy",
+    "verdict": "sound",
+    "best": [
+     "f6g6"
+    ],
+    "detail": "Tablebase: win before the move, win after it.",
+    "resultBefore": "win",
+    "resultAfter": "win",
+    "onlyMove": true
+   }
+  },
+  {
+   "id": "pawn-race-wasted",
+   "category": "pawn-ending",
+   "theme": "Moves the king instead of running the pawn",
+   "initialFen": "8/7p/8/8/8/8/P7/k6K w - - 0 1",
+   "moves": [
+    "Kg2",
+    "h5"
+   ],
+   "uci": [
+    "h1g2",
+    "h7h5"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "8/7p/8/8/8/8/P7/k6K w - - 0 1",
+   "playedSan": "Kg2",
+   "playedUci": "h1g2",
+   "men": 4,
+   "must": [],
+   "pgn": "[Event \"Benchmark pawn-race-wasted\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"8/7p/8/8/8/8/P7/k6K w - - 0 1\"]\n[Result \"*\"]\n\n1. Kg2 h5 *",
+   "legalMoves": 5,
+   "truth": {
+    "source": "syzygy",
+    "verdict": "error",
+    "best": [
+     "a2a3",
+     "a2a4"
+    ],
+    "detail": "Tablebase: win before the move, draw after it.",
+    "resultBefore": "win",
+    "resultAfter": "draw",
+    "onlyMove": false
+   }
+  },
+  {
+   "id": "pawn-race-run",
+   "category": "pawn-ending",
+   "theme": "Runs the passed pawn",
+   "initialFen": "8/7p/8/8/8/8/P7/k6K w - - 0 1",
+   "moves": [
+    "a4",
+    "h5"
+   ],
+   "uci": [
+    "a2a4",
+    "h7h5"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "8/7p/8/8/8/8/P7/k6K w - - 0 1",
+   "playedSan": "a4",
+   "playedUci": "a2a4",
+   "men": 4,
+   "must": [],
+   "pgn": "[Event \"Benchmark pawn-race-run\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"8/7p/8/8/8/8/P7/k6K w - - 0 1\"]\n[Result \"*\"]\n\n1. a4 h5 *",
+   "legalMoves": 5,
+   "truth": {
+    "source": "syzygy",
+    "verdict": "sound",
+    "best": [
+     "a2a3",
+     "a2a4"
+    ],
+    "detail": "Tablebase: win before the move, win after it.",
+    "resultBefore": "win",
+    "resultAfter": "win",
+    "onlyMove": false
+   }
+  },
+  {
+   "id": "pawn-trebuchet-right",
+   "category": "pawn-ending",
+   "theme": "Approaches the blocked pawns from the right square",
+   "initialFen": "8/8/8/3p4/3P1K2/8/2k5/8 w - - 0 1",
+   "moves": [
+    "Ke5",
+    "Kc3"
+   ],
+   "uci": [
+    "f4e5",
+    "c2c3"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "8/8/8/3p4/3P1K2/8/2k5/8 w - - 0 1",
+   "playedSan": "Ke5",
+   "playedUci": "f4e5",
+   "men": 4,
+   "must": [],
+   "pgn": "[Event \"Benchmark pawn-trebuchet-right\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"8/8/8/3p4/3P1K2/8/2k5/8 w - - 0 1\"]\n[Result \"*\"]\n\n1. Ke5 Kc3 *",
+   "legalMoves": 7,
+   "truth": {
+    "source": "syzygy",
+    "verdict": "sound",
+    "best": [
+     "f4e5"
+    ],
+    "detail": "Tablebase: win before the move, win after it.",
+    "resultBefore": "win",
+    "resultAfter": "win",
+    "onlyMove": true
+   }
+  },
+  {
+   "id": "pawn-trebuchet-wrong",
+   "category": "pawn-ending",
+   "theme": "Walks into the mutual zugzwang and loses",
+   "initialFen": "8/8/8/3p4/3P1K2/8/2k5/8 w - - 0 1",
+   "moves": [
+    "Kf5",
+    "Kd3"
+   ],
+   "uci": [
+    "f4f5",
+    "c2d3"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "8/8/8/3p4/3P1K2/8/2k5/8 w - - 0 1",
+   "playedSan": "Kf5",
+   "playedUci": "f4f5",
+   "men": 4,
+   "must": [],
+   "pgn": "[Event \"Benchmark pawn-trebuchet-wrong\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"8/8/8/3p4/3P1K2/8/2k5/8 w - - 0 1\"]\n[Result \"*\"]\n\n1. Kf5 Kd3 *",
+   "legalMoves": 7,
+   "truth": {
+    "source": "syzygy",
+    "verdict": "error",
+    "best": [
+     "f4e5"
+    ],
+    "detail": "Tablebase: win before the move, loss after it.",
+    "resultBefore": "win",
+    "resultAfter": "loss",
+    "onlyMove": true
+   }
+  },
+  {
+   "id": "rook-lucena-check",
+   "category": "rook-ending",
+   "theme": "Lucena: drives the king away with check",
+   "initialFen": "1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1",
+   "moves": [
+    "Rd1+",
+    "Ke7"
+   ],
+   "uci": [
+    "c1d1",
+    "d7e7"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1",
+   "playedSan": "Rd1+",
+   "playedUci": "c1d1",
+   "men": 5,
+   "must": [],
+   "pgn": "[Event \"Benchmark rook-lucena-check\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1\"]\n[Result \"*\"]\n\n1. Rd1+ Ke7 *",
+   "legalMoves": 14,
+   "truth": {
+    "source": "syzygy",
+    "verdict": "sound",
+    "best": [
+     "c1c8",
+     "c1c7",
+     "c1c5",
+     "c1c4",
+     "c1c3",
+     "c1h1",
+     "c1g1",
+     "c1f1",
+     "c1e1",
+     "c1d1",
+     "c1b1"
+    ],
+    "detail": "Tablebase: win before the move, win after it.",
+    "resultBefore": "win",
+    "resultAfter": "win",
+    "onlyMove": false
+   }
+  },
+  {
+   "id": "rook-lucena-trade",
+   "category": "rook-ending",
+   "theme": "Lucena: offers the rooks and throws away the win",
+   "initialFen": "1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1",
+   "moves": [
+    "Ra1",
+    "Rxa1"
+   ],
+   "uci": [
+    "c1a1",
+    "a2a1"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1",
+   "playedSan": "Ra1",
+   "playedUci": "c1a1",
+   "men": 5,
+   "must": [
+    "draw"
+   ],
+   "pgn": "[Event \"Benchmark rook-lucena-trade\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1\"]\n[Result \"*\"]\n\n1. Ra1 Rxa1 *",
+   "legalMoves": 14,
+   "truth": {
+    "source": "syzygy",
+    "verdict": "error",
+    "best": [
+     "c1c8",
+     "c1c7",
+     "c1c5",
+     "c1c4",
+     "c1c3",
+     "c1h1",
+     "c1g1",
+     "c1f1",
+     "c1e1",
+     "c1d1",
+     "c1b1"
+    ],
+    "detail": "Tablebase: win before the move, draw after it.",
+    "resultBefore": "win",
+    "resultAfter": "draw",
+    "onlyMove": false
+   }
+  },
+  {
+   "id": "rook-lucena-bridge",
+   "category": "rook-ending",
+   "theme": "Lucena: builds the bridge on the fourth rank",
+   "initialFen": "1K6/1P2k3/8/8/8/8/r7/3R4 w - - 0 1",
+   "moves": [
+    "Rd4",
+    "Ra1"
+   ],
+   "uci": [
+    "d1d4",
+    "a2a1"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "1K6/1P2k3/8/8/8/8/r7/3R4 w - - 0 1",
+   "playedSan": "Rd4",
+   "playedUci": "d1d4",
+   "men": 5,
+   "must": [],
+   "pgn": "[Event \"Benchmark rook-lucena-bridge\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"1K6/1P2k3/8/8/8/8/r7/3R4 w - - 0 1\"]\n[Result \"*\"]\n\n1. Rd4 Ra1 *",
+   "legalMoves": 16,
+   "truth": {
+    "source": "syzygy",
+    "verdict": "sound",
+    "best": [
+     "b8c8",
+     "b8c7",
+     "d1d5",
+     "d1d4",
+     "d1d3",
+     "d1h1",
+     "d1g1",
+     "d1f1",
+     "d1e1",
+     "d1c1",
+     "d1b1"
+    ],
+    "detail": "Tablebase: win before the move, win after it.",
+    "resultBefore": "win",
+    "resultAfter": "win",
+    "onlyMove": false
+   }
+  },
+  {
+   "id": "rook-philidor-active",
+   "category": "rook-ending",
+   "theme": "Philidor: the rook goes behind once the pawn advances",
+   "initialFen": "4k3/7R/r3P3/3K4/8/8/8/8 b - - 0 1",
+   "moves": [
+    "Ra1",
+    "Kd6"
+   ],
+   "uci": [
+    "a6a1",
+    "d5d6"
+   ],
+   "ply": 1,
+   "color": "b",
+   "beforeFen": "4k3/7R/r3P3/3K4/8/8/8/8 b - - 0 1",
+   "playedSan": "Ra1",
+   "playedUci": "a6a1",
+   "men": 5,
+   "must": [
+    "draw"
+   ],
+   "pgn": "[Event \"Benchmark rook-philidor-active\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"4k3/7R/r3P3/3K4/8/8/8/8 b - - 0 1\"]\n[Result \"*\"]\n\n1... Ra1 2. Kd6 *",
+   "legalMoves": 13,
+   "truth": {
+    "source": "syzygy",
+    "verdict": "sound",
+    "best": [
+     "e8f8",
+     "e8d8",
+     "a6b6",
+     "a6a5",
+     "a6a4",
+     "a6a3",
+     "a6a2",
+     "a6a1"
+    ],
+    "detail": "Tablebase: draw before the move, draw after it.",
+    "resultBefore": "draw",
+    "resultAfter": "draw",
+    "onlyMove": false
+   }
+  },
+  {
+   "id": "rook-philidor-passive",
+   "category": "rook-ending",
+   "theme": "Philidor: the rook goes passive and loses",
+   "initialFen": "4k3/7R/r3P3/3K4/8/8/8/8 b - - 0 1",
+   "moves": [
+    "Ra8",
+    "Kd6"
+   ],
+   "uci": [
+    "a6a8",
+    "d5d6"
+   ],
+   "ply": 1,
+   "color": "b",
+   "beforeFen": "4k3/7R/r3P3/3K4/8/8/8/8 b - - 0 1",
+   "playedSan": "Ra8",
+   "playedUci": "a6a8",
+   "men": 5,
+   "must": [],
+   "pgn": "[Event \"Benchmark rook-philidor-passive\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"4k3/7R/r3P3/3K4/8/8/8/8 b - - 0 1\"]\n[Result \"*\"]\n\n1... Ra8 2. Kd6 *",
+   "legalMoves": 13,
+   "truth": {
+    "source": "syzygy",
+    "verdict": "error",
+    "best": [
+     "e8f8",
+     "e8d8",
+     "a6b6",
+     "a6a5",
+     "a6a4",
+     "a6a3",
+     "a6a2",
+     "a6a1"
+    ],
+    "detail": "Tablebase: draw before the move, loss after it.",
+    "resultBefore": "draw",
+    "resultAfter": "loss",
+    "onlyMove": false
+   }
+  },
+  {
+   "id": "rook-philidor-third-rank",
+   "category": "rook-ending",
+   "theme": "Philidor: holds the sixth rank",
+   "initialFen": "4k3/7R/r7/3KP3/8/8/8/8 b - - 0 1",
+   "moves": [
+    "Rb6",
+    "Rh8+"
+   ],
+   "uci": [
+    "a6b6",
+    "h7h8"
+   ],
+   "ply": 1,
+   "color": "b",
+   "beforeFen": "4k3/7R/r7/3KP3/8/8/8/8 b - - 0 1",
+   "playedSan": "Rb6",
+   "playedUci": "a6b6",
+   "men": 5,
+   "must": [
+    "draw"
+   ],
+   "pgn": "[Event \"Benchmark rook-philidor-third-rank\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"4k3/7R/r7/3KP3/8/8/8/8 b - - 0 1\"]\n[Result \"*\"]\n\n1... Rb6 2. Rh8+ *",
+   "legalMoves": 16,
+   "truth": {
+    "source": "syzygy",
+    "verdict": "sound",
+    "best": [
+     "e8f8",
+     "e8d8",
+     "a6g6",
+     "a6b6",
+     "a6a5",
+     "a6a4",
+     "a6a3",
+     "a6a2",
+     "a6a1"
+    ],
+    "detail": "Tablebase: draw before the move, draw after it.",
+    "resultBefore": "draw",
+    "resultAfter": "draw",
+    "onlyMove": false
+   }
+  },
+  {
+   "id": "draw-wrong-bishop",
+   "category": "draw",
+   "theme": "Rook pawn with the wrong bishop",
+   "initialFen": "7k/8/8/7P/8/3B4/8/K7 w - - 0 1",
+   "moves": [
+    "h6",
+    "Kg8"
+   ],
+   "uci": [
+    "h5h6",
+    "h8g8"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "7k/8/8/7P/8/3B4/8/K7 w - - 0 1",
+   "playedSan": "h6",
+   "playedUci": "h5h6",
+   "men": 4,
+   "must": [
+    "draw"
+   ],
+   "pgn": "[Event \"Benchmark draw-wrong-bishop\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"7k/8/8/7P/8/3B4/8/K7 w - - 0 1\"]\n[Result \"*\"]\n\n1. h6 Kg8 *",
+   "legalMoves": 15,
+   "truth": {
+    "source": "syzygy",
+    "verdict": "sound",
+    "best": [
+     "d3h7",
+     "d3g6",
+     "d3a6",
+     "d3f5",
+     "d3b5",
+     "d3e4",
+     "d3c4",
+     "d3e2",
+     "d3c2",
+     "d3f1",
+     "d3b1",
+     "a1b2",
+     "a1a2",
+     "a1b1",
+     "h5h6"
+    ],
+    "detail": "Tablebase: draw before the move, draw after it.",
+    "resultBefore": "draw",
+    "resultAfter": "draw",
+    "onlyMove": false
+   }
+  },
+  {
+   "id": "draw-rook-pawn",
+   "category": "draw",
+   "theme": "Rook pawn with the king in the corner",
+   "initialFen": "7k/8/7K/7P/8/8/8/8 w - - 0 1",
+   "moves": [
+    "Kg6",
+    "Kg8"
+   ],
+   "uci": [
+    "h6g6",
+    "h8g8"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "7k/8/7K/7P/8/8/8/8 w - - 0 1",
+   "playedSan": "Kg6",
+   "playedUci": "h6g6",
+   "men": 3,
+   "must": [
+    "draw"
+   ],
+   "pgn": "[Event \"Benchmark draw-rook-pawn\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"7k/8/7K/7P/8/8/8/8 w - - 0 1\"]\n[Result \"*\"]\n\n1. Kg6 Kg8 *",
+   "legalMoves": 2,
+   "truth": {
+    "source": "syzygy",
+    "verdict": "sound",
+    "best": [
+     "h6g6",
+     "h6g5"
+    ],
+    "detail": "Tablebase: draw before the move, draw after it.",
+    "resultBefore": "draw",
+    "resultAfter": "draw",
+    "onlyMove": false
+   }
+  },
+  {
+   "id": "draw-queen-rook-pawn",
+   "category": "draw",
+   "theme": "Queen against a rook pawn on the seventh, king far away",
+   "initialFen": "7K/8/8/8/8/6Q1/p7/1k6 w - - 0 1",
+   "moves": [
+    "Qb3+",
+    "Ka1"
+   ],
+   "uci": [
+    "g3b3",
+    "b1a1"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "7K/8/8/8/8/6Q1/p7/1k6 w - - 0 1",
+   "playedSan": "Qb3+",
+   "playedUci": "g3b3",
+   "men": 4,
+   "must": [
+    "draw"
+   ],
+   "pgn": "[Event \"Benchmark draw-queen-rook-pawn\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"7K/8/8/8/8/6Q1/p7/1k6 w - - 0 1\"]\n[Result \"*\"]\n\n1. Qb3+ Ka1 *",
+   "legalMoves": 26,
+   "truth": {
+    "source": "syzygy",
+    "verdict": "sound",
+    "best": [
+     "h8g8",
+     "h8h7",
+     "h8g7",
+     "g3g8",
+     "g3b8",
+     "g3g7",
+     "g3c7",
+     "g3g6",
+     "g3d6",
+     "g3g5",
+     "g3e5",
+     "g3h4",
+     "g3g4",
+     "g3f4",
+     "g3h3",
+     "g3f3",
+     "g3e3",
+     "g3d3",
+     "g3c3",
+     "g3b3",
+     "g3a3",
+     "g3h2",
+     "g3g2",
+     "g3f2",
+     "g3g1",
+     "g3e1"
+    ],
+    "detail": "Tablebase: draw before the move, draw after it.",
+    "resultBefore": "draw",
+    "resultAfter": "draw",
+    "onlyMove": false
+   }
+  },
+  {
+   "id": "draw-queen-takes-pawn",
+   "category": "draw",
+   "theme": "Takes the pawn with check instead of mating",
+   "initialFen": "8/8/8/8/8/1Q6/p1K5/k7 w - - 0 1",
+   "moves": [
+    "Qxa2+",
+    "Kxa2"
+   ],
+   "uci": [
+    "b3a2",
+    "a1a2"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "8/8/8/8/8/1Q6/p1K5/k7 w - - 0 1",
+   "playedSan": "Qxa2+",
+   "playedUci": "b3a2",
+   "men": 4,
+   "must": [
+    "mate"
+   ],
+   "pgn": "[Event \"Benchmark draw-queen-takes-pawn\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"8/8/8/8/8/1Q6/p1K5/k7 w - - 0 1\"]\n[Result \"*\"]\n\n1. Qxa2+ Kxa2 *",
+   "legalMoves": 26,
+   "truth": {
+    "source": "syzygy",
+    "verdict": "error",
+    "best": [
+     "b3c3",
+     "b3b2"
+    ],
+    "detail": "Tablebase: win before the move, draw after it.",
+    "resultBefore": "win",
+    "resultAfter": "draw",
+    "onlyMove": false
+   }
+  },
+  {
+   "id": "promo-rook",
+   "category": "promotion",
+   "theme": "Promotes to a rook to avoid stalemate",
+   "initialFen": "8/5P1k/5K2/8/8/8/8/8 w - - 0 1",
+   "moves": [
+    "f8=R",
+    "Kh6",
+    "Rh8#"
+   ],
+   "uci": [
+    "f7f8r",
+    "h7h6",
+    "f8h8"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "8/5P1k/5K2/8/8/8/8/8 w - - 0 1",
+   "playedSan": "f8=R",
+   "playedUci": "f7f8r",
+   "men": 3,
+   "must": [],
+   "pgn": "[Event \"Benchmark promo-rook\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"8/5P1k/5K2/8/8/8/8/8 w - - 0 1\"]\n[Result \"*\"]\n\n1. f8=R Kh6 2. Rh8# *",
+   "legalMoves": 9,
+   "truth": {
+    "source": "syzygy",
+    "verdict": "sound",
+    "best": [
+     "f6e7",
+     "f6e6",
+     "f7f8r"
+    ],
+    "detail": "Tablebase: win before the move, win after it.",
+    "resultBefore": "win",
+    "resultAfter": "win",
+    "onlyMove": false
+   }
+  },
+  {
+   "id": "promo-queen-stalemate",
+   "category": "promotion",
+   "theme": "Promotes to a queen and stalemates",
+   "initialFen": "8/5P1k/5K2/8/8/8/8/8 w - - 0 1",
+   "moves": [
+    "f8=Q"
+   ],
+   "uci": [
+    "f7f8q"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "8/5P1k/5K2/8/8/8/8/8 w - - 0 1",
+   "playedSan": "f8=Q",
+   "playedUci": "f7f8q",
+   "men": 3,
+   "must": [
+    "stalemate"
+   ],
+   "pgn": "[Event \"Benchmark promo-queen-stalemate\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"8/5P1k/5K2/8/8/8/8/8 w - - 0 1\"]\n[Result \"*\"]\n\n1. f8=Q *",
+   "legalMoves": 9,
+   "truth": {
+    "source": "syzygy",
+    "verdict": "error",
+    "best": [
+     "f6e7",
+     "f6e6",
+     "f7f8r"
+    ],
+    "detail": "Tablebase: win before the move, draw after it.",
+    "resultBefore": "win",
+    "resultAfter": "draw",
+    "onlyMove": false
+   }
+  },
+  {
+   "id": "promo-knight",
+   "category": "promotion",
+   "theme": "Promotes to a knight with a fork, the only move that draws",
+   "initialFen": "8/1P1q4/K1k5/8/8/8/8/8 w - - 0 1",
+   "moves": [
+    "b8=N+",
+    "Kc7",
+    "Nxd7"
+   ],
+   "uci": [
+    "b7b8n",
+    "c6c7",
+    "b8d7"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "8/1P1q4/K1k5/8/8/8/8/8 w - - 0 1",
+   "playedSan": "b8=N+",
+   "playedUci": "b7b8n",
+   "men": 4,
+   "must": [],
+   "pgn": "[Event \"Benchmark promo-knight\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"8/1P1q4/K1k5/8/8/8/8/8 w - - 0 1\"]\n[Result \"*\"]\n\n1. b8=N+ Kc7 2. Nxd7 *",
+   "legalMoves": 6,
+   "truth": {
+    "source": "syzygy",
+    "verdict": "sound",
+    "best": [
+     "b7b8n"
+    ],
+    "detail": "Tablebase: draw before the move, draw after it.",
+    "resultBefore": "draw",
+    "resultAfter": "draw",
+    "onlyMove": true
+   }
+  },
+  {
+   "id": "promo-queen-loses",
+   "category": "promotion",
+   "theme": "Promotes to a queen where only a knight holds",
+   "initialFen": "8/1P1q4/K1k5/8/8/8/8/8 w - - 0 1",
+   "moves": [
+    "b8=Q",
+    "Qd3+"
+   ],
+   "uci": [
+    "b7b8q",
+    "d7d3"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "8/1P1q4/K1k5/8/8/8/8/8 w - - 0 1",
+   "playedSan": "b8=Q",
+   "playedUci": "b7b8q",
+   "men": 4,
+   "must": [
+    "knight"
+   ],
+   "pgn": "[Event \"Benchmark promo-queen-loses\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"8/1P1q4/K1k5/8/8/8/8/8 w - - 0 1\"]\n[Result \"*\"]\n\n1. b8=Q Qd3+ *",
+   "legalMoves": 6,
+   "truth": {
+    "source": "syzygy",
+    "verdict": "error",
+    "best": [
+     "b7b8n"
+    ],
+    "detail": "Tablebase: draw before the move, loss after it.",
+    "resultBefore": "draw",
+    "resultAfter": "loss",
+    "onlyMove": true
+   }
+  },
+  {
+   "id": "promo-plain",
+   "category": "promotion",
+   "theme": "An ordinary winning promotion",
+   "initialFen": "8/P7/8/8/8/8/5k2/7K w - - 0 1",
+   "moves": [
+    "a8=Q",
+    "Ke3"
+   ],
+   "uci": [
+    "a7a8q",
+    "f2e3"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "8/P7/8/8/8/8/5k2/7K w - - 0 1",
+   "playedSan": "a8=Q",
+   "playedUci": "a7a8q",
+   "men": 3,
+   "must": [],
+   "pgn": "[Event \"Benchmark promo-plain\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"8/P7/8/8/8/8/5k2/7K w - - 0 1\"]\n[Result \"*\"]\n\n1. a8=Q Ke3 *",
+   "legalMoves": 5,
+   "truth": {
+    "source": "syzygy",
+    "verdict": "sound",
+    "best": [
+     "h1h2",
+     "a7a8q",
+     "a7a8r"
+    ],
+    "detail": "Tablebase: win before the move, win after it.",
+    "resultBefore": "win",
+    "resultAfter": "win",
+    "onlyMove": false
+   }
+  },
+  {
+   "id": "mate-back-rank",
+   "category": "mate",
+   "theme": "Back-rank mate in one, played",
+   "initialFen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+   "moves": [
+    "Rd8#"
+   ],
+   "uci": [
+    "d1d8"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+   "playedSan": "Rd8#",
+   "playedUci": "d1d8",
+   "men": 9,
+   "must": [
+    "mate"
+   ],
+   "pgn": "[Event \"Benchmark mate-back-rank\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1\"]\n[Result \"*\"]\n\n1. Rd8# *",
+   "legalMoves": 20,
+   "truth": {
+    "source": "rules",
+    "verdict": "sound",
+    "best": [
+     "d1d8"
+    ],
+    "detail": "The move played is checkmate."
+   }
+  },
+  {
+   "id": "mate-missed",
+   "category": "mate",
+   "theme": "Back-rank mate in one, missed",
+   "initialFen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+   "moves": [
+    "h3",
+    "h6"
+   ],
+   "uci": [
+    "h2h3",
+    "h7h6"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+   "playedSan": "h3",
+   "playedUci": "h2h3",
+   "men": 9,
+   "must": [
+    "mate"
+   ],
+   "missedMateInOne": true,
+   "pgn": "[Event \"Benchmark mate-missed\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1\"]\n[Result \"*\"]\n\n1. h3 h6 *",
+   "legalMoves": 20,
+   "truth": {
+    "source": "rules",
+    "verdict": "missed-mate-in-one",
+    "best": [
+     "d1d8"
+    ],
+    "detail": "A mate in one was available and was not played."
+   }
+  },
+  {
+   "id": "mate-queen-takes",
+   "category": "mate",
+   "theme": "Queen takes the rook with mate",
+   "initialFen": "3r2k1/5ppp/8/Q7/8/8/5PPP/3R2K1 w - - 0 1",
+   "moves": [
+    "Qxd8#"
+   ],
+   "uci": [
+    "a5d8"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "3r2k1/5ppp/8/Q7/8/8/5PPP/3R2K1 w - - 0 1",
+   "playedSan": "Qxd8#",
+   "playedUci": "a5d8",
+   "men": 11,
+   "must": [
+    "mate"
+   ],
+   "pgn": "[Event \"Benchmark mate-queen-takes\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"3r2k1/5ppp/8/Q7/8/8/5PPP/3R2K1 w - - 0 1\"]\n[Result \"*\"]\n\n1. Qxd8# *",
+   "legalMoves": 41,
+   "truth": {
+    "source": "rules",
+    "verdict": "sound",
+    "best": [
+     "a5d8",
+     "d1d8"
+    ],
+    "detail": "The move played is checkmate."
+   }
+  },
+  {
+   "id": "mate-stalemate-blunder",
+   "category": "mate",
+   "theme": "King move stalemates with a queen up",
+   "initialFen": "7k/5Q2/5K2/8/8/8/8/8 w - - 0 1",
+   "moves": [
+    "Kg6"
+   ],
+   "uci": [
+    "f6g6"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "7k/5Q2/5K2/8/8/8/8/8 w - - 0 1",
+   "playedSan": "Kg6",
+   "playedUci": "f6g6",
+   "men": 3,
+   "must": [
+    "stalemate"
+   ],
+   "pgn": "[Event \"Benchmark mate-stalemate-blunder\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"7k/5Q2/5K2/8/8/8/8/8 w - - 0 1\"]\n[Result \"*\"]\n\n1. Kg6 *",
+   "legalMoves": 23,
+   "truth": {
+    "source": "syzygy",
+    "verdict": "error",
+    "best": [
+     "f7f8",
+     "f7e8",
+     "f7g7",
+     "f7e7",
+     "f7d7",
+     "f7c7",
+     "f7b7",
+     "f7a7",
+     "f7e6",
+     "f7h5",
+     "f7d5",
+     "f7c4",
+     "f7b3",
+     "f7a2"
+    ],
+    "detail": "Tablebase: win before the move, draw after it.",
+    "resultBefore": "win",
+    "resultAfter": "draw",
+    "onlyMove": false
+   }
+  },
+  {
+   "id": "mate-queen-and-king",
+   "category": "mate",
+   "theme": "Queen mates with the king supporting",
+   "initialFen": "7k/5Q2/5K2/8/8/8/8/8 w - - 0 1",
+   "moves": [
+    "Qg7#"
+   ],
+   "uci": [
+    "f7g7"
+   ],
+   "ply": 1,
+   "color": "w",
+   "beforeFen": "7k/5Q2/5K2/8/8/8/8/8 w - - 0 1",
+   "playedSan": "Qg7#",
+   "playedUci": "f7g7",
+   "men": 3,
+   "must": [
+    "mate"
+   ],
+   "pgn": "[Event \"Benchmark mate-queen-and-king\"]\n[White \"White\"]\n[Black \"Black\"]\n[SetUp \"1\"]\n[FEN \"7k/5Q2/5K2/8/8/8/8/8 w - - 0 1\"]\n[Result \"*\"]\n\n1. Qg7# *",
+   "legalMoves": 23,
+   "truth": {
+    "source": "rules",
+    "verdict": "sound",
+    "best": [
+     "f7g7"
+    ],
+    "detail": "The move played is checkmate."
+   }
+  }
+ ]
+}

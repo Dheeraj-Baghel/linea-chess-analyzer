@@ -7,7 +7,7 @@
 // over its own stdin/stdout UCI CLI. Threads=1 and Hash=24 are set by
 // LocalEngine exactly as in the browser.
 //
-// Usage: node scripts/review-comparison/run-review.mjs --label baseline [--games id,id] [--runs 1] [--quality balanced] [--set diagnostic|validation] [--split exploration|evaluation]
+// Usage: node scripts/review-comparison/run-review.mjs --label baseline [--games id,id] [--runs 1] [--quality balanced] [--set diagnostic|validation|benchmark] [--split exploration|evaluation]
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -55,12 +55,16 @@ let games;
 if (set === 'validation') {
   const frozen = JSON.parse(readFileSync(path.join(root, 'tests/fixtures/review-comparison/validation-set.json'), 'utf8'));
   games = frozen.games.filter(item => !args.split || item.split === args.split).map(item => Object.assign(parseGame(item.pgn), { validation: item }));
+} else if (set === 'benchmark') {
+  // Stage 10: short fragments with one move under test; see tests/fixtures/benchmark.
+  const frozen = JSON.parse(readFileSync(path.join(root, 'tests/fixtures/benchmark/benchmark-set.json'), 'utf8'));
+  games = frozen.cases.map(item => Object.assign(parseGame(item.pgn), { validation: { id: item.id, category: item.category } }));
 } else {
   const pgnText = readFileSync(path.join(root, 'tests/fixtures/review-comparison/linea-review-comparison-games.pgn'), 'utf8');
   games = pgnText.split(/\n(?=\[Event )/).map(value => value.trim()).filter(Boolean).map(pgn => parseGame(pgn));
 }
 const wanted = args.games ? args.games.split(',') : null;
-const outDir = path.join(root, 'artifacts/testing/review-comparison', set === 'validation' ? `validation-${label}` : label);
+const outDir = path.join(root, 'artifacts/testing/review-comparison', set === 'validation' ? `validation-${label}` : set === 'benchmark' ? `benchmark-${label}` : label);
 mkdirSync(outDir, { recursive: true });
 
 let gitRevision = null;
