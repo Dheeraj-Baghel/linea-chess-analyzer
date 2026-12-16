@@ -212,9 +212,11 @@ html:has(.home-screen) { overscroll-behavior-y: none; scroll-padding-top: 64px; 
 [data-theme="light"] .hero-stage { --hero-board-opacity: 1; }
 [data-theme="light"] .hero-stage::after { background: linear-gradient(to bottom, transparent 90%, var(--canvas)); }
 .hero-stage::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 76% 67% at 50% 45%, transparent 56%, var(--canvas) 100%), linear-gradient(to bottom, transparent 75%, var(--canvas)); pointer-events: none; }
-.hero-scene { position: absolute; inset: 0; touch-action: pinch-zoom; opacity: 0; transition: opacity .35s ease; }
+.hero-scene { position: absolute; inset: 0; touch-action: pinch-zoom; opacity: 0; transition: opacity .65s cubic-bezier(.22, .61, .36, 1); }
 .hero-scene[data-ready="true"] { opacity: var(--hero-board-opacity); transform: none; }
 .hero-scene canvas { display: block; }
+.hero-stage .hero-rotate-hint { opacity: 0; }
+.hero-scene[data-ready="true"] ~ .hero-rotate-hint { opacity: 1; transition: opacity .35s ease .65s; }
 .hero-static { position: absolute; inset: 0; display: grid; place-items: center; perspective: 1100px; overflow: hidden; }
 .hero-static-board { width: min(110vw, 1100px); aspect-ratio: 1; display: grid; grid-template-columns: repeat(8, 1fr); transform: rotateX(38deg) rotateZ(-24deg); border: 14px solid var(--surface-raised); box-shadow: 0 18px 0 var(--border), 0 40px 70px var(--shadow-color); opacity: var(--hero-board-opacity); }
 .hero-static-board > span { display: grid; place-items: center; min-width: 0; }

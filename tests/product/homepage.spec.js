@@ -140,3 +140,29 @@ test('Analyze my chess life still opens the career lookup', async ({ page }) => 
   await page.getByRole('button', { name: 'Analyze my chess life' }).click();
   await expect(page).toHaveURL(/\/insights$/);
 });
+
+
+test('cold start and reload never display the flat board while the scene downloads', async ({ page }) => {
+  for (const reload of [false, true]) {
+    let resume;
+    const gate = new Promise(resolve => { resume = resolve; });
+    const sceneModule = /\/src\/HeroChessScene\.jsx(?:\?.*)?$/;
+    const hold = async route => { await gate; await route.fallback(); };
+    await page.route(sceneModule, hold);
+    const requested = page.waitForRequest(sceneModule);
+    try {
+      if (reload) await page.reload({ waitUntil: 'domcontentloaded' });
+      else await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await requested;
+      await expect(page.getByRole('button', { name: /Analyze my chess life/ })).toBeVisible();
+      await expect(page.locator('.hero-static')).toHaveCount(0);
+      await expect(page.locator('.hero-rotate-hint')).toHaveCSS('opacity', '0');
+    } finally {
+      resume();
+      await page.unroute(sceneModule, hold);
+    }
+    await waitForBoard(page);
+    await expect(page.locator('.hero-rotate-hint')).toHaveCSS('opacity', '1');
+    await expect(page.locator('.hero-static')).toHaveCount(0);
+  }
+});

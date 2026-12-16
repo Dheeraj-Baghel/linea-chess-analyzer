@@ -52,7 +52,7 @@ export default function HomePage({ onImport, paused, motionEnabled }) {
         </div>
       </div>
       <div className="hero-stage">
-        {interactive ? <SceneBoundary fallback={fallback}><Suspense fallback={fallback}><HeroChessScene fen={fen} container={root} onFailure={failure} paused={paused} /></Suspense></SceneBoundary> : fallback}
+        {interactive ? <SceneBoundary fallback={fallback}><Suspense fallback={null}><HeroChessScene fen={fen} container={root} onFailure={failure} paused={paused} /></Suspense></SceneBoundary> : fallback}
         {interactive && <span className="hero-rotate-hint"><span className="hero-wheel-hint">Scroll to rotate</span><span className="hero-touch-hint">Swipe to rotate</span></span>}
       </div>
     </section>
