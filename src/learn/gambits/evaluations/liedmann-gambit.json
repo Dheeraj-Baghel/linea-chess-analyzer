@@ -1,0 +1,66 @@
+{
+ "lesson": "liedmann-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkbnr/pp1ppppp/8/8/2Pp4/4P3/PP3PPP/RNBQKBNR b KQkq - 0 3",
+   "cp": -71,
+   "mate": null,
+   "depth": 22,
+   "best": "d4e3",
+   "ms": 4000
+  },
+  "lie-main": {
+   "fen": "r1bqk2r/pp1pbppp/2n1pn2/8/2P5/2NBBN2/PP3PPP/R2Q1RK1 b kq - 5 8",
+   "cp": -63,
+   "mate": null,
+   "depth": 22,
+   "best": "b7b6",
+   "ms": 4000
+  },
+  "lie-declined": {
+   "fen": "r1bqk1nr/pp1pbppp/2n5/8/2Pp4/P4N2/1P1NBPPP/R1BQK2R b KQkq - 2 8",
+   "cp": 4,
+   "mate": null,
+   "depth": 22,
+   "best": "d7d5",
+   "ms": 4000
+  },
+  "lie-counter": {
+   "fen": "r2qkb1r/pp2pppp/2n5/3n4/3P2b1/2N2N2/PP3PPP/R1BQKB1R w KQkq - 0 8",
+   "cp": 24,
+   "mate": null,
+   "depth": 22,
+   "best": "d1b3",
+   "ms": 4000
+  },
+  "lie-risk": {
+   "fen": "r1bqk1nr/pp2ppbp/2np2p1/8/2P5/4PN1P/PP2B1P1/RNBQ1RK1 b kq - 0 8",
+   "cp": -167,
+   "mate": null,
+   "depth": 22,
+   "best": "d8b6",
+   "ms": 4000
+  },
+  "lie-trap": {
+   "fen": "rnbqkb1r/pp1ppp1p/5np1/3N4/2P5/5N2/PP3KPP/R1BQ1B1R b kq - 3 7",
+   "cp": -398,
+   "mate": null,
+   "depth": 21,
+   "best": "f8g7",
+   "ms": 4000
+  }
+ }
+}

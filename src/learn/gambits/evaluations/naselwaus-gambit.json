@@ -1,0 +1,66 @@
+{
+ "lesson": "naselwaus-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rn1qkbnr/pbpppppp/1p6/6B1/3PP3/8/PPP2PPP/RN1QKBNR b KQkq - 2 3",
+   "cp": -38,
+   "mate": null,
+   "depth": 22,
+   "best": "b7e4",
+   "ms": 4000
+  },
+  "nas-main": {
+   "fen": "rn1qkbnr/1b2pppp/pp1p4/2pP2B1/5P2/2N2N2/PPPQ2PP/R3KB1R b KQkq - 1 8",
+   "cp": -50,
+   "mate": null,
+   "depth": 20,
+   "best": "b6b5",
+   "ms": 4000
+  },
+  "nas-declined": {
+   "fen": "rn1qkb1r/pb2pp2/1p5p/2ppP1pn/3P4/5P2/PPP2BPP/RN1QKBNR w KQkq - 0 9",
+   "cp": 85,
+   "mate": null,
+   "depth": 22,
+   "best": "h2h4",
+   "ms": 4000
+  },
+  "nas-counter": {
+   "fen": "rn1qkbnr/pbp3pp/1p2pp2/1B6/5B2/2N5/PPP2PPP/R2QK1NR b KQkq - 1 8",
+   "cp": 31,
+   "mate": null,
+   "depth": 21,
+   "best": "b8c6",
+   "ms": 4000
+  },
+  "nas-defense": {
+   "fen": "rn2kb1r/pb1qnppp/1p2p3/2ppP1B1/3P3P/2P2N2/PP3PP1/R2QKBNR b KQkq - 0 8",
+   "cp": 103,
+   "mate": null,
+   "depth": 22,
+   "best": "b7a6",
+   "ms": 4000
+  },
+  "nas-trap": {
+   "fen": "rn1qkbnr/p1pppp1p/1p4p1/3P2B1/8/2NB4/PPP2P1P/R2QK1Nb w Qkq - 0 7",
+   "cp": -519,
+   "mate": null,
+   "depth": 19,
+   "best": "d1e2",
+   "ms": 4000
+  }
+ }
+}

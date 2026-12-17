@@ -1,0 +1,66 @@
+{
+ "lesson": "hobbs-zilbermints-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkbnr/pppppp2/7p/6p1/5P2/5N2/PPPPP1PP/RNBQKB1R w KQkq - 0 3",
+   "cp": 75,
+   "mate": null,
+   "depth": 22,
+   "best": "e2e4",
+   "ms": 4000
+  },
+  "hzg-main": {
+   "fen": "r2qkbnr/ppp1pp2/2np4/5b2/3P2p1/2NN4/PPP1P1PP/R1BQKB1R w KQkq - 4 8",
+   "cp": 98,
+   "mate": null,
+   "depth": 22,
+   "best": "d4d5",
+   "ms": 4000
+  },
+  "hzg-declined": {
+   "fen": "rnbqk1nr/ppp1ppb1/3p3p/8/2BPPB2/5N2/PPP3PP/RN1QK2R b KQkq - 2 6",
+   "cp": 182,
+   "mate": null,
+   "depth": 21,
+   "best": "c8g4",
+   "ms": 4000
+  },
+  "hzg-counter": {
+   "fen": "rnbqkbnr/ppp2p2/3p4/8/2N1p3/8/PPPPP1PP/RNBQKB1R b KQkq - 1 7",
+   "cp": -370,
+   "mate": null,
+   "depth": 22,
+   "best": "d6d5",
+   "ms": 4000
+  },
+  "hzg-risk": {
+   "fen": "rnbqk1nr/ppp1bp2/8/3pp3/4P3/3P1N2/PPP3PP/RNBQKB1R b KQkq - 0 7",
+   "cp": 0,
+   "mate": null,
+   "depth": 20,
+   "best": "g8f6",
+   "ms": 4000
+  },
+  "hzg-trap": {
+   "fen": "rnb1kbnr/pppp1p2/8/4p3/3PP2q/8/PPPK2PP/RNBQ1B1R b kq - 2 7",
+   "cp": -738,
+   "mate": null,
+   "depth": 22,
+   "best": "f8h6",
+   "ms": 4000
+  }
+ }
+}

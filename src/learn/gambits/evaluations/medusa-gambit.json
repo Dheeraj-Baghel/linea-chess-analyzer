@@ -1,0 +1,66 @@
+{
+ "lesson": "medusa-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkb1r/pppppp1p/5n2/6p1/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3",
+   "cp": 229,
+   "mate": null,
+   "depth": 22,
+   "best": "c1g5",
+   "ms": 4000
+  },
+  "me-main": {
+   "fen": "rnb1kb1r/pp1ppp1p/1q6/2p5/2PP4/8/PPQBPPPP/R3KBNR w KQkq - 1 8",
+   "cp": 296,
+   "mate": null,
+   "depth": 22,
+   "best": "d4c5",
+   "ms": 4000
+  },
+  "me-declined": {
+   "fen": "rnbqkb1r/ppp1pp2/3p1n1p/8/2PPP1pP/2N5/PP2BPP1/R1BQK1NR b KQkq - 1 6",
+   "cp": 84,
+   "mate": null,
+   "depth": 22,
+   "best": "b8c6",
+   "ms": 4000
+  },
+  "me-defense": {
+   "fen": "rnbqk2r/pp1pppb1/5n1p/2pP4/2P4B/2N5/PP2PPPP/R2QKBNR b KQkq - 1 6",
+   "cp": 249,
+   "mate": null,
+   "depth": 22,
+   "best": "b7b5",
+   "ms": 4000
+  },
+  "me-risk": {
+   "fen": "rnb1kb1r/pp1ppp1p/8/8/2Pp3B/5P2/PP1KP1PP/R4BNR w kq - 0 9",
+   "cp": -41,
+   "mate": null,
+   "depth": 22,
+   "best": "h4f2",
+   "ms": 4000
+  },
+  "me-trap": {
+   "fen": "rnbqk2r/pp1pppbp/8/8/2PpNB2/8/PP2PPPP/R2QKBNR w KQkq - 0 7",
+   "cp": 549,
+   "mate": null,
+   "depth": 22,
+   "best": "e4g3",
+   "ms": 4000
+  }
+ }
+}

@@ -1,0 +1,66 @@
+{
+ "lesson": "gladbacher-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkbnr/ppp2ppp/8/4p3/4p3/1PNP4/P1P2PPP/R1BQKBNR b KQkq - 0 4",
+   "cp": -101,
+   "mate": null,
+   "depth": 22,
+   "best": "f8b4",
+   "ms": 4000
+  },
+  "gla-main": {
+   "fen": "r1bq1rk1/ppp2ppp/2n2n2/4p3/1b6/1PNB1N2/P1PB1PPP/R2Q1RK1 w - - 5 9",
+   "cp": -63,
+   "mate": null,
+   "depth": 22,
+   "best": "a2a3",
+   "ms": 4000
+  },
+  "gla-counter": {
+   "fen": "r3kb1r/ppp1qppp/2n2n2/4p3/6b1/1PNB1N2/PBP1QPPP/2KR3R b kq - 8 9",
+   "cp": -43,
+   "mate": null,
+   "depth": 22,
+   "best": "e8c8",
+   "ms": 4000
+  },
+  "gla-declined": {
+   "fen": "r1b1k2r/ppp2ppp/2n5/4p3/1b2P1n1/1PN5/P1PBNPPP/R3KB1R b kq - 6 9",
+   "cp": -35,
+   "mate": null,
+   "depth": 22,
+   "best": "b4c5",
+   "ms": 4000
+  },
+  "gla-risk": {
+   "fen": "r3kbnr/ppp2ppp/2n1b3/8/5B2/1PNB1N2/P1P3PP/R3K2R b KQkq - 0 9",
+   "cp": -140,
+   "mate": null,
+   "depth": 21,
+   "best": "f8b4",
+   "ms": 4000
+  },
+  "gla-trap": {
+   "fen": "r1bqk1nr/ppp2ppp/2n5/4p3/4P3/1PB5/P1P2PPP/Q3KBNR b Kkq - 2 8",
+   "cp": -663,
+   "mate": null,
+   "depth": 22,
+   "best": "d8e7",
+   "ms": 4000
+  }
+ }
+}

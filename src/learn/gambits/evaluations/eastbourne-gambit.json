@@ -1,0 +1,66 @@
+{
+ "lesson": "eastbourne-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rn1qkbnr/pbpp1ppp/1p6/4p3/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 0 4",
+   "cp": 101,
+   "mate": null,
+   "depth": 22,
+   "best": "d4e5",
+   "ms": 4000
+  },
+  "eb-main": {
+   "fen": "2kr2nr/pbppqppp/1pn5/4P3/2P5/2B2NP1/PP2PP1P/R2QKB1R w KQ - 1 9",
+   "cp": 108,
+   "mate": null,
+   "depth": 22,
+   "best": "f1g2",
+   "ms": 4000
+  },
+  "eb-declined": {
+   "fen": "rn1q1rk1/pbppnppp/1p6/3Pp3/1bP1P3/2NB4/PP1B1PPP/R2QK1NR b KQ - 2 7",
+   "cp": 78,
+   "mate": null,
+   "depth": 22,
+   "best": "d7d6",
+   "ms": 4000
+  },
+  "eb-counter": {
+   "fen": "rn1qk2r/pbpp1ppp/1p3n2/6B1/1bPN4/2N5/PP2PPPP/R2QKB1R w KQkq - 3 7",
+   "cp": 34,
+   "mate": null,
+   "depth": 22,
+   "best": "d1b3",
+   "ms": 4000
+  },
+  "eb-risk": {
+   "fen": "r3k1nr/pbppqppp/1pn5/4P3/2P2B2/2P2N2/P3PPPP/R2QKB1R w KQkq - 3 8",
+   "cp": 14,
+   "mate": null,
+   "depth": 21,
+   "best": "e2e4",
+   "ms": 4000
+  },
+  "eb-trap": {
+   "fen": "r2qk1nr/pbpp1ppp/1pn5/3NP3/2P5/5N2/PP1QPPPP/2KR1B1R b kq - 2 9",
+   "cp": 340,
+   "mate": null,
+   "depth": 22,
+   "best": "g8e7",
+   "ms": 4000
+  }
+ }
+}

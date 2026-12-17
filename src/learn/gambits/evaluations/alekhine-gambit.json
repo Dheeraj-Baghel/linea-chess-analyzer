@@ -1,0 +1,65 @@
+{
+ "lesson": "alekhine-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkb1r/pp2pppp/2p2n2/8/3PN3/3B4/PPP2PPP/R1BQK1NR b KQkq - 2 5",
+   "cp": -13,
+   "mate": null,
+   "depth": 22,
+   "best": "d8d4",
+   "ms": 4000
+  },
+  "ak-main": {
+   "fen": "r2qkb1r/pp2pppp/2p2n2/8/6b1/3B1N2/PPP1QPPP/R1B2RK1 w kq - 5 11",
+   "cp": -38,
+   "mate": null,
+   "depth": 22,
+   "best": "h2h3",
+   "ms": 4000
+  },
+  "ak-qb6": {
+   "fen": "rn2kb1r/pp2pppp/1qp2n2/8/4N1b1/3BBN2/PPP2PPP/R2Q1RK1 b kq - 5 8",
+   "cp": -14,
+   "mate": null,
+   "depth": 22,
+   "best": "b6c7",
+   "ms": 4000
+  },
+  "ak-declined": {
+   "fen": "r2qkb1r/pp3ppp/2p1pn2/8/3P2b1/2PB1N2/PP3PPP/R1BQK2R w KQkq - 0 10",
+   "cp": 20,
+   "mate": null,
+   "depth": 22,
+   "best": "h2h3",
+   "ms": 4000
+  },
+  "ak-bf5": {
+   "fen": "rn2kb1r/pp2pp1p/2p2p2/5q2/8/5N2/PPPBQPPP/2KR3R b kq - 1 11",
+   "cp": -9,
+   "mate": null,
+   "depth": 21,
+   "best": "b8d7",
+   "ms": 4000
+  },
+  "ak-trap": {
+   "fen": "r1bqkb1r/pp1npppp/2pN1n2/8/8/3B1N2/PPP1QPPP/R1B1K2R b KQkq - 5 8",
+   "cp": 100000,
+   "mate": 0,
+   "depth": 0,
+   "best": null
+  }
+ }
+}

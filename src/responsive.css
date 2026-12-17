@@ -250,3 +250,14 @@
   [data-theme="light"] .home-hero { --hero-center: 62%; --hero-mid: 37%; }
   .hero-copy::before { inset: -16px -36px; }
 }
+
+/* Phase 2A: entry to Learn > Gambits from the header. Hidden where the header has no room. */
+.header-actions .learn-link { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; white-space: nowrap; }
+@media (max-width: 760px) { .header-actions .learn-link { display: none; } }
+/* On phones the header is full, so the home screen carries the link instead: at the
+   top of the board stage, directly under the two main actions, without changing the
+   one-screen layout. */
+.hero-learn { display: none; }
+@media (max-width: 760px) {
+  .hero-stage .hero-learn { position: absolute; top: 0; left: 50%; z-index: 3; transform: translateX(-50%); display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; padding-inline: 12px; color: var(--accent-text); font-size: 14px; font-weight: 700; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; pointer-events: auto; }
+}

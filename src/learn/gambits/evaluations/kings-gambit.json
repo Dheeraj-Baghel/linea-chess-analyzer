@@ -1,0 +1,82 @@
+{
+ "lesson": "kings-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkbnr/pppp1ppp/8/4p3/4PP2/8/PPPP2PP/RNBQKBNR b KQkq - 0 2",
+   "cp": -53,
+   "mate": null,
+   "depth": 22,
+   "best": "e5f4",
+   "ms": 4000
+  },
+  "kg-modern": {
+   "fen": "rnbq1rk1/ppp1bppp/8/3n4/2BP1p2/5N2/PPP3PP/RNBQ1RK1 w - - 1 8",
+   "cp": 10,
+   "mate": null,
+   "depth": 22,
+   "best": "c4d5",
+   "ms": 4000
+  },
+  "kg-kieseritzky": {
+   "fen": "rnbqk2r/ppp2p1p/3b4/3PN2n/2BP1ppP/8/PPP3P1/RNBQK2R w KQkq - 1 9",
+   "cp": -85,
+   "mate": null,
+   "depth": 20,
+   "best": "e1g1",
+   "ms": 4000
+  },
+  "kg-bishop": {
+   "fen": "rnb1kbnr/ppp2p1p/3p4/6pq/2BPPp2/5N2/PPP3PP/RNBQ1K1R w kq - 0 7",
+   "cp": -29,
+   "mate": null,
+   "depth": 21,
+   "best": "h2h4",
+   "ms": 4000
+  },
+  "kg-fischer": {
+   "fen": "rnbqk1nr/ppp2p1p/3p3b/8/3PPppP/8/PPP3P1/RNBQKBNR w KQkq - 2 7",
+   "cp": -59,
+   "mate": null,
+   "depth": 22,
+   "best": "b1c3",
+   "ms": 4000
+  },
+  "kg-declined": {
+   "fen": "r1bqk2r/ppp2ppp/2np1n2/2b1p3/2B1PP2/2NP1N2/PPP3PP/R1BQK2R b KQkq - 0 6",
+   "cp": 5,
+   "mate": null,
+   "depth": 22,
+   "best": "a7a5",
+   "ms": 4000
+  },
+  "kg-falkbeer": {
+   "fen": "rn1qk2r/ppp2ppp/8/2bP1b2/4nP2/5N2/PPP1Q1PP/RNB1KB1R w KQkq - 4 8",
+   "cp": 58,
+   "mate": null,
+   "depth": 22,
+   "best": "b1c3",
+   "ms": 4000
+  },
+  "kg-trap": {
+   "fen": "rnb1k1nr/pppp1ppp/8/2b1P3/8/6P1/PPPPQ2P/RNB1KBNq w Qkq - 0 6",
+   "cp": -428,
+   "mate": null,
+   "depth": 22,
+   "best": "d2d4",
+   "ms": 4000
+  }
+ }
+}

@@ -1,0 +1,66 @@
+{
+ "lesson": "pfeiffer-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkbnr/ppp2ppp/8/4p3/3pNP2/8/PPPPP1PP/R1BQKBNR w KQkq - 0 4",
+   "cp": -26,
+   "mate": null,
+   "depth": 22,
+   "best": "f4e5",
+   "ms": 4000
+  },
+  "pfe-main": {
+   "fen": "r1b1kbnr/ppp3pp/8/3qnpN1/8/3PBN2/PPP3PP/R2QKB1R b KQkq - 0 9",
+   "cp": -29,
+   "mate": null,
+   "depth": 22,
+   "best": "e5g4",
+   "ms": 4000
+  },
+  "pfe-counter": {
+   "fen": "rn2kb1r/ppp2ppp/7n/5bN1/2B2p2/4PN2/PPP3PP/R1BK3R b kq - 0 9",
+   "cp": -144,
+   "mate": null,
+   "depth": 22,
+   "best": "f4e3",
+   "ms": 4000
+  },
+  "pfe-declined": {
+   "fen": "rnb1k2r/ppp1bppp/1q3n2/8/4Np2/2P2N2/PP1PQ1PP/R1B1KB1R w KQkq - 1 9",
+   "cp": -16,
+   "mate": null,
+   "depth": 22,
+   "best": "d2d4",
+   "ms": 4000
+  },
+  "pfe-risk": {
+   "fen": "rnbqk2r/ppp3pp/3b4/5p2/3p2n1/2PP4/PP1BPNPP/R2QKBNR w KQkq - 3 9",
+   "cp": -84,
+   "mate": null,
+   "depth": 22,
+   "best": "g1f3",
+   "ms": 4000
+  },
+  "pfe-trap": {
+   "fen": "r1b1kbnr/ppp2ppp/2n5/4P3/3pq3/4PN2/PPPP2PP/R1BQKB1R w KQkq - 0 7",
+   "cp": -493,
+   "mate": null,
+   "depth": 20,
+   "best": "f1d3",
+   "ms": 4000
+  }
+ }
+}

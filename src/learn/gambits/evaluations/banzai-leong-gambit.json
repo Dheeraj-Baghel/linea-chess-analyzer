@@ -1,0 +1,66 @@
+{
+ "lesson": "banzai-leong-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkbnr/pppp1ppp/4p3/8/1P2P3/8/P1PP1PPP/RNBQKBNR b KQkq - 0 2",
+   "cp": -96,
+   "mate": null,
+   "depth": 22,
+   "best": "f8b4",
+   "ms": 4000
+  },
+  "bz-main": {
+   "fen": "r1bqk1nr/pp2bppp/2n1p3/2ppP3/3P4/2PB1N2/P4PPP/RNBQK2R b KQkq - 3 7",
+   "cp": -133,
+   "mate": null,
+   "depth": 22,
+   "best": "c5c4",
+   "ms": 4000
+  },
+  "bz-defense": {
+   "fen": "rnbqk1nr/pp3p1p/4p1p1/b1ppP3/3P2Q1/2P5/P4PPP/RNB1KBNR w KQkq - 0 7",
+   "cp": -82,
+   "mate": null,
+   "depth": 22,
+   "best": "d4c5",
+   "ms": 4000
+  },
+  "bz-counter": {
+   "fen": "rnbqk1nr/pp3ppp/1b2p3/2ppP3/3P4/2P2N2/P4PPP/RNBQKB1R w KQkq - 0 7",
+   "cp": -43,
+   "mate": null,
+   "depth": 22,
+   "best": "f1d3",
+   "ms": 4000
+  },
+  "bz-risk": {
+   "fen": "rnbqkb1r/pppp1ppp/4p3/4P3/1nP3Q1/8/PB1P1PPP/RN2KBNR w KQkq - 1 7",
+   "cp": -122,
+   "mate": null,
+   "depth": 22,
+   "best": "g4d1",
+   "ms": 4000
+  },
+  "bz-trap": {
+   "fen": "rnbqk3/pppp1p1p/4p1r1/8/1b2n3/4Q3/P1PP1PPP/RNB1KBNR w KQq - 0 7",
+   "cp": 204,
+   "mate": null,
+   "depth": 21,
+   "best": "e3e4",
+   "ms": 4000
+  }
+ }
+}

@@ -1,0 +1,66 @@
+{
+ "lesson": "wind-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqk1nr/ppppppbp/6p1/8/3PP3/3B4/PPP2PPP/RNBQK1NR b KQkq - 2 3",
+   "cp": -38,
+   "mate": null,
+   "depth": 22,
+   "best": "g7d4",
+   "ms": 4000
+  },
+  "wnd-main": {
+   "fen": "r1bqk2r/1pp1ppbp/p1np1np1/8/4PP2/2NB1N1P/PPP1Q1P1/R1B1K2R w KQkq - 2 9",
+   "cp": -32,
+   "mate": null,
+   "depth": 21,
+   "best": "c1e3",
+   "ms": 4000
+  },
+  "wnd-risk": {
+   "fen": "r1bq1rk1/ppp1ppbp/2np1np1/8/4P3/3B1N1P/PPP1QPP1/RNBR2K1 w - - 3 9",
+   "cp": -122,
+   "mate": null,
+   "depth": 20,
+   "best": "b1c3",
+   "ms": 4000
+  },
+  "wnd-declined": {
+   "fen": "rn1q1rk1/ppp1ppbp/6p1/3n4/3P2b1/5N2/PPP1BPPP/RNBQR1K1 b - - 5 8",
+   "cp": 20,
+   "mate": null,
+   "depth": 22,
+   "best": "f8e8",
+   "ms": 4000
+  },
+  "wnd-counter": {
+   "fen": "r1bqk2r/ppp1npbp/2n3p1/4p1B1/4P3/2NB1N2/PPP2PPP/R2QK2R w KQkq - 4 8",
+   "cp": 31,
+   "mate": null,
+   "depth": 22,
+   "best": "d3c4",
+   "ms": 4000
+  },
+  "wnd-trap": {
+   "fen": "r2qk1nr/pppnpp1p/6p1/3P4/3Q4/8/PPP2PPP/RNB1K1NR b KQkq - 0 7",
+   "cp": 631,
+   "mate": null,
+   "depth": 22,
+   "best": "g8f6",
+   "ms": 4000
+  }
+ }
+}

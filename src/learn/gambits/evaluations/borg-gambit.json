@@ -1,0 +1,65 @@
+{
+ "lesson": "borg-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkbnr/pppppp1p/8/6p1/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2",
+   "cp": 243,
+   "mate": null,
+   "depth": 22,
+   "best": "c1g5",
+   "ms": 4000
+  },
+  "brg-main": {
+   "fen": "r1b1kbnr/pp1ppp1p/1qn5/6B1/3P4/5N2/PP1QPPPP/RN2KB1R b KQkq - 2 6",
+   "cp": 335,
+   "mate": null,
+   "depth": 20,
+   "best": "d7d5",
+   "ms": 4000
+  },
+  "brg-trap": {
+   "fen": "rnQ1kbnr/pp1ppp1p/8/6B1/3q4/8/PP2PPPP/RN2KBNR b KQkq - 0 6",
+   "cp": 100000,
+   "mate": 0,
+   "depth": 0,
+   "best": null
+  },
+  "brg-defense": {
+   "fen": "rnb1kbnr/pp1ppp1p/1q6/6B1/3p4/5N2/PPP1PPPP/RNQ1KB1R w KQkq - 0 5",
+   "cp": 139,
+   "mate": null,
+   "depth": 22,
+   "best": "c2c3",
+   "ms": 4000
+  },
+  "brg-accepted": {
+   "fen": "rnb1kbnr/pp1ppp1p/8/2q3B1/8/2N5/PPPQPPPP/R3KBNR b KQkq - 1 5",
+   "cp": 262,
+   "mate": null,
+   "depth": 22,
+   "best": "f8g7",
+   "ms": 4000
+  },
+  "brg-declined": {
+   "fen": "rnbqkbnr/pppppp2/7p/8/3PP2R/8/PPP2PP1/RNBQKBN1 b Qkq - 0 4",
+   "cp": 165,
+   "mate": null,
+   "depth": 22,
+   "best": "d7d5",
+   "ms": 4000
+  }
+ }
+}

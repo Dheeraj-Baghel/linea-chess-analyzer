@@ -1,0 +1,66 @@
+{
+ "lesson": "westermann-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqk1nr/ppppppbp/6p1/8/3PP3/8/PPPB1PPP/RN1QKBNR b KQkq - 2 3",
+   "cp": -39,
+   "mate": null,
+   "depth": 22,
+   "best": "g7d4",
+   "ms": 4000
+  },
+  "wes-main": {
+   "fen": "rnbqk2r/pp1pppbp/2p3p1/4Pn2/5P2/2B2N1P/PPP3P1/RN1QKB1R w KQkq - 1 9",
+   "cp": -93,
+   "mate": null,
+   "depth": 21,
+   "best": "g2g4",
+   "ms": 4000
+  },
+  "wes-defense": {
+   "fen": "rn1qk2r/pp2pp1p/2pp1np1/8/4PPb1/2N5/PPPQ2PP/2KR1BNR w kq - 4 9",
+   "cp": -53,
+   "mate": null,
+   "depth": 22,
+   "best": "d1e1",
+   "ms": 4000
+  },
+  "wes-counter": {
+   "fen": "rnbq1rk1/pp1ppp1p/5npB/2P5/4P3/2N2N2/P1P2PPP/Q3KB1R b K - 4 8",
+   "cp": -9,
+   "mate": null,
+   "depth": 22,
+   "best": "b7b6",
+   "ms": 4000
+  },
+  "wes-declined": {
+   "fen": "rnbq1rk1/ppp1ppb1/3p2pp/6B1/3PP1n1/2N2N2/PPP2PPP/R2QKB1R w KQ - 0 8",
+   "cp": 18,
+   "mate": null,
+   "depth": 22,
+   "best": "g5h4",
+   "ms": 4000
+  },
+  "wes-trap": {
+   "fen": "rnbqk1nr/ppp2p1p/3p2p1/4p3/4P3/5N2/PPPB1PPP/RN1QKB1R b KQkq - 1 6",
+   "cp": 562,
+   "mate": null,
+   "depth": 22,
+   "best": "b8c6",
+   "ms": 4000
+  }
+ }
+}

@@ -1,0 +1,61 @@
+// Evans Gambit lesson. Original text; standard theory (see `sources`).
+const setup = ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5', 'b4'];
+export default {
+  id: 'evans-gambit', name: 'Evans Gambit', eco: 'C51–C52', side: 'w', setup,
+  tagline: 'White gives the b-pawn to gain time for c3 and d4 in the Italian Game.',
+  idea: [
+    'In the Italian Game White wants to play c3 and d4. The Evans Gambit, 4. b4, gets there a move faster: if the bishop takes on b4, c3 attacks it and d4 follows at once.',
+    'White ends up a pawn down with a big centre, open lines for the queen and bishops, and Black’s king still in the middle.',
+  ],
+  compensation: [
+    'A tempo: c3 comes with an attack on the bishop.',
+    'A full pawn centre after d4.',
+    'The a3–f8 diagonal for the bishop and b3 for the queen, both aimed at Black’s king.',
+  ],
+  risks: [
+    'Black often keeps a healthy extra pawn if he survives the opening.',
+    'Black can return the pawn with …d5 at the right moment and equalise.',
+    'Declining with 4…Bb6 leaves White with extra space but no extra time.',
+  ],
+  sources: [
+    { label: 'Opening names and move orders: lichess-org/chess-openings (CC0), codes C51–C52', url: 'https://github.com/lichess-org/chess-openings' },
+    { label: 'Evans Gambit overview and named defences', url: 'https://en.wikipedia.org/wiki/Evans_Gambit' },
+    { label: 'Model game for 5…Be7: Kasparov–Anand, Riga 1995' },
+    { label: 'Evaluations: Stockfish 19 lite, run locally by Linea’s verification script' },
+  ],
+  chapters: [
+    { id: 'eg-main', kind: 'main', title: 'Accepted: 5…Ba5 and …Nge7', summary: 'Black takes, keeps the bishop active and gives the pawn back with …d5.',
+      moves: [...setup, ['Bxb4', 'Black accepts.'], ['c3', 'Gains the tempo the gambit was played for.'], ['Ba5', 'Stays on the diagonal to e1, so the c3 pawn will be pinned once White plays d4.'], 'd4', 'exd4', ['O-O', 'White does not hurry to take back.'], ['Nge7', 'Prepares …d5 without allowing e5 to hit a knight on f6.'], 'cxd4', ['d5', 'The freeing move: Black returns the pawn.'], 'exd5', 'Nxd5', 'Ba3', 'Be6'],
+      verdict: { text: 'Level. Black has finished development and the extra pawn has been returned.', white: [-0.7, 0.7] } },
+    { id: 'eg-be7', kind: 'accepted', title: 'Accepted: the modern 5…Be7', summary: 'The bishop goes home and Black aims for …Na5.',
+      moves: [...setup, 'Bxb4', 'c3', ['Be7', 'The safest retreat.'], 'd4', ['Na5', 'Attacks the c4 bishop.'], ['Be2', 'Keeps the bishop; White will win the pawn back on d4.'], 'exd4', 'Qxd4', 'Nf6', 'e5', 'Nc6', 'Qh4', 'Nd5', 'Qg3'],
+      verdict: { text: 'A small initiative for White; material is equal.', white: [-0.4, 1.0] } },
+    { id: 'eg-lasker', kind: 'defense', title: 'Defence: Lasker’s …d6 and …Bb6', summary: 'Black returns the pawn at once for a solid position.',
+      moves: [...setup, 'Bxb4', 'c3', 'Ba5', 'd4', ['d6', 'Supports e5 instead of taking on d4.'], ['Qb3', 'Attacks f7.'], ['Qd7', 'Defends f7.'], 'dxe5', ['Bb6', 'The bishop steps back; Black gives the pawn back and keeps a sound game.']],
+      verdict: { text: 'Level.', white: [-0.8, 0.6] } },
+    { id: 'eg-declined', kind: 'declined', title: 'Declined: 4…Bb6', summary: 'Black simply retreats and keeps the position closed.',
+      moves: [...setup, ['Bb6', 'Black takes no pawn, and White gains no tempo with c3.'], ['a4', 'Threatens a5, driving the bishop off its diagonal.'], ['a6', 'Makes room on a7.'], 'Nc3', 'Nf6', ['Nd5', 'White has extra space on the queenside.']],
+      verdict: { text: 'Level, with a little more space for White.', white: [-0.5, 0.9] } },
+    { id: 'eg-compromised', kind: 'risk', title: 'Risk for Black: taking on c3', summary: 'Winning a second pawn hands White a long-lasting attack.',
+      moves: [...setup, 'Bxb4', 'c3', 'Ba5', 'd4', 'exd4', 'O-O', ['dxc3', 'A second pawn, but the black king stays in the centre.'], ['Qb3', 'Hits f7.'], 'Qf6', ['e5', 'Gains more time on the queen.'], 'Qg6', 'Nxc3', 'Nge7', ['Ba3', 'Black cannot castle easily.']],
+      verdict: { text: 'The engine holds this near level, but Black is two pawns up and still cannot castle; over the board it is hard to defend.', white: [-0.5, 1.0] } },
+    { id: 'eg-trap', kind: 'trap', title: 'Trap: 5…Bc5 and a careless capture', summary: 'With the bishop on c5, taking on c3 allows a bishop sacrifice on f7.',
+      moves: [...setup, 'Bxb4', 'c3', ['Bc5', 'Natural, but the bishop is exposed here.'], 'd4', 'exd4', 'O-O', ['dxc3', 'The mistake.'], ['Bxf7+', 'Taking is natural; declining with …Kf8 leaves Black a pawn down with the same exposed king.'], 'Kxf7', ['Qd5+', 'A double attack on the king and the c5 bishop.'], 'Kf8', ['Qxc5+', 'White has the piece back, and Black’s king has lost the right to castle.']],
+      verdict: { text: 'Clearly better for White: the c3 pawn falls next and Black’s king is stuck in the centre.', white: [0.5, 2.5] } },
+  ],
+  practice: [
+    { id: 'eg-practice-white', side: 'w', title: 'Play the gambit and spring the trap as White', goal: 'Build the centre with tempo, then punish …dxc3.',
+      moves: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5', 'b4', 'Bxb4', 'c3', 'Bc5', 'd4', 'exd4', 'O-O', 'dxc3', 'Bxf7+', 'Kxf7', 'Qd5+', 'Kf8', 'Qxc5+'], start: 6,
+      hints: { 6: 'Offer the pawn on the b-file, attacking the bishop.', 8: 'Attack the bishop again and prepare d4.', 10: 'Take the centre.', 12: 'Do not recapture yet. Get the king safe first.', 14: 'The bishop on c5 is loose. Start with a sacrifice that brings the king out.', 16: 'Check the king and attack the bishop at the same time.', 18: 'Take the bishop with check.' } },
+    { id: 'eg-practice-black', side: 'b', title: 'Defend the gambit as Black', goal: 'Accept the pawn, keep the bishop safe and free your game with …d5.',
+      moves: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5', 'b4', 'Bxb4', 'c3', 'Ba5', 'd4', 'exd4', 'O-O', 'Nge7', 'cxd4', 'd5'], start: 7,
+      hints: { 7: 'Take the pawn with the bishop.', 9: 'Retreat to the edge, staying on the diagonal that points at c3 and e1.', 11: 'Capture in the centre.', 13: 'Develop the knight to the square where e5 will not attack it.', 15: 'Strike in the centre and give the pawn back.' },
+      also: { 9: ['Be7'] } },
+  ],
+  quiz: [
+    { q: 'What does 4. b4 gain for White?', options: ['A pawn', 'A tempo for c3 and d4', 'Control of the a-file', 'A trade of bishops'], answer: 1, why: 'After 4…Bxb4 5. c3 the bishop must move again and White plays d4 at once.' },
+    { q: 'After 4…Bxb4 5. c3, which retreat is the main line?', options: ['5…Bd6', '5…Bf8', '5…Ba5', '5…Bxc3'], answer: 2, why: '5…Ba5 keeps the bishop on the diagonal to e1. 5…Be7 is the modern alternative.' },
+    { q: 'How does Black usually solve his problems in the main line?', options: ['By keeping every pawn', 'By returning the pawn with …d5', 'By castling queenside', 'By trading queens early'], answer: 1, why: '…Nge7 followed by …d5 gives the pawn back and completes development.' },
+    { q: 'After 5…Bc5 6. d4 exd4 7. O-O dxc3, what does White play?', options: ['8. Nxc3', '8. Qb3', '8. Bxf7+', '8. e5'], answer: 2, why: '8. Bxf7+ Kxf7 9. Qd5+ wins the bishop on c5 and leaves the king exposed.' },
+  ],
+};

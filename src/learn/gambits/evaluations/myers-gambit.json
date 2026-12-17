@@ -1,0 +1,66 @@
+{
+ "lesson": "myers-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqk1nr/ppppppbp/8/6p1/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 1 3",
+   "cp": 139,
+   "mate": null,
+   "depth": 22,
+   "best": "c1g5",
+   "ms": 4000
+  },
+  "my-main": {
+   "fen": "rnb1k1nr/pp1pppbp/8/q5B1/2Pp4/4PN2/PP1N1PPP/R2QKB1R b KQkq - 1 6",
+   "cp": 59,
+   "mate": null,
+   "depth": 22,
+   "best": "b8c6",
+   "ms": 4000
+  },
+  "my-declined": {
+   "fen": "rnbqk1nr/pp2ppb1/3p3p/2p3p1/2PPP3/2N1B3/PP3PPP/R2QKBNR w KQkq - 0 6",
+   "cp": 142,
+   "mate": null,
+   "depth": 22,
+   "best": "d4c5",
+   "ms": 4000
+  },
+  "my-defense": {
+   "fen": "r1b1k1nr/pp1pppb1/1qn4p/8/2PP3B/5N2/PP1Q1PPP/RN2KB1R b KQkq - 2 8",
+   "cp": 21,
+   "mate": null,
+   "depth": 22,
+   "best": "c6d4",
+   "ms": 4000
+  },
+  "my-risk": {
+   "fen": "rnbqk1nr/pp1pp2p/5p2/2pP4/2P4B/8/P2NPPPP/Q3KBNR b Kkq - 1 7",
+   "cp": 0,
+   "mate": null,
+   "depth": 22,
+   "best": "d8a5",
+   "ms": 4000
+  },
+  "my-trap": {
+   "fen": "rnb1k1nr/ppNpppbp/8/6B1/2Pp4/5N2/q3PPPP/1R1QKB1R b Kkq - 1 8",
+   "cp": 417,
+   "mate": null,
+   "depth": 22,
+   "best": "e8d8",
+   "ms": 4000
+  }
+ }
+}

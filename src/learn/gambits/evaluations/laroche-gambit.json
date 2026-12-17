@@ -1,0 +1,66 @@
+{
+ "lesson": "laroche-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkbnr/p1pppppp/8/1p6/8/2N5/PPPPPPPP/R1BQKBNR w KQkq - 0 2",
+   "cp": 96,
+   "mate": null,
+   "depth": 22,
+   "best": "c3b5",
+   "ms": 4000
+  },
+  "lar-main": {
+   "fen": "rn1qkb1r/1bp2ppp/p3pn2/3p4/3P4/2N1PN2/PPP1BPPP/R1BQK2R b KQkq - 1 7",
+   "cp": 97,
+   "mate": null,
+   "depth": 22,
+   "best": "c7c5",
+   "ms": 4000
+  },
+  "lar-defense": {
+   "fen": "r1bqkb1r/2pn1ppp/p3pn2/3p4/3P4/2N1PN2/PPP2PPP/R1BQKB1R w KQkq - 1 7",
+   "cp": 107,
+   "mate": null,
+   "depth": 22,
+   "best": "f1e2",
+   "ms": 4000
+  },
+  "lar-declined": {
+   "fen": "rn1qkb1r/pbp2ppp/4pn2/3pP3/Np1P4/3B4/PPP1QPPP/R1B1K1NR b KQkq - 0 7",
+   "cp": 16,
+   "mate": null,
+   "depth": 22,
+   "best": "f6d7",
+   "ms": 4000
+  },
+  "lar-counter": {
+   "fen": "r2qkbnr/1b1npppp/p2p4/1pp5/3PP3/P1NB1N2/1PP2PPP/R1BQK2R w KQkq - 0 7",
+   "cp": 17,
+   "mate": null,
+   "depth": 22,
+   "best": "e1g1",
+   "ms": 4000
+  },
+  "lar-trap": {
+   "fen": "rn1qkbnr/pbpppppp/8/8/3PP3/2P5/P1P2PPP/R1BQKBNR w KQkq - 1 5",
+   "cp": -295,
+   "mate": null,
+   "depth": 22,
+   "best": "f1d3",
+   "ms": 4000
+  }
+ }
+}

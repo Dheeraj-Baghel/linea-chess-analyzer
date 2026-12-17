@@ -1,0 +1,65 @@
+{
+ "lesson": "jerome-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "r1bqk1nr/pppp1Bpp/2n5/2b1p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 0 4",
+   "cp": -341,
+   "mate": null,
+   "depth": 22,
+   "best": "e8f7",
+   "ms": 4000
+  },
+  "je-main": {
+   "fen": "r1b3nr/pppp2pp/3k4/2b1qQ2/4P3/8/PPPP2PP/RNB1K2R w KQ - 0 10",
+   "cp": -292,
+   "mate": null,
+   "depth": 20,
+   "best": "f5e5",
+   "ms": 4000
+  },
+  "je-ng6": {
+   "fen": "r1bq1knr/ppp3pp/3p2n1/8/4P3/4Q3/PPPP1PPP/RNB1K2R b KQ - 1 9",
+   "cp": -182,
+   "mate": null,
+   "depth": 20,
+   "best": "d6d5",
+   "ms": 4000
+  },
+  "je-kf8": {
+   "fen": "r1bq1knr/ppp3pp/2np4/2b1p3/4P3/1B1P1N2/PPP2PPP/RNBQK2R b KQ - 0 6",
+   "cp": 216,
+   "mate": null,
+   "depth": 22,
+   "best": "g8f6",
+   "ms": 4000
+  },
+  "je-ke7": {
+   "fen": "r1bq2nr/pppp1kpp/8/2Q5/4P3/8/PPPP1PPP/RNB1K2R b KQ - 0 8",
+   "cp": 450,
+   "mate": null,
+   "depth": 22,
+   "best": "d7d5",
+   "ms": 4000
+  },
+  "je-blackburne": {
+   "fen": "Q7/ppp2k1p/3p2p1/8/4b1n1/2P4P/PP1P1b2/RNB2R1K w - - 0 15",
+   "cp": -100000,
+   "mate": 0,
+   "depth": 0,
+   "best": null
+  }
+ }
+}

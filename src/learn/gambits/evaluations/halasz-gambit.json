@@ -1,0 +1,66 @@
+{
+ "lesson": "halasz-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkbnr/pp1ppppp/8/8/3pPP2/8/PPP3PP/RNBQKBNR b KQkq - 0 3",
+   "cp": -39,
+   "mate": null,
+   "depth": 22,
+   "best": "b8c6",
+   "ms": 4000
+  },
+  "hz-main": {
+   "fen": "r1bqk1nr/pp2ppbp/2np2p1/8/2BpPP2/2P2N2/PP4PP/RNBQ1RK1 b kq - 0 7",
+   "cp": -26,
+   "mate": null,
+   "depth": 22,
+   "best": "d4c3",
+   "ms": 4000
+  },
+  "hz-counter": {
+   "fen": "r1b1kbnr/pp3ppp/1qn1p3/3pP3/3p1P2/3B1N2/PPP3PP/RNBQ1RK1 b kq - 2 7",
+   "cp": -21,
+   "mate": null,
+   "depth": 22,
+   "best": "c8d7",
+   "ms": 4000
+  },
+  "hz-defense": {
+   "fen": "r1b1kbnr/pp1p1ppp/2n5/q3p3/2B1PP2/2N2N2/PP4PP/R1BQK2R b KQkq - 0 7",
+   "cp": 86,
+   "mate": null,
+   "depth": 21,
+   "best": "g8f6",
+   "ms": 4000
+  },
+  "hz-risk": {
+   "fen": "r1b1kbnr/pp1p1ppp/8/4q3/3pP3/3B4/PPPB2PP/RN1QK2R w KQkq - 0 9",
+   "cp": 186,
+   "mate": null,
+   "depth": 21,
+   "best": "e1g1",
+   "ms": 4000
+  },
+  "hz-trap": {
+   "fen": "rnb1kbnr/pp1p1ppp/8/4P3/3pq3/8/PPPK2PP/RNBQ1BNR w kq - 0 6",
+   "cp": -174,
+   "mate": null,
+   "depth": 22,
+   "best": "d1e2",
+   "ms": 4000
+  }
+ }
+}

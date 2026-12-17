@@ -1,0 +1,66 @@
+{
+ "lesson": "lemberger-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkb1r/pppppppp/5n2/8/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 0 2",
+   "cp": -58,
+   "mate": null,
+   "depth": 22,
+   "best": "f6e4",
+   "ms": 4000
+  },
+  "lem-main": {
+   "fen": "rnbqk2r/ppp1ppbp/3p1np1/8/2PP4/3B1N2/PP3PPP/RNBQ1RK1 w kq - 0 7",
+   "cp": -59,
+   "mate": null,
+   "depth": 22,
+   "best": "b1c3",
+   "ms": 4000
+  },
+  "lem-counter": {
+   "fen": "rnbqk2r/ppp1bppp/4p3/8/2pP4/2PB1N2/P4PPP/R1BQK2R w KQkq - 0 8",
+   "cp": -58,
+   "mate": null,
+   "depth": 22,
+   "best": "d3c4",
+   "ms": 4000
+  },
+  "lem-declined": {
+   "fen": "rnbqk2r/ppp2ppp/3b4/3p4/3Pn3/3B1N2/PPP2PPP/RNBQ1RK1 b kq - 3 7",
+   "cp": 37,
+   "mate": null,
+   "depth": 22,
+   "best": "e8g8",
+   "ms": 4000
+  },
+  "lem-risk": {
+   "fen": "rnbqk2r/pp2ppbp/2pp1np1/8/3P4/4BN1P/PPPQ1PP1/RN2KB1R w KQkq - 2 8",
+   "cp": -87,
+   "mate": null,
+   "depth": 22,
+   "best": "f1d3",
+   "ms": 4000
+  },
+  "lem-trap": {
+   "fen": "r1b1kb1r/ppp1pppp/2nq4/3p4/3P3Q/5N2/PPP2PPP/RNB1KB1R b KQkq - 0 6",
+   "cp": 380,
+   "mate": null,
+   "depth": 22,
+   "best": "c8f5",
+   "ms": 4000
+  }
+ }
+}

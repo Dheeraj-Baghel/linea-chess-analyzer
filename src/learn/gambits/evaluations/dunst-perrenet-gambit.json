@@ -1,0 +1,65 @@
+{
+ "lesson": "dunst-perrenet-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkbnr/ppp1pppp/8/8/4p3/2NP4/PPP2PPP/R1BQKBNR b KQkq - 0 3",
+   "cp": -47,
+   "mate": null,
+   "depth": 22,
+   "best": "e4d3",
+   "ms": 4000
+  },
+  "dp-main": {
+   "fen": "rnbq1rk1/ppp1bppp/4pn2/8/8/2NB1N2/PPP1QPPP/R1B2RK1 w - - 4 8",
+   "cp": 6,
+   "mate": null,
+   "depth": 22,
+   "best": "c1f4",
+   "ms": 4000
+  },
+  "dp-mate": {
+   "fen": "r1bqkb1r/pp1npppp/2pN1n2/8/8/3B4/PPP1QPPP/R1B1K1NR b KQkq - 1 7",
+   "cp": 100000,
+   "mate": 0,
+   "depth": 0,
+   "best": null
+  },
+  "dp-h7": {
+   "fen": "rnbq1rk1/ppp1bppp/4pn2/6B1/8/2NB4/PPP1QPPP/2KR2NR w - - 4 8",
+   "cp": 536,
+   "mate": null,
+   "depth": 22,
+   "best": "g5f6",
+   "ms": 4000
+  },
+  "dp-declined": {
+   "fen": "rnb1k2r/ppp2ppp/5n2/2b1p3/4P3/2N2P2/PPP3PP/R1BK1BNR w kq - 1 7",
+   "cp": 0,
+   "mate": null,
+   "depth": 22,
+   "best": "f1c4",
+   "ms": 4000
+  },
+  "dp-risk": {
+   "fen": "rn1qkb1r/ppp1pppp/5nb1/8/6P1/2NB1P2/PPP1Q2P/R1B1K1NR w KQkq - 1 8",
+   "cp": -70,
+   "mate": null,
+   "depth": 22,
+   "best": "d3g6",
+   "ms": 4000
+  }
+ }
+}

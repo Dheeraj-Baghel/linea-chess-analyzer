@@ -1,0 +1,66 @@
+{
+ "lesson": "duras-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkbnr/ppppp1pp/8/5p2/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+   "cp": 182,
+   "mate": null,
+   "depth": 22,
+   "best": "e4f5",
+   "ms": 4000
+  },
+  "du-main": {
+   "fen": "rn1qkb1r/ppp3pp/4pn2/3p4/3P4/3Q1N2/PPP2PPP/RNB1K2R w KQkq - 0 7",
+   "cp": 144,
+   "mate": null,
+   "depth": 22,
+   "best": "d3b5",
+   "ms": 4000
+  },
+  "du-accepted": {
+   "fen": "rnbqkb1r/ppppp1p1/3n4/5PPp/8/3P3B/PPP2P1P/RNBQK1NR b KQkq - 2 6",
+   "cp": 249,
+   "mate": null,
+   "depth": 21,
+   "best": "e7e6",
+   "ms": 4000
+  },
+  "du-declined": {
+   "fen": "r1b1kbnr/ppp1p1pp/2n5/4Pp2/5P2/8/PPP3PP/RNBK1BNR b kq - 0 6",
+   "cp": -2,
+   "mate": null,
+   "depth": 22,
+   "best": "g7g5",
+   "ms": 4000
+  },
+  "du-risk": {
+   "fen": "rnbq1bn1/ppppp1kr/8/8/6Q1/8/PPPP1PPP/RNB1KBNR b KQ - 1 6",
+   "cp": 314,
+   "mate": null,
+   "depth": 22,
+   "best": "g7h8",
+   "ms": 4000
+  },
+  "du-trap": {
+   "fen": "rnbq1b1r/pppkp1pp/8/3p1P1Q/8/8/PPPP1PPP/RNB1K1NR w KQ - 1 6",
+   "cp": 469,
+   "mate": null,
+   "depth": 20,
+   "best": "g1f3",
+   "ms": 4000
+  }
+ }
+}

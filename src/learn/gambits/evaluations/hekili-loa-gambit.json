@@ -1,0 +1,66 @@
+{
+ "lesson": "hekili-loa-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "r1bqkbnr/p2ppppp/1pn5/2P5/4P3/8/PPP2PPP/RNBQKBNR w KQkq - 1 4",
+   "cp": 153,
+   "mate": null,
+   "depth": 22,
+   "best": "c5b6",
+   "ms": 4000
+  },
+  "hk-main": {
+   "fen": "r1b1k2r/p2p1ppp/1qn1pn2/2b5/4P3/2NB1N2/PPPQ1PPP/R1B1K2R b KQkq - 5 8",
+   "cp": 147,
+   "mate": null,
+   "depth": 22,
+   "best": "c5e7",
+   "ms": 4000
+  },
+  "hk-declined": {
+   "fen": "r1bqkb1r/p2p1ppp/2n1pn2/2p5/2B1P3/2N2N2/PPP2PPP/R1BQ1RK1 b kq - 3 7",
+   "cp": 65,
+   "mate": null,
+   "depth": 22,
+   "best": "c8b7",
+   "ms": 4000
+  },
+  "hk-defense": {
+   "fen": "r2qkbnr/1b1p1ppp/1pn1p3/8/4P3/2NB1N2/PPP2PPP/R1BQK2R b KQkq - 1 7",
+   "cp": 134,
+   "mate": null,
+   "depth": 22,
+   "best": "f8c5",
+   "ms": 4000
+  },
+  "hk-risk": {
+   "fen": "r1b1kb1r/p2ppppp/2n2n2/8/2B1P3/4B3/q1PN1PPP/1R1QK1NR b Kkq - 1 8",
+   "cp": -44,
+   "mate": null,
+   "depth": 22,
+   "best": "a2a5",
+   "ms": 4000
+  },
+  "hk-trap": {
+   "fen": "r1b1kbnr/p2ppppp/2n5/2q5/4P3/2N5/PPP2PPP/R2QKBNR w KQkq - 0 7",
+   "cp": -537,
+   "mate": null,
+   "depth": 22,
+   "best": "f1d3",
+   "ms": 4000
+  }
+ }
+}

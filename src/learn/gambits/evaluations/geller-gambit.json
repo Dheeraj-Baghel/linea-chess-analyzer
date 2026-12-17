@@ -1,0 +1,66 @@
+{
+ "lesson": "geller-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkb1r/pp2pppp/2p2n2/8/2pPP3/2N2N2/PP3PPP/R1BQKB1R b KQkq - 0 5",
+   "cp": -11,
+   "mate": null,
+   "depth": 22,
+   "best": "b7b5",
+   "ms": 4000
+  },
+  "ge-main": {
+   "fen": "rn1qk2r/pb2bp1p/4p1p1/1p2P1N1/2pP2Q1/2P5/4BPPP/R1B1K2R b KQkq - 3 13",
+   "cp": -106,
+   "mate": null,
+   "depth": 22,
+   "best": "h7h5",
+   "ms": 4000
+  },
+  "ge-qd7": {
+   "fen": "rn2kb1r/pb1q1p1p/4p1p1/1p2P1N1/2pP4/2P4Q/4BPPP/R1B1K2R b KQkq - 1 13",
+   "cp": -30,
+   "mate": null,
+   "depth": 22,
+   "best": "b7d5",
+   "ms": 4000
+  },
+  "ge-b4": {
+   "fen": "rn1qkb1r/p4pp1/b1p1p2p/3nP3/PppPN3/8/1P3PPP/RNBQKB1R w KQkq - 2 11",
+   "cp": 23,
+   "mate": null,
+   "depth": 21,
+   "best": "b1d2",
+   "ms": 4000
+  },
+  "ge-bg4": {
+   "fen": "r2qkb1r/pp1n1ppp/2p1pn2/8/2BPP1b1/2N2N2/PP3PPP/R1BQ1RK1 w kq - 2 8",
+   "cp": 109,
+   "mate": null,
+   "depth": 21,
+   "best": "h2h3",
+   "ms": 4000
+  },
+  "ge-trap": {
+   "fen": "Qnbqkb1r/p4pp1/4p3/1p2P1p1/2pP4/2P5/5PPP/R1B1KB1R b KQk - 0 12",
+   "cp": 386,
+   "mate": null,
+   "depth": 22,
+   "best": "c8d7",
+   "ms": 4000
+  }
+ }
+}

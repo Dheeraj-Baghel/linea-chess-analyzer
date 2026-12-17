@@ -1,0 +1,66 @@
+{
+ "lesson": "kloosterboer-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkbnr/pp3ppp/2P5/4p3/8/8/PPPP1PPP/RNBQKBNR w KQkq - 0 4",
+   "cp": 193,
+   "mate": null,
+   "depth": 22,
+   "best": "c6b7",
+   "ms": 4000
+  },
+  "kl-main": {
+   "fen": "r2qk2r/pb3ppp/2n2n2/2b1p3/8/3P1N2/PPP1BPPP/RNBQ1RK1 b kq - 6 8",
+   "cp": 180,
+   "mate": null,
+   "depth": 21,
+   "best": "e8g8",
+   "ms": 4000
+  },
+  "kl-declined": {
+   "fen": "r1bq1rk1/pp2nppp/2n5/1Bb1p3/8/2N2N2/PPPP1PPP/R1BQ1RK1 w - - 6 8",
+   "cp": 48,
+   "mate": null,
+   "depth": 21,
+   "best": "b5c4",
+   "ms": 4000
+  },
+  "kl-counter": {
+   "fen": "rnb1k2r/ppq2ppp/5n2/2b1p3/8/2NP4/PPP2PPP/R1BQKBNR w KQkq - 1 7",
+   "cp": 28,
+   "mate": null,
+   "depth": 22,
+   "best": "g1f3",
+   "ms": 4000
+  },
+  "kl-risk": {
+   "fen": "r2qk2r/pb1n1ppp/5n2/2b1p3/Q7/2N5/PPPP1PPP/R1B1KBNR w KQkq - 6 8",
+   "cp": -23,
+   "mate": null,
+   "depth": 19,
+   "best": "b2b3",
+   "ms": 4000
+  },
+  "kl-trap": {
+   "fen": "r3kbnr/pb2qppp/2n5/1B6/3Np3/8/PPPPQPPP/RNB1K2R b KQkq - 3 8",
+   "cp": 491,
+   "mate": null,
+   "depth": 22,
+   "best": "a8c8",
+   "ms": 4000
+  }
+ }
+}

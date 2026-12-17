@@ -1,0 +1,66 @@
+{
+ "lesson": "kotov-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkbnr/p3pppp/3p4/1pp5/4P3/5NP1/PPPP1P1P/RNBQKB1R w KQkq - 0 4",
+   "cp": 168,
+   "mate": null,
+   "depth": 22,
+   "best": "f1b5",
+   "ms": 4000
+  },
+  "kot-main": {
+   "fen": "rn2k2r/p2qppbp/3p1np1/8/3PP3/5NP1/PP3P1P/RNBQR1K1 b kq - 0 10",
+   "cp": 170,
+   "mate": null,
+   "depth": 22,
+   "best": "e8g8",
+   "ms": 4000
+  },
+  "kot-counter": {
+   "fen": "rn1qk2r/p2bppbp/3p1np1/1B6/2PNP3/2N3P1/PP3P1P/R1BQ1RK1 b kq - 4 9",
+   "cp": 181,
+   "mate": null,
+   "depth": 22,
+   "best": "e8g8",
+   "ms": 4000
+  },
+  "kot-declined": {
+   "fen": "r1bqk2r/p2nbppp/3p1n2/1p2p3/3PP3/2N2NP1/PP3PBP/R1BQK2R w KQkq - 3 9",
+   "cp": 72,
+   "mate": null,
+   "depth": 22,
+   "best": "e1g1",
+   "ms": 4000
+  },
+  "kot-defense": {
+   "fen": "rnbqk1nr/4bppp/p2pp3/8/p2PP3/5NP1/1P3PBP/RNBQK2R w KQkq - 2 9",
+   "cp": 86,
+   "mate": null,
+   "depth": 22,
+   "best": "b1c3",
+   "ms": 4000
+  },
+  "kot-trap": {
+   "fen": "r2q1knr/pb1npp1p/3p2pb/1Bp1P3/8/2NP1NP1/PPP2P1P/R1BQ1RK1 w - - 3 9",
+   "cp": 276,
+   "mate": null,
+   "depth": 22,
+   "best": "e5e6",
+   "ms": 4000
+  }
+ }
+}

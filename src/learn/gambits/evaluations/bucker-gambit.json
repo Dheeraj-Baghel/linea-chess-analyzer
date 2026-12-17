@@ -1,0 +1,66 @@
+{
+ "lesson": "bucker-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkbnr/ppp2ppp/8/3pp3/1P6/6P1/P1PPPPBP/RNBQK1NR b KQkq - 0 3",
+   "cp": -119,
+   "mate": null,
+   "depth": 22,
+   "best": "f8b4",
+   "ms": 4000
+  },
+  "buk-main": {
+   "fen": "rn1qk2r/pQp1bppp/4b3/3np3/8/P5P1/3PPPBP/RNB1K1NR b KQkq - 0 8",
+   "cp": -107,
+   "mate": null,
+   "depth": 22,
+   "best": "d5b6",
+   "ms": 4000
+  },
+  "buk-counter": {
+   "fen": "rn1qkb1r/pp3ppp/2p1bn2/8/1Pp5/6P1/PBQPPPBP/RN2K1NR b KQkq - 3 8",
+   "cp": -37,
+   "mate": null,
+   "depth": 22,
+   "best": "f8b4",
+   "ms": 4000
+  },
+  "buk-declined": {
+   "fen": "rnbq1rk1/1p2nppp/2pb4/p2pp3/1P6/P2P1NP1/1BPNPPBP/R2QK2R b KQ - 3 8",
+   "cp": -43,
+   "mate": null,
+   "depth": 22,
+   "best": "f7f6",
+   "ms": 4000
+  },
+  "buk-risk": {
+   "fen": "r1b1k1nr/ppp1qppp/2nb4/4p3/Q1p5/P4NP1/1B1PPPBP/RN2K2R b KQkq - 2 8",
+   "cp": -150,
+   "mate": null,
+   "depth": 21,
+   "best": "g8f6",
+   "ms": 4000
+  },
+  "buk-trap": {
+   "fen": "rn1qk1nr/ppp2ppp/8/3bp3/2p5/2Q2NP1/P2PPPBP/RNB1K2R b KQkq - 4 8",
+   "cp": 440,
+   "mate": null,
+   "depth": 22,
+   "best": "b8c6",
+   "ms": 4000
+  }
+ }
+}

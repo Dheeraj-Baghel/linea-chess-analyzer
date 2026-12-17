@@ -1,0 +1,66 @@
+{
+ "lesson": "troon-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkbnr/pppppp2/7p/8/3PP1pP/8/PPP2PP1/RNBQKBNR w KQkq - 0 4",
+   "cp": 219,
+   "mate": null,
+   "depth": 22,
+   "best": "b1c3",
+   "ms": 4000
+  },
+  "tro-main": {
+   "fen": "rnb1kb1r/pppqpp2/7p/3pP2n/3P2pP/2N1B3/PPPQBPP1/R3K1NR b KQkq - 4 8",
+   "cp": 181,
+   "mate": null,
+   "depth": 22,
+   "best": "b7b6",
+   "ms": 4000
+  },
+  "tro-counter": {
+   "fen": "r1bqkb1r/ppp1pp2/5n1p/8/1n1PpQ1P/2N1B3/PPP1NPP1/R3KB1R w KQkq - 6 9",
+   "cp": 169,
+   "mate": null,
+   "depth": 22,
+   "best": "e1c1",
+   "ms": 4000
+  },
+  "tro-declined": {
+   "fen": "r1bqk1nr/ppp2pb1/2np3p/8/3NP1pP/2N1B3/PPPQ1PP1/R3KB1R w KQkq - 1 9",
+   "cp": 246,
+   "mate": null,
+   "depth": 22,
+   "best": "e1c1",
+   "ms": 4000
+  },
+  "tro-defense": {
+   "fen": "rnb1k2r/ppp1ppb1/3q1n1p/8/2BP2pP/2N1B3/PPP1NPP1/R2Q1RK1 b kq - 7 9",
+   "cp": 239,
+   "mate": null,
+   "depth": 19,
+   "best": "e8g8",
+   "ms": 4000
+  },
+  "tro-trap": {
+   "fen": "rn1qkbnr/ppp1pp2/7p/3P4/3P2bP/8/PPP2PP1/RNB1KBNR w KQkq - 0 6",
+   "cp": -626,
+   "mate": null,
+   "depth": 19,
+   "best": "g1f3",
+   "ms": 4000
+  }
+ }
+}

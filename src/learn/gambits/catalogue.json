@@ -1,0 +1,5991 @@
+{
+ "version": 2,
+ "source": "lichess-org/chess-openings (CC0-1.0)",
+ "revision": "a6189a30dc273ccb21fc2536a9a2fefd5592a67a",
+ "count": 200,
+ "lessons": 200,
+ "entries": [
+  {
+   "id": "achilles-omega-gambit",
+   "name": "Achilles-Omega Gambit",
+   "eco": "A10",
+   "parent": "English Opening",
+   "side": "w",
+   "moves": [
+    "c4",
+    "Nf6",
+    "e4"
+   ],
+   "variations": 1,
+   "lesson": "achilles-omega-gambit",
+   "summary": {
+    "chapters": [
+     "ao-main",
+     "ao-declined",
+     "ao-counter",
+     "ao-risk",
+     "ao-trap"
+    ],
+    "practice": [
+     "ao-practice-white",
+     "ao-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "aged-gibbon-gambit",
+   "name": "Aged Gibbon Gambit",
+   "eco": "A53",
+   "parent": "Old Indian Defense",
+   "side": "w",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "d6",
+    "g4"
+   ],
+   "variations": 1,
+   "lesson": "aged-gibbon-gambit",
+   "summary": {
+    "chapters": [
+     "ag-main",
+     "ag-counter",
+     "ag-declined",
+     "ag-defense",
+     "ag-trap"
+    ],
+    "practice": [
+     "ag-practice-white",
+     "ag-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "alapin-gambit",
+   "name": "Alapin Gambit",
+   "eco": "C00",
+   "parent": "French Defense",
+   "side": "w",
+   "moves": [
+    "e4",
+    "e6",
+    "d4",
+    "d5",
+    "Be3"
+   ],
+   "variations": 1,
+   "lesson": "alapin-gambit",
+   "summary": {
+    "chapters": [
+     "al-main",
+     "al-f5",
+     "al-declined",
+     "al-f3",
+     "al-trap"
+    ],
+    "practice": [
+     "al-practice-black",
+     "al-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "alekhine-gambit",
+   "name": "Alekhine Gambit",
+   "eco": "B15",
+   "parent": "Caro-Kann Defense",
+   "side": "w",
+   "moves": [
+    "e4",
+    "c6",
+    "d4",
+    "d5",
+    "Nc3",
+    "dxe4",
+    "Nxe4",
+    "Nf6",
+    "Bd3"
+   ],
+   "variations": 2,
+   "lesson": "alekhine-gambit",
+   "summary": {
+    "chapters": [
+     "ak-main",
+     "ak-qb6",
+     "ak-declined",
+     "ak-bf5",
+     "ak-trap"
+    ],
+    "practice": [
+     "ak-practice-white",
+     "ak-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "alessi-gambit",
+   "name": "Alessi Gambit",
+   "eco": "A00",
+   "parent": "Grob Opening",
+   "side": "b",
+   "moves": [
+    "g4",
+    "f5"
+   ],
+   "variations": 1,
+   "lesson": "alessi-gambit",
+   "summary": {
+    "chapters": [
+     "als-main",
+     "als-defense",
+     "als-counter",
+     "als-declined",
+     "als-trap"
+    ],
+    "practice": [
+     "als-practice-black",
+     "als-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "anderssen-gambit",
+   "name": "Anderssen Gambit",
+   "eco": "C23",
+   "parent": "Bishop's Opening",
+   "side": "b",
+   "moves": [
+    "e4",
+    "e5",
+    "Bc4",
+    "b5",
+    "Bxb5",
+    "c6"
+   ],
+   "variations": 1,
+   "lesson": "anderssen-gambit",
+   "summary": {
+    "chapters": [
+     "an-main",
+     "an-defense",
+     "an-counter",
+     "an-risk",
+     "an-trap"
+    ],
+    "practice": [
+     "an-practice-white",
+     "an-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "baeuerle-gambit",
+   "name": "Baeuerle Gambit",
+   "eco": "C00",
+   "parent": "French Defense",
+   "side": "b",
+   "moves": [
+    "e4",
+    "e6",
+    "d4",
+    "b5"
+   ],
+   "variations": 1,
+   "lesson": "baeuerle-gambit",
+   "summary": {
+    "chapters": [
+     "ba-main",
+     "ba-declined",
+     "ba-defense",
+     "ba-risk",
+     "ba-trap"
+    ],
+    "practice": [
+     "ba-practice-white",
+     "ba-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "banzai-leong-gambit",
+   "name": "Banzai-Leong Gambit",
+   "eco": "C00",
+   "parent": "French Defense",
+   "side": "w",
+   "moves": [
+    "e4",
+    "e6",
+    "b4"
+   ],
+   "variations": 2,
+   "lesson": "banzai-leong-gambit",
+   "summary": {
+    "chapters": [
+     "bz-main",
+     "bz-defense",
+     "bz-counter",
+     "bz-risk",
+     "bz-trap"
+    ],
+    "practice": [
+     "bz-practice-white",
+     "bz-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "bavarian-gambit",
+   "name": "Bavarian Gambit",
+   "eco": "C20",
+   "parent": "King's Pawn Game",
+   "side": "b",
+   "moves": [
+    "e4",
+    "e5",
+    "c4",
+    "d5"
+   ],
+   "variations": 1,
+   "lesson": "bavarian-gambit",
+   "summary": {
+    "chapters": [
+     "bv-main",
+     "bv-accepted",
+     "bv-counter",
+     "bv-risk",
+     "bv-trap"
+    ],
+    "practice": [
+     "bv-practice-black",
+     "bv-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "bellon-gambit",
+   "name": "Bellon Gambit",
+   "eco": "A84",
+   "parent": "Dutch Defense",
+   "side": "w",
+   "moves": [
+    "d4",
+    "f5",
+    "c4",
+    "e6",
+    "e4"
+   ],
+   "variations": 1,
+   "lesson": "bellon-gambit",
+   "summary": {
+    "chapters": [
+     "bel-main",
+     "bel-declined",
+     "bel-counter",
+     "bel-defense",
+     "bel-trap"
+    ],
+    "practice": [
+     "bel-practice-white",
+     "bel-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "benko-gambit",
+   "name": "Benko Gambit",
+   "eco": "A57",
+   "parent": null,
+   "side": "b",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "c5",
+    "d5",
+    "b5"
+   ],
+   "variations": 24,
+   "lesson": "benko-gambit",
+   "summary": {
+    "chapters": [
+     "bk-main",
+     "bk-fianchetto",
+     "bk-b6",
+     "bk-e3",
+     "bk-trap"
+    ],
+    "practice": [
+     "bk-practice-black",
+     "bk-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "benoni-gambit",
+   "name": "Benoni Gambit",
+   "eco": "A43",
+   "parent": "Benoni Defense",
+   "side": "w",
+   "moves": [
+    "d4",
+    "c5",
+    "dxc5"
+   ],
+   "variations": 2,
+   "lesson": "benoni-gambit",
+   "summary": {
+    "chapters": [
+     "bn-main",
+     "bn-declined",
+     "bn-risk",
+     "bn-defense",
+     "bn-trap"
+    ],
+    "practice": [
+     "bn-practice-white",
+     "bn-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "benoni-staunton-gambit",
+   "name": "Benoni-Staunton Gambit",
+   "eco": "A43",
+   "parent": "Benoni Defense",
+   "side": "w",
+   "moves": [
+    "d4",
+    "c5",
+    "d5",
+    "f5",
+    "e4"
+   ],
+   "variations": 1,
+   "lesson": "benoni-staunton-gambit",
+   "summary": {
+    "chapters": [
+     "bst-main",
+     "bst-defense",
+     "bst-declined",
+     "bst-risk",
+     "bst-trap"
+    ],
+    "practice": [
+     "bst-practice-white",
+     "bst-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "berlin-gambit",
+   "name": "Berlin Gambit",
+   "eco": "B00",
+   "parent": "Van Geet Opening",
+   "side": "w",
+   "moves": [
+    "e4",
+    "Nc6",
+    "d4",
+    "d5",
+    "Nc3",
+    "dxe4",
+    "d5"
+   ],
+   "variations": 1,
+   "lesson": "berlin-gambit",
+   "summary": {
+    "chapters": [
+     "br-main",
+     "br-defense",
+     "br-counter",
+     "br-risk",
+     "br-trap"
+    ],
+    "practice": [
+     "br-practice-white",
+     "br-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "beyer-gambit",
+   "name": "Beyer Gambit",
+   "eco": "C20",
+   "parent": "King's Pawn Game",
+   "side": "b",
+   "moves": [
+    "e4",
+    "e5",
+    "d4",
+    "d5"
+   ],
+   "variations": 1,
+   "lesson": "beyer-gambit",
+   "summary": {
+    "chapters": [
+     "by-main",
+     "by-defense",
+     "by-counter",
+     "by-risk",
+     "by-trap"
+    ],
+    "practice": [
+     "by-practice-black",
+     "by-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "billockus-johansen-gambit",
+   "name": "Billockus-Johansen Gambit",
+   "eco": "A00",
+   "parent": "Van Geet Opening",
+   "side": "b",
+   "moves": [
+    "Nc3",
+    "e5",
+    "Nf3",
+    "Bc5"
+   ],
+   "variations": 1,
+   "lesson": "billockus-johansen-gambit",
+   "summary": {
+    "chapters": [
+     "bj-main",
+     "bj-counter",
+     "bj-defense",
+     "bj-declined",
+     "bj-trap"
+    ],
+    "practice": [
+     "bj-practice-black",
+     "bj-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "bird-gambit",
+   "name": "Bird Gambit",
+   "eco": "C41",
+   "parent": "Philidor Defense",
+   "side": "w",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "d6",
+    "d4",
+    "exd4",
+    "c3"
+   ],
+   "variations": 1,
+   "lesson": "bird-gambit",
+   "summary": {
+    "chapters": [
+     "bi-main",
+     "bi-declined",
+     "bi-na5",
+     "bi-risk",
+     "bi-trap"
+    ],
+    "practice": [
+     "bi-practice-white",
+     "bi-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "birmingham-gambit",
+   "name": "Birmingham Gambit",
+   "eco": "A00",
+   "parent": "Polish Opening",
+   "side": "b",
+   "moves": [
+    "b4",
+    "c5"
+   ],
+   "variations": 1,
+   "lesson": "birmingham-gambit",
+   "summary": {
+    "chapters": [
+     "bir-main",
+     "bir-declined",
+     "bir-counter",
+     "bir-defense",
+     "bir-trap"
+    ],
+    "practice": [
+     "bir-practice-black",
+     "bir-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "blackburne-gambit",
+   "name": "Blackburne Gambit",
+   "eco": "B01",
+   "parent": "Scandinavian Defense",
+   "side": "b",
+   "moves": [
+    "e4",
+    "d5",
+    "exd5",
+    "c6",
+    "dxc6",
+    "Nxc6"
+   ],
+   "variations": 1,
+   "lesson": "blackburne-gambit",
+   "summary": {
+    "chapters": [
+     "bb-main",
+     "bb-declined",
+     "bb-e4",
+     "bb-nc3",
+     "bb-trap"
+    ],
+    "practice": [
+     "bb-practice-black",
+     "bb-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "blackburne-kloosterboer-gambit",
+   "name": "Blackburne-Kloosterboer Gambit",
+   "eco": "B01",
+   "parent": "Scandinavian Defense",
+   "side": "b",
+   "moves": [
+    "e4",
+    "d5",
+    "exd5",
+    "c6"
+   ],
+   "variations": 1,
+   "lesson": "blackburne-kloosterboer-gambit",
+   "summary": {
+    "chapters": [
+     "bq-main",
+     "bq-declined",
+     "bq-defense",
+     "bq-risk",
+     "bq-trap"
+    ],
+    "practice": [
+     "bq-practice-white",
+     "bq-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "blackburne-kostic-gambit",
+   "name": "Blackburne-Kostić Gambit",
+   "eco": "C50",
+   "parent": "Italian Game",
+   "side": "b",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bc4",
+    "Nd4"
+   ],
+   "variations": 1,
+   "lesson": "blackburne-kostic-gambit",
+   "summary": {
+    "chapters": [
+     "bs-main",
+     "bs-oo",
+     "bs-c3",
+     "bs-bxf7",
+     "bs-trap"
+    ],
+    "practice": [
+     "bs-practice-black",
+     "bs-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "blackmar-diemer-gambit",
+   "name": "Blackmar-Diemer Gambit",
+   "eco": "D00",
+   "parent": null,
+   "side": "w",
+   "moves": [
+    "d4",
+    "d5",
+    "e4"
+   ],
+   "variations": 49,
+   "lesson": "blackmar-diemer-gambit",
+   "summary": {
+    "chapters": [
+     "bd-main",
+     "bd-bogo",
+     "bd-euwe",
+     "bd-e3",
+     "bd-lemberger",
+     "bd-halosar"
+    ],
+    "practice": [
+     "bd-practice-white",
+     "bd-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "blackmars-second-gambit",
+   "name": "Blackmar's Second Gambit",
+   "eco": "A82",
+   "parent": "Dutch Defense",
+   "side": "w",
+   "moves": [
+    "d4",
+    "f5",
+    "e4",
+    "fxe4",
+    "Nc3",
+    "Nf6",
+    "f3"
+   ],
+   "variations": 1,
+   "lesson": "blackmars-second-gambit",
+   "summary": {
+    "chapters": [
+     "bms-main",
+     "bms-counter",
+     "bms-declined",
+     "bms-risk",
+     "bms-trap"
+    ],
+    "practice": [
+     "bms-practice-white",
+     "bms-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "blumenfeld-countergambit",
+   "name": "Blumenfeld Countergambit",
+   "eco": "E10",
+   "parent": null,
+   "side": "b",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "e6",
+    "Nf3",
+    "c5",
+    "d5",
+    "b5"
+   ],
+   "variations": 4,
+   "lesson": "blumenfeld-countergambit",
+   "summary": {
+    "chapters": [
+     "bl-bg5",
+     "bl-acc",
+     "bl-a4",
+     "bl-bxc4",
+     "bl-trap"
+    ],
+    "practice": [
+     "bl-practice-black",
+     "bl-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "boden-kieseritzky-gambit",
+   "name": "Boden-Kieseritzky Gambit",
+   "eco": "C27",
+   "parent": "Bishop's Opening",
+   "side": "w",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nf6",
+    "Bc4",
+    "Nxe4",
+    "Nc3"
+   ],
+   "variations": 2,
+   "lesson": "boden-kieseritzky-gambit",
+   "summary": {
+    "chapters": [
+     "bo-main",
+     "bo-c6",
+     "bo-nf6",
+     "bo-nc6",
+     "bo-trap"
+    ],
+    "practice": [
+     "bo-practice-white",
+     "bo-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "boehnke-gambit",
+   "name": "Boehnke Gambit",
+   "eco": "B01",
+   "parent": "Scandinavian Defense",
+   "side": "b",
+   "moves": [
+    "e4",
+    "d5",
+    "exd5",
+    "e5",
+    "dxe6",
+    "Bxe6"
+   ],
+   "variations": 1,
+   "lesson": "boehnke-gambit",
+   "summary": {
+    "chapters": [
+     "bh-main",
+     "bh-counter",
+     "bh-defense",
+     "bh-risk",
+     "bh-trap"
+    ],
+    "practice": [
+     "bh-practice-white",
+     "bh-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "bonet-gambit",
+   "name": "Bonet Gambit",
+   "eco": "D11",
+   "parent": "Slav Defense",
+   "side": "w",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "c6",
+    "Nf3",
+    "Nf6",
+    "Bg5"
+   ],
+   "variations": 1,
+   "lesson": "bonet-gambit",
+   "summary": {
+    "chapters": [
+     "bon-main",
+     "bon-counter",
+     "bon-declined",
+     "bon-defense",
+     "bon-trap"
+    ],
+    "practice": [
+     "bon-practice-black",
+     "bon-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "borg-gambit",
+   "name": "Borg Gambit",
+   "eco": "A40",
+   "parent": "Borg Defense",
+   "side": "b",
+   "moves": [
+    "d4",
+    "g5"
+   ],
+   "variations": 2,
+   "lesson": "borg-gambit",
+   "summary": {
+    "chapters": [
+     "brg-main",
+     "brg-trap",
+     "brg-defense",
+     "brg-accepted",
+     "brg-declined"
+    ],
+    "practice": [
+     "brg-practice-white",
+     "brg-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "brentano-gambit",
+   "name": "Brentano Gambit",
+   "eco": "C60",
+   "parent": "Ruy Lopez",
+   "side": "b",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bb5",
+    "g5"
+   ],
+   "variations": 1,
+   "lesson": "brentano-gambit",
+   "summary": {
+    "chapters": [
+     "bt-main",
+     "bt-risk",
+     "bt-declined",
+     "bt-counter",
+     "bt-trap"
+    ],
+    "practice": [
+     "bt-practice-white",
+     "bt-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "brussels-gambit",
+   "name": "Brussels Gambit",
+   "eco": "B27",
+   "parent": "Sicilian Defense",
+   "side": "b",
+   "moves": [
+    "e4",
+    "c5",
+    "Nf3",
+    "f5"
+   ],
+   "variations": 1,
+   "lesson": "brussels-gambit",
+   "summary": {
+    "chapters": [
+     "bx-main",
+     "bx-declined",
+     "bx-defense",
+     "bx-risk",
+     "bx-trap"
+    ],
+    "practice": [
+     "bx-practice-black",
+     "bx-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "bucker-gambit",
+   "name": "Bücker Gambit",
+   "eco": "A00",
+   "parent": "Hungarian Opening",
+   "side": "w",
+   "moves": [
+    "g3",
+    "d5",
+    "Bg2",
+    "e5",
+    "b4"
+   ],
+   "variations": 1,
+   "lesson": "bucker-gambit",
+   "summary": {
+    "chapters": [
+     "buk-main",
+     "buk-counter",
+     "buk-declined",
+     "buk-risk",
+     "buk-trap"
+    ],
+    "practice": [
+     "buk-practice-white",
+     "buk-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "budapest-gambit",
+   "name": "Budapest Gambit",
+   "eco": "A51",
+   "parent": "Indian Defense",
+   "side": "b",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "e5"
+   ],
+   "variations": 11,
+   "lesson": "budapest-gambit",
+   "summary": {
+    "chapters": [
+     "bg-main",
+     "bg-kieninger",
+     "bg-adler",
+     "bg-alekhine",
+     "bg-declined",
+     "bg-keep-pawn",
+     "bg-fajarowicz"
+    ],
+    "practice": [
+     "bg-practice-black",
+     "bg-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "busch-gass-gambit",
+   "name": "Busch-Gass Gambit",
+   "eco": "C40",
+   "parent": "King's Pawn Game",
+   "side": "b",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Bc5"
+   ],
+   "variations": 2,
+   "lesson": "busch-gass-gambit",
+   "summary": {
+    "chapters": [
+     "bu-main",
+     "bu-nxf7",
+     "bu-declined",
+     "bu-nd3",
+     "bu-trap"
+    ],
+    "practice": [
+     "bu-practice-white",
+     "bu-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "calabrese-countergambit",
+   "name": "Calabrese Countergambit",
+   "eco": "C23",
+   "parent": "Bishop's Opening",
+   "side": "b",
+   "moves": [
+    "e4",
+    "e5",
+    "Bc4",
+    "f5"
+   ],
+   "variations": 2,
+   "lesson": "calabrese-countergambit",
+   "summary": {
+    "chapters": [
+     "ca-d3",
+     "ca-exf5",
+     "ca-d4",
+     "ca-bxg8",
+     "ca-trap"
+    ],
+    "practice": [
+     "ca-practice-white",
+     "ca-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "carlson-gambit",
+   "name": "Carlson Gambit",
+   "eco": "C00",
+   "parent": "French Defense",
+   "side": "w",
+   "moves": [
+    "e4",
+    "e6",
+    "d4",
+    "d5",
+    "Nf3",
+    "dxe4",
+    "Ne5"
+   ],
+   "variations": 1,
+   "lesson": "carlson-gambit",
+   "summary": {
+    "chapters": [
+     "cs-main",
+     "cs-defense",
+     "cs-counter",
+     "cs-risk",
+     "cs-trap"
+    ],
+    "practice": [
+     "cs-practice-white",
+     "cs-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "chandler-gambit",
+   "name": "Chandler Gambit",
+   "eco": "D02",
+   "parent": "Queen's Pawn Game",
+   "side": "w",
+   "moves": [
+    "d4",
+    "d5",
+    "Nf3",
+    "c5",
+    "g3",
+    "cxd4",
+    "Bg2"
+   ],
+   "variations": 1,
+   "lesson": "chandler-gambit",
+   "summary": {
+    "chapters": [
+     "chn-main",
+     "chn-counter",
+     "chn-declined",
+     "chn-defense",
+     "chn-trap"
+    ],
+    "practice": [
+     "chn-practice-white",
+     "chn-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "cochrane-gambit",
+   "name": "Cochrane Gambit",
+   "eco": "C42",
+   "parent": "Petrov's Defense",
+   "side": "w",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nf6",
+    "Nxe5",
+    "d6",
+    "Nxf7"
+   ],
+   "variations": 3,
+   "lesson": "cochrane-gambit",
+   "summary": {
+    "chapters": [
+     "co-be7",
+     "co-c5",
+     "co-g6",
+     "co-trap",
+     "co-bc4"
+    ],
+    "practice": [
+     "co-practice-white",
+     "co-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "cologne-gambit",
+   "name": "Cologne Gambit",
+   "eco": "A00",
+   "parent": "Ware Opening",
+   "side": "b",
+   "moves": [
+    "a4",
+    "b6",
+    "d4",
+    "d5",
+    "Nc3",
+    "Nd7"
+   ],
+   "variations": 1,
+   "lesson": "cologne-gambit",
+   "summary": {
+    "chapters": [
+     "col-main",
+     "col-defense",
+     "col-declined",
+     "col-counter",
+     "col-trap"
+    ],
+    "practice": [
+     "col-practice-black",
+     "col-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "colorado-countergambit",
+   "name": "Colorado Countergambit",
+   "eco": "B00",
+   "parent": "Nimzowitsch Defense",
+   "side": "b",
+   "moves": [
+    "e4",
+    "Nc6",
+    "Nf3",
+    "f5"
+   ],
+   "variations": 2,
+   "lesson": "colorado-countergambit",
+   "summary": {
+    "chapters": [
+     "cl-main",
+     "cl-declined",
+     "cl-risk",
+     "cl-defense",
+     "cl-trap"
+    ],
+    "practice": [
+     "cl-practice-black",
+     "cl-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "cormorant-gambit",
+   "name": "Cormorant Gambit",
+   "eco": "A43",
+   "parent": "Benoni Defense",
+   "side": "b",
+   "moves": [
+    "d4",
+    "c5",
+    "dxc5",
+    "b6"
+   ],
+   "variations": 1,
+   "lesson": "cormorant-gambit",
+   "summary": {
+    "chapters": [
+     "cor-main",
+     "cor-defense",
+     "cor-declined",
+     "cor-counter",
+     "cor-trap"
+    ],
+    "practice": [
+     "cor-practice-black",
+     "cor-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "damhaug-gambit",
+   "name": "Damhaug Gambit",
+   "eco": "A00",
+   "parent": "Van Geet Opening",
+   "side": "b",
+   "moves": [
+    "Nc3",
+    "d5",
+    "f4",
+    "e5"
+   ],
+   "variations": 1,
+   "lesson": "damhaug-gambit",
+   "summary": {
+    "chapters": [
+     "dm-main",
+     "dm-declined",
+     "dm-counter",
+     "dm-risk",
+     "dm-trap"
+    ],
+    "practice": [
+     "dm-practice-black",
+     "dm-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "danish-gambit",
+   "name": "Danish Gambit",
+   "eco": "C21",
+   "parent": null,
+   "side": "w",
+   "moves": [
+    "e4",
+    "e5",
+    "d4",
+    "exd4",
+    "c3"
+   ],
+   "variations": 8,
+   "lesson": "danish-gambit",
+   "summary": {
+    "chapters": [
+     "dg-accepted",
+     "dg-schlechter",
+     "dg-goring",
+     "dg-declined",
+     "dg-trap"
+    ],
+    "practice": [
+     "dg-practice-white",
+     "dg-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "devin-gambit",
+   "name": "Devin Gambit",
+   "eco": "E00",
+   "parent": "Indian Defense",
+   "side": "w",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "e6",
+    "g4"
+   ],
+   "variations": 1,
+   "lesson": "devin-gambit",
+   "summary": {
+    "chapters": [
+     "dev-main",
+     "dev-counter",
+     "dev-declined",
+     "dev-defense",
+     "dev-trap"
+    ],
+    "practice": [
+     "dev-practice-black",
+     "dev-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "diemer-gambit",
+   "name": "Diemer Gambit",
+   "eco": "D10",
+   "parent": "Slav Defense",
+   "side": "w",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "c6",
+    "e4"
+   ],
+   "variations": 1,
+   "lesson": "diemer-gambit",
+   "summary": {
+    "chapters": [
+     "di-main",
+     "di-counter",
+     "di-declined",
+     "di-defense",
+     "di-trap"
+    ],
+    "practice": [
+     "di-practice-white",
+     "di-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "diemer-duhm-gambit",
+   "name": "Diemer-Duhm Gambit",
+   "eco": "C00",
+   "parent": "French Defense",
+   "side": "w",
+   "moves": [
+    "e4",
+    "e6",
+    "d4",
+    "d5",
+    "c4"
+   ],
+   "variations": 2,
+   "lesson": "diemer-duhm-gambit",
+   "summary": {
+    "chapters": [
+     "dd-main",
+     "dd-f5",
+     "dd-dxc4",
+     "dd-bb4",
+     "dd-trap"
+    ],
+    "practice": [
+     "dd-practice-white",
+     "dd-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "dilworth-gambit",
+   "name": "Dilworth Gambit",
+   "eco": "E20",
+   "parent": "Nimzo-Indian Defense",
+   "side": "w",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "e6",
+    "Nc3",
+    "Bb4",
+    "e4"
+   ],
+   "variations": 1,
+   "lesson": "dilworth-gambit",
+   "summary": {
+    "chapters": [
+     "dw-main",
+     "dw-counter",
+     "dw-defense",
+     "dw-declined",
+     "dw-trap"
+    ],
+    "practice": [
+     "dw-practice-black",
+     "dw-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "dinic-gambit",
+   "name": "Dinic Gambit",
+   "eco": "B10",
+   "parent": "Caro-Kann Defense",
+   "side": "w",
+   "moves": [
+    "e4",
+    "c6",
+    "Nf3",
+    "d5",
+    "d3",
+    "dxe4",
+    "Ng5"
+   ],
+   "variations": 1,
+   "lesson": "dinic-gambit",
+   "summary": {
+    "chapters": [
+     "dn-main",
+     "dn-trap",
+     "dn-risk",
+     "dn-declined",
+     "dn-defense"
+    ],
+    "practice": [
+     "dn-practice-white",
+     "dn-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "double-dutch-gambit",
+   "name": "Double-Dutch Gambit",
+   "eco": "B27",
+   "parent": "Sicilian Defense",
+   "side": "b",
+   "moves": [
+    "e4",
+    "c5",
+    "Nf3",
+    "f5",
+    "exf5",
+    "Nh6"
+   ],
+   "variations": 1,
+   "lesson": "double-dutch-gambit",
+   "summary": {
+    "chapters": [
+     "ddu-main",
+     "ddu-defense",
+     "ddu-counter",
+     "ddu-risk",
+     "ddu-trap"
+    ],
+    "practice": [
+     "ddu-practice-black",
+     "ddu-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "dougherty-gambit",
+   "name": "Dougherty Gambit",
+   "eco": "A00",
+   "parent": "Van Geet Opening",
+   "side": "w",
+   "moves": [
+    "Nc3",
+    "d5",
+    "e4",
+    "dxe4",
+    "f3"
+   ],
+   "variations": 1,
+   "lesson": "dougherty-gambit",
+   "summary": {
+    "chapters": [
+     "do-main",
+     "do-trap",
+     "do-counter",
+     "do-declined",
+     "do-risk"
+    ],
+    "practice": [
+     "do-practice-white",
+     "do-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "dunst-perrenet-gambit",
+   "name": "Dunst-Perrenet Gambit",
+   "eco": "A00",
+   "parent": "Van Geet Opening",
+   "side": "w",
+   "moves": [
+    "Nc3",
+    "d5",
+    "e4",
+    "dxe4",
+    "d3"
+   ],
+   "variations": 1,
+   "lesson": "dunst-perrenet-gambit",
+   "summary": {
+    "chapters": [
+     "dp-main",
+     "dp-mate",
+     "dp-h7",
+     "dp-declined",
+     "dp-risk"
+    ],
+    "practice": [
+     "dp-practice-white",
+     "dp-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "duras-gambit",
+   "name": "Duras Gambit",
+   "eco": "B00",
+   "parent": null,
+   "side": "b",
+   "moves": [
+    "e4",
+    "f5"
+   ],
+   "variations": 1,
+   "lesson": "duras-gambit",
+   "summary": {
+    "chapters": [
+     "du-main",
+     "du-accepted",
+     "du-declined",
+     "du-risk",
+     "du-trap"
+    ],
+    "practice": [
+     "du-practice-black",
+     "du-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "durkin-gambit",
+   "name": "Durkin Gambit",
+   "eco": "A00",
+   "parent": "Sodium Attack",
+   "side": "b",
+   "moves": [
+    "Na3",
+    "e5",
+    "Nc4",
+    "Nc6",
+    "e4",
+    "f5"
+   ],
+   "variations": 1,
+   "lesson": "durkin-gambit",
+   "summary": {
+    "chapters": [
+     "dur-main",
+     "dur-risk",
+     "dur-declined",
+     "dur-counter",
+     "dur-trap"
+    ],
+    "practice": [
+     "dur-practice-black",
+     "dur-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "dusseldorf-gambit",
+   "name": "Düsseldorf Gambit",
+   "eco": "A00",
+   "parent": "Van Geet Opening",
+   "side": "w",
+   "moves": [
+    "Nc3",
+    "c5",
+    "b4"
+   ],
+   "variations": 1,
+   "lesson": "dusseldorf-gambit",
+   "summary": {
+    "chapters": [
+     "ds-main",
+     "ds-declined",
+     "ds-counter",
+     "ds-risk",
+     "ds-trap"
+    ],
+    "practice": [
+     "ds-practice-white",
+     "ds-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "eastbourne-gambit",
+   "name": "Eastbourne Gambit",
+   "eco": "A40",
+   "parent": "English Defense",
+   "side": "b",
+   "moves": [
+    "d4",
+    "b6",
+    "c4",
+    "Bb7",
+    "Nc3",
+    "e5"
+   ],
+   "variations": 1,
+   "lesson": "eastbourne-gambit",
+   "summary": {
+    "chapters": [
+     "eb-main",
+     "eb-declined",
+     "eb-counter",
+     "eb-risk",
+     "eb-trap"
+    ],
+    "practice": [
+     "eb-practice-black",
+     "eb-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "elephant-gambit",
+   "name": "Elephant Gambit",
+   "eco": "C40",
+   "parent": null,
+   "side": "b",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "d5"
+   ],
+   "variations": 4,
+   "lesson": "elephant-gambit",
+   "summary": {
+    "chapters": [
+     "el-main",
+     "el-bd6",
+     "el-nxe5",
+     "el-trap",
+     "el-qxd5"
+    ],
+    "practice": [
+     "el-practice-black",
+     "el-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "englund-gambit",
+   "name": "Englund Gambit",
+   "eco": "A40",
+   "parent": null,
+   "side": "b",
+   "moves": [
+    "d4",
+    "e5"
+   ],
+   "variations": 16,
+   "lesson": "englund-gambit",
+   "summary": {
+    "chapters": [
+     "en-main",
+     "en-trap",
+     "en-refute",
+     "en-center",
+     "en-hartlaub"
+    ],
+    "practice": [
+     "en-practice-black",
+     "en-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "evans-gambit",
+   "name": "Evans Gambit",
+   "eco": "C51",
+   "parent": "Italian Game",
+   "side": "w",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bc4",
+    "Bc5",
+    "b4"
+   ],
+   "variations": 51,
+   "lesson": "evans-gambit",
+   "summary": {
+    "chapters": [
+     "eg-main",
+     "eg-be7",
+     "eg-lasker",
+     "eg-declined",
+     "eg-compromised",
+     "eg-trap"
+    ],
+    "practice": [
+     "eg-practice-white",
+     "eg-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "fianchetto-gambit",
+   "name": "Fianchetto Gambit",
+   "eco": "B06",
+   "parent": "Modern Defense",
+   "side": "b",
+   "moves": [
+    "e4",
+    "g6",
+    "d4",
+    "f5"
+   ],
+   "variations": 1,
+   "lesson": "fianchetto-gambit",
+   "summary": {
+    "chapters": [
+     "fg-main",
+     "fg-trap",
+     "fg-defense",
+     "fg-declined",
+     "fg-risk"
+    ],
+    "practice": [
+     "fg-practice-white",
+     "fg-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "franco-hiva-gambit",
+   "name": "Franco-Hiva Gambit",
+   "eco": "C00",
+   "parent": "French Defense",
+   "side": "b",
+   "moves": [
+    "e4",
+    "e6",
+    "d4",
+    "f5"
+   ],
+   "variations": 2,
+   "lesson": "franco-hiva-gambit",
+   "summary": {
+    "chapters": [
+     "fh-main",
+     "fh-defense",
+     "fh-declined",
+     "fh-risk",
+     "fh-trap"
+    ],
+    "practice": [
+     "fh-practice-white",
+     "fh-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "froms-gambit",
+   "name": "From's Gambit",
+   "eco": "A02",
+   "parent": "Bird Opening",
+   "side": "b",
+   "moves": [
+    "f4",
+    "e5"
+   ],
+   "variations": 5,
+   "lesson": "froms-gambit",
+   "summary": {
+    "chapters": [
+     "fr-main",
+     "fr-mestel",
+     "fr-g3",
+     "fr-kg",
+     "fr-trap"
+    ],
+    "practice": [
+     "fr-practice-black",
+     "fr-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "fuller-gambit",
+   "name": "Fuller Gambit",
+   "eco": "B00",
+   "parent": "Rat Defense",
+   "side": "b",
+   "moves": [
+    "e4",
+    "d6",
+    "f4",
+    "d5",
+    "exd5",
+    "Nf6"
+   ],
+   "variations": 1,
+   "lesson": "fuller-gambit",
+   "summary": {
+    "chapters": [
+     "fu-main",
+     "fu-counter",
+     "fu-declined",
+     "fu-risk",
+     "fu-trap"
+    ],
+    "practice": [
+     "fu-practice-black",
+     "fu-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "fyfe-gambit",
+   "name": "Fyfe Gambit",
+   "eco": "C25",
+   "parent": "Vienna Game",
+   "side": "w",
+   "moves": [
+    "e4",
+    "e5",
+    "Nc3",
+    "Nc6",
+    "d4"
+   ],
+   "variations": 1,
+   "lesson": "fyfe-gambit",
+   "summary": {
+    "chapters": [
+     "fy-main",
+     "fy-exd4",
+     "fy-nce7",
+     "fy-nf3",
+     "fy-trap"
+    ],
+    "practice": [
+     "fy-practice-black",
+     "fy-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "gedult-gambit",
+   "name": "Gedult Gambit",
+   "eco": "A00",
+   "parent": "Barnes Opening",
+   "side": "w",
+   "moves": [
+    "f3",
+    "f5",
+    "e4",
+    "fxe4",
+    "Nc3"
+   ],
+   "variations": 2,
+   "lesson": "gedult-gambit",
+   "summary": {
+    "chapters": [
+     "gd-main",
+     "gd-counter",
+     "gd-defense",
+     "gd-risk",
+     "gd-trap"
+    ],
+    "practice": [
+     "gd-practice-white",
+     "gd-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "geller-gambit",
+   "name": "Geller Gambit",
+   "eco": "D15",
+   "parent": "Slav Defense",
+   "side": "w",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "c6",
+    "Nf3",
+    "Nf6",
+    "Nc3",
+    "dxc4",
+    "e4"
+   ],
+   "variations": 2,
+   "lesson": "geller-gambit",
+   "summary": {
+    "chapters": [
+     "ge-main",
+     "ge-qd7",
+     "ge-b4",
+     "ge-bg4",
+     "ge-trap"
+    ],
+    "practice": [
+     "ge-practice-white",
+     "ge-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "gibbins-weidenhagen-gambit",
+   "name": "Gibbins-Weidenhagen Gambit",
+   "eco": "A45",
+   "parent": "Indian Defense",
+   "side": "w",
+   "moves": [
+    "d4",
+    "Nf6",
+    "g4"
+   ],
+   "variations": 5,
+   "lesson": "gibbins-weidenhagen-gambit",
+   "summary": {
+    "chapters": [
+     "gw-main",
+     "gw-f3",
+     "gw-d5",
+     "gw-e5",
+     "gw-trap"
+    ],
+    "practice": [
+     "gw-practice-white",
+     "gw-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "gibbon-gambit",
+   "name": "Gibbon Gambit",
+   "eco": "D80",
+   "parent": "Grünfeld Defense",
+   "side": "w",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "g6",
+    "Nc3",
+    "d5",
+    "g4"
+   ],
+   "variations": 1,
+   "lesson": "gibbon-gambit",
+   "summary": {
+    "chapters": [
+     "gib-main",
+     "gib-counter",
+     "gib-declined",
+     "gib-defense",
+     "gib-trap"
+    ],
+    "practice": [
+     "gib-practice-white",
+     "gib-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "gladbacher-gambit",
+   "name": "Gladbacher Gambit",
+   "eco": "A00",
+   "parent": "Van Geet Opening",
+   "side": "w",
+   "moves": [
+    "Nc3",
+    "e5",
+    "b3",
+    "d5",
+    "e4",
+    "dxe4",
+    "d3"
+   ],
+   "variations": 1,
+   "lesson": "gladbacher-gambit",
+   "summary": {
+    "chapters": [
+     "gla-main",
+     "gla-counter",
+     "gla-declined",
+     "gla-risk",
+     "gla-trap"
+    ],
+    "practice": [
+     "gla-practice-black",
+     "gla-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "goring-gambit",
+   "name": "Göring Gambit",
+   "eco": "C44",
+   "parent": "Scotch Game",
+   "side": "w",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "d4",
+    "exd4",
+    "c3"
+   ],
+   "variations": 4,
+   "lesson": "goring-gambit",
+   "summary": {
+    "chapters": [
+     "go-two",
+     "go-one",
+     "go-declined",
+     "go-nf6",
+     "go-trap"
+    ],
+    "practice": [
+     "go-practice-white",
+     "go-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "grob-gambit",
+   "name": "Grob Gambit",
+   "eco": "A00",
+   "parent": "Grob Opening",
+   "side": "w",
+   "moves": [
+    "g4",
+    "d5",
+    "Bg2"
+   ],
+   "variations": 7,
+   "lesson": "grob-gambit",
+   "summary": {
+    "chapters": [
+     "gr-main",
+     "gr-dxc4",
+     "gr-c6",
+     "gr-e5",
+     "gr-trap"
+    ],
+    "practice": [
+     "gr-practice-white",
+     "gr-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "gunderam-gambit",
+   "name": "Gunderam Gambit",
+   "eco": "C40",
+   "parent": "King's Pawn Game",
+   "side": "b",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "c6"
+   ],
+   "variations": 2,
+   "lesson": "gunderam-gambit",
+   "summary": {
+    "chapters": [
+     "gu-main",
+     "gu-defense",
+     "gu-declined",
+     "gu-risk",
+     "gu-trap"
+    ],
+    "practice": [
+     "gu-practice-black",
+     "gu-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "halasz-gambit",
+   "name": "Halasz Gambit",
+   "eco": "B21",
+   "parent": "Sicilian Defense",
+   "side": "w",
+   "moves": [
+    "e4",
+    "c5",
+    "d4",
+    "cxd4",
+    "f4"
+   ],
+   "variations": 1,
+   "lesson": "halasz-gambit",
+   "summary": {
+    "chapters": [
+     "hz-main",
+     "hz-counter",
+     "hz-defense",
+     "hz-risk",
+     "hz-trap"
+    ],
+    "practice": [
+     "hz-practice-white",
+     "hz-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "halasz-mcdonnell-gambit",
+   "name": "Halasz-McDonnell Gambit",
+   "eco": "C21",
+   "parent": "Center Game",
+   "side": "w",
+   "moves": [
+    "e4",
+    "e5",
+    "d4",
+    "exd4",
+    "f4"
+   ],
+   "variations": 2,
+   "lesson": "halasz-mcdonnell-gambit",
+   "summary": {
+    "chapters": [
+     "hm-main",
+     "hm-bb4",
+     "hm-d5",
+     "hm-qh4",
+     "hm-trap"
+    ],
+    "practice": [
+     "hm-practice-white",
+     "hm-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "halloween-gambit",
+   "name": "Halloween Gambit",
+   "eco": "C47",
+   "parent": "Four Knights Game",
+   "side": "w",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Nc3",
+    "Nf6",
+    "Nxe5"
+   ],
+   "variations": 3,
+   "lesson": "halloween-gambit",
+   "summary": {
+    "chapters": [
+     "ha-main",
+     "ha-pinski",
+     "ha-ne5",
+     "ha-bd6",
+     "ha-trap"
+    ],
+    "practice": [
+     "ha-practice-white",
+     "ha-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "hartlaub-gambit",
+   "name": "Hartlaub Gambit",
+   "eco": "A40",
+   "parent": "English Defense",
+   "side": "w",
+   "moves": [
+    "c4",
+    "e6",
+    "d4",
+    "b6",
+    "Nc3",
+    "Bb7",
+    "e4",
+    "f5",
+    "d5"
+   ],
+   "variations": 2,
+   "lesson": "hartlaub-gambit",
+   "summary": {
+    "chapters": [
+     "har-main",
+     "har-counter",
+     "har-declined",
+     "har-defense",
+     "har-trap"
+    ],
+    "practice": [
+     "har-practice-white",
+     "har-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "hector-gambit",
+   "name": "Hector Gambit",
+   "eco": "A00",
+   "parent": "Van Geet Opening",
+   "side": "w",
+   "moves": [
+    "Nc3",
+    "d5",
+    "e4",
+    "dxe4",
+    "Bc4"
+   ],
+   "variations": 2,
+   "lesson": "hector-gambit",
+   "summary": {
+    "chapters": [
+     "he-main",
+     "he-trap",
+     "he-defense",
+     "he-counter",
+     "he-risk"
+    ],
+    "practice": [
+     "he-practice-white",
+     "he-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "hekili-loa-gambit",
+   "name": "Hekili-Loa Gambit",
+   "eco": "B00",
+   "parent": "Owen Defense",
+   "side": "b",
+   "moves": [
+    "e4",
+    "b6",
+    "d4",
+    "c5",
+    "dxc5",
+    "Nc6"
+   ],
+   "variations": 1,
+   "lesson": "hekili-loa-gambit",
+   "summary": {
+    "chapters": [
+     "hk-main",
+     "hk-declined",
+     "hk-defense",
+     "hk-risk",
+     "hk-trap"
+    ],
+    "practice": [
+     "hk-practice-black",
+     "hk-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "hergert-gambit",
+   "name": "Hergert Gambit",
+   "eco": "A00",
+   "parent": "Van Geet Opening",
+   "side": "b",
+   "moves": [
+    "Nc3",
+    "d6",
+    "f4",
+    "e5",
+    "fxe5",
+    "Nc6"
+   ],
+   "variations": 1,
+   "lesson": "hergert-gambit",
+   "summary": {
+    "chapters": [
+     "hgt-main",
+     "hgt-declined",
+     "hgt-mate",
+     "hgt-d3",
+     "hgt-risk"
+    ],
+    "practice": [
+     "hgt-practice-black",
+     "hgt-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "herrstrom-gambit",
+   "name": "Herrstrom Gambit",
+   "eco": "A04",
+   "parent": "Zukertort Opening",
+   "side": "b",
+   "moves": [
+    "Nf3",
+    "g5"
+   ],
+   "variations": 1,
+   "lesson": "herrstrom-gambit",
+   "summary": {
+    "chapters": [
+     "her-main",
+     "her-declined",
+     "her-counter",
+     "her-defense",
+     "her-trap"
+    ],
+    "practice": [
+     "her-practice-black",
+     "her-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "hevendehl-gambit",
+   "name": "Hevendehl Gambit",
+   "eco": "A80",
+   "parent": "Dutch Defense",
+   "side": "b",
+   "moves": [
+    "d4",
+    "f5",
+    "g4",
+    "e5"
+   ],
+   "variations": 1,
+   "lesson": "hevendehl-gambit",
+   "summary": {
+    "chapters": [
+     "hv-main",
+     "hv-counter",
+     "hv-declined",
+     "hv-risk",
+     "hv-trap"
+    ],
+    "practice": [
+     "hv-practice-white",
+     "hv-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "hobbs-gambit",
+   "name": "Hobbs Gambit",
+   "eco": "A02",
+   "parent": "Bird Opening",
+   "side": "b",
+   "moves": [
+    "f4",
+    "g5"
+   ],
+   "variations": 1,
+   "lesson": "hobbs-gambit",
+   "summary": {
+    "chapters": [
+     "hb-main",
+     "hb-counter",
+     "hb-declined",
+     "hb-defense",
+     "hb-trap"
+    ],
+    "practice": [
+     "hb-practice-black",
+     "hb-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "hobbs-zilbermints-gambit",
+   "name": "Hobbs-Zilbermints Gambit",
+   "eco": "A02",
+   "parent": "Bird Opening",
+   "side": "b",
+   "moves": [
+    "f4",
+    "h6",
+    "Nf3",
+    "g5"
+   ],
+   "variations": 1,
+   "lesson": "hobbs-zilbermints-gambit",
+   "summary": {
+    "chapters": [
+     "hzg-main",
+     "hzg-declined",
+     "hzg-counter",
+     "hzg-risk",
+     "hzg-trap"
+    ],
+    "practice": [
+     "hzg-practice-black",
+     "hzg-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "hornung-gambit",
+   "name": "Hornung Gambit",
+   "eco": "B00",
+   "parent": "Nimzowitsch Defense",
+   "side": "w",
+   "moves": [
+    "e4",
+    "Nc6",
+    "d4",
+    "d5",
+    "Be3"
+   ],
+   "variations": 1,
+   "lesson": "hornung-gambit",
+   "summary": {
+    "chapters": [
+     "hor-main",
+     "hor-counter",
+     "hor-declined",
+     "hor-defense",
+     "hor-trap"
+    ],
+    "practice": [
+     "hor-practice-white",
+     "hor-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "horsefly-gambit",
+   "name": "Horsefly Gambit",
+   "eco": "A50",
+   "parent": "Mexican Defense",
+   "side": "w",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "Nc6",
+    "d5",
+    "Ne5",
+    "f4"
+   ],
+   "variations": 1,
+   "lesson": "horsefly-gambit",
+   "summary": {
+    "chapters": [
+     "hf-main",
+     "hf-declined",
+     "hf-defense",
+     "hf-risk",
+     "hf-trap"
+    ],
+    "practice": [
+     "hf-practice-white",
+     "hf-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "horwitz-gambit",
+   "name": "Horwitz Gambit",
+   "eco": "C26",
+   "parent": "Bishop's Opening",
+   "side": "b",
+   "moves": [
+    "e4",
+    "e5",
+    "Bc4",
+    "Nf6",
+    "Nc3",
+    "b5"
+   ],
+   "variations": 1,
+   "lesson": "horwitz-gambit",
+   "summary": {
+    "chapters": [
+     "hw-main",
+     "hw-defense",
+     "hw-counter",
+     "hw-declined",
+     "hw-trap"
+    ],
+    "practice": [
+     "hw-practice-white",
+     "hw-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "hubsch-gambit",
+   "name": "Hübsch Gambit",
+   "eco": "D00",
+   "parent": "Queen's Pawn Game",
+   "side": "w",
+   "moves": [
+    "d4",
+    "Nf6",
+    "Nc3",
+    "d5",
+    "e4"
+   ],
+   "variations": 1,
+   "lesson": "hubsch-gambit",
+   "summary": {
+    "chapters": [
+     "hu-main",
+     "hu-nc6",
+     "hu-bdg",
+     "hu-f3",
+     "hu-trap"
+    ],
+    "practice": [
+     "hu-practice-white",
+     "hu-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "hulsemann-gambit",
+   "name": "Hulsemann Gambit",
+   "eco": "A00",
+   "parent": "Van Geet Opening",
+   "side": "b",
+   "moves": [
+    "Nc3",
+    "e5",
+    "e3",
+    "d5",
+    "Qh5",
+    "Be6"
+   ],
+   "variations": 1,
+   "lesson": "hulsemann-gambit",
+   "summary": {
+    "chapters": [
+     "hls-main",
+     "hls-defense",
+     "hls-risk",
+     "hls-declined",
+     "hls-trap"
+    ],
+    "practice": [
+     "hls-practice-white",
+     "hls-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "hungarian-gambit",
+   "name": "Hungarian Gambit",
+   "eco": "E00",
+   "parent": "Catalan Opening",
+   "side": "b",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "e6",
+    "g3",
+    "e5"
+   ],
+   "variations": 1,
+   "lesson": "hungarian-gambit",
+   "summary": {
+    "chapters": [
+     "hg-main",
+     "hg-trap",
+     "hg-defense",
+     "hg-declined",
+     "hg-risk"
+    ],
+    "practice": [
+     "hg-practice-black",
+     "hg-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "icelandic-palme-gambit",
+   "name": "Icelandic-Palme Gambit",
+   "eco": "B01",
+   "parent": "Scandinavian Defense",
+   "side": "b",
+   "moves": [
+    "e4",
+    "d5",
+    "exd5",
+    "Nf6",
+    "c4",
+    "e6"
+   ],
+   "variations": 1,
+   "lesson": "icelandic-palme-gambit",
+   "summary": {
+    "chapters": [
+     "ic-main",
+     "ic-d4",
+     "ic-declined",
+     "ic-nf3",
+     "ic-trap"
+    ],
+    "practice": [
+     "ic-practice-black",
+     "ic-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "irish-gambit",
+   "name": "Irish Gambit",
+   "eco": "C44",
+   "parent": null,
+   "side": "w",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Nxe5"
+   ],
+   "variations": 1,
+   "lesson": "irish-gambit",
+   "summary": {
+    "chapters": [
+     "ir-main",
+     "ir-roller",
+     "ir-qe7",
+     "ir-qf6",
+     "ir-trap"
+    ],
+    "practice": [
+     "ir-practice-white",
+     "ir-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "jaenisch-gambit",
+   "name": "Jaenisch Gambit",
+   "eco": "A10",
+   "parent": "English Opening",
+   "side": "b",
+   "moves": [
+    "c4",
+    "b5"
+   ],
+   "variations": 1,
+   "lesson": "jaenisch-gambit",
+   "summary": {
+    "chapters": [
+     "ja-main",
+     "ja-defense",
+     "ja-declined",
+     "ja-risk",
+     "ja-trap"
+    ],
+    "practice": [
+     "ja-practice-black",
+     "ja-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "janzen-korchnoi-gambit",
+   "name": "Janzen-Korchnoi Gambit",
+   "eco": "A80",
+   "parent": "Dutch Defense",
+   "side": "w",
+   "moves": [
+    "d4",
+    "f5",
+    "h3",
+    "Nf6",
+    "g4"
+   ],
+   "variations": 1,
+   "lesson": "janzen-korchnoi-gambit",
+   "summary": {
+    "chapters": [
+     "jk-main",
+     "jk-trap",
+     "jk-defense",
+     "jk-declined",
+     "jk-risk"
+    ],
+    "practice": [
+     "jk-practice-white",
+     "jk-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "jerome-gambit",
+   "name": "Jerome Gambit",
+   "eco": "C50",
+   "parent": "Italian Game",
+   "side": "w",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bc4",
+    "Bc5",
+    "Bxf7+"
+   ],
+   "variations": 1,
+   "lesson": "jerome-gambit",
+   "summary": {
+    "chapters": [
+     "je-main",
+     "je-ng6",
+     "je-kf8",
+     "je-ke7",
+     "je-blackburne"
+    ],
+    "practice": [
+     "je-practice-white",
+     "je-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "kadas-gambit",
+   "name": "Kádas Gambit",
+   "eco": "A00",
+   "parent": "Kádas Opening",
+   "side": "w",
+   "moves": [
+    "h4",
+    "c5",
+    "b4"
+   ],
+   "variations": 4,
+   "lesson": "kadas-gambit",
+   "summary": {
+    "chapters": [
+     "kad-main",
+     "kad-declined",
+     "kad-counter",
+     "kad-defense",
+     "kad-trap"
+    ],
+    "practice": [
+     "kad-practice-white",
+     "kad-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "keoni-hiva-gambit",
+   "name": "Keoni-Hiva Gambit",
+   "eco": "A00",
+   "parent": "Van't Kruijs Opening",
+   "side": "w",
+   "moves": [
+    "e3",
+    "e5",
+    "Nc3",
+    "Nf6",
+    "f4",
+    "exf4",
+    "Nf3"
+   ],
+   "variations": 3,
+   "lesson": "keoni-hiva-gambit",
+   "summary": {
+    "chapters": [
+     "kn-main",
+     "kn-declined",
+     "kn-counter",
+     "kn-risk",
+     "kn-trap"
+    ],
+    "practice": [
+     "kn-practice-white",
+     "kn-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "khan-gambit",
+   "name": "Khan Gambit",
+   "eco": "C23",
+   "parent": "Bishop's Opening",
+   "side": "b",
+   "moves": [
+    "e4",
+    "e5",
+    "Bc4",
+    "d5"
+   ],
+   "variations": 1,
+   "lesson": "khan-gambit",
+   "summary": {
+    "chapters": [
+     "kh-main",
+     "kh-accepted",
+     "kh-counter",
+     "kh-risk",
+     "kh-trap"
+    ],
+    "practice": [
+     "kh-practice-white",
+     "kh-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "kings-gambit",
+   "name": "King's Gambit",
+   "eco": "C30",
+   "parent": null,
+   "side": "w",
+   "moves": [
+    "e4",
+    "e5",
+    "f4"
+   ],
+   "variations": 191,
+   "lesson": "kings-gambit",
+   "summary": {
+    "chapters": [
+     "kg-modern",
+     "kg-kieseritzky",
+     "kg-bishop",
+     "kg-fischer",
+     "kg-declined",
+     "kg-falkbeer",
+     "kg-trap"
+    ],
+    "practice": [
+     "kg-practice-white",
+     "kg-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "kingfisher-gambit",
+   "name": "Kingfisher Gambit",
+   "eco": "A80",
+   "parent": "Dutch Defense",
+   "side": "w",
+   "moves": [
+    "d4",
+    "f5",
+    "Nc3",
+    "d5",
+    "e4"
+   ],
+   "variations": 1,
+   "lesson": "kingfisher-gambit",
+   "summary": {
+    "chapters": [
+     "kf-main",
+     "kf-f3",
+     "kf-e6",
+     "kf-bc4",
+     "kf-trap"
+    ],
+    "practice": [
+     "kf-practice-white",
+     "kf-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "kloosterboer-gambit",
+   "name": "Kloosterboer Gambit",
+   "eco": "B01",
+   "parent": "Scandinavian Defense",
+   "side": "b",
+   "moves": [
+    "e4",
+    "d5",
+    "exd5",
+    "c6",
+    "dxc6",
+    "e5"
+   ],
+   "variations": 1,
+   "lesson": "kloosterboer-gambit",
+   "summary": {
+    "chapters": [
+     "kl-main",
+     "kl-declined",
+     "kl-counter",
+     "kl-risk",
+     "kl-trap"
+    ],
+    "practice": [
+     "kl-practice-white",
+     "kl-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "kluever-gambit",
+   "name": "Kluever Gambit",
+   "eco": "A00",
+   "parent": "Van Geet Opening",
+   "side": "w",
+   "moves": [
+    "Nc3",
+    "f5",
+    "e4",
+    "fxe4",
+    "d3"
+   ],
+   "variations": 1,
+   "lesson": "kluever-gambit",
+   "summary": {
+    "chapters": [
+     "kv-main",
+     "kv-trap",
+     "kv-h5",
+     "kv-declined",
+     "kv-defense"
+    ],
+    "practice": [
+     "kv-practice-white",
+     "kv-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "kotov-gambit",
+   "name": "Kotov Gambit",
+   "eco": "B50",
+   "parent": "Sicilian Defense",
+   "side": "b",
+   "moves": [
+    "e4",
+    "c5",
+    "Nf3",
+    "d6",
+    "g3",
+    "b5"
+   ],
+   "variations": 1,
+   "lesson": "kotov-gambit",
+   "summary": {
+    "chapters": [
+     "kot-main",
+     "kot-counter",
+     "kot-declined",
+     "kot-defense",
+     "kot-trap"
+    ],
+    "practice": [
+     "kot-practice-black",
+     "kot-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "krejcik-gambit",
+   "name": "Krejcik Gambit",
+   "eco": "A80",
+   "parent": "Dutch Defense",
+   "side": "w",
+   "moves": [
+    "d4",
+    "f5",
+    "g4"
+   ],
+   "variations": 3,
+   "lesson": "krejcik-gambit",
+   "summary": {
+    "chapters": [
+     "kr-main",
+     "kr-gxh3",
+     "kr-declined",
+     "kr-e4",
+     "kr-trap"
+    ],
+    "practice": [
+     "kr-practice-white",
+     "kr-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "kudischewitsch-gambit",
+   "name": "Kudischewitsch Gambit",
+   "eco": "A40",
+   "parent": "Slav Indian",
+   "side": "b",
+   "moves": [
+    "d4",
+    "c6",
+    "Nf3",
+    "Nf6",
+    "c4",
+    "b5"
+   ],
+   "variations": 1,
+   "lesson": "kudischewitsch-gambit",
+   "summary": {
+    "chapters": [
+     "kud-main",
+     "kud-declined",
+     "kud-counter",
+     "kud-defense",
+     "kud-trap"
+    ],
+    "practice": [
+     "kud-practice-black",
+     "kud-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "lanc-arnold-gambit",
+   "name": "Lanc-Arnold Gambit",
+   "eco": "C21",
+   "parent": "Center Game",
+   "side": "w",
+   "moves": [
+    "e4",
+    "e5",
+    "d4",
+    "exd4",
+    "Nf3",
+    "Bc5",
+    "c3"
+   ],
+   "variations": 2,
+   "lesson": "lanc-arnold-gambit",
+   "summary": {
+    "chapters": [
+     "lr-main",
+     "lr-declined",
+     "lr-counter",
+     "lr-risk",
+     "lr-trap"
+    ],
+    "practice": [
+     "lr-practice-white",
+     "lr-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "laroche-gambit",
+   "name": "Laroche Gambit",
+   "eco": "A00",
+   "parent": "Van Geet Opening",
+   "side": "b",
+   "moves": [
+    "Nc3",
+    "b5"
+   ],
+   "variations": 1,
+   "lesson": "laroche-gambit",
+   "summary": {
+    "chapters": [
+     "lar-main",
+     "lar-defense",
+     "lar-declined",
+     "lar-counter",
+     "lar-trap"
+    ],
+    "practice": [
+     "lar-practice-black",
+     "lar-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "lasker-gambit",
+   "name": "Lasker Gambit",
+   "eco": "A02",
+   "parent": "Bird Opening",
+   "side": "b",
+   "moves": [
+    "f4",
+    "e5",
+    "fxe5",
+    "f6"
+   ],
+   "variations": 1,
+   "lesson": "lasker-gambit",
+   "summary": {
+    "chapters": [
+     "lk-main",
+     "lk-g3",
+     "lk-nf3",
+     "lk-d4",
+     "lk-trap"
+    ],
+    "practice": [
+     "lk-practice-white",
+     "lk-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "latvian-gambit",
+   "name": "Latvian Gambit",
+   "eco": "C40",
+   "parent": null,
+   "side": "b",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "f5"
+   ],
+   "variations": 26,
+   "lesson": "latvian-gambit",
+   "summary": {
+    "chapters": [
+     "la-main",
+     "la-exf5",
+     "la-trap",
+     "la-bc4",
+     "la-leonhardt"
+    ],
+    "practice": [
+     "la-practice-black",
+     "la-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "lazard-gambit",
+   "name": "Lazard Gambit",
+   "eco": "A45",
+   "parent": "Indian Defense",
+   "side": "b",
+   "moves": [
+    "d4",
+    "Nf6",
+    "Nd2",
+    "e5"
+   ],
+   "variations": 1,
+   "lesson": "lazard-gambit",
+   "summary": {
+    "chapters": [
+     "lz-main",
+     "lz-declined",
+     "lz-keep",
+     "lz-trap",
+     "lz-trap2"
+    ],
+    "practice": [
+     "lz-practice-black",
+     "lz-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "lemberger-gambit",
+   "name": "Lemberger Gambit",
+   "eco": "A05",
+   "parent": "Zukertort Opening",
+   "side": "w",
+   "moves": [
+    "Nf3",
+    "Nf6",
+    "e4"
+   ],
+   "variations": 1,
+   "lesson": "lemberger-gambit",
+   "summary": {
+    "chapters": [
+     "lem-main",
+     "lem-counter",
+     "lem-declined",
+     "lem-risk",
+     "lem-trap"
+    ],
+    "practice": [
+     "lem-practice-white",
+     "lem-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "lewis-countergambit",
+   "name": "Lewis Countergambit",
+   "eco": "C23",
+   "parent": "Bishop's Opening",
+   "side": "b",
+   "moves": [
+    "e4",
+    "e5",
+    "Bc4",
+    "Bc5",
+    "c3",
+    "d5"
+   ],
+   "variations": 3,
+   "lesson": "lewis-countergambit",
+   "summary": {
+    "chapters": [
+     "lc-main",
+     "lc-d4",
+     "lc-bb3",
+     "lc-d3",
+     "lc-trap"
+    ],
+    "practice": [
+     "lc-practice-black",
+     "lc-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "lewis-gambit",
+   "name": "Lewis Gambit",
+   "eco": "C23",
+   "parent": "Bishop's Opening",
+   "side": "w",
+   "moves": [
+    "e4",
+    "e5",
+    "Bc4",
+    "Bc5",
+    "d4"
+   ],
+   "variations": 1,
+   "lesson": "lewis-gambit",
+   "summary": {
+    "chapters": [
+     "lg-main",
+     "lg-d6",
+     "lg-bb6",
+     "lg-retreat",
+     "lg-trap"
+    ],
+    "practice": [
+     "lg-practice-white",
+     "lg-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "liebig-gambit",
+   "name": "Liebig Gambit",
+   "eco": "A00",
+   "parent": "Van Geet Opening",
+   "side": "b",
+   "moves": [
+    "Nc3",
+    "e5",
+    "e3",
+    "d5",
+    "Qh5",
+    "Nf6"
+   ],
+   "variations": 1,
+   "lesson": "liebig-gambit",
+   "summary": {
+    "chapters": [
+     "lbg-main",
+     "lbg-counter",
+     "lbg-risk",
+     "lbg-trap",
+     "lbg-be6"
+    ],
+    "practice": [
+     "lbg-practice-black",
+     "lbg-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "liedmann-gambit",
+   "name": "Liedmann Gambit",
+   "eco": "A43",
+   "parent": "Queen's Pawn Game",
+   "side": "w",
+   "moves": [
+    "d4",
+    "c5",
+    "c4",
+    "cxd4",
+    "e3"
+   ],
+   "variations": 1,
+   "lesson": "liedmann-gambit",
+   "summary": {
+    "chapters": [
+     "lie-main",
+     "lie-declined",
+     "lie-counter",
+     "lie-risk",
+     "lie-trap"
+    ],
+    "practice": [
+     "lie-practice-white",
+     "lie-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "lisitsyn-gambit",
+   "name": "Lisitsyn Gambit",
+   "eco": "A04",
+   "parent": "Zukertort Opening",
+   "side": "w",
+   "moves": [
+    "Nf3",
+    "f5",
+    "e4"
+   ],
+   "variations": 1,
+   "lesson": "lisitsyn-gambit",
+   "summary": {
+    "chapters": [
+     "li-main",
+     "li-g6",
+     "li-d5",
+     "li-declined",
+     "li-trap"
+    ],
+    "practice": [
+     "li-practice-white",
+     "li-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "lopez-countergambit",
+   "name": "Lopez Countergambit",
+   "eco": "C41",
+   "parent": "Philidor Defense",
+   "side": "b",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "d6",
+    "Bc4",
+    "f5"
+   ],
+   "variations": 2,
+   "lesson": "lopez-countergambit",
+   "summary": {
+    "chapters": [
+     "lp-main",
+     "lp-accepted",
+     "lp-declined",
+     "lp-trap",
+     "lp-risk"
+    ],
+    "practice": [
+     "lp-practice-black",
+     "lp-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "maddigan-gambit",
+   "name": "Maddigan Gambit",
+   "eco": "A45",
+   "parent": "Indian Defense",
+   "side": "b",
+   "moves": [
+    "d4",
+    "Nf6",
+    "Nc3",
+    "e5"
+   ],
+   "variations": 1,
+   "lesson": "maddigan-gambit",
+   "summary": {
+    "chapters": [
+     "md-main",
+     "md-accepted",
+     "md-declined",
+     "md-risk",
+     "md-trap"
+    ],
+    "practice": [
+     "md-practice-black",
+     "md-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "manhattan-gambit",
+   "name": "Manhattan Gambit",
+   "eco": "A80",
+   "parent": "Dutch Defense",
+   "side": "w",
+   "moves": [
+    "d4",
+    "f5",
+    "Qd3",
+    "e6",
+    "g4"
+   ],
+   "variations": 4,
+   "lesson": "manhattan-gambit",
+   "summary": {
+    "chapters": [
+     "mn-main",
+     "mn-accepted",
+     "mn-declined",
+     "mn-risk",
+     "mn-trap"
+    ],
+    "practice": [
+     "mn-practice-white",
+     "mn-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "marshall-gambit",
+   "name": "Marshall Gambit",
+   "eco": "C10",
+   "parent": "French Defense",
+   "side": "b",
+   "moves": [
+    "e4",
+    "e6",
+    "d4",
+    "d5",
+    "Nc3",
+    "c5"
+   ],
+   "variations": 6,
+   "lesson": "marshall-gambit",
+   "summary": {
+    "chapters": [
+     "mf-main",
+     "mf-bb5",
+     "mf-nf3",
+     "mf-be3",
+     "mf-trap"
+    ],
+    "practice": [
+     "mf-practice-white",
+     "mf-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "mcdonnell-gambit",
+   "name": "McDonnell Gambit",
+   "eco": "C23",
+   "parent": "Bishop's Opening",
+   "side": "w",
+   "moves": [
+    "e4",
+    "e5",
+    "Bc4",
+    "Bc5",
+    "b4"
+   ],
+   "variations": 3,
+   "lesson": "mcdonnell-gambit",
+   "summary": {
+    "chapters": [
+     "mc-main",
+     "mc-double",
+     "mc-declined",
+     "mc-d5",
+     "mc-trap"
+    ],
+    "practice": [
+     "mc-practice-white",
+     "mc-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "medusa-gambit",
+   "name": "Medusa Gambit",
+   "eco": "A50",
+   "parent": "Indian Defense",
+   "side": "b",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "g5"
+   ],
+   "variations": 1,
+   "lesson": "medusa-gambit",
+   "summary": {
+    "chapters": [
+     "me-main",
+     "me-declined",
+     "me-defense",
+     "me-risk",
+     "me-trap"
+    ],
+    "practice": [
+     "me-practice-white",
+     "me-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "melleby-gambit",
+   "name": "Melleby Gambit",
+   "eco": "A00",
+   "parent": "Van Geet Opening",
+   "side": "b",
+   "moves": [
+    "Nc3",
+    "d5",
+    "f4",
+    "d4",
+    "Ne4",
+    "c5"
+   ],
+   "variations": 1,
+   "lesson": "melleby-gambit",
+   "summary": {
+    "chapters": [
+     "ml-main",
+     "ml-counter",
+     "ml-declined",
+     "ml-risk",
+     "ml-trap"
+    ],
+    "practice": [
+     "ml-practice-black",
+     "ml-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "mieses-gambit",
+   "name": "Mieses Gambit",
+   "eco": "B12",
+   "parent": "Caro-Kann Defense",
+   "side": "w",
+   "moves": [
+    "e4",
+    "c6",
+    "d4",
+    "d5",
+    "Be3"
+   ],
+   "variations": 1,
+   "lesson": "mieses-gambit",
+   "summary": {
+    "chapters": [
+     "mi-main",
+     "mi-nd5",
+     "mi-declined",
+     "mi-qb6",
+     "mi-trap"
+    ],
+    "practice": [
+     "mi-practice-white",
+     "mi-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "miguel-gambit",
+   "name": "Miguel Gambit",
+   "eco": "C20",
+   "parent": "Portuguese Opening",
+   "side": "w",
+   "moves": [
+    "e4",
+    "e5",
+    "Bb5",
+    "Bc5",
+    "b4"
+   ],
+   "variations": 1,
+   "lesson": "miguel-gambit",
+   "summary": {
+    "chapters": [
+     "mg-main",
+     "mg-defense",
+     "mg-declined",
+     "mg-risk",
+     "mg-trap"
+    ],
+    "practice": [
+     "mg-practice-white",
+     "mg-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "morphy-gambit",
+   "name": "Morphy Gambit",
+   "eco": "B21",
+   "parent": "Sicilian Defense",
+   "side": "w",
+   "moves": [
+    "e4",
+    "c5",
+    "d4",
+    "cxd4",
+    "Nf3"
+   ],
+   "variations": 4,
+   "lesson": "morphy-gambit",
+   "summary": {
+    "chapters": [
+     "mo-e5",
+     "mo-open",
+     "mo-d6",
+     "mo-trap-white",
+     "mo-trap-black"
+    ],
+    "practice": [
+     "mo-practice-white",
+     "mo-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "myers-gambit",
+   "name": "Myers Gambit",
+   "eco": "A10",
+   "parent": "English Opening",
+   "side": "b",
+   "moves": [
+    "c4",
+    "g5",
+    "d4",
+    "Bg7"
+   ],
+   "variations": 1,
+   "lesson": "myers-gambit",
+   "summary": {
+    "chapters": [
+     "my-main",
+     "my-declined",
+     "my-defense",
+     "my-risk",
+     "my-trap"
+    ],
+    "practice": [
+     "my-practice-white",
+     "my-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "naselwaus-gambit",
+   "name": "Naselwaus Gambit",
+   "eco": "B00",
+   "parent": "Owen Defense",
+   "side": "w",
+   "moves": [
+    "e4",
+    "b6",
+    "d4",
+    "Bb7",
+    "Bg5"
+   ],
+   "variations": 1,
+   "lesson": "naselwaus-gambit",
+   "summary": {
+    "chapters": [
+     "nas-main",
+     "nas-declined",
+     "nas-counter",
+     "nas-defense",
+     "nas-trap"
+    ],
+    "practice": [
+     "nas-practice-black",
+     "nas-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "norfolk-gambit",
+   "name": "Norfolk Gambit",
+   "eco": "A06",
+   "parent": "Nimzo-Larsen Attack",
+   "side": "w",
+   "moves": [
+    "Nf3",
+    "d5",
+    "b3",
+    "c5",
+    "e4"
+   ],
+   "variations": 2,
+   "lesson": "norfolk-gambit",
+   "summary": {
+    "chapters": [
+     "nf-main",
+     "nf-defense",
+     "nf-declined",
+     "nf-risk",
+     "nf-trap"
+    ],
+    "practice": [
+     "nf-practice-white",
+     "nf-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "nowokunski-gambit",
+   "name": "Nowokunski Gambit",
+   "eco": "A00",
+   "parent": "Van Geet Opening",
+   "side": "w",
+   "moves": [
+    "Nc3",
+    "e5",
+    "f4",
+    "exf4",
+    "e4"
+   ],
+   "variations": 1,
+   "lesson": "nowokunski-gambit",
+   "summary": {
+    "chapters": [
+     "nw-main",
+     "nw-counter",
+     "nw-declined",
+     "nw-risk",
+     "nw-trap"
+    ],
+    "practice": [
+     "nw-practice-white",
+     "nw-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "osullivan-gambit",
+   "name": "O'Sullivan Gambit",
+   "eco": "B03",
+   "parent": "Alekhine Defense",
+   "side": "b",
+   "moves": [
+    "e4",
+    "Nf6",
+    "e5",
+    "Nd5",
+    "d4",
+    "b5"
+   ],
+   "variations": 1,
+   "lesson": "osullivan-gambit",
+   "summary": {
+    "chapters": [
+     "os-main",
+     "os-declined",
+     "os-counter",
+     "os-risk",
+     "os-trap"
+    ],
+    "practice": [
+     "os-practice-black",
+     "os-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "omaha-gambit",
+   "name": "Omaha Gambit",
+   "eco": "C25",
+   "parent": "Vienna Game",
+   "side": "w",
+   "moves": [
+    "e4",
+    "e5",
+    "Nc3",
+    "d6",
+    "f4"
+   ],
+   "variations": 1,
+   "lesson": "omaha-gambit",
+   "summary": {
+    "chapters": [
+     "oh-main",
+     "oh-declined",
+     "oh-counter",
+     "oh-risk",
+     "oh-trap"
+    ],
+    "practice": [
+     "oh-practice-white",
+     "oh-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "omega-gambit",
+   "name": "Omega Gambit",
+   "eco": "A45",
+   "parent": "Indian Defense",
+   "side": "w",
+   "moves": [
+    "d4",
+    "Nf6",
+    "e4"
+   ],
+   "variations": 2,
+   "lesson": "omega-gambit",
+   "summary": {
+    "chapters": [
+     "om-main",
+     "om-counter",
+     "om-defense",
+     "om-declined",
+     "om-trap"
+    ],
+    "practice": [
+     "om-practice-black",
+     "om-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "omega-delta-gambit",
+   "name": "Omega-Delta Gambit",
+   "eco": "A07",
+   "parent": "King's Indian Attack",
+   "side": "b",
+   "moves": [
+    "Nf3",
+    "d5",
+    "g3",
+    "e5"
+   ],
+   "variations": 1,
+   "lesson": "omega-delta-gambit",
+   "summary": {
+    "chapters": [
+     "omd-main",
+     "omd-declined",
+     "omd-counter",
+     "omd-defense",
+     "omd-trap"
+    ],
+    "practice": [
+     "omd-practice-black",
+     "omd-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "omega-isis-gambit",
+   "name": "Omega-Isis Gambit",
+   "eco": "A80",
+   "parent": "Dutch Defense",
+   "side": "b",
+   "moves": [
+    "d4",
+    "f5",
+    "Nf3",
+    "e5"
+   ],
+   "variations": 1,
+   "lesson": "omega-isis-gambit",
+   "summary": {
+    "chapters": [
+     "oi-main",
+     "oi-nxe5",
+     "oi-counter",
+     "oi-risk",
+     "oi-trap"
+    ],
+    "practice": [
+     "oi-practice-white",
+     "oi-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "pachman-gambit",
+   "name": "Pachman Gambit",
+   "eco": "A01",
+   "parent": "Nimzo-Larsen Attack",
+   "side": "w",
+   "moves": [
+    "b3",
+    "e5",
+    "Bb2",
+    "Nc6",
+    "f4"
+   ],
+   "variations": 4,
+   "lesson": "pachman-gambit",
+   "summary": {
+    "chapters": [
+     "pm-main",
+     "pm-trap",
+     "pm-declined",
+     "pm-counter",
+     "pm-risk"
+    ],
+    "practice": [
+     "pm-practice-black",
+     "pm-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "pachman-wing-gambit",
+   "name": "Pachman Wing Gambit",
+   "eco": "C44",
+   "parent": "King's Pawn Game",
+   "side": "w",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "b4"
+   ],
+   "variations": 1,
+   "lesson": "pachman-wing-gambit",
+   "summary": {
+    "chapters": [
+     "pw-main",
+     "pw-defense",
+     "pw-counter",
+     "pw-risk",
+     "pw-trap"
+    ],
+    "practice": [
+     "pw-practice-white",
+     "pw-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "paris-gambit",
+   "name": "Paris Gambit",
+   "eco": "A00",
+   "parent": "Amar Opening",
+   "side": "w",
+   "moves": [
+    "Nh3",
+    "d5",
+    "g3",
+    "e5",
+    "f4"
+   ],
+   "variations": 3,
+   "lesson": "paris-gambit",
+   "summary": {
+    "chapters": [
+     "pr-main",
+     "pr-defense",
+     "pr-declined",
+     "pr-risk",
+     "pr-trap"
+    ],
+    "practice": [
+     "pr-practice-white",
+     "pr-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "perseus-gambit",
+   "name": "Perseus Gambit",
+   "eco": "C00",
+   "parent": "French Defense",
+   "side": "w",
+   "moves": [
+    "e4",
+    "e6",
+    "d4",
+    "d5",
+    "Nf3"
+   ],
+   "variations": 1,
+   "lesson": "perseus-gambit",
+   "summary": {
+    "chapters": [
+     "ps-main",
+     "ps-counter",
+     "ps-declined",
+     "ps-risk",
+     "ps-trap"
+    ],
+    "practice": [
+     "ps-practice-white",
+     "ps-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "pfeiffer-gambit",
+   "name": "Pfeiffer Gambit",
+   "eco": "A00",
+   "parent": "Van Geet Opening",
+   "side": "b",
+   "moves": [
+    "Nc3",
+    "d5",
+    "f4",
+    "d4",
+    "Ne4",
+    "e5"
+   ],
+   "variations": 2,
+   "lesson": "pfeiffer-gambit",
+   "summary": {
+    "chapters": [
+     "pfe-main",
+     "pfe-counter",
+     "pfe-declined",
+     "pfe-risk",
+     "pfe-trap"
+    ],
+    "practice": [
+     "pfe-practice-black",
+     "pfe-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "philidor-countergambit",
+   "name": "Philidor Countergambit",
+   "eco": "C41",
+   "parent": "Philidor Defense",
+   "side": "b",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "d6",
+    "d4",
+    "f5"
+   ],
+   "variations": 5,
+   "lesson": "philidor-countergambit",
+   "summary": {
+    "chapters": [
+     "ph-main",
+     "ph-exf5",
+     "ph-dxe5",
+     "ph-bc4",
+     "ph-trap"
+    ],
+    "practice": [
+     "ph-practice-white",
+     "ph-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "philidor-gambit",
+   "name": "Philidor Gambit",
+   "eco": "C20",
+   "parent": "King's Pawn Game",
+   "side": "b",
+   "moves": [
+    "e4",
+    "e5",
+    "d4",
+    "d6",
+    "dxe5",
+    "Bd7"
+   ],
+   "variations": 2,
+   "lesson": "philidor-gambit",
+   "summary": {
+    "chapters": [
+     "pd-main",
+     "pd-declined",
+     "pd-defense",
+     "pd-risk",
+     "pd-trap"
+    ],
+    "practice": [
+     "pd-practice-black",
+     "pd-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "platz-gambit",
+   "name": "Platz Gambit",
+   "eco": "A02",
+   "parent": "Bird Opening",
+   "side": "b",
+   "moves": [
+    "f4",
+    "e5",
+    "fxe5",
+    "Ne7"
+   ],
+   "variations": 1,
+   "lesson": "platz-gambit",
+   "summary": {
+    "chapters": [
+     "pz-main",
+     "pz-defense",
+     "pz-counter",
+     "pz-risk",
+     "pz-trap"
+    ],
+    "practice": [
+     "pz-practice-white",
+     "pz-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "polish-gambit",
+   "name": "Polish Gambit",
+   "eco": "A00",
+   "parent": "Anderssen's Opening",
+   "side": "w",
+   "moves": [
+    "a3",
+    "a5",
+    "b4"
+   ],
+   "variations": 2,
+   "lesson": "polish-gambit",
+   "summary": {
+    "chapters": [
+     "pol-main",
+     "pol-declined",
+     "pol-counter",
+     "pol-defense",
+     "pol-trap"
+    ],
+    "practice": [
+     "pol-practice-black",
+     "pol-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "ponziani-countergambit",
+   "name": "Ponziani Countergambit",
+   "eco": "C44",
+   "parent": "Ponziani Opening",
+   "side": "b",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "c3",
+    "f5"
+   ],
+   "variations": 2,
+   "lesson": "ponziani-countergambit",
+   "summary": {
+    "chapters": [
+     "pc-main",
+     "pc-exf5",
+     "pc-d3",
+     "pc-ng5",
+     "pc-trap"
+    ],
+    "practice": [
+     "pc-practice-white",
+     "pc-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "ponziani-gambit",
+   "name": "Ponziani Gambit",
+   "eco": "C24",
+   "parent": "Bishop's Opening",
+   "side": "w",
+   "moves": [
+    "e4",
+    "e5",
+    "Bc4",
+    "Nf6",
+    "d4"
+   ],
+   "variations": 1,
+   "lesson": "ponziani-gambit",
+   "summary": {
+    "chapters": [
+     "pg-main",
+     "pg-defense",
+     "pg-counter",
+     "pg-risk",
+     "pg-trap"
+    ],
+    "practice": [
+     "pg-practice-white",
+     "pg-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "portsmouth-gambit",
+   "name": "Portsmouth Gambit",
+   "eco": "B30",
+   "parent": "Sicilian Defense",
+   "side": "w",
+   "moves": [
+    "e4",
+    "c5",
+    "Nf3",
+    "Nc6",
+    "b4"
+   ],
+   "variations": 1,
+   "lesson": "portsmouth-gambit",
+   "summary": {
+    "chapters": [
+     "po-main",
+     "po-a3",
+     "po-e6",
+     "po-qe4",
+     "po-trap"
+    ],
+    "practice": [
+     "po-practice-white",
+     "po-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "portuguese-gambit",
+   "name": "Portuguese Gambit",
+   "eco": "C20",
+   "parent": "Portuguese Opening",
+   "side": "w",
+   "moves": [
+    "e4",
+    "e5",
+    "Bb5",
+    "Nf6",
+    "d4"
+   ],
+   "variations": 10,
+   "lesson": "portuguese-gambit",
+   "summary": {
+    "chapters": [
+     "pt-main",
+     "pt-defense",
+     "pt-counter",
+     "pt-risk",
+     "pt-trap"
+    ],
+    "practice": [
+     "pt-practice-white",
+     "pt-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "pyrenees-gambit",
+   "name": "Pyrenees Gambit",
+   "eco": "A50",
+   "parent": "Indian Defense",
+   "side": "b",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "b5"
+   ],
+   "variations": 1,
+   "lesson": "pyrenees-gambit",
+   "summary": {
+    "chapters": [
+     "pyr-main",
+     "pyr-defense",
+     "pyr-declined",
+     "pyr-counter",
+     "pyr-trap"
+    ],
+    "practice": [
+     "pyr-practice-black",
+     "pyr-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "queens-gambit",
+   "name": "Queen's Gambit",
+   "eco": "D06",
+   "parent": null,
+   "side": "w",
+   "moves": [
+    "d4",
+    "d5",
+    "c4"
+   ],
+   "variations": 275,
+   "lesson": "queens-gambit",
+   "summary": {
+    "chapters": [
+     "qg-accepted",
+     "qg-declined",
+     "qg-slav",
+     "qg-albin",
+     "qg-pawn-trap",
+     "qg-elephant",
+     "qg-lasker"
+    ],
+    "practice": [
+     "qg-practice-white",
+     "qg-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "reti-gambit",
+   "name": "Réti Gambit",
+   "eco": "A09",
+   "parent": "Réti Opening",
+   "side": "b",
+   "moves": [
+    "Nf3",
+    "d5",
+    "c4",
+    "dxc4",
+    "e3",
+    "Be6"
+   ],
+   "variations": 1,
+   "lesson": "reti-gambit",
+   "summary": {
+    "chapters": [
+     "rt-main",
+     "rt-counter",
+     "rt-defense",
+     "rt-risk",
+     "rt-trap"
+    ],
+    "practice": [
+     "rt-practice-black",
+     "rt-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "ringelbach-gambit",
+   "name": "Ringelbach Gambit",
+   "eco": "A01",
+   "parent": "Nimzo-Larsen Attack",
+   "side": "w",
+   "moves": [
+    "b3",
+    "f5",
+    "Bb2",
+    "e6",
+    "e4"
+   ],
+   "variations": 1,
+   "lesson": "ringelbach-gambit",
+   "summary": {
+    "chapters": [
+     "rg-main",
+     "rg-declined",
+     "rg-defense",
+     "rg-risk",
+     "rg-trap"
+    ],
+    "practice": [
+     "rg-practice-white",
+     "rg-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "romford-countergambit",
+   "name": "Romford Countergambit",
+   "eco": "A00",
+   "parent": "Grob Opening",
+   "side": "b",
+   "moves": [
+    "g4",
+    "d5",
+    "Bg2",
+    "Bxg4",
+    "c4",
+    "d4"
+   ],
+   "variations": 1,
+   "lesson": "romford-countergambit",
+   "summary": {
+    "chapters": [
+     "rm-main",
+     "rm-defense",
+     "rm-declined",
+     "rm-risk",
+     "rm-trap"
+    ],
+    "practice": [
+     "rm-practice-black",
+     "rm-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "roscher-gambit",
+   "name": "Roscher Gambit",
+   "eco": "B00",
+   "parent": "Pirc Defense",
+   "side": "w",
+   "moves": [
+    "e4",
+    "d6",
+    "d4",
+    "Nf6",
+    "Nf3"
+   ],
+   "variations": 1,
+   "lesson": "roscher-gambit",
+   "summary": {
+    "chapters": [
+     "rsh-main",
+     "rsh-counter",
+     "rsh-declined",
+     "rsh-risk",
+     "rsh-trap"
+    ],
+    "practice": [
+     "rsh-practice-white",
+     "rsh-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "ross-gambit",
+   "name": "Ross Gambit",
+   "eco": "A04",
+   "parent": "Zukertort Opening",
+   "side": "b",
+   "moves": [
+    "Nf3",
+    "e5"
+   ],
+   "variations": 2,
+   "lesson": "ross-gambit",
+   "summary": {
+    "chapters": [
+     "rs-main",
+     "rs-defense",
+     "rs-counter",
+     "rs-declined",
+     "rs-trap"
+    ],
+    "practice": [
+     "rs-practice-black",
+     "rs-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "rotary-albany-gambit",
+   "name": "Rotary-Albany Gambit",
+   "eco": "C60",
+   "parent": "Ruy Lopez",
+   "side": "b",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bb5",
+    "b6"
+   ],
+   "variations": 1,
+   "lesson": "rotary-albany-gambit",
+   "summary": {
+    "chapters": [
+     "rot-main",
+     "rot-counter",
+     "rot-defense",
+     "rot-risk",
+     "rot-trap"
+    ],
+    "practice": [
+     "rot-practice-black",
+     "rot-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "rousseau-gambit",
+   "name": "Rousseau Gambit",
+   "eco": "C50",
+   "parent": "Italian Game",
+   "side": "b",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bc4",
+    "f5"
+   ],
+   "variations": 1,
+   "lesson": "rousseau-gambit",
+   "summary": {
+    "chapters": [
+     "ro-main",
+     "ro-d3",
+     "ro-exf5",
+     "ro-bxg8",
+     "ro-trap"
+    ],
+    "practice": [
+     "ro-practice-white",
+     "ro-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "schlechter-gambit",
+   "name": "Schlechter Gambit",
+   "eco": "A02",
+   "parent": "Bird Opening",
+   "side": "b",
+   "moves": [
+    "f4",
+    "e5",
+    "fxe5",
+    "Nc6"
+   ],
+   "variations": 1,
+   "lesson": "schlechter-gambit",
+   "summary": {
+    "chapters": [
+     "sl-main",
+     "sl-defense",
+     "sl-declined",
+     "sl-risk",
+     "sl-trap"
+    ],
+    "practice": [
+     "sl-practice-black",
+     "sl-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "schneider-gambit",
+   "name": "Schneider Gambit",
+   "eco": "A00",
+   "parent": "Kádas Opening",
+   "side": "b",
+   "moves": [
+    "h4",
+    "g5"
+   ],
+   "variations": 1,
+   "lesson": "schneider-gambit",
+   "summary": {
+    "chapters": [
+     "snd-main",
+     "snd-declined",
+     "snd-counter",
+     "snd-risk",
+     "snd-trap"
+    ],
+    "practice": [
+     "snd-practice-black",
+     "snd-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "schnepper-gambit",
+   "name": "Schnepper Gambit",
+   "eco": "A47",
+   "parent": "Indian Defense",
+   "side": "b",
+   "moves": [
+    "d4",
+    "Nf6",
+    "Nf3",
+    "b6",
+    "c3",
+    "e5"
+   ],
+   "variations": 1,
+   "lesson": "schnepper-gambit",
+   "summary": {
+    "chapters": [
+     "sch-main",
+     "sch-trap",
+     "sch-nxe5",
+     "sch-counter",
+     "sch-risk"
+    ],
+    "practice": [
+     "sch-practice-white",
+     "sch-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "scotch-gambit",
+   "name": "Scotch Gambit",
+   "eco": "C44",
+   "parent": "Scotch Game",
+   "side": "w",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "d4",
+    "exd4",
+    "Bc4"
+   ],
+   "variations": 22,
+   "lesson": "scotch-gambit",
+   "summary": {
+    "chapters": [
+     "sc-main",
+     "sc-maxlange",
+     "sc-nxe4",
+     "sc-trap",
+     "sc-ng5"
+    ],
+    "practice": [
+     "sc-practice-white",
+     "sc-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "senechaud-gambit",
+   "name": "Senechaud Gambit",
+   "eco": "A80",
+   "parent": "Dutch Defense",
+   "side": "w",
+   "moves": [
+    "d4",
+    "f5",
+    "Bf4",
+    "e6",
+    "g4"
+   ],
+   "variations": 1,
+   "lesson": "senechaud-gambit",
+   "summary": {
+    "chapters": [
+     "se-main",
+     "se-declined",
+     "se-defense",
+     "se-risk",
+     "se-trap"
+    ],
+    "practice": [
+     "se-practice-white",
+     "se-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "sleipnir-gambit",
+   "name": "Sleipnir Gambit",
+   "eco": "A00",
+   "parent": "Van Geet Opening",
+   "side": "b",
+   "moves": [
+    "Nc3",
+    "d5",
+    "e3",
+    "e5",
+    "d4",
+    "Bb4"
+   ],
+   "variations": 1,
+   "lesson": "sleipnir-gambit",
+   "summary": {
+    "chapters": [
+     "slp-main",
+     "slp-defense",
+     "slp-declined",
+     "slp-risk",
+     "slp-trap"
+    ],
+    "practice": [
+     "slp-practice-black",
+     "slp-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "smith-gambit",
+   "name": "Smith Gambit",
+   "eco": "B00",
+   "parent": "Owen Defense",
+   "side": "w",
+   "moves": [
+    "e4",
+    "b6",
+    "d4",
+    "Bb7",
+    "Nf3"
+   ],
+   "variations": 1,
+   "lesson": "smith-gambit",
+   "summary": {
+    "chapters": [
+     "smi-main",
+     "smi-bd3",
+     "smi-declined",
+     "smi-risk",
+     "smi-trap"
+    ],
+    "practice": [
+     "smi-practice-white",
+     "smi-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "smith-morra-gambit",
+   "name": "Smith-Morra Gambit",
+   "eco": "B21",
+   "parent": "Sicilian Defense",
+   "side": "w",
+   "moves": [
+    "e4",
+    "c5",
+    "d4"
+   ],
+   "variations": 29,
+   "lesson": "smith-morra-gambit",
+   "summary": {
+    "chapters": [
+     "sm-main",
+     "sm-nge7",
+     "sm-alapin",
+     "sm-d3",
+     "sm-trap",
+     "sm-siberian"
+    ],
+    "practice": [
+     "sm-practice-white",
+     "sm-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "spanish-countergambit",
+   "name": "Spanish Countergambit",
+   "eco": "C60",
+   "parent": "Ruy Lopez",
+   "side": "b",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bb5",
+    "d5"
+   ],
+   "variations": 3,
+   "lesson": "spanish-countergambit",
+   "summary": {
+    "chapters": [
+     "sp-main",
+     "sp-nxe5",
+     "sp-d4",
+     "sp-oo",
+     "sp-trap"
+    ],
+    "practice": [
+     "sp-practice-white",
+     "sp-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "spassky-gambit",
+   "name": "Spassky Gambit",
+   "eco": "A40",
+   "parent": "Polish Defense",
+   "side": "w",
+   "moves": [
+    "d4",
+    "b5",
+    "e4",
+    "Bb7",
+    "Bxb5"
+   ],
+   "variations": 1,
+   "lesson": "spassky-gambit",
+   "summary": {
+    "chapters": [
+     "sk-main",
+     "sk-defense",
+     "sk-counter",
+     "sk-risk",
+     "sk-trap"
+    ],
+    "practice": [
+     "sk-practice-white",
+     "sk-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "speelsmet-gambit",
+   "name": "Speelsmet Gambit",
+   "eco": "A04",
+   "parent": "Zukertort Opening",
+   "side": "w",
+   "moves": [
+    "Nf3",
+    "c5",
+    "d4",
+    "cxd4",
+    "e3"
+   ],
+   "variations": 1,
+   "lesson": "speelsmet-gambit",
+   "summary": {
+    "chapters": [
+     "spe-main",
+     "spe-declined",
+     "spe-counter",
+     "spe-risk",
+     "spe-trap"
+    ],
+    "practice": [
+     "spe-practice-white",
+     "spe-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "spielmann-gambit",
+   "name": "Spielmann Gambit",
+   "eco": "A80",
+   "parent": "Dutch Defense",
+   "side": "w",
+   "moves": [
+    "d4",
+    "f5",
+    "Nc3",
+    "Nf6",
+    "g4"
+   ],
+   "variations": 2,
+   "lesson": "spielmann-gambit",
+   "summary": {
+    "chapters": [
+     "spl-main",
+     "spl-counter",
+     "spl-declined",
+     "spl-risk",
+     "spl-trap"
+    ],
+    "practice": [
+     "spl-practice-white",
+     "spl-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "spike-lee-gambit",
+   "name": "Spike Lee Gambit",
+   "eco": "A00",
+   "parent": "Clemenz Opening",
+   "side": "w",
+   "moves": [
+    "h3",
+    "h5",
+    "g4"
+   ],
+   "variations": 1,
+   "lesson": "spike-lee-gambit",
+   "summary": {
+    "chapters": [
+     "spk-main",
+     "spk-declined",
+     "spk-counter",
+     "spk-defense",
+     "spk-trap"
+    ],
+    "practice": [
+     "spk-practice-black",
+     "spk-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "stafford-gambit",
+   "name": "Stafford Gambit",
+   "eco": "C42",
+   "parent": "Petrov's Defense",
+   "side": "b",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nf6",
+    "Nxe5",
+    "Nc6"
+   ],
+   "variations": 4,
+   "lesson": "stafford-gambit",
+   "summary": {
+    "chapters": [
+     "st-main",
+     "st-nc3",
+     "st-declined",
+     "st-trap1",
+     "st-trap2"
+    ],
+    "practice": [
+     "st-practice-black",
+     "st-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "staunton-gambit",
+   "name": "Staunton Gambit",
+   "eco": "A82",
+   "parent": "Dutch Defense",
+   "side": "w",
+   "moves": [
+    "d4",
+    "f5",
+    "e4"
+   ],
+   "variations": 9,
+   "lesson": "staunton-gambit",
+   "summary": {
+    "chapters": [
+     "sn-main",
+     "sn-e6",
+     "sn-trap",
+     "sn-d6",
+     "sn-f3"
+    ],
+    "practice": [
+     "sn-practice-white",
+     "sn-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "stein-gambit",
+   "name": "Stein Gambit",
+   "eco": "C23",
+   "parent": "Bishop's Opening",
+   "side": "w",
+   "moves": [
+    "e4",
+    "e5",
+    "Bc4",
+    "Bc5",
+    "f4"
+   ],
+   "variations": 1,
+   "lesson": "stein-gambit",
+   "summary": {
+    "chapters": [
+     "sg-main",
+     "sg-accepted",
+     "sg-declined",
+     "sg-risk",
+     "sg-trap"
+    ],
+    "practice": [
+     "sg-practice-white",
+     "sg-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "steinbok-gambit",
+   "name": "Steinbok Gambit",
+   "eco": "A00",
+   "parent": "Kádas Opening",
+   "side": "w",
+   "moves": [
+    "h4",
+    "f5",
+    "e4",
+    "fxe4",
+    "d3"
+   ],
+   "variations": 1,
+   "lesson": "steinbok-gambit",
+   "summary": {
+    "chapters": [
+     "stb-main",
+     "stb-declined",
+     "stb-counter",
+     "stb-risk",
+     "stb-trap"
+    ],
+    "practice": [
+     "stb-practice-white",
+     "stb-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "sturm-gambit",
+   "name": "Sturm Gambit",
+   "eco": "A03",
+   "parent": "Bird Opening",
+   "side": "w",
+   "moves": [
+    "f4",
+    "d5",
+    "c4"
+   ],
+   "variations": 1,
+   "lesson": "sturm-gambit",
+   "summary": {
+    "chapters": [
+     "stu-main",
+     "stu-declined",
+     "stu-defense",
+     "stu-risk",
+     "stu-trap"
+    ],
+    "practice": [
+     "stu-practice-white",
+     "stu-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "tartakower-gambit",
+   "name": "Tartakower Gambit",
+   "eco": "A00",
+   "parent": "Polish Opening",
+   "side": "w",
+   "moves": [
+    "b4",
+    "e5",
+    "Bb2",
+    "f6",
+    "e4"
+   ],
+   "variations": 1,
+   "lesson": "tartakower-gambit",
+   "summary": {
+    "chapters": [
+     "ta-main",
+     "ta-qe7",
+     "ta-d5",
+     "ta-d6",
+     "ta-trap"
+    ],
+    "practice": [
+     "ta-practice-white",
+     "ta-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "tennison-gambit",
+   "name": "Tennison Gambit",
+   "eco": "A06",
+   "parent": "Zukertort Opening",
+   "side": "w",
+   "moves": [
+    "e4",
+    "d5",
+    "Nf3"
+   ],
+   "variations": 2,
+   "lesson": "tennison-gambit",
+   "summary": {
+    "chapters": [
+     "te-nf6",
+     "te-e5",
+     "te-d4",
+     "te-icbm",
+     "te-bf5"
+    ],
+    "practice": [
+     "te-practice-white",
+     "te-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "thorold-gambit",
+   "name": "Thorold Gambit",
+   "eco": "C23",
+   "parent": "Bishop's Opening",
+   "side": "b",
+   "moves": [
+    "e4",
+    "e5",
+    "Bc4",
+    "b5",
+    "Bxb5",
+    "f5"
+   ],
+   "variations": 1,
+   "lesson": "thorold-gambit",
+   "summary": {
+    "chapters": [
+     "th-main",
+     "th-counter",
+     "th-declined",
+     "th-risk",
+     "th-trap"
+    ],
+    "practice": [
+     "th-practice-white",
+     "th-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "toikkanen-gambit",
+   "name": "Toikkanen Gambit",
+   "eco": "B10",
+   "parent": "Caro-Kann Defense",
+   "side": "w",
+   "moves": [
+    "e4",
+    "c6",
+    "c4",
+    "d5",
+    "e5"
+   ],
+   "variations": 1,
+   "lesson": "toikkanen-gambit",
+   "summary": {
+    "chapters": [
+     "toi-main",
+     "toi-declined",
+     "toi-counter",
+     "toi-defense",
+     "toi-trap"
+    ],
+    "practice": [
+     "toi-practice-white",
+     "toi-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "troon-gambit",
+   "name": "Troon Gambit",
+   "eco": "B00",
+   "parent": "Borg Defense",
+   "side": "b",
+   "moves": [
+    "e4",
+    "g5",
+    "d4",
+    "h6",
+    "h4",
+    "g4"
+   ],
+   "variations": 1,
+   "lesson": "troon-gambit",
+   "summary": {
+    "chapters": [
+     "tro-main",
+     "tro-counter",
+     "tro-declined",
+     "tro-defense",
+     "tro-trap"
+    ],
+    "practice": [
+     "tro-practice-black",
+     "tro-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "tubingen-gambit",
+   "name": "Tübingen Gambit",
+   "eco": "A00",
+   "parent": "Van Geet Opening",
+   "side": "w",
+   "moves": [
+    "Nc3",
+    "Nf6",
+    "g4"
+   ],
+   "variations": 1,
+   "lesson": "tubingen-gambit",
+   "summary": {
+    "chapters": [
+     "tu-main",
+     "tu-defense",
+     "tu-counter",
+     "tu-declined",
+     "tu-trap"
+    ],
+    "practice": [
+     "tu-practice-white",
+     "tu-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "urusov-gambit",
+   "name": "Urusov Gambit",
+   "eco": "C43",
+   "parent": "Bishop's Opening",
+   "side": "w",
+   "moves": [
+    "e4",
+    "e5",
+    "Bc4",
+    "Nf6",
+    "d4",
+    "exd4",
+    "Nf3"
+   ],
+   "variations": 3,
+   "lesson": "urusov-gambit",
+   "summary": {
+    "chapters": [
+     "ur-main",
+     "ur-nc6",
+     "ur-d5",
+     "ur-nc5",
+     "ur-trap"
+    ],
+    "practice": [
+     "ur-practice-white",
+     "ur-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "van-kuijk-gambit",
+   "name": "Van Kuijk Gambit",
+   "eco": "A00",
+   "parent": "Hungarian Opening",
+   "side": "b",
+   "moves": [
+    "g3",
+    "h5",
+    "Nf3",
+    "h4"
+   ],
+   "variations": 1,
+   "lesson": "van-kuijk-gambit",
+   "summary": {
+    "chapters": [
+     "vkj-main",
+     "vkj-declined",
+     "vkj-counter",
+     "vkj-risk",
+     "vkj-trap"
+    ],
+    "practice": [
+     "vkj-practice-black",
+     "vkj-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "vienna-gambit",
+   "name": "Vienna Gambit",
+   "eco": "C29",
+   "parent": "Vienna Game",
+   "side": "w",
+   "moves": [
+    "e4",
+    "e5",
+    "Nc3",
+    "Nf6",
+    "f4"
+   ],
+   "variations": 24,
+   "lesson": "vienna-gambit",
+   "summary": {
+    "chapters": [
+     "vi-main",
+     "vi-qf3",
+     "vi-d6",
+     "vi-trap",
+     "vi-exd5"
+    ],
+    "practice": [
+     "vi-practice-white",
+     "vi-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "von-der-lasa-gambit",
+   "name": "von der Lasa Gambit",
+   "eco": "C21",
+   "parent": "Center Game",
+   "side": "w",
+   "moves": [
+    "e4",
+    "e5",
+    "d4",
+    "exd4",
+    "Bc4"
+   ],
+   "variations": 1,
+   "lesson": "von-der-lasa-gambit",
+   "summary": {
+    "chapters": [
+     "vl-main",
+     "vl-counter",
+     "vl-defense",
+     "vl-risk",
+     "vl-trap"
+    ],
+    "practice": [
+     "vl-practice-white",
+     "vl-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "von-hennig-gambit",
+   "name": "von Hennig Gambit",
+   "eco": "B15",
+   "parent": "Caro-Kann Defense",
+   "side": "w",
+   "moves": [
+    "e4",
+    "c6",
+    "d4",
+    "d5",
+    "Nc3",
+    "dxe4",
+    "Bc4"
+   ],
+   "variations": 2,
+   "lesson": "von-hennig-gambit",
+   "summary": {
+    "chapters": [
+     "vh-main",
+     "vh-e6",
+     "vh-bf5",
+     "vh-e3",
+     "vh-trap"
+    ],
+    "practice": [
+     "vh-practice-white",
+     "vh-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "vos-gambit",
+   "name": "Vos Gambit",
+   "eco": "A04",
+   "parent": "Zukertort Opening",
+   "side": "b",
+   "moves": [
+    "Nf3",
+    "d6",
+    "d4",
+    "e5"
+   ],
+   "variations": 1,
+   "lesson": "vos-gambit",
+   "summary": {
+    "chapters": [
+     "vos-main",
+     "vos-declined",
+     "vos-counter",
+     "vos-defense",
+     "vos-trap"
+    ],
+    "practice": [
+     "vos-practice-black",
+     "vos-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "wade-gambit",
+   "name": "Wade Gambit",
+   "eco": "A10",
+   "parent": "English Opening",
+   "side": "w",
+   "moves": [
+    "c4",
+    "f5",
+    "g4"
+   ],
+   "variations": 1,
+   "lesson": "wade-gambit",
+   "summary": {
+    "chapters": [
+     "wa-main",
+     "wa-declined",
+     "wa-defense",
+     "wa-risk",
+     "wa-trap"
+    ],
+    "practice": [
+     "wa-practice-white",
+     "wa-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "wagner-zwitersch-gambit",
+   "name": "Wagner-Zwitersch Gambit",
+   "eco": "A02",
+   "parent": "Bird Opening",
+   "side": "w",
+   "moves": [
+    "f4",
+    "f5",
+    "e4"
+   ],
+   "variations": 1,
+   "lesson": "wagner-zwitersch-gambit",
+   "summary": {
+    "chapters": [
+     "wz-main",
+     "wz-trap",
+     "wz-counter",
+     "wz-nc3",
+     "wz-risk"
+    ],
+    "practice": [
+     "wz-practice-white",
+     "wz-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "warsteiner-gambit",
+   "name": "Warsteiner Gambit",
+   "eco": "A00",
+   "parent": "Van Geet Opening",
+   "side": "b",
+   "moves": [
+    "Nc3",
+    "d5",
+    "f4",
+    "g5"
+   ],
+   "variations": 1,
+   "lesson": "warsteiner-gambit",
+   "summary": {
+    "chapters": [
+     "ws-main",
+     "ws-counter",
+     "ws-declined",
+     "ws-risk",
+     "ws-h6"
+    ],
+    "practice": [
+     "ws-practice-black",
+     "ws-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "westermann-gambit",
+   "name": "Westermann Gambit",
+   "eco": "B06",
+   "parent": "Modern Defense",
+   "side": "w",
+   "moves": [
+    "e4",
+    "g6",
+    "d4",
+    "Bg7",
+    "Bd2"
+   ],
+   "variations": 1,
+   "lesson": "westermann-gambit",
+   "summary": {
+    "chapters": [
+     "wes-main",
+     "wes-defense",
+     "wes-counter",
+     "wes-declined",
+     "wes-trap"
+    ],
+    "practice": [
+     "wes-practice-black",
+     "wes-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "wheeler-gambit",
+   "name": "Wheeler Gambit",
+   "eco": "B00",
+   "parent": "Nimzowitsch Defense",
+   "side": "w",
+   "moves": [
+    "e4",
+    "Nc6",
+    "b4"
+   ],
+   "variations": 1,
+   "lesson": "wheeler-gambit",
+   "summary": {
+    "chapters": [
+     "whe-main",
+     "whe-declined",
+     "whe-counter",
+     "whe-defense",
+     "whe-trap"
+    ],
+    "practice": [
+     "whe-practice-white",
+     "whe-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "wiedenhagen-beta-gambit",
+   "name": "Wiedenhagen-Beta Gambit",
+   "eco": "A07",
+   "parent": "Hungarian Opening",
+   "side": "b",
+   "moves": [
+    "g3",
+    "d5",
+    "Nf3",
+    "g5"
+   ],
+   "variations": 1,
+   "lesson": "wiedenhagen-beta-gambit",
+   "summary": {
+    "chapters": [
+     "wdb-main",
+     "wdb-defense",
+     "wdb-declined",
+     "wdb-counter",
+     "wdb-trap"
+    ],
+    "practice": [
+     "wdb-practice-black",
+     "wdb-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "williams-gambit",
+   "name": "Williams Gambit",
+   "eco": "A03",
+   "parent": "Bird Opening",
+   "side": "w",
+   "moves": [
+    "f4",
+    "d5",
+    "e4"
+   ],
+   "variations": 2,
+   "lesson": "williams-gambit",
+   "summary": {
+    "chapters": [
+     "wl-main",
+     "wl-nge2",
+     "wl-e6",
+     "wl-f5",
+     "wl-trap"
+    ],
+    "practice": [
+     "wl-practice-white",
+     "wl-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "winawer-countergambit",
+   "name": "Winawer Countergambit",
+   "eco": "D10",
+   "parent": "Slav Defense",
+   "side": "b",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "c6",
+    "Nc3",
+    "e5"
+   ],
+   "variations": 2,
+   "lesson": "winawer-countergambit",
+   "summary": {
+    "chapters": [
+     "wi-main",
+     "wi-nd2",
+     "wi-cxd5",
+     "wi-e3",
+     "wi-trap"
+    ],
+    "practice": [
+     "wi-practice-black",
+     "wi-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "wind-gambit",
+   "name": "Wind Gambit",
+   "eco": "B06",
+   "parent": "Modern Defense",
+   "side": "w",
+   "moves": [
+    "e4",
+    "g6",
+    "d4",
+    "Bg7",
+    "Bd3"
+   ],
+   "variations": 2,
+   "lesson": "wind-gambit",
+   "summary": {
+    "chapters": [
+     "wnd-main",
+     "wnd-risk",
+     "wnd-declined",
+     "wnd-counter",
+     "wnd-trap"
+    ],
+    "practice": [
+     "wnd-practice-white",
+     "wnd-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "wing-gambit",
+   "name": "Wing Gambit",
+   "eco": "B20",
+   "parent": "Sicilian Defense",
+   "side": "w",
+   "moves": [
+    "e4",
+    "c5",
+    "b4"
+   ],
+   "variations": 12,
+   "lesson": "wing-gambit",
+   "summary": {
+    "chapters": [
+     "wg-main",
+     "wg-bxa3",
+     "wg-e5",
+     "wg-d4",
+     "wg-trap"
+    ],
+    "practice": [
+     "wg-practice-white",
+     "wg-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "wolferts-gambit",
+   "name": "Wolferts Gambit",
+   "eco": "A00",
+   "parent": "Polish Opening",
+   "side": "b",
+   "moves": [
+    "b4",
+    "e5",
+    "Bb2",
+    "c5"
+   ],
+   "variations": 1,
+   "lesson": "wolferts-gambit",
+   "summary": {
+    "chapters": [
+     "wo-main",
+     "wo-counter",
+     "wo-declined",
+     "wo-risk",
+     "wo-trap"
+    ],
+    "practice": [
+     "wo-practice-white",
+     "wo-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "zhuravlev-countergambit",
+   "name": "Zhuravlev Countergambit",
+   "eco": "C25",
+   "parent": "Vienna Game",
+   "side": "b",
+   "moves": [
+    "e4",
+    "e5",
+    "Nc3",
+    "Bb4",
+    "Qg4",
+    "Nf6"
+   ],
+   "variations": 1,
+   "lesson": "zhuravlev-countergambit",
+   "summary": {
+    "chapters": [
+     "zh-main",
+     "zh-declined",
+     "zh-counter",
+     "zh-risk",
+     "zh-trap"
+    ],
+    "practice": [
+     "zh-practice-black",
+     "zh-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "zilbermints-countergambit",
+   "name": "Zilbermints Countergambit",
+   "eco": "D02",
+   "parent": "Queen's Pawn Game",
+   "side": "b",
+   "moves": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "c4",
+    "b5"
+   ],
+   "variations": 1,
+   "lesson": "zilbermints-countergambit",
+   "summary": {
+    "chapters": [
+     "zc-main",
+     "zc-counter",
+     "zc-defense",
+     "zc-declined",
+     "zc-trap"
+    ],
+    "practice": [
+     "zc-practice-black",
+     "zc-practice-white"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "zilbermints-gambit",
+   "name": "Zilbermints Gambit",
+   "eco": "B01",
+   "parent": "Scandinavian Defense",
+   "side": "w",
+   "moves": [
+    "e4",
+    "d5",
+    "b4"
+   ],
+   "variations": 10,
+   "lesson": "zilbermints-gambit",
+   "summary": {
+    "chapters": [
+     "zg-main",
+     "zg-counter",
+     "zg-declined",
+     "zg-risk",
+     "zg-trap"
+    ],
+    "practice": [
+     "zg-practice-white",
+     "zg-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "zilbermints-benoni-gambit",
+   "name": "Zilbermints-Benoni Gambit",
+   "eco": "A43",
+   "parent": "Benoni Defense",
+   "side": "w",
+   "moves": [
+    "d4",
+    "c5",
+    "b4"
+   ],
+   "variations": 3,
+   "lesson": "zilbermints-benoni-gambit",
+   "summary": {
+    "chapters": [
+     "zb-main",
+     "zb-accepted",
+     "zb-declined",
+     "zb-defense",
+     "zb-trap"
+    ],
+    "practice": [
+     "zb-practice-white",
+     "zb-practice-black"
+    ],
+    "quiz": 4
+   }
+  },
+  {
+   "id": "zurich-gambit",
+   "name": "Zurich Gambit",
+   "eco": "D00",
+   "parent": "Queen's Pawn Game",
+   "side": "w",
+   "moves": [
+    "d4",
+    "d5",
+    "g4"
+   ],
+   "variations": 1,
+   "lesson": "zurich-gambit",
+   "summary": {
+    "chapters": [
+     "zu-main",
+     "zu-risk",
+     "zu-counter",
+     "zu-declined",
+     "zu-trap"
+    ],
+    "practice": [
+     "zu-practice-black",
+     "zu-practice-white"
+    ],
+    "quiz": 4
+   }
+  }
+ ]
+}

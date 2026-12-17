@@ -1,0 +1,66 @@
+{
+ "lesson": "latvian-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkbnr/pppp2pp/8/4pp2/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3",
+   "cp": 160,
+   "mate": null,
+   "depth": 22,
+   "best": "f3e5",
+   "ms": 4000
+  },
+  "la-main": {
+   "fen": "r1b1k1nr/ppp1b1pp/2np4/8/2NP2q1/2NBQ3/PPP3PP/R1B1K2R w KQkq - 5 11",
+   "cp": 154,
+   "mate": null,
+   "depth": 22,
+   "best": "e1g1",
+   "ms": 4000
+  },
+  "la-exf5": {
+   "fen": "rnb2b1N/ppp1k1pp/3p4/5P1n/4p3/8/PPPP1PPP/RNB1K2R w KQ - 0 10",
+   "cp": 111,
+   "mate": null,
+   "depth": 21,
+   "best": "g2g4",
+   "ms": 4000
+  },
+  "la-trap": {
+   "fen": "rnbqkbnQ/pppp4/6p1/8/4p3/8/PPPP1PPP/RNB1KB1R b KQq - 0 6",
+   "cp": 425,
+   "mate": null,
+   "depth": 22,
+   "best": "e8f7",
+   "ms": 4000
+  },
+  "la-bc4": {
+   "fen": "rnbk1bnr/pppp3p/6B1/4N2Q/3Pp3/8/PPP1KP1P/RNB4q b - - 1 9",
+   "cp": 123,
+   "mate": null,
+   "depth": 18,
+   "best": "h1c1",
+   "ms": 4000
+  },
+  "la-leonhardt": {
+   "fen": "rnb1kbnr/pp1p1qpp/2p5/8/4p3/2NPN3/PPP2PPP/R1BQKB1R b KQkq - 0 7",
+   "cp": 192,
+   "mate": null,
+   "depth": 21,
+   "best": "e4d3",
+   "ms": 4000
+  }
+ }
+}

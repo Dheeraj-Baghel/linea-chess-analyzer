@@ -1,0 +1,66 @@
+{
+ "lesson": "busch-gass-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqk1nr/pppp1ppp/8/2b1p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+   "cp": 182,
+   "mate": null,
+   "depth": 22,
+   "best": "f3e5",
+   "ms": 4000
+  },
+  "bu-main": {
+   "fen": "r3k1nr/pppq1ppp/2p1b3/2b5/4P3/2N5/PPPPQPPP/R1B1KB1R w KQkq - 4 7",
+   "cp": 150,
+   "mate": null,
+   "depth": 22,
+   "best": "d2d3",
+   "ms": 4000
+  },
+  "bu-nxf7": {
+   "fen": "r1bq2nr/ppp2k1p/2np2p1/2Q5/4P3/8/PPPP1PPP/RNB1KB1R w KQ - 0 7",
+   "cp": 501,
+   "mate": null,
+   "depth": 22,
+   "best": "c5e3",
+   "ms": 4000
+  },
+  "bu-declined": {
+   "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R w KQkq - 1 5",
+   "cp": 17,
+   "mate": null,
+   "depth": 22,
+   "best": "d2d3",
+   "ms": 4000
+  },
+  "bu-nd3": {
+   "fen": "r1bqk1nr/ppp2ppp/1bnp4/4P3/8/3N4/PPPP1PPP/RNBQKB1R w KQkq - 0 6",
+   "cp": -92,
+   "mate": null,
+   "depth": 22,
+   "best": "f1e2",
+   "ms": 4000
+  },
+  "bu-trap": {
+   "fen": "rnb1k1nr/pppp1ppp/8/4N3/8/6P1/PPPPQKBP/RNB4q b kq - 1 7",
+   "cp": 505,
+   "mate": null,
+   "depth": 18,
+   "best": "h1g2",
+   "ms": 4000
+  }
+ }
+}

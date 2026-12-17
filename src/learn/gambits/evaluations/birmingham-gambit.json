@@ -1,0 +1,66 @@
+{
+ "lesson": "birmingham-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkbnr/pp1ppppp/8/2p5/1P6/8/P1PPPPPP/RNBQKBNR w KQkq - 0 2",
+   "cp": 30,
+   "mate": null,
+   "depth": 22,
+   "best": "b4c5",
+   "ms": 4000
+  },
+  "bir-main": {
+   "fen": "r1b1k1nr/pp3ppp/1qnp4/2b1p3/3P4/4PN2/PBP2PPP/RN1QKB1R w KQkq - 1 7",
+   "cp": 5,
+   "mate": null,
+   "depth": 22,
+   "best": "b2c3",
+   "ms": 4000
+  },
+  "bir-declined": {
+   "fen": "rnbqkb1r/1p3ppp/p3pn2/1Ppp4/P7/4PN2/1BPP1PPP/RN1QKB1R b KQkq - 1 6",
+   "cp": 17,
+   "mate": null,
+   "depth": 22,
+   "best": "f8d6",
+   "ms": 4000
+  },
+  "bir-counter": {
+   "fen": "rnbqk2r/p2pbppp/4pn2/2p5/2P5/P3PN2/3P1PPP/RNBQKB1R w KQkq - 1 7",
+   "cp": -12,
+   "mate": null,
+   "depth": 22,
+   "best": "f1e2",
+   "ms": 4000
+  },
+  "bir-defense": {
+   "fen": "rnb1k2r/pp1p1ppp/4pn2/2q5/8/4P3/PBPP1PPP/R2QKBNR b KQkq - 2 7",
+   "cp": 47,
+   "mate": null,
+   "depth": 22,
+   "best": "b8c6",
+   "ms": 4000
+  },
+  "bir-trap": {
+   "fen": "r1b1k2r/pp3ppp/2n2q2/2bp4/3P4/2P1P3/P4PPP/RN1QKBNR b KQkq - 0 8",
+   "cp": 110,
+   "mate": null,
+   "depth": 22,
+   "best": "c5d6",
+   "ms": 4000
+  }
+ }
+}

@@ -1,0 +1,66 @@
+{
+ "lesson": "vos-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkbnr/ppp2ppp/3p4/4p3/3P4/5N2/PPP1PPPP/RNBQKB1R w KQkq - 0 3",
+   "cp": 161,
+   "mate": null,
+   "depth": 22,
+   "best": "d4e5",
+   "ms": 4000
+  },
+  "vos-main": {
+   "fen": "r1b1k1nr/pppq2pp/2nb1p2/8/7B/2N2N2/PPP1PPPP/R2QKB1R b KQkq - 1 7",
+   "cp": 176,
+   "mate": null,
+   "depth": 21,
+   "best": "d6b4",
+   "ms": 4000
+  },
+  "vos-declined": {
+   "fen": "r1bqk2r/ppp1bppp/2np1n2/8/3NP3/2N1B3/PPPQ1PPP/R3KB1R b KQkq - 6 7",
+   "cp": 31,
+   "mate": null,
+   "depth": 22,
+   "best": "c6d4",
+   "ms": 4000
+  },
+  "vos-counter": {
+   "fen": "rnbqk1nr/pp2b1pp/2pp4/5p2/2PPpN2/2N5/PP2PPPP/R1BQKB1R b KQkq - 1 7",
+   "cp": 12,
+   "mate": null,
+   "depth": 22,
+   "best": "b8a6",
+   "ms": 4000
+  },
+  "vos-defense": {
+   "fen": "r1bq1rk1/pp3ppp/2n2n2/3p4/3N4/4P3/PPP2PPP/R1BQKB1R b KQ - 1 9",
+   "cp": 83,
+   "mate": null,
+   "depth": 22,
+   "best": "f6e4",
+   "ms": 4000
+  },
+  "vos-trap": {
+   "fen": "rn1k1b1r/ppp2ppp/4bn2/4N3/4P3/2N5/PPP2PPP/R1B1KB1R b KQ - 0 7",
+   "cp": 229,
+   "mate": null,
+   "depth": 22,
+   "best": "b8d7",
+   "ms": 4000
+  }
+ }
+}

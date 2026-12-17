@@ -1,0 +1,66 @@
+{
+ "lesson": "halloween-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "r1bqkb1r/pppp1ppp/2n2n2/4N3/4P3/2N5/PPPP1PPP/R1BQKB1R b KQkq - 0 4",
+   "cp": -170,
+   "mate": null,
+   "depth": 20,
+   "best": "c6e5",
+   "ms": 4000
+  },
+  "ha-main": {
+   "fen": "r1bqkbnr/pp3ppp/2p3n1/4P3/3P4/1BN5/PPP2PPP/R1BQK2R b KQkq - 1 9",
+   "cp": -131,
+   "mate": null,
+   "depth": 21,
+   "best": "f8b4",
+   "ms": 4000
+  },
+  "ha-pinski": {
+   "fen": "r1b1k2r/ppppqppp/2P5/8/1b1Qn3/2N5/PPP2PPP/R1B1KB1R w KQkq - 2 9",
+   "cp": -31,
+   "mate": null,
+   "depth": 22,
+   "best": "c1e3",
+   "ms": 4000
+  },
+  "ha-ne5": {
+   "fen": "r1bqkbnr/pp1p1ppp/3P2n1/8/5P2/2N5/PPP3PP/R1BQKB1R b KQkq - 0 10",
+   "cp": -108,
+   "mate": null,
+   "depth": 20,
+   "best": "d8f6",
+   "ms": 4000
+  },
+  "ha-bd6": {
+   "fen": "r1bq1rk1/pppp1ppp/5n2/4b3/4P3/2NB4/PPP2PPP/R1BQ1RK1 b - - 3 8",
+   "cp": 6,
+   "mate": null,
+   "depth": 22,
+   "best": "f8e8",
+   "ms": 4000
+  },
+  "ha-trap": {
+   "fen": "rnbqkbnr/pp1p1ppp/3P4/3N4/8/8/PPP1QPPP/R1B1KB1R b KQkq - 0 11",
+   "cp": 664,
+   "mate": null,
+   "depth": 19,
+   "best": "f8e7",
+   "ms": 4000
+  }
+ }
+}

@@ -1,0 +1,66 @@
+{
+ "lesson": "van-kuijk-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkbnr/ppppppp1/8/8/7p/5NP1/PPPPPP1P/RNBQKB1R w KQkq - 0 3",
+   "cp": 93,
+   "mate": null,
+   "depth": 22,
+   "best": "f3h4",
+   "ms": 4000
+  },
+  "vkj-main": {
+   "fen": "rnbqk2r/ppppbpp1/5n2/8/2P1p3/6P1/PP1PPPBP/RNBQK1NR b KQkq - 3 7",
+   "cp": 86,
+   "mate": null,
+   "depth": 22,
+   "best": "d7d5",
+   "ms": 4000
+  },
+  "vkj-declined": {
+   "fen": "rnbqkb1r/pp2ppp1/2p2n2/3p4/2PP4/2N2NP1/PP2P1BP/R1BQK2R b KQkq - 1 7",
+   "cp": 25,
+   "mate": null,
+   "depth": 21,
+   "best": "d5c4",
+   "ms": 4000
+  },
+  "vkj-counter": {
+   "fen": "rn1qkbnr/ppp2pp1/4p3/3pNb2/2PP3P/2N5/PP2PP1P/R1BQKB1R b KQkq - 1 7",
+   "cp": 27,
+   "mate": null,
+   "depth": 22,
+   "best": "f7f6",
+   "ms": 4000
+  },
+  "vkj-risk": {
+   "fen": "r1b1k1n1/ppppnpp1/8/2bPp3/7q/2N1P3/PPP2P1P/R1BQKB1R w KQq - 1 9",
+   "cp": 166,
+   "mate": null,
+   "depth": 21,
+   "best": "d1f3",
+   "ms": 4000
+  },
+  "vkj-trap": {
+   "fen": "rnbqkbnr/pppp1pp1/4p3/6N1/3PP3/6P1/PPP2P2/RNBQKB2 w Qq - 1 7",
+   "cp": -561,
+   "mate": null,
+   "depth": 21,
+   "best": "b1c3",
+   "ms": 4000
+  }
+ }
+}

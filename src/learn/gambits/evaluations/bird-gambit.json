@@ -1,0 +1,66 @@
+{
+ "lesson": "bird-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkbnr/ppp2ppp/3p4/8/3pP3/2P2N2/PP3PPP/RNBQKB1R b KQkq - 0 4",
+   "cp": 12,
+   "mate": null,
+   "depth": 22,
+   "best": "g8f6",
+   "ms": 4000
+  },
+  "bi-main": {
+   "fen": "rnb1qrk1/ppp1bppp/3p1n2/6N1/2B1P3/1QN5/PP3PPP/R1B1K2R w KQ - 7 9",
+   "cp": -83,
+   "mate": null,
+   "depth": 22,
+   "best": "e1g1",
+   "ms": 4000
+  },
+  "bi-declined": {
+   "fen": "rnbq1rk1/ppp1bppp/3p1n2/8/2P1P3/2NB1N2/PP3PPP/R1BQ1RK1 b - - 2 8",
+   "cp": 62,
+   "mate": null,
+   "depth": 22,
+   "best": "b8c6",
+   "ms": 4000
+  },
+  "bi-na5": {
+   "fen": "r1bq1knr/ppp1bBpp/3p4/n7/Q3P3/2N2N2/PP3PPP/R1B1K2R b KQ - 2 9",
+   "cp": 143,
+   "mate": null,
+   "depth": 22,
+   "best": "f8f7",
+   "ms": 4000
+  },
+  "bi-risk": {
+   "fen": "rnb4r/ppp2kpp/5n2/4p3/8/5N2/PB1N1PPP/R3K2R b KQ - 0 11",
+   "cp": -130,
+   "mate": null,
+   "depth": 22,
+   "best": "h8e8",
+   "ms": 4000
+  },
+  "bi-trap": {
+   "fen": "r2q1bnr/pppk1Bpp/2np4/8/4P3/1QN2P2/PP3P1P/R1B1K2R b KQ - 0 9",
+   "cp": 441,
+   "mate": null,
+   "depth": 22,
+   "best": "d8f6",
+   "ms": 4000
+  }
+ }
+}

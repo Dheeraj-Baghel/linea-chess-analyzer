@@ -1,0 +1,66 @@
+{
+ "lesson": "boden-kieseritzky-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkb1r/pppp1ppp/8/4p3/2B1n3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 1 4",
+   "cp": -63,
+   "mate": null,
+   "depth": 22,
+   "best": "e4c3",
+   "ms": 4000
+  },
+  "bo-main": {
+   "fen": "rnb1kb1r/pppp2qp/5pp1/4pP2/2B4N/2P5/PPP3PP/R1BQK2R w KQkq - 1 9",
+   "cp": -76,
+   "mate": null,
+   "depth": 18,
+   "best": "e1g1",
+   "ms": 4000
+  },
+  "bo-c6": {
+   "fen": "rnbqk2r/pp3ppp/2pb4/3pN3/2B5/2P5/PPP2PPP/R1BQR1K1 b kq - 3 8",
+   "cp": 6,
+   "mate": null,
+   "depth": 22,
+   "best": "e8g8",
+   "ms": 4000
+  },
+  "bo-nf6": {
+   "fen": "rnbq1rk1/ppp2ppp/3b1n2/3pN3/3P4/1BN5/PPP2PPP/R1BQK2R w KQ - 1 8",
+   "cp": 1,
+   "mate": null,
+   "depth": 22,
+   "best": "e1g1",
+   "ms": 4000
+  },
+  "bo-nc6": {
+   "fen": "r1bqk2r/ppp2ppp/2nb4/4p3/4B3/5N2/PPPP1PPP/R1BQK2R w KQkq - 1 8",
+   "cp": 0,
+   "mate": null,
+   "depth": 22,
+   "best": "e1g1",
+   "ms": 4000
+  },
+  "bo-trap": {
+   "fen": "rnbq1b1r/ppp1kBpp/8/4p1B1/8/2P5/PPP2PPP/R2QK2R b KQ - 2 8",
+   "cp": 685,
+   "mate": null,
+   "depth": 22,
+   "best": "e7f7",
+   "ms": 4000
+  }
+ }
+}

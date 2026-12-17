@@ -1,0 +1,66 @@
+{
+ "lesson": "hubsch-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkb1r/ppp1pppp/5n2/3p4/3PP3/2N5/PPP2PPP/R1BQKBNR b KQkq - 0 3",
+   "cp": -59,
+   "mate": null,
+   "depth": 22,
+   "best": "f6e4",
+   "ms": 4000
+  },
+  "hu-main": {
+   "fen": "rn1qkb1r/ppp2ppp/4p1b1/8/2BPp1P1/8/PPP1NP1P/R1BQK2R w KQkq - 0 8",
+   "cp": -25,
+   "mate": null,
+   "depth": 22,
+   "best": "h2h4",
+   "ms": 4000
+  },
+  "hu-nc6": {
+   "fen": "r1bqkb1r/ppp1nppp/8/3Pp3/2B1p3/2P2P2/PP4PP/R1BQK1NR b KQkq - 0 8",
+   "cp": -124,
+   "mate": null,
+   "depth": 20,
+   "best": "e4f3",
+   "ms": 4000
+  },
+  "hu-bdg": {
+   "fen": "rn1qkb1r/pp2pppp/2p2n2/8/3P4/2N2Q1P/PPP3P1/R1B1KB1R w KQkq - 0 8",
+   "cp": 21,
+   "mate": null,
+   "depth": 22,
+   "best": "g2g4",
+   "ms": 4000
+  },
+  "hu-f3": {
+   "fen": "r1b1kb1r/ppp2ppp/8/4n3/4P3/8/PPP3PP/R1BK1BNR w kq - 0 9",
+   "cp": -88,
+   "mate": null,
+   "depth": 22,
+   "best": "d1e2",
+   "ms": 4000
+  },
+  "hu-trap": {
+   "fen": "r1bq1b1r/pppn1k1p/4p1p1/8/3PQ3/8/PPP2PPP/R1B1K1NR b KQ - 0 9",
+   "cp": -435,
+   "mate": null,
+   "depth": 21,
+   "best": "d7f6",
+   "ms": 4000
+  }
+ }
+}

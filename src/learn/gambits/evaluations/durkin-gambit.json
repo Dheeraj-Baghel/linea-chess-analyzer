@@ -1,0 +1,66 @@
+{
+ "lesson": "durkin-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "r1bqkbnr/pppp2pp/2n5/4pp2/2N1P3/8/PPPP1PPP/R1BQKBNR w KQkq - 0 4",
+   "cp": -17,
+   "mate": null,
+   "depth": 22,
+   "best": "g1f3",
+   "ms": 4000
+  },
+  "dur-main": {
+   "fen": "r1bqkb1r/ppp3pp/5n2/3p4/4p1N1/8/PPPP1PPP/R1BQKB1R w KQkq - 0 8",
+   "cp": -9,
+   "mate": null,
+   "depth": 22,
+   "best": "g4f6",
+   "ms": 4000
+  },
+  "dur-risk": {
+   "fen": "r1b1kb1r/ppp1q1pp/5n2/3p1P2/4p1N1/8/PPPP1PPP/R1BQKB1R w KQkq - 0 9",
+   "cp": -36,
+   "mate": null,
+   "depth": 22,
+   "best": "g4f6",
+   "ms": 4000
+  },
+  "dur-declined": {
+   "fen": "2kr1bnr/ppp3pp/2n1q3/4pp2/2N5/3P4/PPP2PPP/R1BQKB1R w KQ - 0 9",
+   "cp": -27,
+   "mate": null,
+   "depth": 21,
+   "best": "f1e2",
+   "ms": 4000
+  },
+  "dur-counter": {
+   "fen": "r1bqk1nr/ppp3pp/2n5/5p2/1bNp4/3B4/PPPB1PPP/R2QK1NR b KQkq - 3 8",
+   "cp": -101,
+   "mate": null,
+   "depth": 22,
+   "best": "b4d2",
+   "ms": 4000
+  },
+  "dur-trap": {
+   "fen": "r1bqkb1r/ppp3pp/2n2n2/3p4/3P4/5N2/PPP2PPP/R1BQKB1R w KQkq - 0 8",
+   "cp": -503,
+   "mate": null,
+   "depth": 22,
+   "best": "f1d3",
+   "ms": 4000
+  }
+ }
+}

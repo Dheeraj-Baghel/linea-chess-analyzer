@@ -1,0 +1,66 @@
+{
+ "lesson": "polish-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkbnr/1ppppppp/8/p7/1P6/P7/2PPPPPP/RNBQKBNR b KQkq - 0 2",
+   "cp": -89,
+   "mate": null,
+   "depth": 22,
+   "best": "a5b4",
+   "ms": 4000
+  },
+  "pol-main": {
+   "fen": "2bqkb1r/1ppppppp/5n2/8/1n6/5NP1/2PPPP1P/BN1QKB1R b Kk - 2 7",
+   "cp": -87,
+   "mate": null,
+   "depth": 22,
+   "best": "e7e6",
+   "ms": 4000
+  },
+  "pol-declined": {
+   "fen": "2b1kbnr/1ppnpppp/3q4/1P1p4/8/4P3/2PP1PPP/BN1QKBNR b Kk - 0 7",
+   "cp": -5,
+   "mate": null,
+   "depth": 22,
+   "best": "e7e5",
+   "ms": 4000
+  },
+  "pol-counter": {
+   "fen": "r1bqkb1r/1ppn1ppp/5n2/pP1p4/4p3/P2PP3/1BPN1PPP/R2QKBNR b KQkq - 2 7",
+   "cp": -11,
+   "mate": null,
+   "depth": 22,
+   "best": "f8e7",
+   "ms": 4000
+  },
+  "pol-defense": {
+   "fen": "rnbq1rk1/1pp1ppbp/3p1np1/8/3P4/N4NP1/1BP1PPBP/R2QK2R w KQ - 1 9",
+   "cp": -110,
+   "mate": null,
+   "depth": 22,
+   "best": "c2c4",
+   "ms": 4000
+  },
+  "pol-trap": {
+   "fen": "1nbqkbnr/1p1p1ppp/2p1p3/8/1P6/B3P3/2PP1PPP/rN1QKBNR w Kk - 0 6",
+   "cp": -623,
+   "mate": null,
+   "depth": 22,
+   "best": "d1c1",
+   "ms": 4000
+  }
+ }
+}

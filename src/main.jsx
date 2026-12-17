@@ -25,6 +25,11 @@ if (import.meta.env.DEV && location.pathname === '/demo-record') {
 } else if (location.pathname === '/insights') {
   const Career = React.lazy(() => import('./Career.jsx'));
   createRoot(document.getElementById('root')).render(<React.Suspense fallback={<InsightsEntryLoading />}><Career /></React.Suspense>);
+} else if (location.pathname === '/learn' || location.pathname.startsWith('/learn/')) {
+  // Phase 2A: Learn is its own chunk; the review shell and the engine are not loaded for it.
+  if (location.pathname === '/learn') history.replaceState(history.state, '', '/learn/gambits' + location.search + location.hash);
+  const Learn = React.lazy(() => import('./learn/Learn.jsx'));
+  createRoot(document.getElementById('root')).render(<React.Suspense fallback={null}><Learn /></React.Suspense>);
 } else {
   // Phase 1F: the review shell is its own chunk, so /insights no longer downloads
   // and parses it. The request starts here, before React renders anything.

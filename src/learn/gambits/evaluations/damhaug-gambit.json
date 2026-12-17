@@ -1,0 +1,66 @@
+{
+ "lesson": "damhaug-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkbnr/ppp2ppp/8/3pp3/5P2/2N5/PPPPP1PP/R1BQKBNR w KQkq - 0 3",
+   "cp": -18,
+   "mate": null,
+   "depth": 22,
+   "best": "f4e5",
+   "ms": 4000
+  },
+  "dm-main": {
+   "fen": "rnb1kbnr/ppp2ppp/3q4/8/3p4/4PN2/PPPP1NPP/R1BQKB1R b KQkq - 0 7",
+   "cp": -1,
+   "mate": null,
+   "depth": 22,
+   "best": "d4e3",
+   "ms": 4000
+  },
+  "dm-declined": {
+   "fen": "r2qkbnr/ppp2ppp/2n5/4p3/3pPPb1/5N2/PPPPN1PP/R1BQKB1R w KQkq - 4 6",
+   "cp": -67,
+   "mate": null,
+   "depth": 22,
+   "best": "f3e5",
+   "ms": 4000
+  },
+  "dm-counter": {
+   "fen": "r1bqkb1r/ppp2ppp/2n2n2/1B1p4/3QPP2/2N5/PPP3PP/R1B1K1NR b KQkq - 2 6",
+   "cp": -140,
+   "mate": null,
+   "depth": 22,
+   "best": "d5e4",
+   "ms": 4000
+  },
+  "dm-risk": {
+   "fen": "rnbqkbnr/pp4pp/8/2pp1p2/4pP2/1NN5/PPPPP1PP/R1BQKB1R w KQkq - 0 6",
+   "cp": -133,
+   "mate": null,
+   "depth": 22,
+   "best": "e2e3",
+   "ms": 4000
+  },
+  "dm-trap": {
+   "fen": "rnb1kbnr/ppp2ppp/1q6/3pP3/3P4/2N2NP1/PPP1P2P/R1BQKB1R b KQkq - 0 6",
+   "cp": 330,
+   "mate": null,
+   "depth": 22,
+   "best": "c8e6",
+   "ms": 4000
+  }
+ }
+}

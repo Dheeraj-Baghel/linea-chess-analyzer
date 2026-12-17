@@ -1,0 +1,66 @@
+{
+ "lesson": "toikkanen-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkbnr/pp2pppp/2p5/3pP3/2P5/8/PP1P1PPP/RNBQKBNR b KQkq - 0 3",
+   "cp": -17,
+   "mate": null,
+   "depth": 22,
+   "best": "d5d4",
+   "ms": 4000
+  },
+  "toi-main": {
+   "fen": "rn2kbnr/pp2p1pp/2p1Q1b1/8/2Bq2P1/5P2/PP1P3P/RNB1K1NR b KQkq - 0 9",
+   "cp": 22,
+   "mate": null,
+   "depth": 22,
+   "best": "b8d7",
+   "ms": 4000
+  },
+  "toi-declined": {
+   "fen": "r2qkb1r/pp1nnpp1/2p1p2p/4Pb2/2BP3P/2N1B3/PP3PP1/R2QK1NR w KQkq - 1 9",
+   "cp": 21,
+   "mate": null,
+   "depth": 22,
+   "best": "g1e2",
+   "ms": 4000
+  },
+  "toi-counter": {
+   "fen": "rnbqkbnr/pp2pppp/8/2p1P3/2P2P2/3p1B2/PP1P2PP/RNBQK1NR b KQkq - 1 6",
+   "cp": -83,
+   "mate": null,
+   "depth": 21,
+   "best": "b8a6",
+   "ms": 4000
+  },
+  "toi-defense": {
+   "fen": "rn2kbnr/pp2pppp/8/3pP3/1P6/8/P2P1PPP/RNB1KB1R w KQkq - 0 9",
+   "cp": 34,
+   "mate": null,
+   "depth": 22,
+   "best": "a2a3",
+   "ms": 4000
+  },
+  "toi-trap": {
+   "fen": "rnb1kbnr/ppq2ppp/2p1p3/8/2BP4/1Q6/PP2NPPP/RNB1K2R w KQkq - 1 8",
+   "cp": -52,
+   "mate": null,
+   "depth": 21,
+   "best": "c1f4",
+   "ms": 4000
+  }
+ }
+}

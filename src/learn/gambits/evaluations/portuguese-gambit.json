@@ -1,0 +1,66 @@
+{
+ "lesson": "portuguese-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkb1r/pppp1ppp/5n2/1B2p3/3PP3/8/PPP2PPP/RNBQK1NR b KQkq - 0 3",
+   "cp": -21,
+   "mate": null,
+   "depth": 22,
+   "best": "e5d4",
+   "ms": 4000
+  },
+  "pt-main": {
+   "fen": "rnbqkb1r/pp1p1ppp/1np5/4P3/3Q4/1B6/PPP2PPP/RNB1K1NR b KQkq - 3 7",
+   "cp": 4,
+   "mate": null,
+   "depth": 22,
+   "best": "d7d5",
+   "ms": 4000
+  },
+  "pt-defense": {
+   "fen": "rnbqkb1r/pp1p1ppp/2p5/2n1P3/2BQ4/2N5/PPP2PPP/R1B1K1NR b KQkq - 1 7",
+   "cp": 32,
+   "mate": null,
+   "depth": 22,
+   "best": "b7b5",
+   "ms": 4000
+  },
+  "pt-counter": {
+   "fen": "r1bqkb1r/pppp1ppp/2n5/1Q2P3/8/8/PPP2PPP/RNB1K1NR w KQkq - 1 7",
+   "cp": -35,
+   "mate": null,
+   "depth": 22,
+   "best": "g1f3",
+   "ms": 4000
+  },
+  "pt-risk": {
+   "fen": "r1bqkb1r/pp3ppp/2n2n2/1B1p4/3Q4/8/PPP2PPP/RNB1K1NR w KQkq - 2 8",
+   "cp": -70,
+   "mate": null,
+   "depth": 22,
+   "best": "g1f3",
+   "ms": 4000
+  },
+  "pt-trap": {
+   "fen": "rnb1kb1r/pp1p1ppp/5P2/qp6/4P3/2N5/PPP2PPP/R1BQK1NR b KQkq - 0 6",
+   "cp": 445,
+   "mate": null,
+   "depth": 22,
+   "best": "d7d6",
+   "ms": 4000
+  }
+ }
+}

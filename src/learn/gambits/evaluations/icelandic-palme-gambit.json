@@ -1,0 +1,66 @@
+{
+ "lesson": "icelandic-palme-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkb1r/ppp2ppp/4pn2/3P4/2P5/8/PP1P1PPP/RNBQKBNR w KQkq - 0 4",
+   "cp": 48,
+   "mate": null,
+   "depth": 22,
+   "best": "d5e6",
+   "ms": 4000
+  },
+  "ic-main": {
+   "fen": "2kr1b1r/ppp1qppp/2n2n2/8/2PP2b1/4BN2/PP2QPPP/RN2KB1R w KQ - 3 9",
+   "cp": 97,
+   "mate": null,
+   "depth": 22,
+   "best": "d4d5",
+   "ms": 4000
+  },
+  "ic-d4": {
+   "fen": "r3k2r/ppp2ppp/2n1bn2/8/1qPP4/8/PP1Q1PPP/RN2KBNR w KQkq - 2 9",
+   "cp": -53,
+   "mate": null,
+   "depth": 22,
+   "best": "g1f3",
+   "ms": 4000
+  },
+  "ic-declined": {
+   "fen": "rnbq1rk1/ppp2ppp/5n2/3p4/1bPP4/2NB4/PP2NPPP/R1BQK2R b KQ - 5 7",
+   "cp": 6,
+   "mate": null,
+   "depth": 22,
+   "best": "d5c4",
+   "ms": 4000
+  },
+  "ic-nf3": {
+   "fen": "r3k2r/pppq1ppp/2n1bn2/2b5/2P5/3P1N2/PP2BPPP/RNBQ1RK1 b kq - 0 8",
+   "cp": 58,
+   "mate": null,
+   "depth": 22,
+   "best": "e8g8",
+   "ms": 4000
+  },
+  "ic-trap": {
+   "fen": "rn1q1rk1/ppp2ppp/8/5b2/1bPPn3/2N1Q3/PP3PPP/R1B1KBNR w KQ - 7 9",
+   "cp": -415,
+   "mate": null,
+   "depth": 22,
+   "best": "a2a3",
+   "ms": 4000
+  }
+ }
+}

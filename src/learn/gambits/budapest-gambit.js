@@ -1,0 +1,63 @@
+// Budapest Gambit lesson. Original text; standard theory (see `sources`).
+const setup = ['d4', 'Nf6', 'c4', 'e5'];
+export default {
+  id: 'budapest-gambit', name: 'Budapest Gambit', eco: 'A51–A52', side: 'b', setup,
+  tagline: 'Black offers the e-pawn on move two for quick, active piece play.',
+  idea: [
+    'After 1. d4 Nf6 2. c4 e5 Black gives a pawn that White can take but not easily keep. The knight jumps to g4, attacks e5, and Black’s pieces come out fast with …Nc6, …Bb4+ and …Qe7.',
+    'Black usually wins the pawn back. The real aim is easy development and a few sharp tricks along the way.',
+  ],
+  compensation: [
+    'Fast development: nearly every black move attacks the e5 pawn or gives a check.',
+    'Open lines for both bishops without the usual slow …d6 or …e6.',
+    'Concrete traps if White plays natural moves carelessly.',
+  ],
+  risks: [
+    'With accurate play White usually keeps a small, safe advantage.',
+    'Black’s knight moves several times in the opening; if the tricks fail Black can fall behind in development.',
+    'The 3…Ne4 version (the Fajarowicz) is riskier and can go wrong quickly.',
+  ],
+  sources: [
+    { label: 'Opening names and move orders: lichess-org/chess-openings (CC0), codes A51–A52', url: 'https://github.com/lichess-org/chess-openings' },
+    { label: 'Budapest Gambit overview, including the Kieninger Trap', url: 'https://en.wikipedia.org/wiki/Budapest_Gambit' },
+    { label: 'Evaluations: Stockfish 19 lite, run locally by Linea’s verification script' },
+  ],
+  chapters: [
+    { id: 'bg-main', kind: 'main', title: 'Main line: 4. Bf4', summary: 'White defends e5; Black piles up on it and wins it back.',
+      moves: [...setup, ['dxe5', 'White accepts.'], ['Ng4', 'Attacks e5 at once.'], ['Bf4', 'Defends the pawn with a developing move.'], 'Nc6', 'Nf3', ['Bb4+', 'A check that also sets up the trap below.'], 'Nbd2', ['Qe7', 'A third attacker on e5.'], ['a3', 'Asks the bishop a question.'], ['Ngxe5', 'Black takes the pawn back and ignores the attack on b4.'], ['Nxe5', 'Correct. Taking the bishop is the Kieninger Trap.'], 'Nxe5', 'e3', 'Bxd2+', 'Qxd2'],
+      verdict: { text: 'A small edge for White, who has the bishop pair. Material is equal.', white: [-0.4, 1.0] } },
+    { id: 'bg-kieninger', kind: 'trap', title: 'Trap: the Kieninger Trap', summary: 'White takes the bishop on b4 and is checkmated by a knight.',
+      moves: [...setup, 'dxe5', 'Ng4', 'Bf4', 'Nc6', 'Nf3', 'Bb4+', 'Nbd2', 'Qe7', 'a3', ['Ngxe5', 'Leaves the bishop on b4 to be taken.'], ['axb4', 'The mistake.'], ['Nd3#', 'Mate: the king is hemmed in by its own pieces, and the e2 pawn is pinned by the queen so it cannot take the knight.']],
+      verdict: { text: 'Checkmate.', mate: true } },
+    { id: 'bg-adler', kind: 'accepted', title: 'Accepted: the Adler 4. Nf3', summary: 'White develops and lets Black have the pawn back.',
+      moves: [...setup, 'dxe5', 'Ng4', ['Nf3', 'Simple development.'], ['Bc5', 'Threatens f2, and e3 is the usual answer.'], 'e3', 'Nc6', 'Be2', 'O-O', 'O-O', 'Re8', 'Nc3', ['Ngxe5', 'The pawn is recovered.']],
+      verdict: { text: 'White is slightly better thanks to extra space.', white: [0, 1.4] } },
+    { id: 'bg-alekhine', kind: 'accepted', title: 'Accepted: the Alekhine 4. e4', summary: 'White gives the pawn back to build a big centre.',
+      moves: [...setup, 'dxe5', 'Ng4', ['e4', 'Returns the pawn for space.'], 'Nxe5', ['f4', 'Chases the knight.'], ['Nec6', 'The knight heads for a stable square.'], 'Be3', ['Bb4+', 'Develops with check.'], 'Nc3'],
+      verdict: { text: 'About level. White has space; Black has targets in the centre.', white: [-0.6, 0.9] } },
+    { id: 'bg-declined', kind: 'declined', title: 'Declined: 3. d5', summary: 'White pushes past, and Black gets a free bishop on c5.',
+      moves: [...setup, ['d5', 'White declines.'], ['Bc5', 'The bishop gets an ideal diagonal.'], 'Nc3', 'd6', 'e4', 'O-O'],
+      verdict: { text: 'Level. Declining gives Black a comfortable game.', white: [-0.8, 0.6] } },
+    { id: 'bg-keep-pawn', kind: 'defense', title: 'White’s try: keeping the pawn', summary: 'White accepts doubled pawns to stay a pawn ahead; Black gives it up for play.',
+      moves: [...setup, 'dxe5', 'Ng4', 'Bf4', 'Nc6', 'Nf3', 'Bb4+', ['Nc3', 'Allows doubled pawns in order to hold e5.'], 'Bxc3+', 'bxc3', 'Qe7', ['Qd5', 'Defends e5 a third time.'], ['f6', 'Black offers the pawn for good to open lines.'], 'exf6', 'Nxf6', 'Qd3', 'd6'],
+      verdict: { text: 'White keeps a pawn and a small edge; Black has development and White’s pawns are damaged.', white: [-0.1, 1.3] } },
+    { id: 'bg-fajarowicz', kind: 'risk', title: 'Risk for Black: the Fajarowicz 3…Ne4', summary: 'A sharper knight move that does not attack e5. White’s most testing reply is 4. a3 with Qc2 to follow.',
+      moves: [...setup, 'dxe5', ['Ne4', 'Black does not attack e5; he plays for tricks instead.'], ['a3', 'Stops …Bb4+ and prepares Qc2.'], 'Nc6', 'Nf3', ['d6', 'A common move, but after 6. Qc2 the knight on e4 is attacked and Black is in trouble.']],
+      verdict: { text: 'Clearly better for White after 6. Qc2.', white: [1.2, 3.5] } },
+  ],
+  practice: [
+    { id: 'bg-practice-black', side: 'b', title: 'Play the gambit as Black and spring the trap', goal: 'Offer the pawn, attack e5 with everything, and punish 8. axb4.',
+      moves: ['d4', 'Nf6', 'c4', 'e5', 'dxe5', 'Ng4', 'Bf4', 'Nc6', 'Nf3', 'Bb4+', 'Nbd2', 'Qe7', 'a3', 'Ngxe5', 'axb4', 'Nd3#'], start: 3,
+      hints: { 3: 'Offer the e-pawn.', 5: 'Move the knight to the square that attacks e5.', 7: 'Bring another piece to attack e5.', 9: 'Develop the bishop with check.', 11: 'Add the queen to the attack on e5.', 13: 'Take the pawn back with the knight from g4, and leave the bishop where it is.', 15: 'The e2 pawn is pinned. Find the knight move that gives mate.' } },
+    { id: 'bg-practice-white', side: 'w', title: 'Meet the gambit as White', goal: 'Accept the pawn, develop calmly and avoid the Kieninger Trap.',
+      moves: ['d4', 'Nf6', 'c4', 'e5', 'dxe5', 'Ng4', 'Bf4', 'Nc6', 'Nf3', 'Bb4+', 'Nbd2', 'Qe7', 'a3', 'Ngxe5', 'Nxe5', 'Nxe5', 'e3'], start: 4,
+      hints: { 4: 'Take the pawn.', 6: 'Defend e5 by developing the bishop.', 8: 'Defend e5 again with a knight.', 10: 'Block the check with the knight that does not allow doubled pawns.', 12: 'Attack the bishop with the a-pawn.', 14: 'Do not take the bishop: that allows mate on d3. Exchange knights instead.', 16: 'Open the diagonal for your bishop and unpin the position.' },
+      also: { 6: ['Nf3', 'e4'], 10: ['Nc3'] } },
+  ],
+  quiz: [
+    { q: 'What is Black’s idea after 3. dxe5?', options: ['3…Ng4, attacking the e5 pawn', '3…d6, trading pawns', '3…Bc5, attacking f2', '3…Ne4 is the only move'], answer: 0, why: '3…Ng4 is the main line; the knight, then …Nc6 and …Qe7, all attack e5.' },
+    { q: 'In the main line after 7. a3 Ngxe5, why is 8. axb4 a blunder?', options: ['It loses the queen', '8…Nd3 is checkmate', 'It loses a rook', 'It allows a perpetual check'], answer: 1, why: 'The e2 pawn is pinned by the queen on e7, so nothing can capture the knight on d3.' },
+    { q: 'What does White usually keep in the main line?', options: ['An extra pawn', 'The bishop pair and a little space', 'A winning attack', 'Nothing at all'], answer: 1, why: 'Black wins the pawn back, but gives up a bishop for a knight on d2.' },
+    { q: 'What happens if White declines with 3. d5?', options: ['White wins a piece', 'Black gets a comfortable game with …Bc5', 'Black must retreat the knight', 'The position is lost for Black'], answer: 1, why: 'The pawn on d5 no longer controls c5, so the bishop develops there comfortably.' },
+  ],
+};

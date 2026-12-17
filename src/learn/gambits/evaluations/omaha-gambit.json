@@ -1,0 +1,66 @@
+{
+ "lesson": "omaha-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkbnr/ppp2ppp/3p4/4p3/4PP2/2N5/PPPP2PP/R1BQKBNR b KQkq - 0 3",
+   "cp": 11,
+   "mate": null,
+   "depth": 22,
+   "best": "e5f4",
+   "ms": 4000
+  },
+  "oh-main": {
+   "fen": "rnbq1rk1/ppp1bppp/3p1n2/8/3PPB2/2NB1N2/PPP3PP/R2QK2R b KQ - 2 7",
+   "cp": 81,
+   "mate": null,
+   "depth": 22,
+   "best": "b8c6",
+   "ms": 4000
+  },
+  "oh-declined": {
+   "fen": "r2qkb1r/pppb1ppp/2np1n2/1B6/4PB2/2NP1N2/PPP3PP/R2QK2R b KQkq - 0 7",
+   "cp": 72,
+   "mate": null,
+   "depth": 22,
+   "best": "a7a6",
+   "ms": 4000
+  },
+  "oh-counter": {
+   "fen": "r3kbnr/ppp2ppp/2np4/8/3PPBbq/2N2N2/PPP1K1PP/R2Q1B1R b kq - 0 7",
+   "cp": -7,
+   "mate": null,
+   "depth": 21,
+   "best": "f7f5",
+   "ms": 4000
+  },
+  "oh-risk": {
+   "fen": "rnbq1bnr/ppp2k2/3p3p/8/3PPppP/2N5/PPP3P1/R1BQKB1R b KQ - 0 8",
+   "cp": -105,
+   "mate": null,
+   "depth": 22,
+   "best": "f7g7",
+   "ms": 4000
+  },
+  "oh-trap": {
+   "fen": "rnb1kbnr/ppp2p1p/3p1q2/8/2BPPp2/2N2Q2/PPP3PP/R1B2RK1 b kq - 0 8",
+   "cp": -604,
+   "mate": null,
+   "depth": 20,
+   "best": "f6d4",
+   "ms": 4000
+  }
+ }
+}

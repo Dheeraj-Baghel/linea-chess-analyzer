@@ -1,0 +1,66 @@
+{
+ "lesson": "hornung-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "r1bqkbnr/ppp1pppp/2n5/3p4/3PP3/4B3/PPP2PPP/RN1QKBNR b KQkq - 1 3",
+   "cp": -53,
+   "mate": null,
+   "depth": 21,
+   "best": "d5e4",
+   "ms": 4000
+  },
+  "hor-main": {
+   "fen": "r2qkb1r/pppbpppp/5n2/1B1P4/3Qp1n1/2N1B3/PPP2PPP/2KR2NR b kq - 8 8",
+   "cp": -47,
+   "mate": null,
+   "depth": 22,
+   "best": "c7c6",
+   "ms": 4000
+  },
+  "hor-counter": {
+   "fen": "r1bqk2r/1pp1bppp/p1n1pn2/8/3Pp3/P1N1B1N1/1PPQ1PPP/R3KB1R b KQkq - 2 8",
+   "cp": -92,
+   "mate": null,
+   "depth": 22,
+   "best": "f6g4",
+   "ms": 4000
+  },
+  "hor-declined": {
+   "fen": "r1bqkb1r/1pp2ppp/p7/3Pn3/3Q4/4B3/PPP2PPP/RN2K1NR b KQkq - 1 8",
+   "cp": 42,
+   "mate": null,
+   "depth": 22,
+   "best": "f8d6",
+   "ms": 4000
+  },
+  "hor-defense": {
+   "fen": "r2qkb1r/ppp2ppp/2n1p2B/3pPb2/3P4/2P5/PP2BPPP/RN1QK1NR b KQkq - 0 8",
+   "cp": 94,
+   "mate": null,
+   "depth": 22,
+   "best": "g7h6",
+   "ms": 4000
+  },
+  "hor-trap": {
+   "fen": "r3kb1r/pbp1pppp/8/8/4p1n1/4B3/PPP2PPP/RN1K1BNR w kq - 0 8",
+   "cp": 346,
+   "mate": null,
+   "depth": 19,
+   "best": "f1b5",
+   "ms": 4000
+  }
+ }
+}

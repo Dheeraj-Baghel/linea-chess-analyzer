@@ -1,0 +1,60 @@
+// Göring Gambit lesson. Original text; standard theory (see `sources`).
+const setup = ['e4', 'e5', 'Nf3', 'Nc6', 'd4', 'exd4', 'c3'];
+export default {
+  id: 'goring-gambit', name: 'Göring Gambit', eco: 'C44', side: 'w', setup,
+  tagline: 'The Danish Gambit’s cousin in the Scotch Game: one or two pawns for development.',
+  idea: [
+    'After 1. e4 e5 2. Nf3 Nc6 3. d4 exd4 White plays 4. c3 instead of recapturing. If Black takes, White either recaptures with the knight, a pawn down with easy development, or plays Bc4 and gives a second pawn as in the Danish.',
+    'With knights already on f3 and c6 it is a little safer for both sides than the Danish, and Black has a well-known way to decline.',
+  ],
+  compensation: [
+    'A lead in development and half-open c- and d-files.',
+    'Pressure on f7 from a bishop on c4 and a queen on b3.',
+    'In the two-pawn line, both bishops aimed at Black’s kingside.',
+  ],
+  risks: [
+    'The engine slightly prefers Black in both accepted lines.',
+    'Black equalises at once with 4…d5, the Capablanca Variation.',
+    'If the initiative fades, White is a pawn or two short in the ending.',
+  ],
+  sources: [
+    { label: 'Opening names and move orders: lichess-org/chess-openings (CC0), code C44', url: 'https://github.com/lichess-org/chess-openings' },
+    { label: 'Scotch Game overview, including the Göring Gambit', url: 'https://en.wikipedia.org/wiki/Scotch_Game' },
+    { label: 'The related Danish Gambit', url: 'https://en.wikipedia.org/wiki/Danish_Gambit' },
+    { label: 'Evaluations: Stockfish 19 lite, run locally by Linea’s verification script' },
+    { label: 'Not found in the sources above, so Linea’s own analysis checked with Stockfish: 4…Nf6 and the …Bg4 trap' },
+  ],
+  chapters: [
+    { id: 'go-two', kind: 'main', title: 'Accepted: the two-pawn line', summary: 'White plays Bc4 and lets Black take on b2, as in the Danish Gambit.',
+      moves: [...setup, ['dxc3', 'Black accepts.'], ['Bc4', 'White offers a second pawn.'], 'cxb2', ['Bxb2', 'Both bishops point at the kingside.'], ['d6', 'Blocks the long diagonal’s partner and frees the c8 bishop.'], 'O-O', ['Be6', 'Challenges the dangerous bishop.'], 'Bxe6', 'fxe6', ['Qb3', 'Attacks e6 and b7 together.'], 'Qd7'],
+      verdict: { text: 'About level to slightly better for Black, who is two pawns up but undeveloped.', white: [-1, 0.6] } },
+    { id: 'go-one', kind: 'accepted', title: 'Accepted: the one-pawn line', summary: 'White recaptures on c3 and plays for development with one pawn less.',
+      moves: [...setup, 'dxc3', ['Nxc3', 'The calmer choice.'], ['Bb4', 'Pins the knight and prepares to castle.'], 'Bc4', 'd6', 'O-O', 'Bxc3', 'bxc3', 'Nf6', ['e5', 'Opens the position before Black castles.'], 'Nxe5', 'Nxe5', 'dxe5', 'Qb3', 'Qe7', 'Ba3', 'c5'],
+      verdict: { text: 'Slightly better for Black, who has held on to material.', white: [-1.4, 0.2] } },
+    { id: 'go-declined', kind: 'declined', title: 'Declined: the Capablanca Variation', summary: 'Black answers 4. c3 with …d5 and stops White from castling.',
+      moves: [...setup, ['d5', 'The simplest reply.'], 'exd5', 'Qxd5', ['cxd4', 'White has an isolated d-pawn and free pieces.'], 'Bg4', 'Be2', 'Bb4+', 'Nc3', 'Bxf3', 'Bxf3', ['Qc4', 'The queen prevents White from castling short.']],
+      verdict: { text: 'Level.', white: [-0.7, 0.7] } },
+    { id: 'go-nf6', kind: 'defense', title: 'Defence: 4…Nf6', summary: 'Black develops and reaches an Alapin-style structure.',
+      moves: [...setup, ['Nf6', 'Attacks e4 instead of taking on c3.'], 'e5', 'Nd5', ['cxd4', 'White has the pawn back and more space.'], 'd6', 'Bc4', 'Nb6', 'Bb5', 'dxe5', 'Nxe5', 'Bd7'],
+      verdict: { text: 'Level.', white: [-0.5, 0.9] } },
+    { id: 'go-trap', kind: 'trap', title: 'Trap: the pin on g4', summary: 'Black pins the f3 knight and then takes it, missing a mate.',
+      moves: [...setup, 'dxc3', 'Nxc3', 'd6', 'Bc4', ['Bg4', 'Natural, but it leaves f7 and b7 loose.'], ['Qb3', 'A double attack on f7 and b7.'], ['Bxf3', 'Wins a knight and loses the game. 7…Qd7 was necessary.'], ['Bxf7+', 'The king has only one move.'], 'Ke7', ['Qe6#', 'The bishop protects the queen.']],
+      verdict: { text: 'Checkmate.', mate: true } },
+  ],
+  practice: [
+    { id: 'go-practice-white', side: 'w', title: 'Spring the mate as White', goal: 'Offer the pawn, aim at f7, and punish the capture on f3.',
+      moves: ['e4', 'e5', 'Nf3', 'Nc6', 'd4', 'exd4', 'c3', 'dxc3', 'Nxc3', 'd6', 'Bc4', 'Bg4', 'Qb3', 'Bxf3', 'Bxf7+', 'Ke7', 'Qe6#'], start: 6,
+      hints: { 6: 'Do not recapture. Offer a pawn with the bishop’s pawn.', 8: 'Take back with the knight.', 10: 'Put the bishop on the diagonal that points at the pawn next to the king.', 12: 'Bring the queen out to attack two pawns at once.', 14: 'Take the pawn next to the king with check.', 16: 'The queen gives mate, protected by the bishop.' },
+      also: { 8: ['Bc4'] } },
+    { id: 'go-practice-black', side: 'b', title: 'Decline with the Capablanca Variation as Black', goal: 'Strike in the centre, pin both knights and stop White from castling.',
+      moves: ['e4', 'e5', 'Nf3', 'Nc6', 'd4', 'exd4', 'c3', 'd5', 'exd5', 'Qxd5', 'cxd4', 'Bg4', 'Be2', 'Bb4+', 'Nc3', 'Bxf3', 'Bxf3', 'Qc4'], start: 7,
+      hints: { 7: 'Do not take. Strike with the queen’s pawn.', 9: 'Recapture with the queen.', 11: 'Pin the kingside knight.', 13: 'Give a check with the other bishop.', 15: 'Exchange on the kingside.', 17: 'Move the queen to the square that controls the diagonal White needs for castling.' },
+      also: { 7: ['dxc3', 'Nf6'] } },
+  ],
+  quiz: [
+    { q: 'How does the Göring Gambit differ from the Danish Gambit?', options: ['White gives up a piece', 'The knights are already on f3 and c6', 'Black cannot decline', 'White castles queenside'], answer: 1, why: 'The pawn offer is the same, but it comes a move later, after Nf3 and …Nc6.' },
+    { q: 'What is the Capablanca Variation?', options: ['4…dxc3', '4…d5', '4…Bc5', '4…Qe7'], answer: 1, why: '4…d5 5. exd5 Qxd5 6. cxd4 Bg4 gives Black free development and an equal game.' },
+    { q: 'After 4…dxc3 5. Nxc3 d6 6. Bc4 Bg4 7. Qb3, why is 7…Bxf3 a blunder?', options: ['It loses the bishop', '8. Bxf7+ Ke7 9. Qe6 is mate', 'It allows Qxb7', 'It opens the g-file'], answer: 1, why: 'The bishop on f7 protects the queen on e6 and the king has no escape.' },
+    { q: 'In the two-pawn line, what does White get?', options: ['Two bishops aimed at the kingside', 'A queenside pawn majority', 'An extra rook', 'A closed centre'], answer: 0, why: 'After 5. Bc4 cxb2 6. Bxb2 the bishops on c4 and b2 point at f7 and g7.' },
+  ],
+};

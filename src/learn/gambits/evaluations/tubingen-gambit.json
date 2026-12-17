@@ -1,0 +1,66 @@
+{
+ "lesson": "tubingen-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkb1r/pppppppp/5n2/8/6P1/2N5/PPPPPP1P/R1BQKBNR b KQkq - 0 2",
+   "cp": -46,
+   "mate": null,
+   "depth": 22,
+   "best": "f6g4",
+   "ms": 4000
+  },
+  "tu-main": {
+   "fen": "rnbqk2r/ppp1ppbp/3p1np1/8/3PP3/2N1B3/PPPQBP1P/R3K1NR b KQkq - 3 7",
+   "cp": -65,
+   "mate": null,
+   "depth": 22,
+   "best": "d6d5",
+   "ms": 4000
+  },
+  "tu-defense": {
+   "fen": "rnbqkbnr/ppp1pppp/3p4/4P3/2BP4/2N5/PPP2P1P/R1BQK1NR b KQkq - 1 6",
+   "cp": -56,
+   "mate": null,
+   "depth": 22,
+   "best": "b8c6",
+   "ms": 4000
+  },
+  "tu-counter": {
+   "fen": "rnbqkb1r/ppp2ppp/3p1n2/4p3/3PP3/2N4P/PPP2P2/R1BQKBNR w KQkq - 0 6",
+   "cp": -13,
+   "mate": null,
+   "depth": 21,
+   "best": "g1f3",
+   "ms": 4000
+  },
+  "tu-declined": {
+   "fen": "rnbqkb1r/ppp2pp1/5n1p/3pp3/6P1/2NP3P/PPP1PPB1/R1BQK1NR b KQkq - 0 5",
+   "cp": -60,
+   "mate": null,
+   "depth": 22,
+   "best": "d5d4",
+   "ms": 4000
+  },
+  "tu-trap": {
+   "fen": "rnbqkb1r/ppp2ppp/8/3Np3/3pP3/6Q1/PPPP1P1P/R1B1KBNR b KQkq - 1 6",
+   "cp": 274,
+   "mate": null,
+   "depth": 20,
+   "best": "b8d7",
+   "ms": 4000
+  }
+ }
+}

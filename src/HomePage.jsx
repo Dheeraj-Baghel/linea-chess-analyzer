@@ -66,6 +66,8 @@ export default function HomePage({ onImport, paused, motionEnabled }) {
         </div>
       </div>
       <div className="hero-stage">
+        {/* Phones only (the header has no room there). Kept out of .hero-copy, which holds exactly the two main actions. */}
+        <a className="hero-learn" href="/learn/gambits">Learn gambits <span aria-hidden="true">→</span></a>
         {interactive ? <SceneBoundary fallback={fallback}><Suspense fallback={null}><HeroChessScene fen={fen} container={root} onFailure={failure} paused={paused} /></Suspense></SceneBoundary> : fallback}
         {interactive && <span className="hero-rotate-hint"><span className="hero-wheel-hint">Scroll to rotate</span><span className="hero-touch-hint">Swipe to rotate</span></span>}
       </div>

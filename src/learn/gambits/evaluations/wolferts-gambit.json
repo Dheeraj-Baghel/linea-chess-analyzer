@@ -1,0 +1,66 @@
+{
+ "lesson": "wolferts-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkbnr/pp1p1ppp/8/2p1p3/1P6/8/PBPPPPPP/RN1QKBNR w KQkq - 0 3",
+   "cp": 17,
+   "mate": null,
+   "depth": 22,
+   "best": "a2a3",
+   "ms": 4000
+  },
+  "wo-main": {
+   "fen": "r1bqk1nr/pp3ppp/1bnp4/8/3P4/5N2/PBP2PPP/RN1QKB1R w KQkq - 1 8",
+   "cp": 85,
+   "mate": null,
+   "depth": 22,
+   "best": "d4d5",
+   "ms": 4000
+  },
+  "wo-counter": {
+   "fen": "rnbqkb1r/pp3ppp/5n2/3p4/1p6/4PN2/PBPP1PPP/RN1QKB1R b KQkq - 1 6",
+   "cp": 14,
+   "mate": null,
+   "depth": 22,
+   "best": "f8e7",
+   "ms": 4000
+  },
+  "wo-declined": {
+   "fen": "rnbqk2r/pp2bppp/3p1n2/1Pp1p3/2P5/2N1P3/PB1P1PPP/R2QKBNR b KQkq - 2 6",
+   "cp": 33,
+   "mate": null,
+   "depth": 22,
+   "best": "e8g8",
+   "ms": 4000
+  },
+  "wo-risk": {
+   "fen": "r1bqk1nr/pp1p1pBp/2n5/2b5/8/8/P1PPPPPP/RN1QKBNR b KQkq - 0 5",
+   "cp": 526,
+   "mate": null,
+   "depth": 20,
+   "best": "c5d4",
+   "ms": 4000
+  },
+  "wo-trap": {
+   "fen": "rnb1k1nr/pp1p1ppp/8/4B3/4q3/6P1/P1PPPK1P/RN1Q1BNR w kq - 1 7",
+   "cp": 654,
+   "mate": null,
+   "depth": 19,
+   "best": "g1f3",
+   "ms": 4000
+  }
+ }
+}

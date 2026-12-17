@@ -1,0 +1,66 @@
+{
+ "lesson": "kadas-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkbnr/pp1ppppp/8/2p5/1P5P/8/P1PPPPP1/RNBQKBNR b KQkq - 0 2",
+   "cp": -119,
+   "mate": null,
+   "depth": 22,
+   "best": "c5b4",
+   "ms": 4000
+  },
+  "kad-main": {
+   "fen": "r1bqk1nr/pp3ppp/2np4/b3p3/7P/2P2N2/1B1PPPP1/RN1QKB1R w KQkq - 1 8",
+   "cp": -129,
+   "mate": null,
+   "depth": 22,
+   "best": "e2e3",
+   "ms": 4000
+  },
+  "kad-declined": {
+   "fen": "rnbq1rk1/pp1p1ppp/1b2pn2/8/3P3P/4PN2/P1P2PP1/RNBQKB1R w KQ - 3 7",
+   "cp": -2,
+   "mate": null,
+   "depth": 22,
+   "best": "c1b2",
+   "ms": 4000
+  },
+  "kad-counter": {
+   "fen": "rnbqk1nr/pp3ppp/3b4/3p4/3P3P/6P1/P3PP2/RNBQKBNR b KQkq - 0 7",
+   "cp": -55,
+   "mate": null,
+   "depth": 22,
+   "best": "g8f6",
+   "ms": 4000
+  },
+  "kad-defense": {
+   "fen": "r1bqkbnr/pp2pppp/8/8/2Pn3P/B7/3PNPP1/RN1QKB1R b KQkq - 1 8",
+   "cp": -74,
+   "mate": null,
+   "depth": 20,
+   "best": "g7g6",
+   "ms": 4000
+  },
+  "kad-trap": {
+   "fen": "rnbqk2r/pp1p1ppp/4pn2/8/1bB1P2P/8/PBPP1PP1/RN1QK1NR w KQkq - 2 6",
+   "cp": 84,
+   "mate": null,
+   "depth": 22,
+   "best": "e4e5",
+   "ms": 4000
+  }
+ }
+}

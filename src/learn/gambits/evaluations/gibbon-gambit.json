@@ -1,0 +1,66 @@
+{
+ "lesson": "gibbon-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkb1r/ppp1pp1p/5np1/3p4/2PP2P1/2N5/PP2PP1P/R1BQKBNR b KQkq - 0 4",
+   "cp": -61,
+   "mate": null,
+   "depth": 22,
+   "best": "d5c4",
+   "ms": 4000
+  },
+  "gib-main": {
+   "fen": "r1bqk2r/pppnppbp/6p1/6P1/Q1pP4/2P5/P3PPBP/R1B1K1NR w KQkq - 3 9",
+   "cp": -58,
+   "mate": null,
+   "depth": 22,
+   "best": "g1f3",
+   "ms": 4000
+  },
+  "gib-counter": {
+   "fen": "1r1qk2r/Q1pnppbp/4bnp1/8/2pP4/2N4P/PP2PPB1/R1B1K1NR w KQk - 1 10",
+   "cp": -24,
+   "mate": null,
+   "depth": 21,
+   "best": "e2e4",
+   "ms": 4000
+  },
+  "gib-declined": {
+   "fen": "r2qkb1r/pp2pp1p/2n3p1/3p1bP1/3PB3/1QN5/PP2PP1P/R1B1K1NR b KQkq - 0 9",
+   "cp": -22,
+   "mate": null,
+   "depth": 22,
+   "best": "d5e4",
+   "ms": 4000
+  },
+  "gib-defense": {
+   "fen": "rnbq1rk1/pp2ppbp/2P2np1/8/3PP3/2N2N2/PP2BP1P/R1BQK2R b KQ - 0 9",
+   "cp": 27,
+   "mate": null,
+   "depth": 20,
+   "best": "b8c6",
+   "ms": 4000
+  },
+  "gib-trap": {
+   "fen": "r2qk2r/pppn1pbp/6p1/3QP3/5Bb1/2N5/PP2PP1P/R3KBNR b KQkq - 2 9",
+   "cp": 420,
+   "mate": null,
+   "depth": 20,
+   "best": "c7c6",
+   "ms": 4000
+  }
+ }
+}

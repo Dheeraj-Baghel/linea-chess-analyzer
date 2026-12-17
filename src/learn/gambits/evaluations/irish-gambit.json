@@ -1,0 +1,66 @@
+{
+ "lesson": "irish-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "r1bqkbnr/pppp1ppp/2n5/4N3/4P3/8/PPPP1PPP/RNBQKB1R b KQkq - 0 3",
+   "cp": -313,
+   "mate": null,
+   "depth": 22,
+   "best": "c6e5",
+   "ms": 4000
+  },
+  "ir-main": {
+   "fen": "r1bqk1nr/ppp2ppp/3p2n1/b7/2BPPP2/2P5/PP4PP/RNBQ1RK1 b kq - 0 8",
+   "cp": -141,
+   "mate": null,
+   "depth": 22,
+   "best": "g8f6",
+   "ms": 4000
+  },
+  "ir-roller": {
+   "fen": "r1bqk1nr/pppp1ppp/6n1/2bPP3/5P2/8/PPP3PP/RNBQKB1R w KQkq - 1 8",
+   "cp": -420,
+   "mate": null,
+   "depth": 22,
+   "best": "b1c3",
+   "ms": 4000
+  },
+  "ir-qe7": {
+   "fen": "r1b1kbnr/ppp2ppp/2p5/8/8/8/PPPPBPPP/RNB1K2R w KQkq - 0 7",
+   "cp": 7,
+   "mate": null,
+   "depth": 22,
+   "best": "d2d3",
+   "ms": 4000
+  },
+  "ir-qf6": {
+   "fen": "r1b1k1nr/pppp1ppp/8/2b1q3/4P3/3B4/PPP2PPP/RNBQ1RK1 b kq - 3 7",
+   "cp": 50,
+   "mate": null,
+   "depth": 22,
+   "best": "g8f6",
+   "ms": 4000
+  },
+  "ir-trap": {
+   "fen": "r1bqk2r/pppp1ppp/5n2/4b3/2B1PP2/8/PPP3PP/RNBQK2R b KQkq - 0 7",
+   "cp": 366,
+   "mate": null,
+   "depth": 22,
+   "best": "e5d6",
+   "ms": 4000
+  }
+ }
+}

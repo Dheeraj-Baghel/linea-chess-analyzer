@@ -1,0 +1,65 @@
+{
+ "lesson": "goring-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "r1bqkbnr/pppp1ppp/2n5/8/3pP3/2P2N2/PP3PPP/RNBQKB1R b KQkq - 0 4",
+   "cp": -11,
+   "mate": null,
+   "depth": 22,
+   "best": "d4c3",
+   "ms": 4000
+  },
+  "go-two": {
+   "fen": "r3kbnr/pppq2pp/2npp3/8/4P3/1Q3N2/PB3PPP/RN3RK1 w kq - 2 10",
+   "cp": -17,
+   "mate": null,
+   "depth": 20,
+   "best": "b1a3",
+   "ms": 4000
+  },
+  "go-one": {
+   "fen": "r1b1k2r/pp2qppp/5n2/2p1p3/2B5/BQP5/P4PPP/R4RK1 w kq - 0 13",
+   "cp": -44,
+   "mate": null,
+   "depth": 22,
+   "best": "c4b5",
+   "ms": 4000
+  },
+  "go-declined": {
+   "fen": "r3k1nr/ppp2ppp/2n5/8/1bqP4/2N2B2/PP3PPP/R1BQK2R w KQkq - 1 10",
+   "cp": 0,
+   "mate": null,
+   "depth": 22,
+   "best": "d1b3",
+   "ms": 4000
+  },
+  "go-nf6": {
+   "fen": "r2qkb1r/pppb1ppp/1nn5/1B2N3/3P4/8/PP3PPP/RNBQK2R w KQkq - 1 10",
+   "cp": 20,
+   "mate": null,
+   "depth": 22,
+   "best": "b5c6",
+   "ms": 4000
+  },
+  "go-trap": {
+   "fen": "r2q1bnr/ppp1kBpp/2npQ3/8/4P3/2N2b2/PP3PPP/R1B1K2R b KQ - 2 9",
+   "cp": 100000,
+   "mate": 0,
+   "depth": 0,
+   "best": null
+  }
+ }
+}

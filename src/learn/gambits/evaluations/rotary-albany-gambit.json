@@ -1,0 +1,66 @@
+{
+ "lesson": "rotary-albany-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "r1bqkbnr/p1pp1ppp/1pn5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4",
+   "cp": 92,
+   "mate": null,
+   "depth": 22,
+   "best": "e1g1",
+   "ms": 4000
+  },
+  "rot-main": {
+   "fen": "r1bq1rk1/p1ppbppp/1p4n1/1B2n3/3NP3/2P5/PP3PPP/RNBQ1RK1 w - - 0 9",
+   "cp": 101,
+   "mate": null,
+   "depth": 22,
+   "best": "f2f4",
+   "ms": 4000
+  },
+  "rot-counter": {
+   "fen": "r3kbnr/pbpp1ppp/1p2q3/1B2P3/3Q4/2N5/PPP2PPP/R1B1K2R w KQkq - 3 9",
+   "cp": 31,
+   "mate": null,
+   "depth": 21,
+   "best": "c1f4",
+   "ms": 4000
+  },
+  "rot-defense": {
+   "fen": "r1bqkbnr/p5pp/1pp5/3pP3/2B1p3/2P5/PP3PPP/RNBQK2R w KQkq d6 0 9",
+   "cp": 97,
+   "mate": null,
+   "depth": 22,
+   "best": "e5d6",
+   "ms": 4000
+  },
+  "rot-risk": {
+   "fen": "2kr1bnr/pbp2ppp/1pp5/8/8/3P1N2/PPP1KPPP/RNB4R w - - 1 10",
+   "cp": -66,
+   "mate": null,
+   "depth": 22,
+   "best": "b1c3",
+   "ms": 4000
+  },
+  "rot-trap": {
+   "fen": "r1b1kb1r/p1ppn1pp/1pn2q2/1B2pP2/3P4/5N2/PPP2PPP/RNBQR1K1 b kq - 0 7",
+   "cp": 455,
+   "mate": null,
+   "depth": 22,
+   "best": "h7h6",
+   "ms": 4000
+  }
+ }
+}

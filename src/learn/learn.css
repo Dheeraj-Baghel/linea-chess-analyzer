@@ -1,0 +1,155 @@
+/* Learn > Gambits. Uses Linea's tokens (cream, burnt orange, dark mode) and the
+   shared board. Two layout ideas, as in the review screen: the board keeps its
+   square size from both width and height, and a short landscape screen puts the
+   lesson beside the board instead of under it. */
+.learn { width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding-bottom: 56px; }
+.learn-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 20px; min-height: 60px; border-bottom: 1px solid var(--border); background: var(--canvas); }
+.learn-brand { color: var(--text-primary); font-size: 26px; font-weight: 700; letter-spacing: -1px; text-decoration: none; }
+.learn-brand span { color: var(--accent-text); }
+.learn-top nav { display: flex; gap: 16px; margin-right: auto; }
+.learn-top nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-secondary); font-weight: 600; text-decoration: none; }
+.learn-top nav a[aria-current='page'], .learn-top nav a:hover { color: var(--accent-text); }
+.learn-theme { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--border); border-radius: 50%; background: var(--surface); color: var(--accent-text); }
+.learn main { outline: none; }
+.learn-eyebrow { color: var(--accent-text); font-size: 12px; font-weight: 700; letter-spacing: .14em; }
+
+/* Explorer */
+.learn-hero { padding: clamp(24px, 6vw, 64px) 0 20px; }
+.learn-hero h1 { max-width: 16ch; margin: 12px 0 14px; font-size: clamp(38px, 7vw, 76px); font-weight: 700; line-height: 1; letter-spacing: -.05em; }
+.learn-hero h1 em { display: block; color: var(--accent-text); font-style: normal; }
+.learn-hero p { max-width: 62ch; margin: 0; color: var(--text-secondary); font-size: clamp(15px, 1.5vw, 18px); line-height: 1.55; }
+.learn-hero .learn-count { margin-top: 12px; font-size: 14px; }
+.learn-count strong { color: var(--text-primary); font-size: 18px; }
+.learn-tools { position: sticky; top: 60px; z-index: 15; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 0; background: var(--canvas); }
+.learn-search { display: flex; flex: 1 1 280px; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; border: 1px solid var(--border-control); border-radius: 10px; background: var(--surface); color: var(--text-secondary); }
+.learn-search:focus-within { border-color: var(--action); box-shadow: 0 0 0 3px color-mix(in srgb, var(--action) 20%, transparent); }
+.learn-search input { flex: 1; min-width: 0; height: 46px; border: 0; outline: 0; background: transparent; color: var(--text-primary); font-size: 16px; }
+.learn-filter { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.learn-filter button { min-width: 64px; min-height: 40px; padding: 0 12px; border-radius: 7px; color: var(--text-secondary); font-weight: 600; }
+.learn-filter button[aria-pressed='true'] { background: var(--action); color: var(--on-action); }
+.learn-ready { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--text-primary); font-size: 14px; }
+.learn-result { margin: 4px 0 12px; color: var(--text-secondary); font-size: 13px; }
+.gambit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.gambit-card { display: grid; gap: 6px; height: 100%; min-height: 148px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text-primary); text-decoration: none; }
+.gambit-card.ready { border-color: color-mix(in srgb, var(--action) 45%, var(--border)); box-shadow: 0 6px 20px color-mix(in srgb, #000 6%, transparent); transition: transform .16s ease, border-color .16s ease; }
+.gambit-card.ready:hover { border-color: var(--action); transform: translateY(-2px); }
+.gambit-card.planned { background: transparent; border-style: dashed; }
+.gambit-card h2 { margin: 0; font-size: 18px; line-height: 1.2; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.gambit-card.planned h2 { color: var(--text-secondary); }
+.gambit-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; color: var(--text-secondary); font-size: 12px; }
+.gambit-meta b { color: var(--accent-text); font-family: var(--font-mono); }
+.gambit-moves { color: var(--text-secondary); font-family: var(--font-mono); font-size: 12.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.gambit-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 6px; font-size: 12px; }
+.gambit-side { padding: 2px 8px; border: 1px solid var(--border-control); border-radius: 999px; color: var(--text-primary); }
+.gambit-side.side-b, .chapter-kind.side-b { background: var(--stat-dark); border-color: var(--stat-dark); color: var(--stat-light); }
+.gambit-status { color: var(--text-secondary); font-weight: 600; }
+.gambit-card.ready .gambit-status { color: var(--accent-text); }
+.learn-empty { padding: 40px 0; color: var(--text-secondary); text-align: center; }
+.learn-credit { margin-top: 28px; color: var(--text-secondary); font-size: 12px; }
+
+/* Lesson */
+.lesson, .lesson-planned { padding-top: 12px; }
+.lesson-back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--accent-text); font-size: 13px; font-weight: 600; text-decoration: none; }
+.lesson-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; }
+.lesson-head h1, .lesson-planned h1 { margin: 4px 0; font-size: clamp(30px, 5vw, 52px); line-height: 1.05; letter-spacing: -.04em; }
+.lesson-head p { max-width: 60ch; margin: 0; color: var(--text-secondary); }
+.lesson-progress { display: grid; gap: 4px; min-width: 160px; color: var(--text-secondary); font-size: 12px; }
+.lesson-progress progress { width: 100%; height: 8px; accent-color: var(--action); }
+.lesson-tabs { position: sticky; top: 60px; z-index: 12; display: flex; gap: 4px; margin: 14px 0; padding: 4px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.lesson-tabs button { flex: 1; min-height: 44px; border-radius: 8px; color: var(--text-secondary); font-size: 14px; font-weight: 600; }
+.lesson-tabs button[aria-selected='true'] { background: var(--action); color: var(--on-action); }
+.lesson-layout { --learn-board: min(560px, calc(100vw - 32px), calc(100dvh - 96px)); display: grid; gap: 18px; justify-items: center; outline: none; }
+.learn-board { width: var(--learn-board); max-width: 100%; }
+.learn-board .chessboard { border-radius: 6px; overflow: hidden; }
+.lesson-panel { width: 100%; min-width: 0; }
+.lesson-panel > p { margin: 0 0 12px; line-height: 1.6; }
+.lesson-panel h2 { margin: 0 0 8px; font-size: 16px; }
+.lesson-setup { color: var(--accent-text); font-family: var(--font-mono); font-size: 15px; font-weight: 700; }
+.lesson-eval { margin: 0 0 12px; padding: 8px 12px; border-left: 3px solid var(--action); border-radius: 0 8px 8px 0; background: var(--surface); font-size: 13.5px; }
+.lesson-eval b { margin-right: 6px; }
+.lesson-eval span { color: var(--text-secondary); font-size: 12px; }
+.lesson-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; margin-bottom: 14px; }
+.lesson-pair section, .lesson-sources { padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.lesson-pair ul, .lesson-sources ul { display: grid; gap: 6px; margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.5; }
+.lesson-sources { margin-top: 14px; }
+.lesson-sources a { color: var(--accent-text); }
+.lesson-sources p { margin: 10px 0 0; color: var(--text-secondary); font-size: 12.5px; }
+.lesson-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.lesson-chapters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 6px; margin-bottom: 14px; }
+.lesson-chapters button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text-primary); font-size: 13.5px; text-align: left; }
+.lesson-chapters button > span:nth-child(2) { flex: 1; min-width: 0; }
+.lesson-chapters button svg { flex: none; color: var(--success); }
+.lesson-chapters button[aria-pressed='true'] { border-color: var(--action); box-shadow: inset 0 0 0 1px var(--action); background: color-mix(in srgb, var(--action) 8%, var(--surface)); }
+.chapter-kind { flex: none; padding: 2px 7px; border: 1px solid var(--border-control); border-radius: 999px; color: var(--text-primary); font-size: 11px; font-weight: 700; white-space: nowrap; }
+.chapter-kind.kind-trap, .chapter-kind.kind-risk { border-color: var(--error-border); color: var(--error); }
+.lesson-line-title { font-size: 20px !important; letter-spacing: -.02em; }
+.lesson-summary { color: var(--text-secondary); }
+.lesson-moves { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 2px; margin: 0 0 12px; padding: 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); list-style: none; font-family: var(--font-mono); font-size: 14px; }
+.lesson-moves li { display: inline-flex; align-items: center; }
+.move-number { margin: 0 2px 0 6px; color: var(--text-secondary); font-size: 12px; }
+.lesson-moves button { min-width: 44px; min-height: 36px; padding: 0 6px; border-radius: 6px; color: var(--text-primary); font: inherit; font-weight: 600; }
+.lesson-moves button.setup { color: var(--text-secondary); }
+.lesson-moves button:hover { background: var(--surface-hover); }
+.lesson-moves button[aria-current='step'] { background: var(--action); color: var(--on-action); }
+.lesson-note { min-height: 64px; margin-bottom: 10px; padding: 12px 14px; border-radius: 12px; background: var(--surface-raised); color: var(--text-primary); font-size: 14.5px; line-height: 1.55; }
+.lesson-note p { margin: 0; }
+.lesson-verdict { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-control); font-weight: 600; }
+.lesson-verdict .lesson-eval { margin: 8px 0 0; background: var(--surface); font-weight: 400; }
+.lesson-transport { display: grid; grid-template-columns: repeat(2, 1fr) auto repeat(2, 1fr); align-items: center; gap: 8px; }
+.lesson-transport button { display: grid; place-items: center; min-height: 48px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text-primary); }
+.lesson-transport button[aria-disabled='true'] { color: var(--text-disabled); opacity: .6; }
+.lesson-transport span { min-width: 64px; color: var(--text-secondary); font-variant-numeric: tabular-nums; text-align: center; }
+.lesson-keys { margin: 10px 0 0 !important; color: var(--text-secondary); font-size: 12px; }
+.practice-turn { font-weight: 700; }
+.practice-feedback { display: grid; gap: 6px; min-height: 56px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); font-size: 14.5px; line-height: 1.5; }
+.practice-feedback p { margin: 0; }
+.practice-feedback.good { border-color: var(--success); background: var(--success-surface); color: #173d24; }
+.practice-feedback.bad { border-color: var(--error-border); background: var(--error-surface); color: #6d2318; }
+[data-theme='dark'] .practice-feedback.good, [data-theme='dark'] .practice-feedback.bad { background: var(--surface); color: var(--text-primary); }
+.lesson-quiz { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.lesson-quiz fieldset { display: grid; gap: 6px; margin: 0; padding: 0; border: 0; }
+.lesson-quiz legend { margin-bottom: 8px; padding: 0; font-size: 15.5px; font-weight: 700; line-height: 1.4; }
+.lesson-quiz button { min-height: 44px; padding: 8px 12px; border: 1px solid var(--border-control); border-radius: 10px; background: var(--surface); color: var(--text-primary); font-size: 14.5px; text-align: left; }
+.lesson-quiz fieldset:not(:disabled) button:hover { border-color: var(--action); }
+.lesson-quiz button.right { border-color: var(--success); box-shadow: inset 0 0 0 1px var(--success); }
+.lesson-quiz button.wrong { border-color: var(--error-border); box-shadow: inset 0 0 0 1px var(--error-border); }
+.lesson-quiz button.right::after { content: ' ✓'; color: var(--success); font-weight: 800; }
+.lesson-quiz button.wrong::after { content: ' ✕'; color: var(--error); font-weight: 800; }
+.quiz-why { margin: 8px 0 0; font-size: 14px; line-height: 1.5; }
+.quiz-score { margin: 14px 0 0; font-size: 18px; font-weight: 700; }
+.lesson-planned .lesson-panel p { padding: 14px 16px; border: 1px dashed var(--border-control); border-radius: 12px; }
+
+/* Phones held upright: while stepping or practising, the board stays in view and
+   the controls sit directly under it; the list of lines moves below them. */
+@media (max-width: 899px) and (orientation: portrait) {
+  .learn-top, .lesson-tabs { position: static; }
+  .lesson-layout.interactive { --learn-board: min(560px, calc(100vw - 32px), 54dvh); gap: 10px; }
+  .lesson-layout.interactive .learn-board { position: sticky; top: 0; z-index: 10; padding: 6px 0; background: var(--canvas); }
+  .lesson-layout.interactive .lesson-panel { display: flex; flex-direction: column; }
+  .lesson-layout.interactive .lesson-transport { order: -3; margin-bottom: 10px; }
+  .lesson-layout.interactive .lesson-note { order: -2; }
+  .lesson-layout.interactive .lesson-chapters { order: 5; margin-top: 16px; }
+  .lesson-layout.interactive .lesson-keys { order: 6; }
+}
+/* Wide screens: lesson beside a sticky board. */
+@media (min-width: 900px) {
+  .lesson-layout { --learn-board: min(560px, calc(100dvh - 190px), calc(100vw - 460px)); grid-template-columns: var(--learn-board) minmax(0, 1fr); gap: 28px; justify-items: stretch; align-items: start; }
+  .learn-board { position: sticky; top: 132px; }
+}
+/* Short landscape (a rotated phone): the board takes the height, the lesson scrolls beside it. */
+@media (orientation: landscape) and (max-height: 600px) and (min-width: 560px) {
+  .learn-top, .lesson-tabs, .learn-tools { position: static; }
+  .learn-top { min-height: 48px; }
+  .lesson-head { align-items: center; }
+  .lesson-head h1 { font-size: 26px; }
+  .lesson-head p { display: none; }
+  .lesson-tabs { margin: 6px 0 8px; }
+  .lesson-layout { --learn-board: min(calc(100dvh - 16px), calc(100vw - 320px)); grid-template-columns: var(--learn-board) minmax(0, 1fr); gap: 14px; justify-items: stretch; align-items: start; }
+  .learn-board { position: sticky; top: 8px; }
+}
+@media (max-width: 480px) {
+  .learn-filter { flex: 1; }
+  .learn-filter button { flex: 1; min-width: 0; }
+  .lesson-tabs button { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { .gambit-card.ready { transition: none; } .gambit-card.ready:hover { transform: none; } }

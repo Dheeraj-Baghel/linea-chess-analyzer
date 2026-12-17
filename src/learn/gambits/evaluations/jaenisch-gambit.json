@@ -1,0 +1,66 @@
+{
+ "lesson": "jaenisch-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkbnr/p1pppppp/8/1p6/2P5/8/PP1PPPPP/RNBQKBNR w KQkq - 0 2",
+   "cp": 97,
+   "mate": null,
+   "depth": 22,
+   "best": "c4b5",
+   "ms": 4000
+  },
+  "ja-main": {
+   "fen": "rn1qkb1r/2p2ppp/b3pn2/3p4/8/2N3P1/PP1PPPBP/R1BQK1NR w KQkq - 0 7",
+   "cp": 87,
+   "mate": null,
+   "depth": 22,
+   "best": "g1f3",
+   "ms": 4000
+  },
+  "ja-defense": {
+   "fen": "rn1qkbnr/3ppppp/b1p5/8/8/2N1P3/PP1P1PPP/R1BQKBNR b KQkq - 1 6",
+   "cp": 100,
+   "mate": null,
+   "depth": 22,
+   "best": "a6f1",
+   "ms": 4000
+  },
+  "ja-declined": {
+   "fen": "rnbqkbnr/p1pp1ppp/4p3/8/2BPP3/8/PP3PPP/RNBQK1NR b KQkq - 0 4",
+   "cp": 36,
+   "mate": null,
+   "depth": 22,
+   "best": "d7d5",
+   "ms": 4000
+  },
+  "ja-risk": {
+   "fen": "rn1qkbnr/2pppppp/8/1B6/8/4PQ2/PP1P1PPP/RNB1K2R b KQkq - 0 6",
+   "cp": 149,
+   "mate": null,
+   "depth": 22,
+   "best": "c7c6",
+   "ms": 4000
+  },
+  "ja-trap": {
+   "fen": "rn1qkbnr/1bpp1ppp/8/1B2p3/4P3/5N2/PP1P1PPP/RNBQK2R w KQkq - 1 6",
+   "cp": 282,
+   "mate": null,
+   "depth": 22,
+   "best": "b1c3",
+   "ms": 4000
+  }
+ }
+}

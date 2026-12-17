@@ -1,0 +1,66 @@
+{
+ "lesson": "horsefly-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "r1bqkb1r/pppppppp/5n2/3Pn3/2P2P2/8/PP2P1PP/RNBQKBNR b KQkq - 0 4",
+   "cp": -43,
+   "mate": null,
+   "depth": 22,
+   "best": "e5c4",
+   "ms": 4000
+  },
+  "hf-main": {
+   "fen": "r1bqkb1r/pppppppp/1n6/3nP3/5P2/8/PP4PP/RNBQKBNR w KQkq - 0 7",
+   "cp": -283,
+   "mate": null,
+   "depth": 21,
+   "best": "b1c3",
+   "ms": 4000
+  },
+  "hf-declined": {
+   "fen": "r1bqk2r/pppp1ppp/5n2/2bPnP2/4P3/2N5/PP4PP/R1BQKBNR w KQkq - 1 9",
+   "cp": 0,
+   "mate": null,
+   "depth": 22,
+   "best": "g1f3",
+   "ms": 4000
+  },
+  "hf-defense": {
+   "fen": "r1bqkbnr/ppp2ppp/3pp1n1/3PP3/2P2P2/3B1N2/PP4PP/RNBQK2R b KQkq - 1 8",
+   "cp": 79,
+   "mate": null,
+   "depth": 21,
+   "best": "e6d5",
+   "ms": 4000
+  },
+  "hf-risk": {
+   "fen": "r1bqkb1r/ppp1nppp/3p1n2/3PpP2/2P1P3/2N2N2/PP4PP/R1BQKB1R b KQkq - 1 8",
+   "cp": 176,
+   "mate": null,
+   "depth": 22,
+   "best": "g7g6",
+   "ms": 4000
+  },
+  "hf-trap": {
+   "fen": "r1bqkb1r/pppppppp/3P4/3P4/4nP2/8/PP4PP/RNBQKBNR b KQkq - 0 7",
+   "cp": 430,
+   "mate": null,
+   "depth": 22,
+   "best": "e4d6",
+   "ms": 4000
+  }
+ }
+}

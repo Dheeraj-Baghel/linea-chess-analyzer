@@ -1,0 +1,66 @@
+{
+ "lesson": "pachman-wing-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/1P2P3/5N2/P1PP1PPP/RNBQKB1R b KQkq - 0 3",
+   "cp": -140,
+   "mate": null,
+   "depth": 22,
+   "best": "f8b4",
+   "ms": 4000
+  },
+  "pw-main": {
+   "fen": "r1bq1rk1/pppp1ppp/2n2n2/b3p3/2BPP3/2P2N2/P4PPP/RNBQ1RK1 b - - 0 7",
+   "cp": -172,
+   "mate": null,
+   "depth": 22,
+   "best": "f6e4",
+   "ms": 4000
+  },
+  "pw-defense": {
+   "fen": "r1bqk1nr/ppp1bppp/2n5/3pP3/3P4/5N2/P4PPP/RNBQKB1R b KQkq - 0 7",
+   "cp": -73,
+   "mate": null,
+   "depth": 22,
+   "best": "e7b4",
+   "ms": 4000
+  },
+  "pw-counter": {
+   "fen": "r2qkbnr/ppp2ppp/2n5/3pP3/3P2b1/5N2/P3BPPP/RNBQK2R b KQkq - 2 8",
+   "cp": -139,
+   "mate": null,
+   "depth": 22,
+   "best": "f8b4",
+   "ms": 4000
+  },
+  "pw-risk": {
+   "fen": "r1b1kbnr/ppp2ppp/3p2q1/8/1n1PP3/5N2/P1P2PPP/RNBQKB1R w KQkq - 2 7",
+   "cp": 137,
+   "mate": null,
+   "depth": 22,
+   "best": "b1c3",
+   "ms": 4000
+  },
+  "pw-trap": {
+   "fen": "r1b1k1nr/ppp2ppp/2n5/3qp3/1b6/2N2N2/P1PP1PPP/R1BQKB1R w KQkq - 0 6",
+   "cp": 783,
+   "mate": null,
+   "depth": 22,
+   "best": "c3d5",
+   "ms": 4000
+  }
+ }
+}

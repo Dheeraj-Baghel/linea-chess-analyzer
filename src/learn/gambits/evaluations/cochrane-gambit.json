@@ -1,0 +1,66 @@
+{
+ "lesson": "cochrane-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkb1r/ppp2Npp/3p1n2/8/4P3/8/PPPP1PPP/RNBQKB1R b KQkq - 0 4",
+   "cp": -69,
+   "mate": null,
+   "depth": 22,
+   "best": "e8f7",
+   "ms": 4000
+  },
+  "co-be7": {
+   "fen": "rn1qr3/ppp1bkpp/3p1n2/4P3/3P1P2/2N5/PPP3PP/R1BQK2R b KQ - 0 10",
+   "cp": -77,
+   "mate": null,
+   "depth": 19,
+   "best": "d6e5",
+   "ms": 4000
+  },
+  "co-c5": {
+   "fen": "r2q1b1r/pp3kpp/2np1n2/2P5/4P3/8/PPP2PPP/RNBQ1RK1 w - - 2 10",
+   "cp": -27,
+   "mate": null,
+   "depth": 20,
+   "best": "d1e2",
+   "ms": 4000
+  },
+  "co-g6": {
+   "fen": "rnbq1r2/ppp1b1kp/3p1np1/8/3PP3/2N5/PPP1BPPP/R1BQ1RK1 w - - 6 9",
+   "cp": -89,
+   "mate": null,
+   "depth": 21,
+   "best": "d4d5",
+   "ms": 4000
+  },
+  "co-trap": {
+   "fen": "rnbq1b1r/ppp3kp/3p2p1/8/3PQ3/8/PPP2PPP/RNB1KB1R b KQ - 0 8",
+   "cp": 140,
+   "mate": null,
+   "depth": 22,
+   "best": "f8e7",
+   "ms": 4000
+  },
+  "co-bc4": {
+   "fen": "rnbq1rk1/ppp3pp/3b1n2/3P4/2BP4/8/PPP2PPP/RNBQ1RK1 w - - 1 9",
+   "cp": -233,
+   "mate": null,
+   "depth": 20,
+   "best": "b1c3",
+   "ms": 4000
+  }
+ }
+}

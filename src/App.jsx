@@ -571,6 +571,7 @@ export default function App() {
         <nav className="header-actions" aria-label="Workspace controls">
           <span className="privacy-label"><ShieldCheck size={15} />Local analysis</span>
           {practiceButton}
+          <a className="text-button learn-link" href="/learn/gambits">Learn</a>
           <button className="text-button recent-games-button" aria-label="Recent local games" onClick={() => local.show()}>Recent<span> local games</span></button>
           <IconButton icon={Keyboard} label="Keyboard shortcuts and help (?)" onClick={() => setModal('help')} />
           {appearanceButton}

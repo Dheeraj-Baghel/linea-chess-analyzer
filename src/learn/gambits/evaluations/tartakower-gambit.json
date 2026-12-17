@@ -1,0 +1,66 @@
+{
+ "lesson": "tartakower-gambit",
+ "engine": "Stockfish 19 Lite 19.0.1",
+ "variant": "lite-single",
+ "limits": {
+  "depth": 22,
+  "minDepth": 18,
+  "movetimeMs": [
+   4000,
+   12000,
+   30000
+  ],
+  "hash": "cleared per position"
+ },
+ "perspective": "White, centipawns",
+ "positions": {
+  "setup": {
+   "fen": "rnbqkbnr/pppp2pp/5p2/4p3/1P2P3/8/PBPP1PPP/RN1QKBNR b KQkq - 0 3",
+   "cp": -49,
+   "mate": null,
+   "depth": 22,
+   "best": "f8b4",
+   "ms": 4000
+  },
+  "ta-main": {
+   "fen": "r1b1k1nr/ppp1q1pp/2np1p2/4p3/1bB1PP2/5N2/PBPP2PP/RN1QK2R w KQkq - 2 7",
+   "cp": -52,
+   "mate": null,
+   "depth": 22,
+   "best": "e1g1",
+   "ms": 4000
+  },
+  "ta-qe7": {
+   "fen": "r1b1k1nr/ppppq2p/2n2pp1/4p3/1bB1PP1Q/8/PBPP2PP/RN2K1NR b KQkq - 0 7",
+   "cp": -99,
+   "mate": null,
+   "depth": 22,
+   "best": "d7d6",
+   "ms": 4000
+  },
+  "ta-d5": {
+   "fen": "rnbqk2r/ppp1n1pp/5p2/3Pp3/1bB5/8/PBPP1PPP/RN1QK1NR w KQkq - 2 6",
+   "cp": -21,
+   "mate": null,
+   "depth": 22,
+   "best": "a2a3",
+   "ms": 4000
+  },
+  "ta-d6": {
+   "fen": "rnbqk1r1/ppp4p/3p1pp1/4p2Q/1b2P3/8/PBPP1PPP/RN2K1NR w KQq - 0 7",
+   "cp": -154,
+   "mate": null,
+   "depth": 22,
+   "best": "h5h7",
+   "ms": 4000
+  },
+  "ta-trap": {
+   "fen": "rnbqk1nr/pp5p/5pp1/1B1pp3/1b5Q/8/PBPP1PPP/RN2K1NR b KQkq - 1 8",
+   "cp": 338,
+   "mate": null,
+   "depth": 20,
+   "best": "e8f7",
+   "ms": 4000
+  }
+ }
+}
