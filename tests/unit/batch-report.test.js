@@ -63,6 +63,34 @@ describe('sequential frozen batch ownership (mock transport only)', () => {
     const h = harness(); await h.batch.start(sample()); await waitFor(() => h.batch.getSnapshot().manifest.status === 'completed'); const calls = h.analyze.mock.calls.length;
     await h.batch.start(sample()); await waitFor(() => h.batch.getSnapshot().manifest.status === 'completed'); expect(h.analyze.mock.calls.length).toBe(calls); h.batch.dispose();
   });
+  it('publishes nine verified games before analyzing the new first game without reordering the report', async () => {
+    const h = harness(), input = sample();
+    input.games = Array.from({ length: 10 }, (_, i) => ({ ...input.games[0], key: `chess.com:live:${i+1}`, id: String(i+1), url: `https://www.chess.com/game/live/${i+1}` }));
+    await h.batch.start({ ...input, games: input.games.slice(1) });
+    await vi.waitFor(() => expect(h.batch.getSnapshot().manifest.status).toBe('completed'), { timeout: 10000 });
+    const previous = h.batch.getSnapshot().report.games;
+    h.coordinator.createClient.mockClear();
+    await h.batch.start(input);
+    const initial = h.batch.getSnapshot().report;
+    expect(initial.completed).toBe(9);
+    expect(initial.games[0].accuracy).toBeNull();
+    expect(initial.games.slice(1)).toEqual(previous);
+    await vi.waitFor(() => expect(h.batch.getSnapshot().report.completed).toBe(10));
+    expect(h.coordinator.createClient).toHaveBeenCalledTimes(1);
+    h.batch.dispose();
+  });
+  it('rejects corrupt cached evidence even if the saved signature matches', async () => {
+    const h = harness();
+    await h.batch.start(sample()); await waitFor(() => !h.batch.getSnapshot().running);
+    h.stores.reviews.get('chess.com:live:2:balanced').snapshot.records[1].accuracy = -100;
+    h.coordinator.createClient.mockClear();
+    await h.batch.start(sample());
+    expect(h.batch.getSnapshot().report.completed).toBe(1);
+    await waitFor(() => !h.batch.getSnapshot().running);
+    expect(h.coordinator.createClient).toHaveBeenCalledTimes(1);
+    expect(h.batch.getSnapshot().report.completed).toBe(2);
+    h.batch.dispose();
+  });
   it('a saved running batch restores paused, never automatically restarting work', async () => {
     const h = harness({ holdThird: true }); await h.batch.start(sample()); await waitFor(h.isHeld); await h.batch.pause();
     const other = createBatchReview({ library: h.library, coordinator: h.coordinator }); const count = h.analyze.mock.calls.length;

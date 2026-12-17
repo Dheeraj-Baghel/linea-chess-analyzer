@@ -1,3 +1,4 @@
+import { accuracySummary } from './accuracy.js';
 import { parseGame } from './chess.js';
 import { createReviewSession } from './reviewSession.js';
 import { reviewGamePayload, reviewGameSignature, REVIEW_POLICIES, REVIEW_ACCURACY_VERSION, REVIEW_CLASSIFIER_VERSION } from './reviewPolicy.js';
@@ -24,6 +25,21 @@ export function createBatchReview({ library, coordinator, createSession = create
       emit({ storageError: '' });
     } catch (error) { emit({ storageError: `Local report save failed: ${error.message}. Completed in-memory evidence is retained; export it before leaving.` }); }
   };
+  // A new game at the front must not hide completed reviews further down.
+  // Treat local storage as untrusted and retain the original sample order.
+  const preload = async (item, game, quality) => {
+    try {
+      const saved = await library.getReview(item.key, item.signature, quality);
+      const snapshot = saved?.snapshot;
+      if (snapshot?.generation?.status !== 'completed' || snapshot.done !== game.moves.length ||
+          !snapshotCompatible(item.signature, snapshot, quality) ||
+          !validateReviewCheckpoint(game, snapshot, item.signature)) return;
+      if (library.getGame && (await library.getGame(item.key))?.signature !== item.signature) return;
+      const summary = accuracySummary(game, snapshot.records, snapshot.generation.id);
+      item.status = summary.complete ? 'completed' : 'provisional';
+      item.snapshot = snapshot;
+    } catch { /* The normal review path handles unreadable or missing saves. */ }
+  };
   const run = async () => {
     if (!state.manifest || state.running || disposed) return;
     const token = ++epoch, manifest = state.manifest;
@@ -47,11 +63,16 @@ export function createBatchReview({ library, coordinator, createSession = create
         if (saved) await session.restore(saved.snapshot);
         if (!active()) return;
         item.status = 'running';
+        let lastSaved;
         unsubscribe = session.subscribe(() => {
           if (!active()) return;
           const snapshot = session.getSnapshot();
-          emit({ progress: { game: index + 1, total: manifest.selectedGames.length, ply: snapshot.done, plies: game.moves.length, stage: snapshot.stage } });
+          emit({ progress: { game: manifest.selectedGames.filter(entry => ['completed', 'provisional', 'failed', 'skipped'].includes(entry.status)).length + 1, total: manifest.selectedGames.length, ply: snapshot.done, plies: game.moves.length, stage: snapshot.stage } });
           if (!snapshot.generation?.game.signature) return;
+          // Stage text updates do not change the resumable evidence.
+          if (lastSaved && ['generation', 'records', 'positions', 'acceptances', 'rechecks', 'done', 'running', 'error']
+            .every(key => lastSaved[key] === snapshot[key])) return;
+          lastSaved = snapshot;
           const value = structuredClone(snapshot);
           checkpointWrites = checkpointWrites.catch(() => {}).then(() => library.saveCheckpoint(item.key, item.signature, value)).catch(error => emit({ storageError: `Checkpoint save failed: ${error.message}. Current evidence is still in memory.` }));
         });
@@ -90,13 +111,16 @@ export function createBatchReview({ library, coordinator, createSession = create
       const assertPreparation = () => { if (preparationCancelled || disposed) throw new DOMException('Batch preparation cancelled', 'AbortError'); };
       let openingIndex = null; try { openingIndex = await loadOpeningIndex(); } catch { /* Opening data can remain unavailable without blocking native review. */ }
       assertPreparation();
-      const selectedGames = [];
+      const selectedGames = [], parsed = [];
       for (const row of chosen.games) {
         const game = { ...parseGame(row.pgn), source: { provider: row.provider, id: row.id, url: row.url, username: chosen.username, color: row.color, autoReview: false } };
         const record = await library.saveGame(game);
         assertPreparation();
+        parsed.push(game);
         selectedGames.push({ ...row, key: record.key, signature: record.signature, status: 'queued', snapshot: null, error: '', opening: detectOpening(game, openingIndex) });
       }
+      await Promise.all(selectedGames.map((item, index) => preload(item, parsed[index], quality)));
+      assertPreparation();
       const manifest = { key: id(), provider: chosen.provider, username: chosen.username, filter: chosen.filter, fetchedAt: chosen.fetchedAt, quality, reviewVersions: { engine: { ...ENGINE_BUILD }, accuracy: REVIEW_ACCURACY_VERSION, classifier: REVIEW_CLASSIFIER_VERSION, policy: { ...REVIEW_POLICIES[quality] } }, selectedGames, gameKeys: selectedGames.map(game => game.key), importedCount: chosen.games.length, status: 'queued', createdAt: now(), updatedAt: now() };
       // The manifest must save before a browser-only multi-game job starts.
       await library.put('batches', structuredClone(manifest));
