@@ -52,7 +52,6 @@
   flex-direction: column;
   padding-block: 18px 16px;
 }
-.life.studio .career-heading-copy { display: contents; }
 .life > .career-entry {
   display: grid;
   align-content: center;
@@ -204,17 +203,10 @@
   background: var(--text-primary);
   color: var(--canvas);
 }
-.life-grid,
-.life-kpis {
+.life-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
-}
-.life-kpis {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  background: var(--surface-raised);
-  padding: 24px;
-  border-radius: 18px;
 }
 .life strong {
   display: block;
@@ -284,10 +276,6 @@
 @media (max-width: 720px) {
   .life-grid {
     grid-template-columns: 100%;
-  }
-  .life-kpis {
-    grid-template-columns: 1fr 1fr;
-    padding: 16px;
   }
   .life form > * {
     flex: 1 1 100%;

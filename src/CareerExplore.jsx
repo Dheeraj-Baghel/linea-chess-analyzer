@@ -4,6 +4,17 @@ import { Chart, Tabs } from './CareerCharts.jsx';
 import { groups } from './career.js';
 import { mixColor, readableInk } from './contrast.js';
 import { day, openingGroups, wdl } from './careerMetrics.js';
+import { hasRating } from './careerReportData.js';
+import pawn from '/pieces/cburnett/wp.svg?url&inline';
+import knight from '/pieces/cburnett/wn.svg?url&inline';
+import bishop from '/pieces/cburnett/wb.svg?url&inline';
+import rook from '/pieces/cburnett/wr.svg?url&inline';
+import queen from '/pieces/cburnett/wq.svg?url&inline';
+import king from '/pieces/cburnett/wk.svg?url&inline';
+
+// These six small, existing SVGs travel with the report. Opening the Chessboard
+// section or changing its piece filter should not require another request.
+const pieceImages = { p: pawn, n: knight, b: bishop, r: rook, q: queen, k: king };
 
 const hues = { bullet: '#c9afff', blitz: '#ff975e', rapid: '#62dac0', daily: '#99c7ff' };
 const monthName = (m) =>
@@ -29,7 +40,7 @@ export function Journey({ rows, pick }) {
       points: months
         .map(([m, games], i) => {
           const list = games.filter(
-            (g) => g.format === mode && (metric !== 'Rating' || (g.rating && g.rated && g.rules === 'chess')),
+            (g) => g.format === mode && (metric !== 'Rating' || hasRating(g)),
           );
           if (!list.length) return null;
           return {
@@ -291,7 +302,7 @@ export function Pieces({ rows, pick }) {
       <div className="piece-race">
         {pieces.map((p) => (
           <button key={p.name} disabled={!p.value} onClick={() => pick(p.name + ' moved', p.list)}>
-            <img src={'/pieces/cburnett/w' + p.icon + '.svg'} alt="" />
+            <img src={pieceImages[p.icon]} alt="" />
             <b>{p.name}</b>
             <span>
               <i style={{ width: (p.value / max) * 100 + '%' }} />
@@ -377,7 +388,7 @@ export function Footprint({ rows, pick }) {
               aria-pressed={piece === name}
               onClick={() => choose(name)}
             >
-              {i ? <img alt="" src={'/pieces/cburnett/w' + 'pnbrqk'[i - 1] + '.svg'} /> : name}
+              {i ? <img alt="" src={pieceImages['pnbrqk'[i - 1]]} /> : name}
             </button>
           ))}
         </div>

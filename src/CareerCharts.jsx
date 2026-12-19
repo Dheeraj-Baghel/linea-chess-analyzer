@@ -14,6 +14,7 @@ import {
 } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
 import { groups, sum } from './career.js';
+import { hasRating } from './careerReportData.js';
 import { day, score, wdl, results, duration } from './careerMetrics.js';
 ec.use([
   ScatterChart,
@@ -191,7 +192,8 @@ export function Chart({ option, pick, height = 290, label, year, unit }) {
       const point = resolve(p);
       if (point?.games?.length) pick(point.label || p.name, point.games);
     });
-    return () => chart.off('click');
+    // On unmount the instance is disposed first, by the effect above.
+    return () => { if (!chart.isDisposed()) chart.off('click'); };
   }, [option, pick, dark]);
   return (
     <div
@@ -564,7 +566,7 @@ export function Trend({ rows, pick, clock = false }) {
     ];
   } else
     series = groups(
-      rows.filter((g) => g.rated && g.rating && g.rules === 'chess'),
+      rows.filter(hasRating),
       (g) => g.format,
     ).map(([name, games]) => ({
       name,
@@ -603,7 +605,7 @@ export function Trend({ rows, pick, clock = false }) {
           ...s,
           showSymbol: true,
           symbolSize: s.data.length < 25 ? 6 : 3,
-          triggerLineEvent: true,
+          triggerEvent: true,
           itemStyle: { color: modeColor[s.name] || colors[0] },
           lineStyle: { width: 2.4 },
           areaStyle: { opacity: 0.07 },

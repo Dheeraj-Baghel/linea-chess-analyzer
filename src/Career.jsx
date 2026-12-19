@@ -1,18 +1,24 @@
-import { useEffect, useRef, useState } from 'react';
-import { Sun, Moon } from 'lucide-react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowLeft, Sun, Moon, UsersRound } from 'lucide-react';
 import { normalizeUsername } from './chesscom.js';
-import Report from './CareerReport.jsx';
+import { isCompleteReport, saveCompleteReport } from './careerCache.js';
+import { activeArchiveCooldown, archiveCooldownKey, readArchiveCooldown, rememberArchiveCooldown } from './careerRetry.js';
+import { CareerDialog } from './CareerControls.jsx';
 import { useSmoothWheelScroll } from './useSmoothWheelScroll.js';
 import { ReportSkeleton } from './LoadingSkeleton.jsx';
 import detective from './assets/chess-detective.webp';
 import detectiveSmall from './assets/chess-detective-small.webp';
 import './career.css';
 import './careerStudio.css';
+import './careerHeader.css';
+
+// Fetch the report (including the chart suite) only once there are rows to show.
+const Report = lazy(() => import('./CareerReport.jsx'));
 
 const reportPreview = [
-  ['Opening repertoire', 'The lines you keep coming back to.'],
-  ['Playing rhythm', 'Where your time goes, move by move.'],
-  ['Results over time', 'Winning streaks and shifts in form.'],
+  ['Your rating', 'See how your rating changed in each format.'],
+  ['Your results', 'Explore wins, losses and personal records.'],
+  ['Your openings', 'Find the lines you keep coming back to.'],
 ];
 
 function Appearance() {
@@ -56,7 +62,7 @@ function Appearance() {
 function lastView() {
   try {
     const view = JSON.parse(sessionStorage.getItem('linea-insights-view'));
-    if (view && normalizeUsername(view.name) && Array.isArray(view.formats) &&
+    if (view && normalizeUsername(view.name) && Array.isArray(view.formats) && view.formats.every(mode => typeof mode === 'string' && mode.length) &&
         Array.isArray(view.range) && view.range.length === 2 && view.range.every(v => typeof v === 'string') &&
         ['All time', '7 days', '30 days', '90 days', 'This year', 'Last year', 'Custom'].includes(view.preset)) return view;
   } catch { /* Session storage is optional. */ }
@@ -73,32 +79,79 @@ export default function Career() {
   const [report, setReport] = useState(null);
   const [state, set] = useState({});
   const [resume] = useState(lastView);
-  const [blocked, block] = useState(false);
+  const [cooldown, setCooldown] = useState(readArchiveCooldown);
+  const blocked = cooldown > 0;
+  const [changing, changePlayer] = useState(false);
+  const [invalid, setInvalid] = useState('');
   const displayed = report || state.preview;
-  const name = displayed?.name || state.name;
   const showEntry = !report && !state.busy;
+  const pending = state.pending || (report && !isCompleteReport(report) ? report : null);
+  const keepingComplete = isCompleteReport(report) && (report.restored ||
+    (report.name === state.name && (state.busy || state.pending || state.error)));
+  const waiting = pending && !state.busy;
   useSmoothWheelScroll(dashboard, Boolean(report));
-  useEffect(() => () => worker.current?.terminate(), []);
+  useEffect(() => () => {
+    worker.current?.terminate();
+    worker.current = null;
+  }, []);
+  const pause = useCallback(value => {
+    const until = rememberArchiveCooldown(value);
+    if (until) setCooldown(previous => Math.max(previous, until));
+  }, []);
   useEffect(() => {
-    if (!state.retryAt) return;
-    const timer = setTimeout(() => block(false), Math.max(0, state.retryAt - Date.now()));
+    if (!cooldown) return;
+    let timer;
+    const expire = () => {
+      const remaining = cooldown - Date.now();
+      if (remaining <= 0) setCooldown(readArchiveCooldown());
+      else timer = setTimeout(expire, Math.min(remaining, 2147000000));
+    };
+    expire();
     return () => clearTimeout(timer);
-  }, [state.retryAt]);
+  }, [cooldown]);
+  useEffect(() => {
+    const sync = event => {
+      if (event.key === archiveCooldownKey) {
+        const until = readArchiveCooldown();
+        setCooldown(previous => Math.max(activeArchiveCooldown(previous), until));
+      }
+    };
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
+  }, []);
 
-  function load(input, previous, view) {
-    if (blocked || state.busy) return;
-    const name = input.trim().replace(/^@/, '');
-    try { normalizeUsername(input); }
+  function load(input, previous, view, options = {}) {
+    const retryAt = Math.max(activeArchiveCooldown(cooldown), readArchiveCooldown());
+    if (worker.current || (retryAt && !options.allowSaved)) return;
+    let username;
+    try { username = normalizeUsername(input); }
     catch (error) { set({ error: error.message }); return; }
+    const samePlayer = report && normalizeUsername(report.name) === username;
+    const name = samePlayer ? report.name : input.trim().replace(/^@/, '');
+    const forceCurrent = options.forceCurrent ?? previous?.forceCurrent ?? false;
+    let visibleName = report?.name;
+    let saved = samePlayer && isCompleteReport(report) ? report : null;
     setUser(name);
-    set({ busy: true, name });
+    set({ busy: true, name, pending: previous });
     const rows = new Map(previous?.rows.map(row => [row.url, row]));
     let w;
-    function fail(error, retryAt) {
+    function finish(until) {
       w?.terminate();
       worker.current = null;
-      block(Boolean(retryAt));
-      set({ name, error: archiveMessage(error), retryAt, retry: () => load(name, previous, view) });
+      if (until) pause(until);
+    }
+    function display(next) {
+      if (visibleName && visibleName !== name) {
+        history.replaceState(null, '', location.pathname + location.search);
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+      visibleName = name;
+      setReport(next);
+    }
+    function fail(error, until, attempt = previous) {
+      finish(until);
+      set({ name, error: archiveMessage(error), pending: attempt?.rows.length ? attempt : null,
+        retry: { name, attempt, view, forceCurrent } });
     }
     try {
       w = new Worker(new URL('./careerWorker.js', import.meta.url), { type: 'module' });
@@ -107,125 +160,149 @@ export default function Career() {
       return;
     }
     worker.current = w;
-    w.onmessage = ({ data }) => {
+    w.onmessage = async ({ data }) => {
       if (worker.current !== w) return;
+      if (data.saved) {
+        saved = { ...data.saved, name, view, restored: true };
+        display(saved);
+        return;
+      }
       if (data.error) { fail(data.error, data.retryAt); return; }
       for (const row of data.rows || []) rows.set(row.url, row);
       if (!data.finished) {
         // Keep a completed dashboard mounted while fetching another player.
         // On the first import, show provisional totals as months arrive.
-        const preview = !report && rows.size ? { name, rows: [...rows.values()], view } : null;
-        set({ busy: true, name, done: data.done, total: data.total, reused: data.reused, preview });
+        const preview = !visibleName && rows.size ? { name, rows: [...rows.values()], view } : null;
+        set({ busy: true, name, done: data.done, total: data.total, reused: data.reused, preview,
+          pending: previous, retrying: data.retrying });
         return;
       }
-      w.terminate();
-      worker.current = null;
       const incomplete = data.done < data.total;
-      if (!rows.size || (previous && data.done === previous.done && incomplete)) {
-        if (incomplete) {
-          const details = data.missing.find(m => /rate limiting/.test(m.reason)) || data.missing[0];
-          fail('Archive download failed. ' + details.reason, data.retryAt);
-        } else set({ error: 'No eligible public games found for ' + name + '.' });
+      const next = { ...data, name, rows: [...rows.values()], view, forceCurrent,
+        skipped: data.skipped + (previous?.skipped || 0) };
+      if (incomplete && saved) {
+        finish(data.retryAt);
+        set({ name, pending: next });
         return;
       }
-      block(Boolean(data.retryAt));
-      set({ retryAt: data.retryAt });
-      setReport({ ...data, name, rows: [...rows.values()], view, skipped: data.skipped + (previous?.skipped || 0) });
+      if (!rows.size) {
+        if (incomplete) fail('Archive download failed. ' + (data.missing[0]?.reason || 'Try the missing months again.'), data.retryAt, next);
+        else {
+          finish(data.retryAt);
+          set({ name, error: 'No eligible public games found for ' + name + '.' });
+        }
+        return;
+      }
+      if (!incomplete) {
+        if (data.retryAt) pause(data.retryAt);
+        next.savedAt = Date.now();
+        await saveCompleteReport(username, next);
+        if (worker.current !== w) return;
+      }
+      finish(data.retryAt);
+      set({ name });
+      display(next);
     };
     w.onerror = () => {
       if (worker.current === w) fail('Import interrupted. Retry to resume from saved months.');
     };
-    w.postMessage({ name, loaded: previous?.loaded });
+    w.postMessage({ name, loaded: previous?.loaded,
+      known: [...(previous?.expected || []), ...(saved?.loaded || [])],
+      wantSaved: !saved, forceCurrent, retryAt });
   }
+  const lookup = (
+    <form className="career-lookup" onSubmit={event => {
+      event.preventDefault();
+      if (changing) {
+        // The report behind a modal is inert: explain the problem where the user is.
+        try { normalizeUsername(user); }
+        catch (error) { setInvalid(error.message); return; }
+      }
+      if (report) window.scrollTo({ top: 0, behavior: 'instant' });
+      changePlayer(false);
+      load(user);
+    }}>
+      <input id="career-username" required maxLength={31} data-initial-focus="true"
+        aria-label="Chess.com username" placeholder={report ? 'Chess.com username' : 'e.g. yourname'}
+        aria-invalid={changing && invalid ? 'true' : undefined} aria-describedby={changing && invalid ? 'career-username-error' : undefined}
+        value={user} onChange={event => { setUser(event.target.value); setInvalid(''); }} />
+      <button disabled={blocked} className="button primary">
+        {report ? 'Load player' : 'Analyze my chess life'} <span aria-hidden="true">↗</span>
+      </button>
+    </form>
+  );
   const status = (
     <div role="status" className="archive-status">
       {state.busy && <>
-        <progress max={state.total || 1} value={state.done} />
-        <span>Loading {state.name} · {state.total ? state.done + ' of ' + state.total + ' months loaded · ' + state.reused + ' cached' : 'Finding public archives…'}</span>
+        <progress aria-label="Archive months loaded" max={state.total || 1} value={state.done} />
+        <span>{keepingComplete ? 'Refreshing' : 'Loading'} {state.name} · {state.total ? state.done + ' of ' + state.total + ' months loaded · ' + state.reused + ' cached' : 'Finding public archives…'}</span>
+        {state.retrying && <span>Retrying {state.retrying.label} automatically ({state.retrying.attempt} of 2)…</span>}
+        <button className="button secondary" onClick={() => {
+          worker.current?.terminate();
+          worker.current = null;
+          set({ name: state.name, pending: state.pending, error: 'Import cancelled.' });
+        }}>Cancel</button>
       </>}
+      {keepingComplete && <span>Showing the last complete report from <time dateTime={new Date(report.savedAt).toISOString()}>{new Date(report.savedAt).toLocaleString()}</time>.</span>}
       {state.error && <span>{state.error} {report && 'Still showing ' + report.name + '’s report.'}</span>}
-      {blocked && <span>Chess.com paused requests. Retry after {new Date(state.retryAt).toLocaleTimeString()}.</span>}
-      {state.retry && !blocked && <button className="button secondary" onClick={state.retry}>Retry import</button>}
-      {showEntry && resume && !blocked && <button className="button secondary" onClick={() => load(resume.name, null, resume)}>Resume last report in this tab</button>}
+      {blocked && <span>Chess.com paused requests. Retry after <time dateTime={new Date(cooldown).toISOString()}>{new Date(cooldown).toLocaleString()}</time>.</span>}
+      {state.retry && !blocked && !(waiting && pending.name === state.retry.name) && <button className="button secondary" onClick={() => {
+        const { name, attempt, view, forceCurrent } = state.retry;
+        load(name, attempt, view, { forceCurrent });
+      }}>Retry import</button>}
+      {showEntry && resume && <button className="button secondary" onClick={() => load(resume.name, null, resume, { allowSaved: true })}>Resume last report in this tab</button>}
     </div>
   );
   return (
     <main ref={dashboard} className={showEntry ? 'life' : 'life studio'}>
       <nav className="career-top" aria-label="Insights controls">
-        <a href="/" className="life-brand">
-          linea<span>.</span> <small>← Home</small>
+        <a href="/" className="life-brand" aria-label="Linea Home">
+          linea<span>.</span> <small><ArrowLeft size={15} aria-hidden="true" /> Home</small>
         </a>
+        {report && <button className="change-player" disabled={state.busy || blocked} onClick={() => {
+          setUser('');
+          setInvalid('');
+          changePlayer(true);
+        }}><UsersRound size={16} aria-hidden="true" /> Change player</button>}
         <Appearance />
       </nav>
-      <header className={showEntry ? 'career-entry' : undefined}>
+      {changing && <CareerDialog title="Change player" close={() => changePlayer(false)}>
+        <label className="career-field-label" htmlFor="career-username">Chess.com username</label>
+        {lookup}
+        {invalid && <p id="career-username-error" className="career-field-error" role="alert">{invalid}</p>}
+      </CareerDialog>}
+      {showEntry && <header className="career-entry">
         <div className="career-heading-copy">
           <b>CHESS.COM / CAREER INSIGHTS</b>
-          <h1>{showEntry ? <>Your life <em>in chess.</em></> : name + '’s chess life'}</h1>
-          {showEntry && (
-            <>
-              <p className="career-entry-lede">Every game leaves a clue. Trace the patterns in your openings, your clock, and your results.</p>
-              <label className="career-field-label" htmlFor="career-username">Chess.com username</label>
-            </>
-          )}
-          <form className="career-lookup" onSubmit={e => { e.preventDefault(); load(user); }}>
-            <input
-              id="career-username"
-              required
-              maxLength={31}
-              disabled={state.busy}
-              aria-label="Chess.com username"
-              placeholder={report ? 'Chess.com username' : 'e.g. yourname'}
-              value={user}
-              onChange={(e) => setUser(e.target.value)}
-            />
-            {state.busy ? (
-              <button
-                key="stop"
-                type="button"
-                className="button secondary"
-                onClick={() => {
-                  worker.current.terminate();
-                  worker.current = null;
-                  set({ error: 'Import cancelled.' });
-                }}
-              >
-                Cancel
-              </button>
-            ) : (
-              <button key="go" disabled={blocked} className="button primary">
-                {report ? 'Load player' : 'Analyze my chess life'} <span aria-hidden="true">↗</span>
-              </button>
-            )}
-          </form>
-          {showEntry && status}
+          <h1>Your life <em>in chess.</em></h1>
+          <p className="career-entry-lede">Every game leaves a clue. Trace the patterns in your openings, your clock, and your results.</p>
+          <label className="career-field-label" htmlFor="career-username">Chess.com username</label>
+          {lookup}
+          {status}
         </div>
-        {showEntry && (
-          <figure className="career-entry-art">
-            <img
-              className="career-entry-illustration"
-              src={detective}
-              srcSet={`${detectiveSmall} 820w, ${detective} 1640w`}
-              sizes="(min-width: 821px) min(51vw, 740px), min(92vw, 620px)"
-              width={1640}
-              height={1246}
-              alt=""
-              decoding="async"
-            />
-          </figure>
-        )}
-      </header>
+        <figure className="career-entry-art">
+          <img
+            className="career-entry-illustration"
+            src={detective}
+            srcSet={`${detectiveSmall} 820w, ${detective} 1640w`}
+            sizes="(min-width: 821px) min(51vw, 740px), min(92vw, 620px)"
+            width={1640}
+            height={1246}
+            alt=""
+            decoding="async"
+          />
+        </figure>
+      </header>}
       {!showEntry && status}
-      {report && <div className="archive-status" data-partial={report.done < report.total}>
-        <strong>{report.done < report.total ? 'Partial report' : 'Archive coverage'} · {report.done} of {report.total} months loaded</strong>
-        {report.skipped > 0 && <span>{report.skipped} games skipped</span>}
-        {report.done < report.total && <>
-          <span>Totals and trends exclude {report.total - report.done} missing {report.total - report.done === 1 ? 'month' : 'months'}.</span>
-          <details><summary>Archive details</summary>
-            {report.missing.map(m => <p key={m.month}>{m.month} · {archiveMessage(m.reason)}</p>)}
-            {report.retryAt && <p>Import stopped before any remaining months were requested.</p>}
-          </details>
-          {!state.retry && <button className="button secondary" disabled={state.busy || blocked} onClick={() => load(report.name, report)}>Retry missing months</button>}
-        </>}
+      {waiting && <div className="archive-status" data-partial="true">
+        <strong>{keepingComplete ? 'Refresh incomplete' : 'Partial report'} · {pending.done} of {pending.total} months loaded</strong>
+        {pending.skipped > 0 && <span>{pending.skipped} games skipped</span>}
+        {keepingComplete ? <span>The saved dashboard won’t be replaced until the refresh is complete.</span>
+          : <span>Totals and trends exclude {pending.total - pending.done} missing {pending.total - pending.done === 1 ? 'month' : 'months'}.</span>}
+        <details><summary>Archive details</summary>
+          {pending.missing.map(m => <p key={m.month}>{m.month} · {archiveMessage(m.reason)}</p>)}
+        </details>
+        <button className="button secondary" disabled={blocked} onClick={() => load(pending.name, pending, pending.view)}>Retry missing months</button>
       </div>}
       {showEntry && (
         <div className="career-preview">
@@ -241,8 +318,11 @@ export default function Career() {
         </div>
       )}
       {state.busy && !displayed && <ReportSkeleton />}
-      {displayed && <Report key={displayed.name} name={displayed.name} all={displayed.rows} stats={displayed.stats}
-        view={displayed.view} busy={!report} partial={!report || report.done < report.total} />}
+      {displayed && <Suspense fallback={<ReportSkeleton />}>
+        <Report key={displayed.name} report={displayed} busy={!report} avatarReady={!state.busy && !blocked} onCooldown={pause}
+          onRefresh={isCompleteReport(report) && !waiting ? () => load(report.name, null, report.view, { forceCurrent: true }) : undefined}
+          refreshDisabled={state.busy || blocked} />
+      </Suspense>}
       <footer>Linea is independent and is not affiliated with Chess.com.</footer>
     </main>
   );

@@ -1,0 +1,299 @@
+/* The player and section controls stay in the page flow. Deliberate links to
+   details get a little breathing room, without reserving any sticky overlay. */
+.life.studio :is(.life-detail,.life-overview) :is([tabindex],a,button,input,select):not(dialog:modal *) {
+  scroll-margin-top: 18px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.life.studio) { scroll-behavior: smooth; }
+  .life-nav [aria-current]::after { animation: report-tab-mark 180ms ease-out both; }
+  @keyframes report-tab-mark { from { opacity: .45; transform: scaleX(.75); } to { opacity: 1; transform: scaleX(1); } }
+}
+.life.studio {
+  --report-rule: color-mix(in srgb, var(--border) 86%, var(--text-secondary));
+  width: min(1190px, 94%, 100% - 32px);
+  padding: 0 0 28px;
+  font-variant-numeric: tabular-nums;
+  container: report / inline-size;
+}
+.studio .career-top {
+  gap: 12px;
+  padding-block: 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--canvas);
+}
+.life :is(.career-top, .report-heading, .life-nav, .life-overview, .section-jumps, .report-return) svg.lucide {
+  width: auto;
+  margin: 0;
+  color: currentColor;
+}
+.life .life-brand, .life-brand small, .change-player, .report-trigger, .life-nav a, .section-jumps a, .report-return a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+}
+.life .life-brand { margin-right: auto; font-size: 1.9rem; line-height: 1; letter-spacing: -.055em; }
+.life .life-brand small { margin-left: 24px; gap: 5px; font-weight: 500; }
+.studio .career-theme { background: none; border-color: transparent; color: var(--text-secondary); }
+.studio .career-theme svg { width: 19px; }
+.change-player, .report-trigger {
+  min-width: 44px;
+  gap: 8px;
+  padding-inline: 16px;
+  border: 1px solid var(--report-rule);
+  background: var(--surface);
+  border-radius: 10px;
+  color: var(--text-primary);
+  font-weight: 650;
+  transition: background-color .18s, border-color .18s;
+}
+.change-player:hover, .report-trigger:hover, .report-trigger[aria-expanded=true] {
+  border-color: var(--accent-text);
+  background: var(--surface-hover);
+}
+.life .report-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 20px 0 12px;
+  border: 0;
+  outline: none;
+}
+.player-identity { display: flex; align-items: center; gap: clamp(8px, 1vw, 14px); min-width: 0; }
+.player-identity-copy { min-width: 0; overflow-wrap: anywhere; }
+.life .chesscom-profile {
+  --avatar-size: clamp(44px, 4.4vw, 56px);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  overflow: hidden;
+  border: 1px solid var(--report-rule);
+  border-radius: 11px;
+  background: var(--surface-raised);
+  color: var(--accent-text);
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+.life .chesscom-profile:hover { border-color: var(--accent-text); }
+.chesscom-profile img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.life .report-heading h1 {
+  margin: 0 0 6px;
+  font-weight: 700;
+  font-size: clamp(2rem, 3.15vw, 2.85rem);
+  letter-spacing: -.055em;
+  line-height: 1.09;
+}
+.report-heading h1 span { color: var(--action); }
+/* Every item carries its separator in its own left padding. The row is shifted
+   left by that padding and clipped there, so the first item of each wrapped
+   line never shows a leading dot. */
+.player-meta {
+  --separator: 21px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-left: calc(-1 * var(--separator));
+  clip-path: inset(-24px -48px -24px var(--separator));
+  color: var(--text-secondary);
+  font-size: 1.02rem;
+}
+.player-meta > span { position: relative; padding-left: var(--separator); }
+.player-meta > span::before { content: '·'; position: absolute; left: 0; width: var(--separator); text-align: center; font-weight: 400; }
+.player-game-count { display: inline-flex; flex-wrap: wrap; align-items: center; max-width: 100%; font-weight: 600; }
+.archive-info {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-start;
+  width: 44px;
+  height: 44px;
+  padding: 0 5px;
+  margin-block: -12px;
+  color: var(--text-secondary);
+}
+.archive-info:hover, .life .filter-jump, .report-menu .menu-done { color: var(--accent-text); }
+.life .report-info p { font-size: 1rem; margin-top: 4px; }
+.report-info dt { font-weight: 700; margin-top: 14px; }
+.report-info dd { margin: 2px 0; color: var(--text-secondary); }
+.life .life-dialog { color: var(--text-primary); overscroll-behavior: contain; max-height: min(86dvh, 850px); }
+.life .life-dialog .life-close { min-width: 44px; min-height: 44px; margin: -8px -8px 0 0; display: grid; place-items: center; }
+.life-dialog .life-row b { text-align: right; }
+.life-dialog .life-row b small { font-weight: 500; }
+.life-dialog .career-lookup { margin-top: 8px; }
+.life-dialog .career-field-error { margin: 10px 0 0; color: var(--accent-text); font-size: .98rem; font-weight: 600; }
+.life-dialog .career-lookup input { flex: 1 1 12rem; min-width: 0; }
+.report-filters { display: flex; gap: 12px; flex-wrap: wrap; }
+.report-menu { position: relative; }
+.report-menu-body {
+  position: absolute;
+  z-index: 18;
+  inset: calc(100% + 4px) 0 auto auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 30px var(--shadow-color);
+  border-radius: 14px;
+  padding: 8px;
+  width: min(206px, 100vw - 32px);
+  max-height: min(60dvh, 480px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.report-menu-body :is(a, button) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: flex-start;
+  text-align: left;
+  width: 100%;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+.report-menu-body :is(a,button):hover { background-color: var(--surface-hover); }
+.report-menu .menu-done {
+  border-radius: 0;
+  border-top: 1px solid var(--border);
+  margin-top: 4px;
+  justify-content: center;
+  font-weight: 650;
+}
+.format-menu i { width: 9px; height: 9px; border-radius: 50%; background: var(--mode, var(--text-secondary)); }
+.life .format-menu .report-menu-body svg { margin-left: auto; color: var(--accent-text); }
+.format-menu [aria-pressed=true], .date-menu [aria-pressed=true] { font-weight: 700; color: var(--accent-text); }
+.date-menu .report-menu-body { width: min(337px, 100vw - 32px); }
+.date-menu .glide-tabs { display: grid; grid-template-columns: 1fr 1fr; margin: 0; gap: 4px; --pill-fill: var(--surface-raised); }
+.date-menu .life-tabs button { border: 0; background: none; text-transform: none; }
+.date-menu .custom-dates { display: grid; gap: 8px; padding-block: 12px; }
+.custom-dates label { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px; }
+.life .custom-dates input { width: min(100%, 200px); min-height: 44px; padding-inline: 8px; }
+
+.life-nav, .nav-primary, .nav-secondary, .section-jumps {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.35vw, 32px);
+}
+.life-nav {
+  position: relative;
+  z-index: 15;
+  border-bottom: 1px solid var(--border);
+  background: var(--canvas);
+  color: var(--text-secondary);
+  font-weight: 650;
+  font-size: 1.08rem;
+  white-space: nowrap;
+}
+.life-nav :is(.nav-primary,.nav-secondary) a, .life-nav .report-trigger {
+  position: relative;
+  padding: 0;
+  gap: 4px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  min-width: 44px;
+  min-height: 48px;
+}
+.life-nav :is(.nav-primary,.nav-secondary) a:is(:hover,[aria-current]),
+.life-nav .report-trigger:is(:hover,[aria-current]), .life-nav .report-menu-body a[aria-current] { color: var(--accent-text); }
+.life-nav :is(.nav-primary,.nav-secondary) a[aria-current]::after,
+.life-nav .report-trigger[aria-current]::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  background: var(--action);
+  border-radius: 4px 4px 0 0;
+}
+.life-nav :is(.nav-more,.section-picker) { display: none; }
+.report-pane { isolation: isolate; min-width: 0; }
+.report-return { display: flex; justify-content: flex-end; margin-top: 16px; }
+.report-return .filter-jump { gap: 6px; font-weight: 650; }
+.report-return .filter-jump:hover { text-decoration: underline; text-underline-offset: .2em; }
+.life-detail {
+  min-height: 100svh;
+  padding-top: 20px;
+}
+.life-detail :is(h2,h3)[tabindex], .life-overview[tabindex], .life-nav[tabindex] { outline: none; }
+.life .life-chapter { font-size: 2rem; margin: 0 0 14px; }
+.life-detail > h3 { font-size: 1.28rem; margin: 24px 0 12px; }
+.life-detail > p { margin-bottom: 12px; }
+.life-detail .life-grid { gap: 18px; }
+.section-jumps { flex-wrap: wrap; gap: 0 20px; margin-bottom: 12px; font-weight: 600; color: var(--accent-text); }
+.life-detail .life-tools button, .life-detail .life-tabs button, .life-detail .mode-pills button,
+.life-detail .expand-title, .life-detail .month-link, .life-detail .journey-controls button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.life-detail .life-tools button { display: grid; place-items: center; }
+.life-detail .life-title { flex-wrap: wrap; }
+.life-detail .life-tools { margin-left: auto; }
+.life-detail .life-foot { font-size: 12px; }
+.life .range-empty { display: grid; justify-items: center; gap: 16px; text-align: center; padding-block: 40px; }
+.life .range-empty[role=status] p { font-size: 1.08rem; }
+@media (forced-colors: active) {
+  .life-nav [aria-current], .report-menu-body [aria-pressed=true] { text-decoration: underline; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .report-menu-body { max-height: 45dvh; }
+}
+@container report (max-width: 62rem) {
+  .life-nav .nav-secondary { display: none; }
+  .life-nav .nav-more { display: block; }
+  .life-nav { gap: clamp(12px, 5vw, 32px); }
+  .life-nav .nav-primary { gap: inherit; }
+}
+@container report (max-width: 50rem) {
+  .life .report-heading { gap: 10px; padding: 18px 0 5px; }
+  .report-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 8px; }
+  .report-filters .report-trigger { width: 100%; padding: 6px; }
+  .format-menu .report-menu-body { inset-inline: 0 auto; }
+  .life-detail .life-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .life-nav { font-size: 1rem; gap: 8px; justify-content: space-between; }
+  .life-nav .nav-primary { display: contents; }
+  .life-nav :is(.nav-primary a, .report-trigger) { min-height: 44px; }
+  .nav-more .report-menu-body { right: 0; }
+  /* “Chessboard” in place of “More” is wider than a phone has left over. */
+  .life-nav:has(.nav-more > .report-trigger[aria-current]) { font-size: clamp(.86rem, 3.45cqi, 1rem); }
+  .studio .career-top { padding-block: 4px; gap: 6px; }
+  .studio .change-player { border: none; background: none; color: var(--accent-text); padding-inline: 4px; }
+  .studio .life-brand { font-size: 1.68rem; }
+  .studio .life-brand small { display: none; }
+  .studio .career-theme { margin-right: -10px; }
+  .life .report-heading h1 { font-size: 1.94rem; margin-bottom: 4px; }
+  .player-meta { font-size: .93rem; --separator: 15px; }
+  .archive-info { margin-block: -13px; }
+  .life-detail .life-title { align-items: start; gap: 4px; }
+  .life-detail .life-tools button { padding: 4px; }
+}
+@container report (max-width: 32rem) {
+  .life .report-heading h1 { font-size: 1.83rem; }
+  .archive-info { margin-inline-end: -10px; }
+}
+@container report (max-width: 24rem) {
+  .life-nav .nav-primary, .life-nav .nav-more { display: none; }
+  .life-nav .section-picker { display: flex; align-items: center; gap: 6px; }
+  .life-nav { flex-wrap: wrap; padding-block: 5px; }
+  .life-nav .section-picker { font-size: .93rem; flex-wrap: wrap; }
+  .life .section-picker select { font-size: 1rem; min-height: 44px; max-width: 100%; }
+  .life .report-heading h1 { font-size: 1.72rem; }
+  .player-meta { font-size: .86rem; }
+  .studio .career-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
+  .studio .change-player { justify-self: end; }
+  .report-filters .report-trigger { gap: 4px; font-size: .94rem; }
+  .report-filters .report-trigger svg:first-child { display: none; }
+}
+@container report (max-width: 19rem) {
+  .life .change-player > svg.lucide { display: none; }
+  .studio .life-brand { font-size: 1.55rem; }
+  .report-filters { display: flex; }
+  .report-filters .report-menu { width: 100%; }
+  .life-nav .section-picker { flex: 1; }
+  .life-nav .section-picker > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .life-nav .section-picker select { width: 100%; }
+}

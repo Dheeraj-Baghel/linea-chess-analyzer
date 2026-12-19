@@ -1,4 +1,5 @@
 import { test, expect } from '../browser/fixtures.js';
+import { chooseSection, dateButton } from './insights-helpers.js';
 
 const api = 'https://api.chess.com/pub/player/scrolltester';
 const archive = `${api}/games/2026/10`;
@@ -21,7 +22,7 @@ const wheel = page => navbar(page).evaluate(node => {
 
 async function loadDashboard(page, context, { ready, previousYear = false, unavailable = false } = {}) {
   const older = `${api}/games/2025/10`;
-  await context.route(`${api}/**`, async route => {
+  await context.route(url => url.href === api || url.href.startsWith(`${api}/`), async route => {
     const url = route.request().url();
     if (url === archive && ready) await ready;
     if (url === older && unavailable) return route.fulfill({ status: 503, json: {}, headers: { 'access-control-allow-origin': '*' } });
@@ -33,7 +34,7 @@ async function loadDashboard(page, context, { ready, previousYear = false, unava
   await page.getByRole('textbox', { name: 'Chess.com username' }).fill('ScrollTester');
   await page.getByRole('button', { name: 'Analyze my chess life' }).click();
   await expect(page.getByRole('heading', { name: 'ScrollTester’s chess life' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Load player' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Change player' })).toBeEnabled();
   await expect(page.locator('#career-filters')).toBeAttached();
   await expect(page.locator('.career-entry-illustration')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Inside your report' })).toHaveCount(0);
@@ -43,7 +44,7 @@ test('an unavailable month keeps coverage and recovery visible beside the totals
   await loadDashboard(page, context, { unavailable: true });
   await expect(page.getByText(/^Partial report/)).toContainText('1 of 2 months loaded');
   await expect(page.getByRole('button', { name: 'Retry missing months' })).toBeVisible();
-  await expect(page.getByText(/The roast of/)).toHaveCount(0);
+  await expect(page.locator('.overview-roast, .story-preview')).toHaveCount(0);
 });
 
 test('Insights hands off its skeleton and glides between date and calendar choices', async ({ page, context }) => {
@@ -58,15 +59,21 @@ test('Insights hands off its skeleton and glides between date and calendar choic
   await loading;
   await expect(placeholder).toHaveCount(0);
 
+  await dateButton(page).click();
   const dates = page.getByRole('group', { name: 'Date range' });
   const thumb = dates.locator('.glide-pill');
-  const initialX = (await thumb.boundingBox()).x;
+  const initialY = (await thumb.boundingBox()).y;
   const custom = dates.getByRole('button', { name: 'Custom', exact: true });
   await custom.click();
   await expect(custom).toHaveAttribute('aria-pressed', 'true');
-  await expect.poll(async () => (await thumb.boundingBox()).x).not.toBe(initialX);
+  // In the compact menu All time and Custom share a column, not a row.
+  await expect.poll(async () => (await thumb.boundingBox()).y).not.toBe(initialY);
+  await expect.poll(async () => Math.abs((await thumb.boundingBox()).y - (await custom.boundingBox()).y)).toBeLessThan(2);
   await expect.poll(async () => Math.abs((await thumb.boundingBox()).x - (await custom.boundingBox()).x)).toBeLessThan(2);
 
+  await page.keyboard.press('Escape');
+  await expect(dateButton(page)).toBeFocused();
+  await chooseSection(page, 'Activity');
   const year = page.getByRole('combobox', { name: 'Calendar year' });
   await expect(year).toHaveValue('2026');
   await year.selectOption('2025');
@@ -86,6 +93,8 @@ test('the entry illustration is hero-sized on desktop and stacks below the form 
   const title = page.getByRole('heading', { name: 'Your life in chess.' });
   await expect(page.getByRole('heading', { name: 'Inside your report' })).toBeInViewport();
   await expect(page.locator('.career-preview li')).toHaveCount(3);
+  await expect(page.locator('.career-preview li b')).toHaveText(['Your rating', 'Your results', 'Your openings']);
+  expect(await page.evaluate(() => performance.getEntriesByType('resource').some(r => /CareerReport|echarts/.test(r.name)))).toBe(false);
   await expect(page.getByText(/Summaries cached on this device/)).toHaveCount(0);
   await expect(art).toBeVisible();
   await art.evaluate(image => image.decode());
@@ -110,22 +119,26 @@ test('the loaded Insights dashboard eases wheel scrolling and keeps its icon-onl
   await expect(mode.locator('svg.lucide-moon')).toBeVisible();
   expect(await page.locator('html').evaluate(node => getComputedStyle(node).scrollBehavior)).toBe('smooth');
 
+  // The new Overview may fit in one screen. Use a longer section to test wheel easing.
+  await chooseSection(page, 'Performance');
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   const result = await wheel(page);
   expect(result.handled).toBe(true);
   expect(result.immediate).toBeLessThan(192);
   await expect.poll(() => scroll(page)).toBe(192);
-  expect((await navbar(page).boundingBox()).y).toBe(0);
-  const { x, y, width, height } = await mode.boundingBox();
-  await page.mouse.click(x + width / 2, y + height / 2);
+  expect((await navbar(page).boundingBox()).y).toBe(-192);
+  await page.getByRole('link', { name: 'Back to filters', exact: true }).click();
+  await expect.poll(() => scroll(page)).toBe(0);
+  await mode.click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(mode.locator('svg.lucide-sun')).toBeVisible();
-  expect(await scroll(page)).toBe(192);
+  expect(await scroll(page)).toBe(0);
   await page.reload();
   await expect(mode).toHaveAccessibleName('Switch to light mode');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
 
-test('reduced motion leaves Insights scrolling native with the navbar still pinned on mobile', async ({ page, context }) => {
+test('reduced motion leaves Insights scrolling native without headers covering mobile results', async ({ page, context }) => {
   await page.setViewportSize({ width: 390, height: 700 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await loadDashboard(page, context);
@@ -133,6 +146,6 @@ test('reduced motion leaves Insights scrolling native with the navbar still pinn
   expect((await wheel(page)).handled).toBe(false);
   await page.evaluate(() => window.scrollTo(0, 260));
   expect(await scroll(page)).toBe(260);
-  expect((await navbar(page).boundingBox()).y).toBe(0);
-  await expect(navbar(page).getByRole('button', { name: /Switch to (dark|light) mode/ })).toBeInViewport();
+  expect((await navbar(page).boundingBox()).y).toBe(-260);
+  await expect(page.getByRole('navigation', { name: 'Analysis sections' })).not.toBeInViewport();
 });

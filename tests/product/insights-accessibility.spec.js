@@ -1,5 +1,6 @@
 import { test, expect } from '../browser/fixtures.js';
 import AxeBuilder from '@axe-core/playwright';
+import { chooseSection } from './insights-helpers.js';
 
 // Phase 1E: Insights accessibility. Audit 10 (the calendar needs a mouse and
 // sideways scrolling) and audit 11 (piece-map contrast and names).
@@ -14,18 +15,25 @@ const game = (id, month, date, mine) => ({
 });
 const byMonth = { '2026/03': [game(1, 3, 5, true), game(2, 3, 5, false)], '2026/10': [game(3, 10, 3, true), game(4, 10, 3, true), game(5, 10, 9, false), game(6, 10, 21, true)] };
 async function dashboard(page, context) {
-  await context.route(`${api}/**`, route => {
+  await context.route(url => url.href === api || url.href.startsWith(`${api}/`), route => {
     const url = route.request().url(), month = url.split('/').slice(-2).join('/');
-    return route.fulfill({ json: url.endsWith('/archives') ? { archives } : { games: byMonth[month] || [] }, headers: { 'access-control-allow-origin': '*' } });
+    return route.fulfill({ json: url === api ? {} : url.endsWith('/archives') ? { archives } : { games: byMonth[month] || [] }, headers: { 'access-control-allow-origin': '*' } });
   });
   await page.goto('/insights');
   await page.getByRole('textbox', { name: 'Chess.com username' }).fill('A11yTester');
   await page.getByRole('button', { name: 'Analyze my chess life' }).click();
   await expect(page.getByRole('navigation', { name: 'Analysis sections' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'About this report' })).toBeVisible();
+}
+
+async function checkContrastAndLabels(page) {
+  const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(result.violations.map(violation => `${violation.id}: ${violation.nodes.map(node => node.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([]);
 }
 
 test('audit 10: every month and active day of the calendar opens from the keyboard', async ({ page, context }) => {
   await page.setViewportSize({ width: 1440, height: 900 }); await dashboard(page, context);
+  await chooseSection(page, 'Activity', true);
   const months = page.getByRole('group', { name: 'Months of 2026' });
   await expect(months.getByRole('button')).toHaveCount(12);
   // Months without games are announced and cannot be opened.
@@ -41,6 +49,7 @@ test('audit 10: every month and active day of the calendar opens from the keyboa
   const drawer = page.locator('dialog.life-dialog[open]');
   await expect(drawer).toBeVisible(); await expect(drawer).toContainText('2026-10-03'); await expect(drawer).toContainText('Rival');
   await page.keyboard.press('Escape'); await expect(drawer).toBeHidden();
+  await expect(days.getByRole('button', { name: /^3 October/ })).toBeFocused();
   // The metric switch keeps the same structure.
   await page.getByRole('button', { name: 'Playtime', exact: true }).first().click();
   await expect(months.getByRole('button', { name: /on 3 days in October 2026/ })).toBeVisible();
@@ -50,6 +59,7 @@ test('audit 10: every month and active day of the calendar opens from the keyboa
 
 test('audit 10: on a phone the calendar opens at the latest active month and the scroll area is keyboard reachable', async ({ page, context }) => {
   await page.setViewportSize({ width: 390, height: 844 }); await dashboard(page, context);
+  await chooseSection(page, 'Activity');
   const calendar = page.getByRole('region', { name: 'Scrollable activity calendar' });
   await calendar.scrollIntoViewIfNeeded();
   const position = await calendar.evaluate(node => ({ left: node.scrollLeft, width: node.clientWidth, total: node.scrollWidth }));
@@ -72,14 +82,17 @@ for (const theme of ['light', 'dark']) {
     await page.addInitScript(mode => localStorage.setItem('linea.appearance', mode), theme);
     await page.setViewportSize({ width: 390, height: 844 }); await dashboard(page, context);
     expect(await page.evaluate(() => document.documentElement.dataset.theme === 'dark')).toBe(theme === 'dark');
+    await checkContrastAndLabels(page);
+    await chooseSection(page, 'Activity');
     await page.getByRole('group', { name: 'Months of 2026' }).getByRole('button', { name: /in October 2026/ }).click();
+    await checkContrastAndLabels(page);
+    await chooseSection(page, 'Chessboard');
     // Squares are named by their visible text: the square, then its count.
     const board = page.locator('.square-board');
     await board.scrollIntoViewIfNeeded();
     await expect(board.getByRole('button', { name: /^f7 \d+ moves$/ })).toHaveCount(1);
     await expect(board.getByRole('button', { name: 'a1 0 moves', exact: true })).toHaveCount(1);
-    const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-    expect(result.violations.map(violation => `${violation.id}: ${violation.nodes.map(node => node.target.join(' ')).slice(0, 3).join(' | ')}`)).toEqual([]);
+    await checkContrastAndLabels(page);
     // Measured, not assumed: every occupied square's ink against its own tile.
     const ratios = await board.evaluate(node => {
       const channel = value => { const c = value / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };

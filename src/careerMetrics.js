@@ -80,3 +80,16 @@ export function openingGroups(rows, order) {
     .filter(([, , c]) => i < 0 || c[i] > Math.max(...c.filter((_, j) => i !== j)))
     .sort((a, b) => (i < 0 ? b[1].length - a[1].length : b[2][i] - a[2][i]));
 }
+
+// Reports and Roast must not describe an entire ECO family as a single
+// subvariation. Fall back to the code if the supplied labels disagree.
+export function openingFamily(games) {
+  const code = games[0].eco;
+  const label = game => (game.opening || '').split(/:|\s+\d+\./)[0].trim()
+    .replace(/\b(Defen[cs]e|Opening|Gambit|System|Attack|Game)\b.*/i, '$1');
+  const first = label(games[0]);
+  if (!first || first === 'Unknown' || first === code || !games.every(g => label(g) === first)) {
+    return code ? `ECO ${code}` : 'Unknown opening';
+  }
+  return first;
+}

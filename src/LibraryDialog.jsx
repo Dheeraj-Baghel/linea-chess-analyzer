@@ -23,7 +23,7 @@ function clearInsights() {
 
 const prompts = {
   all: 'Delete games, saved reviews, selections and player reports? Practice and Insights will be kept.',
-  insights: 'Clear cached Insights months and the resume shortcut in this tab? Open reports in other tabs may keep their data.',
+  insights: 'Clear cached Insights months, saved complete reports, and the resume shortcut in this tab? Open reports in other tabs may keep their data.',
   practice: 'Delete all saved practice positions and progress? Your game library and Insights will be kept.',
 };
 

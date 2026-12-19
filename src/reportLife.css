@@ -1,16 +1,6 @@
 .life .wide {
   grid-column: 1/-1;
 }
-.life .life-chapter {
-  font-size: clamp(30px, 4vw, 44px);
-  margin: 48px 0 16px;
-  scroll-margin-top: 68px;
-}
-.life-chapter span {
-  color: var(--accent-text);
-  font-size: 15px;
-  margin-right: 14px;
-}
 .life-title {
   display: flex;
   justify-content: space-between;
@@ -50,25 +40,8 @@
   margin: 0;
   width: auto;
 }
-.life-nav,
 .life-scroll {
   overflow-x: auto;
-}
-.life-nav {
-  display: flex;
-  gap: 22px;
-  position: sticky;
-  top: 0;
-  background: var(--canvas);
-  padding: 16px 0;
-  z-index: 5;
-  border-block: 1px solid var(--border);
-  white-space: nowrap;
-  font-weight: 600;
-}
-.life-nav a:hover,
-.life-nav a:first-child {
-  color: var(--accent-text);
 }
 .life-facts {
   display: grid;

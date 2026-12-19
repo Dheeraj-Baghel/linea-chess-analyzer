@@ -21,6 +21,22 @@ describe('Chess.com usernames and public link validation', () => {
   it.each(['http://www.chess.com/game/live/1', 'https://www.chess.com.evil.test/game/live/1', 'https://evil.test/game/live/1', 'https://u:p@www.chess.com/game/live/1', 'https://www.chess.com:8443/game/live/1', 'https://www.chess.com/callback/live/game/1', 'https://www.chess.com/analysis', 'https://www.chess.com/game/live/abc'])('rejects non-public or unsafe URL %s', url => expect(() => api.parseChessComUrl(url)).toThrow());
 });
 
+describe('optional public profile avatar', () => {
+  const avatar = 'https://images.chesscomfiles.com/uploads/v1/user/123.200x200.png';
+  it('reads only the normalized public profile with no credentials and reuses the response', async () => {
+    const fetch = vi.fn(async () => json({ avatar }));
+    vi.stubGlobal('fetch', fetch);
+    await expect(api.getPublicAvatar(' @Sample_User ')).resolves.toBe(avatar);
+    await expect(api.getPublicAvatar('sample_user')).resolves.toBe(avatar);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledWith('https://api.chess.com/pub/player/sample_user', expect.objectContaining({ credentials: 'omit' }));
+  });
+  it.each([undefined, { src: avatar }, 'not a URL', 'http://images.chesscomfiles.com/a.png', 'https://images.chesscomfiles.com.example.test/a.png', 'https://user@images.chesscomfiles.com/a.png', 'blob:https://images.chesscomfiles.com/test'])('ignores a missing or untrusted avatar URL: %s', async value => {
+    vi.stubGlobal('fetch', vi.fn(async () => json({ avatar: value })));
+    await expect(api.getPublicAvatar('sample_user')).resolves.toBeNull();
+  });
+});
+
 describe('official archive imports, failure and cancellation', () => {
   it('uses only trusted matching account archive paths and sorts newest first', async () => {
     const fetch = vi.fn(async () => json({ archives: [archive('alice', '2025/04'), 'https://evil.test/pub/player/alice/games/2026/11', archive('bob'), archive('alice', '2026/99'), archive('alice')] }));

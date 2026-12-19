@@ -1,37 +1,7 @@
-.life.studio {
-  width: min(1190px, 94%);
-  font-variant-numeric: tabular-nums;
-  padding-top: 16px;
-}
-.studio header {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  padding: 18px 0 6px;
-}
-.studio header b {
-  font-size: 10px;
-}
-.studio header h1 {
-  font-size: clamp(32px, 4vw, 54px);
-  grid-column: 1;
-  margin: 5px 0;
-}
-.studio form {
-  grid-area: 1/2/3/3;
-  margin: 0;
-}
-.studio form input {
-  width: 200px;
-}
-.studio header small {
-  display: none;
-}
 .studio [role='status'] p {
   font-size: 12px;
   margin: 4px 0 14px;
 }
-#career-filters,
 .plot-options,
 .journey-head,
 .journey-values,
@@ -42,16 +12,10 @@
   gap: 10px;
   flex-wrap: wrap;
 }
-#career-filters,
 .plot-options,
 .journey-head {
   justify-content: space-between;
 }
-#career-filters {
-  border-top: 1px solid var(--border);
-  padding: 13px 0;
-}
-#career-filters .life-tabs,
 .studio section .life-tabs {
   margin: 0;
   gap: 3px;
@@ -60,7 +24,6 @@
   padding: 4px;
   width: fit-content;
 }
-.studio #career-filters button,
 .studio section .life-tabs button,
 .mode-pills button {
   font-size: 13px;
@@ -72,7 +35,6 @@
   color: #675f55;
   text-transform: capitalize;
 }
-.studio #career-filters .life-tabs button[aria-pressed='true'],
 .studio section .life-tabs button[aria-pressed='true'] {
   background: var(--button-pill-fill, white);
   box-shadow: var(--button-pill-shadow, 0 1px 5px #43250c1c);
@@ -173,38 +135,12 @@
   border-radius: 50%;
   background: var(--mode);
 }
-.studio .mode-pills button[aria-pressed='true'],
-.studio #career-filters .mode-pills button[aria-pressed='true'] {
+.studio .mode-pills button[aria-pressed='true'] {
   background: color-mix(in srgb, var(--mode, #8c7969) 12%, white);
   color: color-mix(in srgb, var(--mode, #40332a) 63%, black);
 }
 .mode-pills [aria-pressed='false'] i {
   background: #d3cbc4;
-}
-.global-modes {
-  margin: 0;
-}
-.life.studio .life-kpis {
-  padding: 0;
-  background: transparent;
-  gap: 10px;
-  margin: 0 0 12px;
-}
-.life-kpis button {
-  background: white;
-  border: 1px solid var(--border);
-  text-align: left;
-  border-radius: 16px;
-  padding: 13px 20px;
-  color: inherit;
-}
-.life-kpis button:hover {
-  border-color: var(--action);
-}
-.life-kpis button strong {
-  font-size: clamp(23px, 2.6vw, 34px);
-  line-height: 1.15;
-  margin-top: 3px;
 }
 .card-host {
   min-width: 0;
@@ -518,26 +454,12 @@ body:has(.life dialog:modal) {
   }
 }
 @media (max-width: 760px) {
-  .studio header {
-    display: block;
-  }
-  .studio form {
-    margin-top: 14px;
-  }
-  .studio form input,
-  .studio form button {
-    flex: 1 1 120px;
-    min-width: 0;
-  }
   .life .plot-dialog section,
   .life .plot-dialog.spotlight section {
     padding: 15px;
   }
   .life .spotlight .life-title h2 {
     font-size: 21px;
-  }
-  .life-kpis button {
-    padding: 12px;
   }
   .life .life-title h2 {
     font-size: 19px;
@@ -573,7 +495,6 @@ body:has(.life dialog:modal) {
   .piece-race small {
     grid-column: 3/-1;
   }
-  .studio #career-filters button,
   .studio section .life-tabs button,
   .mode-pills button {
     font-size: 12px;
@@ -609,9 +530,6 @@ body:has(.life dialog:modal) {
 }
 .life .journey {
   min-width: 0;
-}
-.life.studio .life-kpis + .card-host {
-  margin-bottom: 16px;
 }
 .life .plot-dialog:modal.spotlight .life-title {
   background: #232321;
@@ -752,20 +670,6 @@ body:has(.life dialog:modal) {
   justify-content: space-between;
   gap: 12px;
 }
-.studio .career-top {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  padding-block: 8px;
-  border-bottom: 1px solid var(--border);
-  background: var(--canvas);
-}
-html:has(.life.studio) {
-  scroll-padding-top: 72px;
-}
-@media (prefers-reduced-motion: no-preference) {
-  html:has(.life.studio) { scroll-behavior: smooth; }
-}
 .life .career-theme {
   display: grid;
   flex: none;
@@ -831,12 +735,10 @@ html:has(.life.studio) {
   }
 }
 :root[data-theme='dark'] .life {
-  .life-kpis button,
   .piece-choice button {
     background: var(--surface);
     border-color: var(--border);
   }
-  .life-kpis button:hover,
   .piece-choice button:hover {
     border-color: var(--accent-text);
   }
@@ -854,22 +756,18 @@ html:has(.life.studio) {
     background: var(--surface-hover);
     border-color: var(--accent-text);
   }
-  #career-filters .life-tabs,
   .plot-dialog:not(.spotlight) section .life-tabs {
     background: #171412;
   }
-  #career-filters button,
   section .life-tabs button,
   .mode-pills button {
     color: var(--text-secondary);
   }
-  #career-filters .life-tabs button[aria-pressed='true'],
   section .life-tabs button[aria-pressed='true'] {
     background: var(--button-pill-fill, #48382e);
     color: #fff3e9;
   }
   .glide-tabs { --pill-fill: #48382e; --pill-shadow: 0 1px 4px #120a0660; }
-  #career-filters .mode-pills button[aria-pressed='true'],
   .mode-pills button[aria-pressed='true'] {
     background: color-mix(in srgb, var(--mode, #caa484) 22%, #191614);
     color: color-mix(in srgb, var(--mode, #caa484) 36%, white);
@@ -918,53 +816,89 @@ html:has(.life.studio) {
 .life .compact-results:has(.life-row:only-child) .life-row small {
   margin: 0;
 }
-.career-roast {
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
+/* One illustrated roast after the performance overview. */
+.life .overview-roast {
+  --roast-tint-start: #FFF2E5;
+  --roast-tint-end: #FBE5D4;
+  --roast-border: #E5C5AD;
+  --roast-mascot: 92px;
+  display: grid;
+  gap: 14px;
+  width: min(100%, 54rem);
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--roast-border);
   border-radius: 18px;
-  margin: 0 0 14px;
-  padding: 16px 22px;
+  background: linear-gradient(115deg, var(--roast-tint-start), var(--roast-tint-end));
+  overflow-wrap: anywhere;
 }
-.career-roast > div:first-child,
-.career-roast h2,
-.career-roast > div:first-child button {
-  display: flex;
+[data-theme=dark] .life .overview-roast {
+  --roast-tint-start: #30231D;
+  --roast-tint-end: #3B2920;
+  --roast-border: #6B4E3C;
+}
+.roast-header, .roast-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.life .roast-kicker {
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.career-roast > div:first-child {
-  justify-content: space-between;
-  margin-bottom: 8px;
-}
-.life .career-roast h2 {
+  gap: 7px;
   margin: 0;
-  font-size: 19px;
-  letter-spacing: -0.03em;
-}
-.life .career-roast svg {
-  width: auto;
-  margin: 0;
-}
-.career-roast button {
-  display: block;
-  background: none;
-  text-align: left;
-  border: 0;
-  color: var(--text-primary);
-  padding: 5px 0;
-  line-height: 1.45;
-}
-.career-roast > div:first-child button,
-.career-roast button span {
   color: var(--accent-text);
-  font-weight: 600;
+  font-size: .857rem;
+  font-weight: 750;
+  line-height: 1.35;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
 }
-.career-roast button:hover b {
-  text-decoration: underline;
+.roast-count { color: var(--text-secondary); white-space: nowrap; font-size: .93rem; font-weight: 600; }
+.roast-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px; }
+.life .roast-headline {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 750;
+  line-height: 1.13;
+  letter-spacing: -.038em;
 }
-.career-roast button span {
-  margin-left: 3px;
+.roast-headline span { color: var(--accent-text); }
+.life .roast-stat { margin: 9px 0 0; color: var(--text-secondary); font-size: 1.07rem; line-height: 1.45; }
+.roast-portrait {
+  display: grid;
+  place-items: center;
+  width: var(--roast-mascot);
+  aspect-ratio: 192 / 262;
+  margin: 0 5px 0 0;
+}
+.roast-portrait img { display: block; width: 100%; height: auto; transform: scaleX(-1); }
+.life .overview-roast svg { width: auto; flex: none; margin: 0; }
+.roast-actions { flex-wrap: wrap; border-top: 1px solid var(--roast-border); padding-top: 12px; }
+.roast-actions button { min-width: 44px; min-height: 44px; }
+.roast-actions .roast-evidence {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  color: var(--accent-text);
+  text-align: left;
+  font-weight: 650;
+}
+.roast-evidence:hover { text-decoration: underline; text-underline-offset: .2em; }
+.roast-actions .roast-next { margin-inline-start: auto; font-size: 1rem; line-height: 1.2; }
+.life .game-evidence-note { color: var(--text-secondary); line-height: 1.5; }
+@container report (max-width: 45rem) {
+  .life .overview-roast { --roast-mascot: 64px; padding: 16px; gap: 12px; }
+  .roast-body { gap: 10px; }
+  .life .roast-headline { font-size: 1.57rem; }
+  .life .roast-stat { font-size: 1rem; }
+  .roast-portrait { margin-right: 2px; }
+  .roast-actions { column-gap: 8px; padding-top: 10px; }
+  .roast-actions .roast-next { padding-inline: 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .roast-body[data-transition=true] { animation: roast-enter 200ms ease-out both; }
+  @keyframes roast-enter {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 }
 
 .life .archive-status:not(:empty) {
@@ -1006,30 +940,9 @@ html:has(.life.studio) {
 }
 /* Touch: chapter links, month links, chart titles and filter pills get a real target. */
 @media (pointer: coarse) {
-  .life .life-nav { padding-block: 3px; }
-  .life .life-nav a { display: inline-flex; align-items: center; min-height: 44px; }
   .life .journey .month-link { min-height: 44px; }
   .life .expand-title { min-height: 40px; }
   .life .mode-pills button { min-width: 44px; min-height: 40px; }
-}
-
-/* Phase 1C · Insights navigation. The chapter links stack under the header using
-   its measured height (useChapterNav), instead of both bars sharing top: 0. */
-.life.studio .life-nav { top: var(--insights-header, 55px); z-index: 15; scrollbar-width: none; }
-.life.studio .life-nav::-webkit-scrollbar { display: none; }
-html:has(.life.studio) { scroll-padding-top: calc(var(--insights-header, 55px) + var(--insights-chapters, 56px) + 12px); }
-.life.studio .life-chapter, .life.studio #life-games { scroll-margin-top: 0; }
-.life.studio #career-filters { scroll-margin-top: calc(-1 * var(--insights-chapters, 56px)); }
-.life .life-nav a { position: relative; flex: none; color: var(--text-secondary); text-decoration: none; }
-.life .life-nav a:first-child { color: var(--accent-text); }
-.life .life-nav a:hover, .life .life-nav a[aria-current='true'] { color: var(--text-primary); }
-.life .life-nav a[aria-current='true']::after { content: ''; position: absolute; inset: auto 0 -1px; height: 2px; border-radius: 2px; background: var(--action); }
-@media (forced-colors: active) { .life .life-nav a[aria-current='true'] { text-decoration: underline; } }
-/* Short landscape: only the chapter links stay pinned, so the charts keep the height. */
-@media (max-height: 520px) and (orientation: landscape) {
-  .studio .career-top { position: static; }
-  .life.studio .life-nav { top: 0; }
-  html:has(.life.studio) { scroll-padding-top: calc(var(--insights-chapters, 50px) + 10px); }
 }
 
 /* Phase 1E · Accessibility. The calendar's months and days as real controls. */

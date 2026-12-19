@@ -7,6 +7,15 @@ const cache = new Map();
 let requests = Promise.resolve(), cooldownUntil = 0;
 const cancelled = () => new DOMException('Import cancelled', 'AbortError');
 
+function readRetryTime(header, now) {
+  if (/^\d+$/.test(header || '')) {
+    const time = now + Number(header) * 1000;
+    return Number.isSafeInteger(time) ? time : 0;
+  }
+  const time = Date.parse(header || '');
+  return Number.isFinite(time) && time > now ? time : 0;
+}
+
 export function parseChessComUrl(value) {
   let url;
   try { url = new URL(value.trim()); } catch { throw new Error('Paste a full Chess.com game link, including https://.'); }
@@ -30,20 +39,24 @@ async function publicJson(path, signal, career = false) {
   // Serialize requests, including across searches. Never flood the Published Data API.
   const task = requests.catch(() => {}).then(async () => {
     if (signal?.aborted) throw cancelled();
-    if (Date.now() < cooldownUntil) throw new Error(`Chess.com is rate limiting requests. Wait ${Math.ceil((cooldownUntil - Date.now()) / 1000)} seconds, then continue.`);
+    if (Date.now() < cooldownUntil) throw Object.assign(new Error(`Chess.com is rate limiting requests. Wait ${Math.ceil((cooldownUntil - Date.now()) / 1000)} seconds, then continue.`), { retryAt: cooldownUntil });
     const controller = new AbortController();
     const abort = () => controller.abort(); signal?.addEventListener('abort', abort, { once: true });
     const timer = setTimeout(() => controller.abort(), 20000);
     try {
       const response = await fetch(`${API}${path}`, { signal: controller.signal, credentials: 'omit', headers: { Accept: 'application/json' } });
-      if (response.status === 404) throw new Error('That public player or archive was not found. Check the username or month.');
+      if (response.status === 404) throw Object.assign(new Error('That public player or archive was not found. Check the username or month.'), { status: 404 });
       if (response.status === 429) {
-        const retry = response.headers.get('retry-after');
-        const ms = /^\d+$/.test(retry || '') ? Number(retry) * 1000 : Math.max(0, Date.parse(retry || '') - Date.now());
-        cooldownUntil = Date.now() + Math.max(60000, Number.isFinite(ms) ? ms : 60000);
-        throw Object.assign(new Error(`Chess.com is rate limiting requests. Wait at least ${Math.ceil((cooldownUntil - Date.now()) / 1000)} seconds, then continue.`), { retryAt: cooldownUntil });
+        const now = Date.now();
+        cooldownUntil = Math.max(now + 60000, readRetryTime(response.headers.get('retry-after'), now));
+        throw Object.assign(new Error(`Chess.com is rate limiting requests. Wait at least ${Math.ceil((cooldownUntil - now) / 1000)} seconds, then continue.`), { status: 429, retryAt: cooldownUntil });
       }
-      if (!response.ok) throw new Error(`Chess.com could not return this archive (HTTP ${response.status}). Try again or import its PGN.`);
+      if (!response.ok) {
+        const now = Date.now();
+        const retryAt = response.status === 503 ? readRetryTime(response.headers.get('retry-after'), now) : 0;
+        if (retryAt > now) cooldownUntil = retryAt;
+        throw Object.assign(new Error(`Chess.com could not return this archive (HTTP ${response.status}). Try again or import its PGN.`), { status: response.status, retryAt: retryAt > now ? retryAt : undefined });
+      }
       if (Number(response.headers.get('content-length')) > maxBytes) throw new Error(career ? 'Archive exceeds 32 MB.' : 'Chess.com archive exceeds the 4 MB response limit. Import a single PGN instead.');
       const reader = response.body?.getReader();
       let text = '';
@@ -61,8 +74,8 @@ async function publicJson(path, signal, career = false) {
       return data;
     } catch (reason) {
       if (signal?.aborted) throw cancelled();
-      if (reason.name === 'AbortError') throw new Error('Chess.com took too long to respond. Try again or import the PGN.');
-      if (reason instanceof TypeError) throw new Error('Could not reach Chess.com. Check your connection or import a downloaded PGN.');
+      if (reason.name === 'AbortError') throw Object.assign(new Error('Chess.com took too long to respond. Try again or import the PGN.'), { code: 'timeout' });
+      if (reason instanceof TypeError) throw Object.assign(new Error('Could not reach Chess.com. Check your connection or import a downloaded PGN.'), { code: 'network' });
       throw reason;
     } finally { clearTimeout(timer); signal?.removeEventListener('abort', abort); }
   });
@@ -72,7 +85,7 @@ async function publicJson(path, signal, career = false) {
 export async function getArchives(username, signal) {
   const name = normalizeUsername(username);
   const data = await publicJson(`/pub/player/${name}/games/archives`, signal);
-  if (!Array.isArray(data.archives)) throw new Error('Chess.com returned an unreadable archive list.');
+  if (!Array.isArray(data?.archives)) throw new Error('Chess.com returned an unreadable archive list.');
   const archives = data.archives.flatMap(value => {
     try {
       const url = new URL(value);
@@ -87,7 +100,7 @@ export async function getArchives(username, signal) {
 export async function getMonthGames(archive, signal, career = false) {
   if (!/^\/pub\/player\/[a-zA-Z0-9_-]+\/games\/\d{4}\/(0[1-9]|1[0-2])$/.test(archive.path)) throw new Error('Invalid archive month.');
   const data = await publicJson(archive.path, signal, career);
-  if (!Array.isArray(data.games)) throw new Error('Chess.com returned an unreadable game archive.');
+  if (!Array.isArray(data?.games)) throw new Error('Chess.com returned an unreadable game archive.');
   return data.games.filter(game => (career || game.rules === 'chess') && typeof game.pgn === 'string' && game.pgn.trim()).sort((a, b) => (b.end_time || 0) - (a.end_time || 0));
 }
 
@@ -144,4 +157,13 @@ export async function findGameByUrl({ url, username, month, signal, onProgress }
 
 export function careerStats(name) {
   return publicJson('/pub/player/'+normalizeUsername(name)+'/stats', undefined, true);
+}
+
+export async function getPublicAvatar(name, signal) {
+  const profile = await publicJson('/pub/player/' + normalizeUsername(name), signal);
+  if (typeof profile?.avatar !== 'string') return null;
+  try {
+    const url = new URL(profile.avatar);
+    return url.protocol === 'https:' && url.origin === 'https://images.chesscomfiles.com' && !url.username && !url.password ? url.href : null;
+  } catch { return null; }
 }

@@ -5,7 +5,7 @@ Vercel on 26 October 2026. Only Linea is covered; no other project is uploaded.
 
 ## Source and branch boundaries
 
-- Private source: https://github.com/Dheeraj-Baghel/linea-chess-analyzer
+- Public source: https://github.com/Dheeraj-Baghel/linea-chess-analyzer (visibility verified 19 December 2026).
 - Existing `main` and `v1-pre-redesign` baseline are preserved.
 - The current working version is committed to `redesign`; that is Vercel's
   **production branch**. Future pushes to `redesign` trigger production deployment.

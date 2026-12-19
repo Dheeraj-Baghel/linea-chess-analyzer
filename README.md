@@ -4,7 +4,7 @@
 
 **[Live Linea](https://linea-chess-analyzer.vercel.app)** — deployed on the user's
 Vercel Hobby account (26 October 2026), with
-[private GitHub source](https://github.com/Dheeraj-Baghel/linea-chess-analyzer).
+[GitHub source](https://github.com/Dheeraj-Baghel/linea-chess-analyzer).
 The user authorized both steps. **`redesign` is the production branch**; its pushes
 automatically deploy. Existing `main` and the pre-redesign tag are preserved.
 Node 24, a cloud lint/data/test/build gate and the existing restricted Chess.com
