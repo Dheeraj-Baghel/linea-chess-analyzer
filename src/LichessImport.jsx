@@ -15,6 +15,6 @@ export default function LichessImport({ imports, compact = false, onOpenPicker }
     {state.error && <p className="form-error" role="alert">{state.error}</p>}
     {state.notice && <p className="subtle-note" role="status">{state.notice}</p>}
     {compact ? state.games.length > 0 && <button className="text-button" onClick={onOpenPicker}>Choose from {state.games.length} games</button> : <GamePicker provider="lichess" state={state} store={store} onSelect={selectGame} loadedKey={owner.loadedKey} />}
-    {!compact && <p className="subtle-note">Loads at most 20 games per request. Use Load older games for another bounded batch. Closing this view keeps drafts and requests; Cancel stops them. Choose a game to load its original PGN and begin local review. No Lichess credentials or provider evaluations are used.</p>}
+    {!compact && <p className="subtle-note">Loads at most 20 games per request. Use Load older games for another bounded batch. Closing this view keeps drafts and requests; Cancel stops them. Choose a game to load its original PGN on the board. No Lichess credentials or provider evaluations are used.</p>}
   </div>;
 }

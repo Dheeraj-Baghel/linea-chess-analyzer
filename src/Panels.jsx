@@ -1,34 +1,9 @@
 import { useMemo } from 'react';
-import { Check, Cpu, FileText, Pause, Play, RefreshCw, Sparkles } from 'lucide-react';
-import { advantage, FEEDBACK, moveLabel, pvToSan, scoreText } from './chess';
+import { Cpu, Pause, Play, RefreshCw, Sparkles } from 'lucide-react';
+import { advantage, moveLabel, pvToSan, scoreText } from './chess';
 import { IconButton } from './UI';
 import { ENGINE_BUILD } from './engineBuild';
-import MoveIcon from './MoveIcon';
 
-export function FeedbackBadge({ record, text = false }) {
-  if (!record) return <span className="unreviewed" title="Not yet reviewed" aria-label="Not yet reviewed">·</span>;
-  const feedback = FEEDBACK[record.type];
-  return <span className={`feedback-badge feedback-${record.type}`} style={{ '--feedback-color': feedback.color }} title={`${feedback.label}. ${feedback.description}`}><span className="feedback-icon" aria-hidden="true"><MoveIcon type={record.type} size={text ? 18 : 16} /></span>{text && <span>{feedback.label}</span>}<span className="sr-only">{!text && feedback.label}</span></span>;
-}
-
-export function ReviewControl({ game, review }) {
-  return <button className={`text-button ${review.running ? 'review-running' : ''}`} onClick={review.running ? review.stop : review.start} disabled={!game.moves.length || review.done === game.moves.length && !review.running && !review.hasPendingSettings}>
-    {review.running ? <Pause size={14} /> : review.done === game.moves.length && game.moves.length ? <Check size={14} /> : <Sparkles size={14} />}
-    {review.running ? `${review.done}/${game.moves.length} · Pause` : review.hasPendingSettings ? `Review with ${review.selectedPolicy.label}` : review.done === game.moves.length && game.moves.length ? 'Reviewed' : review.canResume ? 'Resume review' : 'Review game'}
-  </button>;
-}
-
-export function PanelTabs({ active, setActive, game, includeEngine = false }) {
-  const tabs = [['moves', 'Moves', FileText], ...(includeEngine ? [['engine', 'Engine', Cpu]] : []), ['report', 'Report', Sparkles]];
-  return <div className="panel-tabs" role="tablist" aria-label="Game analysis panels">{tabs.map(([key, label, Icon], index) => <button key={key} id={`${key}-tab`} role="tab" aria-selected={active === key} tabIndex={active === key ? 0 : -1} className={active === key ? 'selected' : ''} onClick={() => setActive(key)} onKeyDown={event => {
-    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-    event.preventDefault();
-    const target = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
-    setActive(tabs[target][0]); event.currentTarget.parentElement.querySelectorAll('[role="tab"]')[target].focus();
-  }}><Icon size={16} />{label}{key === 'moves' && <span className="tab-count">{game.moves.length}</span>}</button>)}</div>;
-}
-
-// The engine instance and jobs remain App-owned, regardless of rail/drawer/tab.
 export function EnginePanel({ engine, fen, enabled, setEnabled, count, setCount, depth, setDepth, bestArrow, setBestArrow, multiArrows, setMultiArrows, onExplore }) {
   const first = engine.data?.lines?.[0];
   const lines = useMemo(() => (engine.data?.lines || []).map(line => ({ ...line, moves: pvToSan(fen, line.pv) })), [engine.data, fen]);

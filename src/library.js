@@ -1,21 +1,22 @@
 import { parseGame, gameFromFen } from './chess.js';
-import { ENGINE_BUILD } from './engineBuild.js';
-import { REVIEW_POLICIES, REVIEW_ACCURACY_VERSION, REVIEW_CLASSIFIER_VERSION, reviewGamePayload, reviewGameSignature } from './reviewPolicy.js';
-import { accuracySummary } from './accuracy.js';
-
+import { REVIEW_FORMAT, reviewKey } from './review/engine/record.js';
+import { THREAT_FORMAT, threatKey } from './review/engine/threats.js';
+import { DEEP_FORMAT, deepKey, joinDeepRecords } from './review/deep/record.js';
 // Browser/device-local data only. Never clear the origin or another app's stores.
 export const LIBRARY_DATABASE = 'linea-library';
 export const LIBRARY_SCHEMA = 1;
 const STORES = ['games', 'reviews', 'drafts', 'accounts', 'batches', 'reports', 'meta'];
-export function reviewIdentity(signature, quality) {
-  const policy = REVIEW_POLICIES[quality];
-  if (!signature || !policy) throw new Error('A game signature and known policy are required.');
-  return JSON.stringify({ signature, worker: ENGINE_BUILD.workerSha256, wasm: ENGINE_BUILD.wasmSha256, policy, accuracy: REVIEW_ACCURACY_VERSION, classifier: REVIEW_CLASSIFIER_VERSION });
+export function gamePayload(game) {
+  // Deliberately excludes the session id: reimporting the same original game
+  // has the same content signature but a new session identity/generation.
+  return JSON.stringify({ initialFen: game.initialFen, pgn: game.rawPgn, moves: game.moves.map(move => [move.uci, move.color]) });
 }
-export function snapshotCompatible(signature, snapshot, quality) {
-  const generation = snapshot?.generation;
-  return Boolean(generation && generation.game?.signature === signature && generation.engine?.workerSha256 === ENGINE_BUILD.workerSha256 && generation.engine?.wasmSha256 === ENGINE_BUILD.wasmSha256 && generation.accuracyVersion === REVIEW_ACCURACY_VERSION && generation.classifierVersion === REVIEW_CLASSIFIER_VERSION && JSON.stringify(generation.policy) === JSON.stringify(REVIEW_POLICIES[quality]));
+export async function gameSignature(payload) {
+  if (!globalThis.crypto?.subtle) throw new Error('This browser cannot create the game fingerprint. Use a secure localhost/browser context.');
+  const digest = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(payload));
+  return [...new Uint8Array(digest)].map(value => value.toString(16).padStart(2, '0')).join('');
 }
+
 export function gameFromSaved(record) {
   const parsed = record.kind === 'position' ? gameFromFen(record.initialFen) : parseGame(record.originalPgn);
   return { ...parsed, source: record.source, isSample: Boolean(record.isSample), localKey: record.key, contentSignature: record.signature };
@@ -69,6 +70,28 @@ export function createLibrary({ indexedDB = globalThis.indexedDB, name = LIBRARY
   const read = (store, key) => transaction([store], 'readonly', tx => { const request = tx.objectStore(store).get(key); return () => request.result ?? null; });
   const all = store => transaction([store], 'readonly', tx => { const request = tx.objectStore(store).getAll(); return () => request.result; });
   const put = async (store, value) => { await transaction([store], 'readwrite', tx => tx.objectStore(store).put(value)); announce(store); return value; };
+  // Game reviews, their deep checks and their threat searches. Only records of the named format are read, replaced or
+  // removed here. Those of the removed review system share the store and are left alone.
+  const readOwn = async (key, format) => { const saved = await read('reviews', key); return saved?.format === format ? saved : null; };
+  // Saves only for a game that is still in the library.
+  const saveOwn = async (row, format, replacesComplete, join = (_, next) => next) => {
+    let saved = false;
+    await transaction(['games', 'reviews'], 'readwrite', (tx, guard) => {
+      const game = tx.objectStore('games').get(row.gameKey), reviews = tx.objectStore('reviews'), previous = reviews.get(row.key);
+      previous.onsuccess = guard(() => {
+        if (row.format !== format || game.result?.signature !== row.signature) return;
+        if (previous.result && (previous.result.format !== format || previous.result.status === 'complete' && !replacesComplete)) return;
+        reviews.put(join(previous.result, row)); saved = true;
+      });
+    });
+    return saved;
+  };
+  const removeUnfinished = async (key, format) => {
+    await transaction(['reviews'], 'readwrite', (tx, guard) => {
+      const reviews = tx.objectStore('reviews'), previous = reviews.get(key);
+      previous.onsuccess = guard(() => { if (previous.result?.format === format && previous.result.status !== 'complete') reviews.delete(key); });
+    });
+  };
   return {
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
     getError: () => failure,
@@ -76,55 +99,47 @@ export function createLibrary({ indexedDB = globalThis.indexedDB, name = LIBRARY
     retry() { opening = null; return open(); },
     read, all, put,
     async saveGame(game) {
-      const signature = await reviewGameSignature(reviewGamePayload(game));
+      const signature = await gameSignature(gamePayload(game));
       const source = game.source;
       const providerKey = source?.provider && source?.id ? `${source.provider}:${source.provider === 'chess.com' ? source.url?.includes('/daily/') ? 'daily:' : 'live:' : ''}${source.id}` : null;
-      const key = providerKey || `local:${signature}`;
+      const key = game.localKey || providerKey || `local:${signature}`;
       const record = { key, signature, kind: game.moves.length ? 'game' : 'position', originalPgn: game.rawPgn, initialFen: game.initialFen, source, isSample: game.isSample, players: { w: game.headers.White || 'White', b: game.headers.Black || 'Black' }, result: game.headers.Result || '*', plies: game.moves.length, importedAt: now(), lastOpenedAt: now() };
       await transaction(['games'], 'readwrite', (tx, guard) => {
         const store = tx.objectStore('games'), previous = store.get(key);
-        previous.onsuccess = guard(() => store.put({ ...record, importedAt: previous.result?.importedAt || record.importedAt }));
+        previous.onsuccess = guard(() => {
+          const saved = previous.result;
+          if (saved && saved.signature !== signature) throw new Error('This game ID already has a different saved game. The original is unchanged.');
+          store.put(saved ? { ...saved, lastOpenedAt: record.lastOpenedAt } : record);
+        });
       });
       announce('games'); return record;
     },
     getGame: key => read('games', key),
     async listGames() { return (await all('games')).sort((a, b) => b.lastOpenedAt.localeCompare(a.lastOpenedAt)); },
-    async saveCheckpoint(key, signature, snapshot) {
-      const quality = snapshot.generation?.policy.id;
-      if (!snapshotCompatible(signature, snapshot, quality)) return false;
-      const identity = reviewIdentity(signature, quality);
-      const value = { key: `${key}\n${identity}`, gameKey: key, signature, identity, updatedAt: now(), snapshot: { ...structuredClone(snapshot), selectedQuality: quality } };
-      let saved = false;
-      await transaction(['games', 'reviews'], 'readwrite', (tx, guard) => {
-        const game = tx.objectStore('games').get(key);
-        game.onsuccess = guard(() => { if (game.result?.signature === signature) { tx.objectStore('reviews').put(value); saved = true; } });
-      });
-      if (saved) announce('checkpoint'); return saved;
-    },
-    async getReview(key, signature, quality) {
-      const value = await read('reviews', `${key}\n${reviewIdentity(signature, quality)}`);
-      if (!snapshotCompatible(signature, value?.snapshot, quality)) return null;
-      return value;
-    },
-    async reviewState(key, signature, quality) {
-      const value = await this.getReview(key, signature, quality);
-      if (value) {
-        const record = await this.getGame(key);
-        if (!record) return { kind: 'new', review: null };
-        const game = gameFromSaved(record);
-        const ready = value.snapshot.generation.status === 'completed' && accuracySummary(game, value.snapshot.records, value.snapshot.generation.id).complete;
-        return { kind: ready ? 'complete' : value.snapshot.generation.status === 'completed' ? 'provisional' : 'paused', review: value };
-      }
-      const records = (await all('reviews')).filter(value => value.gameKey === key);
-      return { kind: records.length ? 'stale' : 'new', review: null };
-    },
+    readReview: target => readOwn(reviewKey(target), REVIEW_FORMAT),
+    // A finished review is never replaced, for example from another tab.
+    saveReview: review => saveOwn(review, REVIEW_FORMAT, false),
+    removeUnfinishedReview: target => removeUnfinished(reviewKey(target), REVIEW_FORMAT),
+    // The threat searches of a review, in their own record. A finished one gives way only to
+    // another finished one, which is how a damaged record is repaired.
+    readThreats: target => readOwn(threatKey(target), THREAT_FORMAT),
+    saveThreats: threats => saveOwn(threats, THREAT_FORMAT, threats.status === 'complete'),
+    removeUnfinishedThreats: target => removeUnfinished(threatKey(target), THREAT_FORMAT),
+    // The deep check of a review. A write adds to what is saved, also from another tab.
+    readDeep: target => readOwn(deepKey(target), DEEP_FORMAT),
+    saveDeep: deep => saveOwn(deep, DEEP_FORMAT, true, joinDeepRecords),
     async saveDraft(key, signature, draft) {
       let saved = false;
       await transaction(['games', 'drafts', 'meta'], 'readwrite', (tx, guard) => {
         const game = tx.objectStore('games').get(key);
         game.onsuccess = guard(() => {
           if (game.result?.signature !== signature) return;
-          tx.objectStore('drafts').put({ key, signature, value: draft, updatedAt: now() });
+          // Preserve fields from previous versions for a non-destructive rollback.
+          const drafts = tx.objectStore('drafts'), previous = drafts.get(key);
+          previous.onsuccess = guard(() => {
+            const prior = previous.result?.signature === signature ? previous.result.value : {};
+            drafts.put({ key, signature, value: { ...prior, ...draft }, updatedAt: now() });
+          });
           tx.objectStore('meta').put({ key: 'last-workspace', gameKey: key }); saved = true;
         });
       });

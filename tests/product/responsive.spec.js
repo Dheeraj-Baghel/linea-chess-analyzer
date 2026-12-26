@@ -18,11 +18,11 @@ function geometry(page) {
   return page.evaluate(() => {
     const rect = selector => { const node = [...document.querySelectorAll(selector)].find(item => item.getClientRects().length); return node ? node.getBoundingClientRect().toJSON() : null; };
     const controls = [...document.querySelectorAll('.navigation-bar button')].filter(node => node.getClientRects().length).map(node => node.getBoundingClientRect().toJSON());
-    return { width: innerWidth, height: innerHeight, pageWidth: document.documentElement.scrollWidth, pageHeight: document.documentElement.scrollHeight, board: rect('.chessboard'), transport: rect('.navigation-bar'), header: rect('.workspace-topbar'), panel: rect('.review-panel'), controls };
+    return { width: innerWidth, height: innerHeight, pageWidth: document.documentElement.scrollWidth, pageHeight: document.documentElement.scrollHeight, board: rect('.chessboard'), transport: rect('.navigation-bar'), header: rect('.workspace-topbar'), panel: rect('.notation-column'), controls };
   });
 }
 async function importPosition(page, fen) {
-  await page.goto('/'); await page.getByRole('button', { name: 'Review my game', exact: true }).first().click();
+  await page.goto('/'); await page.getByRole('button', { name: 'Open a game', exact: true }).first().click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'Game link / FEN', exact: true }).click();
   await dialog.getByRole('button', { name: 'FEN position', exact: true }).click();
@@ -48,40 +48,41 @@ test('audit 07: the board, one-row header and transport fit the first screen at 
 });
 
 for (const [width, height] of LANDSCAPE) {
-  test(`audit 07: ${width}×${height} landscape gives chess the height and puts the review beside it`, async ({ page }) => {
+  test(`audit 07: ${width}×${height} landscape gives chess the height and puts the moves beside it`, async ({ page }) => {
     await page.setViewportSize({ width, height }); await sample(page); await frame(page);
     const measured = await geometry(page);
     expect(measured.board.width).toBeGreaterThanOrEqual(Math.floor(height * .8));
     expect(measured.pageHeight, 'no vertical page scroll').toBeLessThanOrEqual(height);
-    expect(measured.panel.left, 'review is beside the board').toBeGreaterThanOrEqual(measured.board.right);
+    expect(measured.panel.left, 'the move list is beside the board').toBeGreaterThanOrEqual(measured.board.right);
     expect(measured.panel.right).toBeLessThanOrEqual(width);
     expect(measured.panel.width).toBeGreaterThanOrEqual(280);
     expect(measured.transport.left, 'transport is beside the board').toBeGreaterThanOrEqual(measured.board.right);
     for (const control of measured.controls) expect(control.height).toBeGreaterThanOrEqual(44);
-    // Both surfaces are visible, so the phone Board/Review tabs are not shown.
+    // Both surfaces are visible, so the phone Board/Moves tabs are not shown.
     await expect(page.getByRole('navigation', { name: 'Analysis workspace views' })).toBeHidden();
-    await expect(page.getByRole('button', { name: /^Start (Game )?Review$/ })).toBeVisible();
+    await expect(page.locator('.move-entry.current')).toBeVisible();
     // Secondary playback speed gives way first; the essential transport stays.
     for (const name of ['First position (Home)', 'Previous move (Left arrow)', 'Next move (Right arrow)', 'Last position (End)', 'Flip board (F)']) await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
   });
 }
 
-test('audit 07: the review panel scrolls inside itself on a short screen and guided review keeps one transport', async ({ page }) => {
+test('audit 07: the move list scrolls inside itself on a short screen and the page keeps one transport', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 }); await sample(page);
-  await page.getByRole('button', { name: /^Start (Game )?Review$/ }).click();
-  await expect(page.getByRole('region', { name: 'Guided game review' })).toBeVisible();
-  await expect(page.locator('.gr-footer.gr-transport')).toBeHidden();
+  await expect(page.locator('.navigation-bar')).toHaveCount(1);
+  expect(await page.locator('.move-list').evaluate(list => list.scrollHeight > list.clientHeight)).toBe(true);
   const before = await counter(page).textContent();
   await page.getByRole('button', { name: 'Next move (Right arrow)', exact: true }).click();
   await expect(counter(page)).toHaveText(String(Number(before) + 1));
   const measured = await geometry(page);
   expect(measured.pageHeight).toBeLessThanOrEqual(390); expect(measured.pageWidth).toBeLessThanOrEqual(844);
   expect(measured.panel.bottom).toBeLessThanOrEqual(390);
+  // The current move stays inside the visible part of the list.
+  expect(await page.evaluate(() => { const list = document.querySelector('.move-list').getBoundingClientRect(), move = document.querySelector('.move-entry.current').getBoundingClientRect(); return move.top >= list.top && move.bottom <= list.bottom; })).toBe(true);
 });
 
 test.describe('rotation', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
-  test('audit 07: rotating mid-review keeps the game, move, branch, marks, flip and engine workers', async ({ page }) => {
+  test('audit 07: rotating mid-game keeps the game, move, branch, marks, flip and engine workers', async ({ page }) => {
     await page.addInitScript(() => {
       const Native = window.Worker; window.__workers = 0;
       window.Worker = class extends Native { constructor(...args) { super(...args); window.__workers += 1; } };
@@ -179,7 +180,7 @@ test('the condensed header keeps Practice and Analysis tools and moves the rest 
 for (const width of [320, 344, 360, 375]) {
   test(`audit 08: the import dialog has no clipped source or sideways scroll at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 700 }); await page.goto('/');
-    await page.getByRole('button', { name: 'Review my game', exact: true }).first().click();
+    await page.getByRole('button', { name: 'Open a game', exact: true }).first().click();
     const dialog = page.getByRole('dialog', { name: 'Bring your games.' });
     await expect(dialog).toBeVisible();
     const contained = async label => {
@@ -210,7 +211,7 @@ for (const width of [320, 344, 360, 375]) {
 
 test('audit 08: a shrunken visual viewport (on-screen keyboard) keeps the focused field and submit reachable', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); await page.goto('/');
-  await page.getByRole('button', { name: 'Review my game', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Open a game', exact: true }).first().click();
   const dialog = page.getByRole('dialog', { name: 'Bring your games.' }), field = dialog.getByLabel('Chess.com username');
   await field.focus();
   // Browsers do not expose a real keyboard to automation: report the same
@@ -236,21 +237,21 @@ test('recommendation 12: the landscape homepage fits one screen with the copy be
     const measured = await page.evaluate(() => { const rect = selector => document.querySelector(selector).getBoundingClientRect().toJSON(); return { pageHeight: document.documentElement.scrollHeight, pageWidth: document.documentElement.scrollWidth, copy: rect('.hero-copy'), stage: rect('.hero-stage') }; });
     expect(measured.pageHeight, `${width}x${height}`).toBeLessThanOrEqual(height); expect(measured.pageWidth).toBeLessThanOrEqual(width);
     expect(measured.stage.left, 'the board does not sit behind the copy').toBeGreaterThanOrEqual(measured.copy.right - 1);
-    for (const name of ['Review my game ↗', 'Analyze my chess life ↗']) {
+    for (const name of ['Open a game ↗', 'Analyze my chess life ↗']) {
       const box = await page.locator('.hero-actions').getByRole('button').filter({ hasText: name.slice(0, -2) }).boundingBox();
       expect(box.height).toBeGreaterThanOrEqual(44); expect(box.y + box.height).toBeLessThanOrEqual(height);
     }
   }
 });
 
-test('the landscape review and the open More menu meet automated WCAG A/AA checks in both themes', async ({ page }) => {
+test('the landscape board and the open More menu meet automated WCAG A/AA checks in both themes', async ({ page }) => {
   const scan = async label => { const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze(); expect(result.violations.map(violation => `${violation.id}: ${violation.nodes[0].target}`), label).toEqual([]); };
   for (const theme of ['light', 'dark']) {
     await page.addInitScript(mode => localStorage.setItem('linea.appearance', mode), theme);
     await page.setViewportSize({ width: 844, height: 390 }); await sample(page); await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-    await scan(`landscape overview, ${theme}`);
-    // The overview is taller than a short panel: its scroll area must take keyboard focus.
-    await expect(page.getByRole('region', { name: 'Game review overview' })).toHaveAttribute('tabindex', '0');
+    await scan(`landscape board, ${theme}`);
+    // The move list is taller than a short panel: the keyboard must be able to reach what it scrolls to.
+    await page.locator('.move-entry').last().focus(); await expect(page.locator('.move-entry').last()).toBeInViewport();
     await page.setViewportSize({ width: 667, height: 375 }); await page.getByRole('button', { name: 'More actions', exact: true }).click();
     await scan(`landscape menu, ${theme}`);
   }

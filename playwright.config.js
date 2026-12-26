@@ -7,6 +7,6 @@ import { qaConfig } from './tests/qa/config.js';
 const base = qaConfig('browser');
 export default defineConfig({
   ...base,
-  testIgnore: ['**/production.spec.js', '**/crossbrowser.spec.js', '**/live-*.spec.js', '**/engine-review.spec.js', '**/smoke.spec.js', '**/accuracy-v2.spec.js'],
+  testIgnore: [...base.testIgnore, '**/production.spec.js', '**/crossbrowser.spec.js', '**/live-*.spec.js', '**/engine-review.spec.js', '**/smoke.spec.js', '**/review-engine.spec.js'],
   reporter: [...base.reporter, ['html', { outputFolder: 'artifacts/testing/browser-report', open: 'never' }]],
 });

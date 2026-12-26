@@ -14,6 +14,7 @@ export function qaConfig(suite, { production = false, liveProvider = false } = {
   const baseURL = production ? productionOrigin : devOrigin;
   return {
     testDir: './tests/browser',
+    testIgnore: [],
     timeout: 60000,
     expect: { timeout: 10000 },
     fullyParallel: false,

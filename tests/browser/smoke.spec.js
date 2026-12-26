@@ -1,6 +1,6 @@
 import { test, expect } from './fixtures.js';
 import fs from 'node:fs/promises';
-import { advancedReview, closeTools, guidedReview } from './helpers.js';
+import { advancedReview, closeTools } from './helpers.js';
 
 // Real application and Stockfish worker; no engine or board mocks in these checks.
 test('desktop opens the real board and completes local engine evaluation', async ({ page }) => {
@@ -64,11 +64,9 @@ test.describe('mobile smoke', () => {
     page.on('pageerror', error => errors.push(error.message));
     await page.goto('/sample');
     await expect(page.getByRole('gridcell')).toHaveCount(64);
-    await page.getByRole('navigation', { name: 'Analysis workspace views' }).getByRole('button', { name: 'Review', exact: true }).tap();
-    await guidedReview(page);
-    await expect(page.locator('.gr-moves')).toBeVisible();
-    await advancedReview(page); await expect(page.locator('.personal-coach')).toBeVisible();
-    await expect(page.locator('.engine-card')).toBeVisible(); await closeTools(page);
+    await page.getByRole('navigation', { name: 'Analysis workspace views' }).getByRole('button', { name: 'Moves', exact: true }).tap();
+    await expect(page.locator('.move-list')).toBeVisible();
+    await advancedReview(page); await expect(page.locator('.engine-card')).toBeVisible(); await closeTools(page);
     await page.getByRole('navigation', { name: 'Analysis workspace views' }).getByRole('button', { name: 'Board', exact: true }).tap();
     await expect(page.getByRole('grid')).toBeVisible();
     const size = await page.evaluate(() => ({ width: innerWidth, scrollWidth: document.documentElement.scrollWidth }));

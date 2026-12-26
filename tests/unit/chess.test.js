@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Chess } from 'chess.js';
-import { advantage, classify, createSample, DEFAULT_POSITION, gameFromFen, materialInfo, moveLabel, parseGame, positionChess, pvToSan, SAMPLE_PGN, scoreText, timeControl, toUci, uciMove } from '../../src/chess.js';
+import { advantage, createSample, DEFAULT_POSITION, gameFromFen, materialInfo, moveLabel, parseGame, positionChess, pvToSan, SAMPLE_PGN, scoreText, timeControl, toUci, uciMove } from '../../src/chess.js';
 
 const annotated = `[Event "Preservation test"]
 [White "Alice"]
@@ -126,11 +126,5 @@ describe('chess interfaces and presentation', () => {
     expect(timeControl('600+5')).toBe('10 min + 5 sec');
     expect(timeControl('60')).toBe('1 min');
     expect(timeControl('?')).toBe('Time control not supplied');
-  });
-  it('classifies winning-chance loss relative to the mover color', () => {
-    const before = { cp: 0, pv: ['e2e4'] }, after = { cp: -400 };
-    expect(classify(before, after, { color: 'w', uci: 'd2d4' }).type).toBe('blunder');
-    expect(classify(before, after, { color: 'b', uci: 'd7d5' }).loss).toBe(0);
-    expect(classify(before, before, { color: 'w', uci: 'e2e4' }).type).toBe('best');
   });
 });

@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { LocalEngine } from './engine';
-import { createReviewSession } from './reviewSession';
-import { REVIEW_POLICIES } from './reviewPolicy';
-import { reviewTerminalEvaluation } from './reviewPolicy';
+import { terminalPosition } from './chess.js';
 
+export { terminalPosition };
 function terminalEvaluation(chess) {
-  const result = reviewTerminalEvaluation(chess);
+  const result = terminalPosition(chess);
   return result ? { lines: [result], nodes: 0, nps: 0 } : null;
 }
 
@@ -59,26 +58,4 @@ export function usePositionEngine({ chess, position, count, enabled, depth, coor
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fen, position, count, depth, enabled, ready, retry, terminalKey]);
   return { data: state.fen === fen ? state.data : terminal, status, error, retry: () => setRetry(value => value + 1) };
-}
-
-// Keep ownership in App, not in a report/rail/drawer. A new game clears old
-// generation data; changing the displayed report or pending quality does not.
-export function useGameReview(game, coordinator) {
-  const [session] = useState(() => {
-    const owner = createReviewSession(coordinator ? { createEngine: () => coordinator.createClient('review', () => owner.stop()) } : {});
-    return owner;
-  });
-  const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot);
-  useEffect(() => { session.setGame(game); }, [session, game]);
-  useEffect(() => () => session.dispose(), [session]);
-  // Do not expose a previous game's records even for the render before effects.
-  const state = snapshot.gameId === game.id ? snapshot : { ...snapshot, gameId: game.id, total: game.moves.length, records: {}, positions: {}, acceptances: {}, generation: null, running: false, stage: '', error: '', done: 0 };
-  const selectedPolicy = REVIEW_POLICIES[state.selectedQuality];
-  const hasPendingSettings = Boolean(state.generation && state.generation.policy.id !== state.selectedQuality);
-  return {
-    ...state, snapshot: state, selectedPolicy, hasPendingSettings,
-    canResume: Boolean(state.generation && !state.running && state.done < state.total && !hasPendingSettings),
-    start: session.start, stop: session.stop, resume: session.resume, rerun: session.rerun, setQuality: session.setQuality,
-    restore: session.restore, subscribe: session.subscribe, getSnapshot: session.getSnapshot,
-  };
 }

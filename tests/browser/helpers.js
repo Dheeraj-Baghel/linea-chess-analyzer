@@ -18,15 +18,14 @@ export const matePgn = `[Event "Checkmate regression"]
 export const square = (page, name) => page.locator(`[data-square="${name}"]`);
 export const counter = page => page.locator('.move-counter strong');
 
-// Board tests work in guided review, where the move list lives (analysis page v3).
-export async function start(page, { pause = true, guided = true } = {}) {
+// Board tests start with the recorded notation and no active search.
+export async function start(page, { pause = true } = {}) {
   await page.goto('/sample'); // Board-only tests enter the explicit illustrative study.
   await expect(page).toHaveTitle(/^Linea/);
   await expect(page.getByRole('link', { name: 'Linea chess analysis', exact: true })).toBeVisible();
   await expect(page.getByRole('gridcell')).toHaveCount(64);
   if (pause) await pauseEngine(page);
   else await resumeEngine(page); // Product rollout: live searches are deliberate.
-  if (guided) await guidedReview(page);
 }
 // Analysis page v3: engine, quality, evidence and coaching live in the Analysis tools dialog.
 export async function openTools(page) {
@@ -54,9 +53,12 @@ export async function pauseEngine(page) {
   await closeTools(page);
 }
 // The redesigned review screen has no import button: an import starts from the
-// header of the homepage ("Review my game") or of the games page ("Import game").
+// header of the homepage ("Open a game") or of the games page ("Import game").
 export async function openImport(page) {
-  const entry = page.getByRole('button', { name: /^(Import game|Review my game)$/ }).first(), back = page.getByRole('button', { name: /^← Back/ });
+  // An import passes the homepage. Its 3D board can use up the dialog's click budget on a
+  // machine without a GPU, so take the supported reduced-motion path, as branch-review did.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const entry = page.getByRole('button', { name: /^(Import game|Open a game)$/ }).first(), back = page.getByRole('button', { name: /^← Back/ });
   // Wait for the page to render one of the two entry points before choosing (the
   // app shell loads as its own chunk since Phase 1F, shortly after the load event).
   await expect(entry.or(back).first()).toBeVisible();
@@ -77,8 +79,7 @@ export async function expectExistingGame(page, { ply = '28', badge = null } = {}
   if (badge) await expect(page.locator('.sample-badge')).toHaveText(badge);
   if (wasOpen) await openImport(page);
 }
-export async function importText(page, text, type = 'PGN game', { guided = true } = {}) {
-  await overviewReview(page);
+export async function importText(page, text, type = 'PGN game') {
   await openImport(page);
   const dialog = page.getByRole('dialog');
   if (type === 'FEN position') { await dialog.getByRole('button', { name: 'Game link / FEN', exact: true }).click(); }
@@ -88,22 +89,9 @@ export async function importText(page, text, type = 'PGN game', { guided = true 
   await dialog.getByRole('button', { name: type === 'FEN position' ? 'Load position' : 'Load game', exact: true }).click();
   await expect(dialog).not.toBeVisible();
   await expect(counter(page)).toHaveText('0');
-  if (guided) await guidedReview(page);
 }
 // Opens the Analysis tools dialog (former "Advanced analysis & evidence" disclosure).
 export async function advancedReview(page) { return openTools(page); }
-export async function guidedReview(page) {
-  const start = page.getByRole('button', { name: 'Start Game Review', exact: true });
-  if (await start.isVisible()) await start.click();
-}
-// The "Reviewed" state is shown on the review overview only. From guided review,
-// look at the overview and come back, so a test continues where it expects to be.
-export async function reviewed(page, timeout = 40000) {
-  const back = page.getByRole('button', { name: 'Back to Overview', exact: true }), wasGuided = await back.isVisible();
-  if (wasGuided) await back.click();
-  await expect(page.getByRole('button', { name: 'Reviewed', exact: true })).toBeVisible({ timeout });
-  if (wasGuided) await guidedReview(page);
-}
 export async function overviewReview(page) {
   const back = page.getByRole('button', { name: 'Back to Overview', exact: true });
   if (await back.isVisible()) await back.click();
@@ -140,6 +128,9 @@ export async function drag(page, from, to, button = 'left') {
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 12 });
   await page.mouse.up({ button });
 }
+// The deep check with short searches, for tests that are about something else: the same stage, order
+// and records, at depth 12. tests/browser/review-deep.spec.js uses the real depths.
+export const shortDeepCheck = page => page.addInitScript(() => { const post = Worker.prototype.postMessage; Worker.prototype.postMessage = function (command, ...rest) { post.call(this, /^go depth (16|20) nodes [12]000000$/.test(command) ? 'go depth 12 nodes 400000' : command, ...rest); }; });
 export function collectErrors(page) {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));

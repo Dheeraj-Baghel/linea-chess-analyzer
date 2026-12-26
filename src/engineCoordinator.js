@@ -1,64 +1,87 @@
 import { LocalEngine } from './engine.js';
 
+const LOCK = 'linea-stockfish-job-owner';
+const ROLES = { position: 'Live position analysis', review: 'Game review' };
+export const MAX_WORKERS = 4;
 const deferred = () => { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no; }); promise.catch(() => {}); return { promise, resolve, reject }; };
-// Exclusive ownership spans an entire review, including gaps between searches.
-// Pause releases only AFTER native stop/bestmove acknowledgement. A client facade
-// cancels its own jobs; the coordinator alone owns the single shared worker.
+
+// One owner at a time, in this tab and across tabs: live position analysis (one worker) or a
+// game review (a pool of up to four). An owner keeps the browser lock until every search it
+// started has acknowledged its stop, so the two never search at the same time.
 export function createEngineCoordinator({ createEngine = () => new LocalEngine(), locks = globalThis.navigator?.locks } = {}) {
-  let engine = null, queue = Promise.resolve(), disposed = false, active = null;
+  // Slot 0 is shared by both roles and stays loaded. Slots 1-3 exist only during a review.
+  const engines = [];
+  let queue = Promise.resolve(), disposed = false, active = null;
   let state = { role: null, status: 'idle', message: '' };
   const listeners = new Set(), clients = new Set();
   const cancelled = () => new DOMException('Analysis ownership cancelled', 'AbortError');
   const emit = patch => { state = { ...state, ...patch }; for (const listener of listeners) listener(); };
+  const discard = slot => { engines[slot]?.dispose(); delete engines[slot]; };
+  async function engineAt(slot) {
+    if (!engines[slot] || engines[slot].closed || engines[slot].fatal) { discard(slot); engines[slot] = createEngine(); }
+    const engine = engines[slot];
+    try { await engine.ready; } catch (error) { if (engines[slot] === engine) discard(slot); error.notLoaded = true; throw error; }
+    return engine;
+  }
   return {
     getSnapshot: () => state,
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
-    createClient(role, onPreempt = () => {}) {
-      if (!['review', 'variation', 'position', 'batch'].includes(role)) throw new Error('Unknown engine owner.');
+    // `onPreempt` runs when the other role takes over; the client's searches are then stopped.
+    createClient(role, { onPreempt } = {}) {
+      if (!Object.hasOwn(ROLES, role)) throw new Error('Unknown engine owner.');
       let ticket = null;
-      const requests = new Set(), priority = { batch: 10, review: 20, variation: 25, position: 30 }[role];
+      const requests = new Set();
       const release = () => { if (ticket?.cancelled && !requests.size) ticket.released.resolve(); };
       const acquire = () => {
         if (client.closed || disposed) return Promise.reject(cancelled());
         if (ticket && !ticket.cancelled) return ticket.ready.promise;
         if (ticket?.cancelled) return queue.then(() => acquire());
-        if (active && active.client !== client && priority > active.priority) { active.client.onPreempt(role); active.client.cancel(); }
-        const next = { client, priority, cancelled: false, ready: deferred(), released: deferred() }; ticket = next;
+        for (const other of [...clients]) if (other.role !== role) other.yield();
+        const next = { client, cancelled: false, ready: deferred(), released: deferred() }; ticket = next;
         queue = queue.catch(() => {}).then(async () => {
           if (disposed || client.closed || next.cancelled) throw cancelled();
-          if (!locks?.request) throw new Error('Exclusive local analysis requires Web Locks support. Saved evidence and the legal board remain available; use a current supported browser.');
+          if (!locks?.request) throw new Error('Exclusive local analysis requires Web Locks support. Saved games and the legal board remain available; use a current supported browser.');
           emit({ role, status: 'waiting', message: 'Checking exclusive browser analysis ownership…' });
-          await locks.request('linea-stockfish-job-owner', { mode: 'exclusive', ifAvailable: true }, async lock => {
-            if (!lock) throw new Error('Another Linea tab is analyzing. Pause it, then Resume here.');
+          await locks.request(LOCK, { mode: 'exclusive', ifAvailable: true }, async lock => {
+            if (!lock) throw new Error('Another Linea tab is analyzing. Pause it there, then try again here.');
             if (disposed || client.closed || next.cancelled) throw cancelled();
             active = next;
-            if (!engine || engine.closed || engine.fatal) { engine?.dispose(); engine = createEngine(); }
             emit({ status: 'loading', message: 'Loading the shared local Stockfish engine…' });
-            try { await engine.ready; } catch (error) { engine?.dispose(); engine = null; throw error; }
+            // A review loads each worker with its first search, so one slow or failed
+            // worker does not hold up the others.
+            if (role === 'position') await engineAt(0);
             if (next.cancelled || disposed) throw cancelled();
-            emit({ status: 'running', message: role === 'position' ? 'Live position analysis' : role === 'variation' ? 'Live variation move review' : role === 'review' ? 'Game review' : 'Batch review' });
-            next.ready.resolve(engine);
+            emit({ status: 'running', message: ROLES[role] });
+            next.ready.resolve();
             await next.released.promise;
           });
         }).catch(error => { next.ready.reject(error); }).finally(() => {
+          if (role === 'review') for (let slot = 1; slot < MAX_WORKERS; slot++) discard(slot);
           if (ticket === next) ticket = null;
           if (active === next) { active = null; emit({ role: null, status: 'idle', message: '' }); }
         });
         return next.ready.promise;
       };
-      const client = { closed: false, fatal: null, role, onPreempt,
+      const client = { closed: false, fatal: null, role,
         get ready() { return acquire().then(() => {}); },
-        async analyze(options) {
+        async analyze(options, slot = 0) {
+          if (!Number.isInteger(slot) || slot < 0 || slot >= (role === 'review' ? MAX_WORKERS : 1)) throw new Error('Unknown engine slot.');
           if (client.closed || disposed || options.signal?.aborted) throw cancelled();
-          const native = await acquire(), owner = ticket;
+          await acquire();
+          const owner = ticket;
           if (!owner || owner.cancelled || client.closed || options.signal?.aborted) throw cancelled();
-          const controller = new AbortController(); requests.add(controller);
-          const abort = () => { controller.abort(); client.cancel(); };
+          const controller = new AbortController(), stopped = deferred(); requests.add(controller);
+          controller.signal.addEventListener('abort', () => stopped.reject(cancelled()), { once: true });
+          // Stopping one live search gives up ownership. A review stops as a whole, through cancel().
+          const abort = () => { controller.abort(); if (role === 'position') client.cancel(); };
           options.signal?.addEventListener('abort', abort, { once: true });
           if (options.signal?.aborted) abort();
-          try { return await native.analyze({ ...options, signal: controller.signal }); }
-          finally { requests.delete(controller); options.signal?.removeEventListener('abort', abort); release(); }
+          try {
+            const native = await Promise.race([engineAt(slot), stopped.promise]);
+            return await native.analyze({ ...options, signal: controller.signal });
+          } finally { requests.delete(controller); options.signal?.removeEventListener('abort', abort); release(); }
         },
+        yield() { if (ticket && !ticket.cancelled) { onPreempt?.(); client.cancel(); } },
         cancel() {
           if (ticket) { ticket.cancelled = true; ticket.ready.reject(cancelled()); }
           for (const controller of requests) controller.abort();
@@ -69,9 +92,9 @@ export function createEngineCoordinator({ createEngine = () => new LocalEngine()
       clients.add(client); return client;
     },
     async pauseAll() {
-      for (const client of clients) { client.onPreempt('hidden'); client.cancel(); }
+      for (const client of clients) { client.cancel(); }
       await queue.catch(() => {});
     },
-    dispose() { disposed = true; for (const client of clients) client.dispose(); engine?.dispose(); engine = null; listeners.clear(); },
+    dispose() { disposed = true; for (const client of clients) client.dispose(); for (let slot = 0; slot < MAX_WORKERS; slot++) discard(slot); listeners.clear(); },
   };
 }

@@ -143,13 +143,12 @@ for (const width of [390, 1440]) test.describe('Data recovery ' + width, () => {
 
   test('missing review never exposes the sample or Retry saving', async ({ page }) => {
     await page.goto('/review/unknown');
-    await expect(page.getByRole('heading', { name: 'Saved review unavailable' })).toBeVisible();
+    await expect(page.getByRole('dialog')).toContainText('Recent local games');
+    await expect(page.getByRole('dialog')).toContainText('This game is no longer saved in this browser.');
     await expect(page.locator('.chessboard')).toHaveCount(0);
     await expect(button(page, 'Retry saving')).toHaveCount(0);
-    await button(page, 'Choose a saved game').click();
-    await expect(page.getByRole('dialog')).toContainText('Recent local games');
-    await page.keyboard.press('Escape');
-    await button(page, 'Import another game').click();
+    await page.keyboard.press('Escape'); await expect(page.locator('.chessboard')).toHaveCount(0);
+    await page.locator('.hero-actions').getByRole('button', { name: 'Open a game' }).click();
     await expect(page.getByRole('dialog')).toContainText('Bring your games');
   });
 

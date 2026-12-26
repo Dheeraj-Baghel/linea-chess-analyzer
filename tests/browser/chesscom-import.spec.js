@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures.js';
-import { counter, originalPgn, shortPgn, start, advancedReview, closeTools, reviewed, openImport as openImportDialog, expectExistingGame } from './helpers.js';
+import { counter, originalPgn, shortPgn, start, openImport as openImportDialog, expectExistingGame } from './helpers.js';
 
-// Provider responses are fixtures; local Stockfish and review are real.
+// Provider responses are fixtures; the board and storage are real.
 const archiveUrl = month => `https://api.chess.com/pub/player/fixture-player/games/${month}`;
 const record = (id, format = 'rapid', extra = {}) => ({
   url: `https://www.chess.com/game/live/${id}`, pgn: shortPgn, rules: 'chess', rated: true,
@@ -26,7 +26,8 @@ async function chooseExact(dialog, id = '123456') {
   await dialog.locator('.archive-game').click(); await expect(dialog).not.toBeVisible();
 }
 
-test('username archives, month/format filters and selected game import start an actual local review', async ({ page }) => {
+test('username archives, month/format filters and selected game import open the exact game without starting the engine', async ({ page }) => {
+  const workers = []; page.on('worker', worker => workers.push(worker.url()));
   await fixtures(page); await start(page);
   const dialog = await openImport(page); await dialog.locator('#chesscom-user').fill('fixture-player');
   await dialog.getByRole('button', { name: 'Find games', exact: true }).click();
@@ -37,11 +38,9 @@ test('username archives, month/format filters and selected game import start an 
   await dialog.getByRole('combobox', { name: 'Filter games by time format', exact: true }).selectOption('all'); await expect(dialog.locator('.archive-game')).toHaveCount(1);
   await dialog.locator('.archive-game').click(); await expect(dialog).not.toBeVisible();
   await expect(page.locator('.sample-badge')).toHaveText('CHESS.COM'); await expect(counter(page)).toHaveText('0');
-  // The review starts by itself and finishes: its status control counts plies, then reads Reviewed.
-  await expect(page.locator('.review-status')).toHaveText(/\d+\/8 · Pause|Reviewed/);
-  await reviewed(page, 15000);
-  await expect(page.locator('.ov-metric-row').filter({ hasText: 'Accuracy' }).locator('span')).toHaveText([/^\d+\.\d$/, /^\d+\.\d$/]);
-  await advancedReview(page); await expect(page.locator('.personal-coach select')).toHaveValue('b'); await closeTools(page);
+  // The searched player is Black, so the board opens from Black's side; nothing is analysed.
+  await expect(page.locator('.square').first()).toHaveAttribute('data-square', 'h1');
+  await expect(page.locator('.move-entry')).toHaveCount(8); expect(workers).toEqual([]);
   expect(await originalPgn(page)).toBe(shortPgn);
 });
 

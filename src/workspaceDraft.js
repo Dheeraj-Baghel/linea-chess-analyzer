@@ -1,5 +1,4 @@
 import { Chess } from 'chess.js';
-import { REVIEW_POLICIES } from './reviewPolicy.js';
 
 // Recovery data is not authoritative chess history. Rebuild any temporary branch
 // legally; a corrupt draft is ignored without changing the original PGN/review.
@@ -20,5 +19,5 @@ export function safeWorkspaceDraft(game, value = {}) {
     if (!Array.isArray(marks)) continue;
     annotations[fen] = marks.slice(0, 200).filter(mark => ['square', 'arrow'].includes(mark.type) && /^[a-h][1-8]$/.test(mark.from) && /^[a-h][1-8]$/.test(mark.to) && /^var\(--annotation-(fern|blue|amber|rose)\)$/.test(mark.color));
   }
-  return { ply, variation, variationPly: bounded(value.variationPly, variation?.moves.length || 0), annotations, flipped: Boolean(value.flipped), activePanel: ['report', 'guided'].includes(value.activePanel) ? value.activePanel : 'moves', contentTab: value.contentTab === 'moves' ? 'moves' : 'summary', coachColor: value.coachColor === 'b' ? 'b' : 'w', quality: Object.hasOwn(REVIEW_POLICIES, value.quality) ? value.quality : 'balanced', displayedQuality: Object.hasOwn(REVIEW_POLICIES, value.displayedQuality) ? value.displayedQuality : null };
+  return { ply, variation, variationPly: bounded(value.variationPly, variation?.moves.length || 0), annotations, flipped: Boolean(value.flipped), activePanel: 'moves' };
 }

@@ -1,9 +1,8 @@
 import fs from 'node:fs';
 import postcss from 'postcss';
 import { describe, expect, it } from 'vitest';
-import { FEEDBACK } from '../../src/chess.js';
 
-const sheets = ['styles.css', 'review.css', 'accessibility.css'].map(name => ({ name, css: postcss.parse(fs.readFileSync(`src/${name}`, 'utf8')) }));
+const sheets = ['styles.css', 'imports.css', 'notation.css', 'accessibility.css', 'review/ui/review.css'].map(name => ({ name, css: postcss.parse(fs.readFileSync(`src/${name}`, 'utf8')) }));
 const tokens = {};
 sheets[0].css.nodes.find(node => node.selector === ':root').walkDecls(decl => { tokens[decl.prop] = decl.value; });
 const resolve = name => tokens[name]?.startsWith('var(') ? resolve(tokens[name].slice(4, -1)) : tokens[name];
@@ -30,15 +29,15 @@ describe('Cream and burnt orange semantic token contract', () => {
       if (/(#[\da-f]{3,8}\b|\brgba?\(|\bhsla?\()/i.test(decl.value) && !(name === 'styles.css' && decl.parent.selector === ':root' && decl.prop.startsWith('--'))) outside.push(`${name}: ${decl.toString()}`);
     });
     expect(outside).toEqual([]);
-    for (const file of ['App.jsx', 'Board.jsx', 'Panels.jsx', 'MovesPanel.jsx', 'ReportPanel.jsx', 'ReviewDetails.jsx', 'OpeningInfo.jsx', 'ImportContent.jsx', 'LichessImport.jsx', 'ReviewInsights.jsx', 'UI.jsx', 'chess.js']) {
+    for (const file of ['App.jsx', 'Board.jsx', 'Panels.jsx', 'MovesPanel.jsx', 'MovesPanel.jsx', 'PracticeDialog.jsx', 'OpeningInfo.jsx', 'ImportContent.jsx', 'LichessImport.jsx', 'LibraryDialog.jsx', 'UI.jsx', 'chess.js']) {
       expect(fs.readFileSync(`src/${file}`, 'utf8'), file).not.toMatch(/#[\da-f]{3,8}\b/i);
     }
   });
   it('resolves every semantic variable used by styles and presentation markup', () => {
-    const declared = new Set(['--ink', '--feedback-color']);
+    const declared = new Set(['--ink']);
     for (const { css } of sheets) css.walkDecls(decl => { if (decl.prop.startsWith('--')) declared.add(decl.prop); });
     const missing = [];
-    for (const file of [...sheets.map(({ name }) => name), 'App.jsx', 'Board.jsx', 'Panels.jsx', 'ReportPanel.jsx', 'ReviewDetails.jsx', 'OpeningInfo.jsx', 'ReviewInsights.jsx', 'chess.js']) {
+    for (const file of [...sheets.map(({ name }) => name), 'App.jsx', 'Board.jsx', 'Panels.jsx', 'MovesPanel.jsx', 'PracticeDialog.jsx', 'OpeningInfo.jsx', 'LibraryDialog.jsx', 'chess.js']) {
       for (const [, variable] of fs.readFileSync(`src/${file}`, 'utf8').matchAll(/var\((--[\w-]+)/g)) if (!declared.has(variable)) missing.push(`${file}: ${variable}`);
     }
     expect(missing).toEqual([]);
@@ -60,13 +59,7 @@ describe('Cream and burnt orange semantic token contract', () => {
       for (const bg of ['--canvas', '--surface', '--surface-raised', '--surface-hover']) expect(contrast(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
     }
   });
-  it('preserves symbols/labels and accessible classification colors, including selected chips', () => {
-    for (const [type, feedback] of Object.entries(FEEDBACK)) {
-      expect(feedback.color).toBe(`var(--feedback-${type})`);
-      expect(feedback.label).toBeTruthy(); expect(feedback.icon).toBeTruthy();
-      for (const bg of ['--surface', '--surface-raised', '--surface-hover']) expect(contrast(`--feedback-${type}`, bg), `${type} on ${bg}`).toBeGreaterThanOrEqual(4.5);
-      expect(contrast('--feedback-on-color', `--feedback-${type}`), `${type} board badge`).toBeGreaterThanOrEqual(4.5);
-    }
+  it('keeps selected moves readable', () => {
     expect(contrast('--on-selection', '--selection')).toBeGreaterThanOrEqual(4.5);
   });
   it('keeps errors, notice text, board coordinates and control boundaries readable', () => {

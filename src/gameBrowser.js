@@ -105,7 +105,7 @@ export function createGameBrowser({ library, archives = getArchives, month = get
     select(key) {
       if (!state.rows.some(row => row.key === key)) return;
       const selected = state.selected.includes(key) ? state.selected.filter(value => value !== key) : [...state.selected, key];
-      if (selected.length > MAX_ANALYSIS_GAMES) { emit({ error: 'Select at most 10 games for one analysis.' }); return; }
+      if (selected.length > MAX_ANALYSIS_GAMES) { emit({ error: 'Select at most 10 games at a time.' }); return; }
       account.filters[state.filter] = { ...(account.filters[state.filter] || emptyBucket()), selected };
       emit({ selected, error: '' }); persist();
     },

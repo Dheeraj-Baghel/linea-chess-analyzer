@@ -1,14 +1,7 @@
 import { useEffect, useState } from 'react';
 
-// Keep the 1440px shell cap. A fourth report column is allowed only when the
-// remaining actual CSS-pixel budget still leaves a 480px board + its eval strip.
-//
-// `short` is a landscape screen too low for a stacked page (a rotated phone, a
-// split-screen tablet, a squat laptop window). Height, not width, limits the
-// board there, so the review sits beside it and the board takes the full height.
-// A short screen is never `phone`: both the board and the review are visible, so
-// the Board/Review tabs and the board-side copies of review cards are not needed.
-// `condensed` moves secondary header actions into one overflow menu.
+// Keep the existing breakpoint contract. On short landscape screens notation
+// shares the board row; phones get Board / Moves tabs and a compact overflow menu.
 export const SHORT_MAX_HEIGHT = 600, SHORT_MIN_WIDTH = 480, CONDENSED_MAX_WIDTH = 719;
 export function workspaceLayout(width, height = Infinity) {
   const content = Math.min(width, 1440) - 48;
@@ -20,7 +13,7 @@ export function useWorkspaceLayout() {
   const [layout, setLayout] = useState(() => workspaceLayout(window.innerWidth, window.innerHeight));
   useEffect(() => {
     // Rotation changes only this presentation state. The game, selected move,
-    // review, engine and marks are owned by App and are never remounted.
+    // notation, engine and marks are owned by App and are never remounted.
     const update = () => setLayout(current => {
       const next = workspaceLayout(window.innerWidth, window.innerHeight);
       return next.width === current.width && next.height === current.height ? current : next;

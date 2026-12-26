@@ -11,9 +11,6 @@ const FFMPEG = process.env.FFMPEG || '/opt/homebrew/bin/ffmpeg';
 const OUT = 'public/previews', TMP = 'artifacts/demo-recording';
 // id, view, duration (s), size, poster second, keyframes (s)
 const CLIPS = [
-  { id: 'brilliant-review-loop', view: 'review', seconds: 8.5, width: 1280, height: 900, poster: 5.5, keys: [0.5, 2, 3, 5.5] },
-  { id: 'player-report-loop', view: 'report', seconds: 10.5, width: 1280, height: 800, poster: 9, keys: [1, 3, 5, 7, 9.5] },
-  { id: 'ai-coach-concept-loop', view: 'coach', seconds: 9, width: 1280, height: 800, poster: 5.5, keys: [1, 2.5, 4, 6, 8] },
   { id: 'opening-lesson-concept-loop', view: 'opening', seconds: 10.5, width: 1280, height: 800, poster: 7.5, keys: [0.5, 3.5, 5.5, 7.5, 9.5] },
 ];
 const args = process.argv.slice(2), framesOnly = args.includes('--frames');

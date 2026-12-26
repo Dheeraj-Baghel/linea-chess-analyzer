@@ -1,3 +1,8 @@
+> **Historical document.** This describes the earlier review system, which was removed on the
+> `rebuild-game-review` branch in December 2026. It is not current behaviour. The old code is
+> in Git at `fa968bc` and on `backup/game-review-hosted`. The new review is described in
+> `src/review/README.md`.
+
 # Project progress
 
 See the [follow-up audit](STAGE_AUDIT.md) for the latest local fixes, benchmark scores and remaining verification gaps.

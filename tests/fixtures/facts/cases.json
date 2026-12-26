@@ -1,0 +1,1354 @@
+{
+ "note": "Positions for tests/unit/facts-rules.test.js. Most come from the tests of the removed review (fa968bc), with expectations checked again; corrected ones are listed in src/review/facts/README.md. Every case is also run with the colours swapped.",
+ "cases": [
+  {
+   "id": "pin-neg-capturable-pinner-bxf6",
+   "fen": "rnbqkb1r/pp3pp1/2p1pn1p/3p2B1/2PP4/2N2N2/PP2PPPP/R2QKB1R w KQkq - 0 6",
+   "move": "Bxf6",
+   "expect": [
+    "even-trade@f6"
+   ],
+   "forbid": [
+    "pin",
+    "attacks-piece@d8"
+   ],
+   "why": "NOT: The bishop on f6 pins the g7 pawn to the rook on h8."
+  },
+  {
+   "id": "pin-neg-pawn-own-file-a7",
+   "fen": "rnbqkb1r/pp2pppp/3p4/2p5/4n3/2P2N2/PP1PBPPP/RNBQK2R w KQkq - 0 5",
+   "move": "Qa4+",
+   "expect": [
+    "fork@e4"
+   ],
+   "forbid": [
+    "pin"
+   ],
+   "why": "NOT: The queen on a4 pins the a7 pawn to the rook on a8."
+  },
+  {
+   "id": "pin-pos-bb5-knight-c6",
+   "fen": "r1bqkbnr/ppp2ppp/2np4/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 4",
+   "move": "Bb5",
+   "expect": [
+    "pin@c6",
+    "develops@b5"
+   ],
+   "forbid": [
+    "wins-material"
+   ],
+   "why": "The bishop on b5 pins the knight on c6 to the king on e8."
+  },
+  {
+   "id": "pin-neg-breaks-with-check",
+   "fen": "3q2k1/5ppp/3b4/8/8/8/5PPP/R5K1 w - - 0 1",
+   "move": "Rd1",
+   "expect": [],
+   "forbid": [
+    "pin"
+   ],
+   "why": "NOT: The bishop on d6 cannot move without losing the queen on d8."
+  },
+  {
+   "id": "pin-pos-rook-bishop-queen-d-file",
+   "fen": "3q2k1/5ppp/3b4/8/8/8/5PPP/R5K1 w - - 0 1",
+   "move": "Rd1",
+   "expect": [],
+   "forbid": [
+    "pin"
+   ],
+   "why": "The rook on d1, the bishop on d6 and the queen on d8 stand on one line (relative pin geometry)."
+  },
+  {
+   "id": "pin-neg-defended-rook-behind",
+   "fen": "rk6/8/n7/8/8/8/8/3QK3 w - - 0 1",
+   "move": "Qa4",
+   "expect": [],
+   "forbid": [
+    "pin",
+    "skewer"
+   ],
+   "why": "NOT: The queen on a4 pins the knight on a6 to the rook on a8."
+  },
+  {
+   "id": "pin-neg-qg5-d2-bishop",
+   "fen": "r1bqkbnr/pppp1ppp/8/4N3/2BnP3/8/PPPP1PPP/RNBQK2R b KQkq - 0 4",
+   "move": "Qg5",
+   "expect": [],
+   "forbid": [
+    "pin"
+   ],
+   "why": "NOT: The queen on g5 pins the d2 pawn to the bishop on c1."
+  },
+  {
+   "id": "pin-neg-pawn-own-file-g2",
+   "fen": "7k/8/5r2/8/8/8/6P1/6K1 b - - 0 1",
+   "move": "Rg6",
+   "expect": [],
+   "forbid": [
+    "pin"
+   ],
+   "why": "NOT: The rook on g6 pins the g2 pawn to the king on g1."
+  },
+  {
+   "id": "pin-pos-pawn-f2-diagonal",
+   "fen": "3b3k/8/8/8/8/8/5P2/6K1 b - - 0 1",
+   "move": "Bb6",
+   "expect": [
+    "pin@f2"
+   ],
+   "forbid": [],
+   "why": "The bishop on b6 pins the f2 pawn to the king on g1."
+  },
+  {
+   "id": "pin-pos-re1-knight-king",
+   "fen": "4k3/4n3/8/8/8/8/8/R5K1 w - - 0 1",
+   "move": "Re1",
+   "expect": [
+    "pin@e7"
+   ],
+   "forbid": [],
+   "why": "The rook on e1 pins the knight on e7 to the king on e8."
+  },
+  {
+   "id": "pin-pos-re1-knight-queen",
+   "fen": "4q2k/4n3/8/8/8/8/8/R5K1 w - - 0 1",
+   "move": "Re1",
+   "expect": [
+    "pin@e7"
+   ],
+   "forbid": [],
+   "why": "The rook on e1 pins the knight on e7 to the queen on e8."
+  },
+  {
+   "id": "pin-pos-black-re8",
+   "fen": "r5k1/8/8/8/8/8/4N3/4K3 b - - 0 1",
+   "move": "Re8",
+   "expect": [
+    "pin@e2"
+   ],
+   "forbid": [],
+   "why": "The rook on e8 pins the knight on e2 to the king on e1."
+  },
+  {
+   "id": "pin-neg-own-blocker",
+   "fen": "4k3/4n3/4P3/8/8/8/8/R5K1 w - - 0 1",
+   "move": "Re1",
+   "expect": [],
+   "forbid": [
+    "pin",
+    "open-file"
+   ],
+   "why": "NOT: The rook on e1 pins the knight on e7 to the king."
+  },
+  {
+   "id": "pin-neg-already-there",
+   "fen": "4k3/4n3/8/8/8/8/8/4R1K1 w - - 0 1",
+   "move": "Re2",
+   "expect": [],
+   "forbid": [
+    "pin"
+   ],
+   "why": "NOT: Re2 creates a pin of the knight on e7."
+  },
+  {
+   "id": "pin-pos-bench-f4-wins-pinned-knight",
+   "fen": "r3k3/pp3ppp/3p4/4n3/8/8/PP3PPP/2B1R1K1 w - - 0 1",
+   "move": "f4",
+   "expect": [
+    "trapped-piece@e5"
+   ],
+   "forbid": [],
+   "why": "f4 attacks the knight on e5, which is pinned to the king by the rook on e1."
+  },
+  {
+   "id": "skewer-pos-re1-king-queen",
+   "fen": "4q3/8/4k3/8/8/8/8/R5K1 w - - 0 1",
+   "move": "Re1+",
+   "expect": [
+    "skewer@e8"
+   ],
+   "forbid": [
+    "fork"
+   ],
+   "why": "The rook on e1 checks the king on e6 with the queen on e8 behind it."
+  },
+  {
+   "id": "skewer-pos-bench-bc3",
+   "fen": "7r/p7/8/4k3/8/8/PP1B4/K7 w - - 0 1",
+   "move": "Bc3+",
+   "expect": [
+    "skewer@h8"
+   ],
+   "forbid": [
+    "fork"
+   ],
+   "why": "Bc3+ checks the king on e5 and attacks the rook on h8 behind it."
+  },
+  {
+   "id": "disc-pos-bd3-queen",
+   "fen": "4q2k/8/8/8/4B3/8/8/4R1K1 w - - 0 1",
+   "move": "Bd3",
+   "expect": [],
+   "forbid": [
+    "discovered-attack"
+   ],
+   "why": "Bd3 opens the e-file between the rook on e1 and the queen on e8 (geometry only)."
+  },
+  {
+   "id": "disc-neg-loses-the-rook",
+   "fen": "4q2k/8/8/8/4B3/8/8/4R1K1 w - - 0 1",
+   "move": "Bd3",
+   "expect": [
+    "leaves-hanging@e1"
+   ],
+   "forbid": [
+    "discovered-attack"
+   ],
+   "why": "NOT: Bd3 wins or usefully attacks the queen on e8 with a discovered attack."
+  },
+  {
+   "id": "disc-pos-bd3-check",
+   "fen": "4k3/8/8/8/4B3/8/8/4R1K1 w - - 0 1",
+   "move": "Bd3+",
+   "expect": [
+    "discovered-check@e1"
+   ],
+   "forbid": [],
+   "why": "Bd3+ is a discovered check from the rook on e1."
+  },
+  {
+   "id": "disc-pos-bench-bxh7",
+   "fen": "r4rk1/pp1q1ppp/8/8/8/3B4/PPP1QPPP/3R2K1 w - - 0 1",
+   "move": "Bxh7+",
+   "expect": [
+    "discovered-attack@d7"
+   ],
+   "forbid": [],
+   "why": "Bxh7+ checks and uncovers the rook on d1 against the queen on d7."
+  },
+  {
+   "id": "fork-pos-ne7-line",
+   "fen": "2q3k1/8/8/5N2/8/8/8/6K1 w - - 0 1",
+   "move": "Ne7+",
+   "expect": [
+    "fork@c8"
+   ],
+   "forbid": [],
+   "why": "Ne7+ checks the king and attacks the queen on c8."
+  },
+  {
+   "id": "fork-neg-capturable-knight",
+   "fen": "2q1r1k1/8/8/5N2/8/8/8/6K1 w - - 0 1",
+   "move": "Ne7+",
+   "expect": [
+    "leaves-hanging@e7"
+   ],
+   "forbid": [
+    "fork"
+   ],
+   "why": "NOT: Ne7+ forks the king and queen and wins the queen."
+  },
+  {
+   "id": "fork-neg-nc7-forced-win",
+   "fen": "r3q2k/8/8/3N4/8/8/8/6K1 w - - 0 1",
+   "move": "Nc7",
+   "expect": [],
+   "forbid": [
+    "fork",
+    "trapped-piece"
+   ],
+   "why": "NOT: Nc7 wins the queen by force."
+  },
+  {
+   "id": "fork-pos-qa4-e4",
+   "fen": "rnbqkb1r/pp2pppp/3p4/2p5/4n3/2P2N2/PP1PBPPP/RNBQK2R w KQkq - 0 5",
+   "move": "Qa4+",
+   "expect": [
+    "fork@e4"
+   ],
+   "forbid": [],
+   "why": "Qa4+ checks the king and attacks the undefended knight on e4."
+  },
+  {
+   "id": "fork-pos-bench-promo-knight",
+   "fen": "8/1P1q4/K1k5/8/8/8/8/8 w - - 0 1",
+   "move": "b8=N+",
+   "expect": [
+    "fork@d7"
+   ],
+   "forbid": [],
+   "why": "b8=N+ forks the king on c6 and the queen on d7."
+  },
+  {
+   "id": "trap-neg-escape-g8",
+   "fen": "k7/3q3B/4n1N1/8/8/8/8/1R1Q2K1 b - - 0 19",
+   "move": "Ng5",
+   "expect": [],
+   "forbid": [
+    "trapped-piece"
+   ],
+   "why": "NOT: The bishop on h7 is trapped."
+  },
+  {
+   "id": "over-neg-zwischenzug",
+   "fen": "4k3/r2q4/8/3r4/8/8/8/R2R3K w - - 0 18",
+   "move": "Rxa7",
+   "expect": [
+    "leaves-hanging@d1"
+   ],
+   "forbid": [
+    "overloaded-defender",
+    "wins-material"
+   ],
+   "why": "NOT: Rxa7 wins a rook because the queen is overloaded."
+  },
+  {
+   "id": "over-neg-second-defender",
+   "fen": "r3k3/r2q4/8/3r4/8/8/8/R2R3K w - - 0 18",
+   "move": "Rxa7",
+   "expect": [],
+   "forbid": [
+    "overloaded-defender",
+    "wins-material"
+   ],
+   "why": "NOT: The queen on d7 is overloaded guarding a7 and d5."
+  },
+  {
+   "id": "over-neg-remove-knight-rxd1",
+   "fen": "7k/6p1/5n2/3r2B1/8/8/8/3R2K1 w - - 0 1",
+   "move": "Bxf6",
+   "expect": [
+    "leaves-hanging@d1"
+   ],
+   "forbid": [
+    "removes-defender",
+    "wins-material"
+   ],
+   "why": "NOT: Bxf6 wins the rook on d5 by removing its defender."
+  },
+  {
+   "id": "over-neg-pinned-defender",
+   "fen": "5k2/6p1/5n2/3r2B1/8/8/8/3R1RK1 w - - 0 1",
+   "move": "Bxf6",
+   "expect": [],
+   "forbid": [
+    "removes-defender"
+   ],
+   "why": "NOT: Bxf6 removes the defender of the rook on d5."
+  },
+  {
+   "id": "over-neg-deflection-e5",
+   "fen": "7k/8/5n2/3r4/4P3/8/8/3R2K1 w - - 0 1",
+   "move": "e5",
+   "expect": [
+    "leaves-hanging@d1"
+   ],
+   "forbid": [
+    "removes-defender",
+    "fork"
+   ],
+   "why": "NOT: e5 drives the knight from the defence of d5 and wins the rook."
+  },
+  {
+   "id": "threat-neg-pinned-recapture-re4",
+   "fen": "4r2k/8/8/2p5/3P4/8/4R3/4K3 w - - 0 1",
+   "move": "Re4",
+   "expect": [
+    "leaves-hanging@e4"
+   ],
+   "forbid": [
+    "saves-piece@d4"
+   ],
+   "why": "NOT: Re4 defends the pawn on d4."
+  },
+  {
+   "id": "free-neg-elephant-knight-d5",
+   "fen": "r1bqkb1r/pppn1ppp/5n2/3p2B1/3P4/2N5/PP2PPPP/R2QKBNR w KQkq - 0 6",
+   "move": "Nxd5",
+   "expect": [
+    "leaves-hanging@d5"
+   ],
+   "forbid": [
+    "wins-material",
+    "even-trade"
+   ],
+   "why": "NOT: After Nxd5 Black takes the knight on d5 for free."
+  },
+  {
+   "id": "free-pos-rxd4",
+   "fen": "3r2k1/5ppp/8/8/3N4/6P1/5P1P/6K1 b - - 0 1",
+   "move": "Rxd4",
+   "expect": [
+    "wins-material@d4"
+   ],
+   "forbid": [],
+   "why": "The knight on d4 has no defender and can be taken for free."
+  },
+  {
+   "id": "free-pos-bxb7",
+   "fen": "r3k3/1p6/8/8/8/5B2/8/4K3 w - - 0 1",
+   "move": "Bxb7",
+   "expect": [
+    "wins-material@b7",
+    "attacks-piece@a8"
+   ],
+   "forbid": [],
+   "why": "The bishop takes the undefended pawn on b7 and attacks the rook on a8."
+  },
+  {
+   "id": "free-neg-defended-knight",
+   "fen": "4k3/8/2p5/3n4/8/2N5/8/4K3 w - - 0 1",
+   "move": "Nxd5",
+   "expect": [
+    "even-trade@d5"
+   ],
+   "forbid": [
+    "wins-material"
+   ],
+   "why": "NOT: Nxd5 wins a knight."
+  },
+  {
+   "id": "free-neg-rook-takes-guarded-pawn",
+   "fen": "4k3/8/2p5/3p4/8/8/8/3RK3 w - - 0 1",
+   "move": "Rxd5",
+   "expect": [
+    "leaves-hanging@d5"
+   ],
+   "forbid": [
+    "wins-material"
+   ],
+   "why": "NOT: Rxd5 wins a pawn."
+  },
+  {
+   "id": "free-neg-qxd5-wins-pawn",
+   "fen": "3qk3/8/8/3p4/8/8/8/3Q2K1 w - - 0 1",
+   "move": "Qxd5",
+   "expect": [
+    "leaves-hanging@d5"
+   ],
+   "forbid": [
+    "wins-material"
+   ],
+   "why": "NOT: Qxd5 wins a pawn; the d5 pawn was hanging."
+  },
+  {
+   "id": "free-neg-rook-already-paid",
+   "fen": "3q2k1/8/8/3r4/8/8/8/3R2K1 w - - 0 1",
+   "move": "Rxd5",
+   "expect": [
+    "even-trade@d5"
+   ],
+   "forbid": [
+    "leaves-hanging",
+    "wins-material"
+   ],
+   "why": "NOT: Rxd5 loses the rook for nothing."
+  },
+  {
+   "id": "free-neg-rxd7-later-recapture",
+   "fen": "3q2k1/p2r4/8/8/8/8/P7/3R2K1 w - - 0 1",
+   "move": "Rxd7",
+   "expect": [
+    "even-trade@d7"
+   ],
+   "forbid": [
+    "wins-material"
+   ],
+   "why": "NOT: Rxd7 wins a rook."
+  },
+  {
+   "id": "free-pos-nxd5-queen",
+   "fen": "3r2k1/5ppp/8/3q4/8/2N5/5PPP/6K1 w - - 0 1",
+   "move": "Nxd5",
+   "expect": [
+    "wins-material@d5"
+   ],
+   "forbid": [],
+   "why": "Nxd5 wins a queen for a knight although d5 is defended."
+  },
+  {
+   "id": "sac-neg-smothered-gxh6",
+   "fen": "5r1k/pp4pp/7N/8/2Q5/8/PP3PPP/6K1 w - - 0 1",
+   "move": "Qg8+",
+   "expect": [
+    "forces-mate@h8"
+   ],
+   "forbid": [
+    "leaves-hanging",
+    "offers-material"
+   ],
+   "why": "NOT: Qg8+ loses the queen; the check only delays Black's threat of gxh6."
+  },
+  {
+   "id": "sac-neg-smothered-e6",
+   "fen": "5r1k/6pp/4Q2N/8/8/8/8/6K1 w - - 0 1",
+   "move": "Qg8+",
+   "expect": [
+    "forces-mate@h8"
+   ],
+   "forbid": [
+    "leaves-hanging"
+   ],
+   "why": "NOT: The queen on g8 is hanging and White loses it for nothing."
+  },
+  {
+   "id": "sac-neg-legal-queen-d1",
+   "fen": "rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5",
+   "move": "Nxe5",
+   "expect": [],
+   "forbid": [
+    "leaves-hanging@d1"
+   ],
+   "why": "NOT: Nxe5 blunders the queen on d1."
+  },
+  {
+   "id": "sac-neg-legal-free-queen",
+   "fen": "rn1qkbnr/ppp2p1p/3p2p1/4N3/2B1P1b1/2N5/PPPP1PPP/R1BQK2R b KQkq - 0 5",
+   "move": "Bxd1",
+   "expect": [],
+   "forbid": [
+    "wins-material"
+   ],
+   "why": "NOT: Bxd1 wins the queen on d1 for free."
+  },
+  {
+   "id": "free-neg-poisoned-e4-pawn",
+   "fen": "rnbqkb1r/pp2pppp/3p1n2/2p5/4P3/2P2N2/PP1PBPPP/RNBQK2R b KQkq - 2 4",
+   "move": "Nxe4",
+   "expect": [],
+   "forbid": [
+    "wins-material"
+   ],
+   "why": "NOT: Nxe4 wins a free pawn."
+  },
+  {
+   "id": "mate-neg-bench-nxd4-free-pawn",
+   "fen": "r1bq1rk1/ppp2ppp/2n5/3p3Q/3P4/3B4/PPP2PPP/R1B1K2R b KQ - 0 1",
+   "move": "Nxd4",
+   "expect": [],
+   "forbid": [
+    "wins-material"
+   ],
+   "why": "NOT: Nxd4 wins a free pawn."
+  },
+  {
+   "id": "sac-neg-bc4-not-sacrifice",
+   "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3",
+   "move": "Bc4",
+   "expect": [
+    "develops@c4"
+   ],
+   "forbid": [
+    "offers-material",
+    "leaves-hanging"
+   ],
+   "why": "NOT: Bc4 sacrifices a piece."
+  },
+  {
+   "id": "threat-neg-bxf6-queen",
+   "fen": "rnbqkb1r/pp3pp1/2p1pn1p/3p2B1/2PP4/2N2N2/PP2PPPP/R2QKB1R w KQkq - 0 6",
+   "move": "Bxf6",
+   "expect": [],
+   "forbid": [
+    "attacks-piece@d8"
+   ],
+   "why": "NOT: The bishop on f6 threatens the queen on d8."
+  },
+  {
+   "id": "threat-neg-qe2-blocked",
+   "fen": "r1b1kbnr/pppp1Npp/8/8/2Bnq3/8/PPPP1P1P/RNBQKR2 w Qkq - 0 7",
+   "move": "Qe2",
+   "expect": [
+    "answers-check@e2"
+   ],
+   "forbid": [
+    "attacks-piece@e4",
+    "pin"
+   ],
+   "why": "NOT: Qe2 threatens to win the queen on e4."
+  },
+  {
+   "id": "threat-pos-qe2-no-knight",
+   "fen": "r1b1kbnr/pppp1Npp/8/8/2B1q3/8/PPPP1P1P/RNBQKR2 w Qkq - 0 7",
+   "move": "Qe2",
+   "expect": [
+    "attacks-piece@e4",
+    "pin@e4"
+   ],
+   "forbid": [],
+   "why": "Qe2 blocks the check and attacks the undefended, pinned queen on e4."
+  },
+  {
+   "id": "threat-pos-rxd4",
+   "fen": "3r2k1/5ppp/8/8/3N4/6P1/5P1P/6K1 w - - 0 1",
+   "move": "Nf3",
+   "expect": [
+    "escapes-attack@d4"
+   ],
+   "forbid": [],
+   "why": "Black was threatening Rxd4; Nf3 moves the knight out of reach."
+  },
+  {
+   "id": "threat-pos-remains-h3",
+   "fen": "3r2k1/5ppp/8/8/3N4/6P1/5P1P/6K1 w - - 0 1",
+   "move": "h3",
+   "expect": [
+    "leaves-hanging@d4"
+   ],
+   "forbid": [
+    "saves-piece"
+   ],
+   "why": "After h3 the threat Rxd4 is still there."
+  },
+  {
+   "id": "threat-neg-moved-away-nb5",
+   "fen": "3r2k1/5ppp/8/8/3N4/6P1/5P1P/6K1 w - - 0 1",
+   "move": "Nb5",
+   "expect": [
+    "escapes-attack@b5"
+   ],
+   "forbid": [
+    "leaves-hanging"
+   ],
+   "why": "NOT: The knight is still threatened after Nb5."
+  },
+  {
+   "id": "threat-neg-defended-c3",
+   "fen": "3r2k1/5ppp/8/8/3N4/8/2P2PPP/6K1 w - - 0 1",
+   "move": "c3",
+   "expect": [
+    "saves-piece@d4"
+   ],
+   "forbid": [
+    "leaves-hanging"
+   ],
+   "why": "NOT: Black still threatens to win the knight on d4."
+  },
+  {
+   "id": "threat-neg-exchange-qxd6",
+   "fen": "8/5k2/3Rq3/8/2N5/8/8/6K1 b - - 0 1",
+   "move": "Qxd6",
+   "expect": [
+    "leaves-hanging@d6"
+   ],
+   "forbid": [
+    "wins-material"
+   ],
+   "why": "NOT: White's threat Rxe6 is still on the board after Qxd6."
+  },
+  {
+   "id": "threat-pos-new-rd1",
+   "fen": "4k3/8/8/3n4/8/8/8/R3K3 w - - 0 1",
+   "move": "Rd1",
+   "expect": [
+    "attacks-piece@d5"
+   ],
+   "forbid": [],
+   "why": "Rd1 threatens Rxd5, an undefended knight."
+  },
+  {
+   "id": "threat-neg-not-new-ke2",
+   "fen": "4k3/8/8/3n4/8/8/8/3RK3 w - - 0 1",
+   "move": "Ke2",
+   "expect": [],
+   "forbid": [
+    "attacks-piece"
+   ],
+   "why": "NOT: Ke2 creates the threat Rxd5."
+  },
+  {
+   "id": "threat-neg-in-check",
+   "fen": "3r2k1/5ppp/8/8/8/8/5PPP/3K4 w - - 0 1",
+   "move": "Ke2",
+   "expect": [
+    "answers-check@e2"
+   ],
+   "forbid": [
+    "escapes-attack",
+    "saves-piece"
+   ],
+   "why": "NOT: Black was threatening something with a free move (a passed turn)."
+  },
+  {
+   "id": "threat-neg-quiet-h3",
+   "fen": "6k1/5ppp/8/8/8/8/5PPP/6K1 w - - 0 1",
+   "move": "h3",
+   "expect": [],
+   "forbid": [
+    "escapes-attack",
+    "saves-piece",
+    "attacks-piece",
+    "king-escape"
+   ],
+   "why": "NOT: h3 creates a threat or stops one."
+  },
+  {
+   "id": "threat-neg-rxa4-backrank",
+   "fen": "6k1/ppp2ppp/8/8/R2r4/8/PPP2PPP/4R1K1 w - - 0 20",
+   "move": "h3",
+   "expect": [],
+   "forbid": [
+    "leaves-hanging@a4"
+   ],
+   "why": "NOT: h3 ignores the threat Rxa4 and loses the rook on a4."
+  },
+  {
+   "id": "threat-pos-old-ra3",
+   "fen": "6k1/ppp2ppp/8/8/R2r4/8/PPP2PPP/4R1K1 w - - 0 20",
+   "move": "Ra3",
+   "expect": [],
+   "forbid": [
+    "escapes-attack"
+   ],
+   "why": "The rooks on a4 and d4 attack each other; Ra3 leaves that contact."
+  },
+  {
+   "id": "exch-neg-equal-rd7",
+   "fen": "3r2k1/8/8/8/8/8/3R4/3Q2K1 w - - 0 1",
+   "move": "Rd7",
+   "expect": [],
+   "forbid": [
+    "leaves-hanging"
+   ],
+   "why": "NOT: Rd7 loses a rook."
+  },
+  {
+   "id": "exch-pos-e5-pawn",
+   "fen": "r2qr1k1/p1pnppbp/1p1p1np1/5b2/2PP1B2/1QN1PN2/PP2BPPP/3R1RK1 b - - 5 10",
+   "move": "e5",
+   "expect": [],
+   "forbid": [
+    "wins-material",
+    "even-trade"
+   ],
+   "why": "the pawn on e5 is guarded well enough on its own square: it is not called hanging"
+  },
+  {
+   "id": "exch-pos-rd5-b2",
+   "fen": "r5k1/5p1p/pp3bp1/1Np1qb2/2P5/1Q2P3/PP1RBPPP/6K1 w - - 0 20",
+   "move": "Rd5",
+   "expect": [
+    "leaves-hanging@b2"
+   ],
+   "forbid": [],
+   "why": "Rd5 gives up the rook's guard of b2: Qxb2 Qxb2 Bxb2 wins a pawn."
+  },
+  {
+   "id": "exch-pos-queens-only-reply",
+   "fen": "r2q2k1/pp3ppp/8/8/8/8/PP3PPP/R2Q2K1 w - - 0 18",
+   "move": "Qxd8+",
+   "expect": [
+    "even-trade@d8"
+   ],
+   "forbid": [],
+   "why": "Qxd8+ Rxd8 is forced: queens come off and Black's rook gets the open d-file."
+  },
+  {
+   "id": "exch-neg-pending-recapture",
+   "fen": "r2q2k1/pp3ppp/8/8/8/8/PP1Q1PPP/R2R2K1 w - - 0 18",
+   "move": "Qxd8+",
+   "expect": [
+    "forces-mate@g8"
+   ],
+   "forbid": [
+    "even-trade"
+   ],
+   "why": "NOT: The exchange is finished after Rxd8 and material is level."
+  },
+  {
+   "id": "exch-pos-bishop-pair",
+   "fen": "r2q2k1/pp4pp/5n2/6B1/8/8/PP3PPP/R2Q1BK1 w - - 0 18",
+   "move": "Bxf6",
+   "expect": [
+    "even-trade@f6"
+   ],
+   "forbid": [
+    "leaves-hanging"
+   ],
+   "why": "Bxf6 gives up the bishop pair; the light-squared bishop on f1 remains."
+  },
+  {
+   "id": "mat-neg-pending-rxd5",
+   "fen": "3rk3/8/8/3r4/8/8/3R4/3RK3 w - - 0 1",
+   "move": "Rxd5",
+   "expect": [
+    "wins-material@d5"
+   ],
+   "forbid": [],
+   "why": "NOT: White is a rook ahead after Rxd5."
+  },
+  {
+   "id": "mat-pos-free-capture-endgame",
+   "fen": "4r2k/p4ppp/8/3q4/8/2P2B2/5PPP/R5K1 w - - 0 30",
+   "move": "Bxd5",
+   "expect": [
+    "wins-material@d5"
+   ],
+   "forbid": [],
+   "why": "Bxd5 takes the queen; White is three points ahead."
+  },
+  {
+   "id": "king-pos-h3-luft",
+   "fen": "qr4k1/pp3ppp/8/8/8/8/PP3PPP/QR4K1 w - - 0 18",
+   "move": "h3",
+   "expect": [
+    "king-escape@h2"
+   ],
+   "forbid": [],
+   "why": "h3 gives the king the escape square h2."
+  },
+  {
+   "id": "king-neg-h3-covered",
+   "fen": "qr4k1/pp3ppp/8/8/8/6b1/PP3PPP/QR4K1 w - - 0 18",
+   "move": "h3",
+   "expect": [],
+   "forbid": [
+    "king-escape"
+   ],
+   "why": "NOT: h3 gives the king an escape square on h2."
+  },
+  {
+   "id": "king-pos-f4-diagonal",
+   "fen": "r5k1/ppq2ppp/8/8/8/8/PP3PPP/QR4K1 w - - 0 18",
+   "move": "f4",
+   "expect": [
+    "opens-king@f2",
+    "leaves-hanging@f4"
+   ],
+   "forbid": [],
+   "why": "f4 opens the g1-a7 diagonal through f2 and allows Qb6+."
+  },
+  {
+   "id": "king-pos-f6-diagonal",
+   "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+   "move": "f6",
+   "expect": [
+    "opens-king@h5"
+   ],
+   "forbid": [
+    "king-escape"
+   ],
+   "why": "f6 opens the e8-h5 diagonal in front of the king."
+  },
+  {
+   "id": "king-neg-f6-blocked",
+   "fen": "rnbqkbnr/pppppp1p/6p1/8/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq - 1 2",
+   "move": "f6",
+   "expect": [],
+   "forbid": [
+    "opens-king"
+   ],
+   "why": "NOT: f6 exposes the king on the e8-h5 diagonal."
+  },
+  {
+   "id": "castle-pos-lost-rh2",
+   "fen": "4k3/8/8/8/8/8/4P3/4K2R w K - 0 1",
+   "move": "Rh2",
+   "expect": [
+    "loses-castling@e1"
+   ],
+   "forbid": [],
+   "why": "After Rh2 White can no longer castle kingside."
+  },
+  {
+   "id": "castle-neg-f1-attacked",
+   "fen": "4k3/8/8/8/2b5/8/8/4KB1R w K - 0 1",
+   "move": "Bh3",
+   "expect": [],
+   "forbid": [
+    "enables-castling"
+   ],
+   "why": "NOT: White can castle kingside next move."
+  },
+  {
+   "id": "castle-pos-rook-f1",
+   "fen": "4k3/8/8/8/8/8/8/R3K2R w KQ - 0 1",
+   "move": "O-O",
+   "expect": [
+    "castles@g1"
+   ],
+   "forbid": [],
+   "why": "Castling moves the king to g1 and the rook from h1 to f1."
+  },
+  {
+   "id": "dev-pos-nf3",
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "move": "Nf3",
+   "expect": [
+    "develops@f3"
+   ],
+   "forbid": [],
+   "why": "Nf3 develops the knight and controls d4 and e5."
+  },
+  {
+   "id": "dev-pos-e4-lines",
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "move": "e4",
+   "expect": [
+    "centre-pawn@e4"
+   ],
+   "forbid": [
+    "king-escape"
+   ],
+   "why": "e4 opens the diagonals of the bishop on f1 and the queen on d1."
+  },
+  {
+   "id": "dev-neg-d3-blocks-b1",
+   "fen": "7k/8/8/8/8/8/3P4/1B4K1 w - - 0 1",
+   "move": "d3",
+   "expect": [],
+   "forbid": [
+    "develops",
+    "centre-pawn"
+   ],
+   "why": "NOT: d3 opens lines for the bishop."
+  },
+  {
+   "id": "centre-pos-break-c4",
+   "fen": "qr4k1/pp3ppp/8/3p4/8/1PP5/P4PPP/QR4K1 w - - 0 18",
+   "move": "c4",
+   "expect": [
+    "attacks-piece@d5"
+   ],
+   "forbid": [
+    "leaves-hanging"
+   ],
+   "why": "c4 attacks d5; dxc4 can be answered by bxc4."
+  },
+  {
+   "id": "centre-neg-break-no-bxc4",
+   "fen": "qr4k1/pp3ppp/8/3p4/8/2P5/P4PPP/QR4K1 w - - 0 18",
+   "move": "c4",
+   "expect": [
+    "leaves-hanging@c4"
+   ],
+   "forbid": [],
+   "why": "NOT: After dxc4 White recaptures with bxc4."
+  },
+  {
+   "id": "pawn-pos-doubled-c",
+   "fen": "7k/8/8/8/8/2p5/2PP4/6K1 w - - 0 1",
+   "move": "dxc3",
+   "expect": [
+    "doubled-pawns@c2"
+   ],
+   "forbid": [],
+   "why": "dxc3 doubles the c-pawns."
+  },
+  {
+   "id": "pawn-pos-isolated-c2",
+   "fen": "7k/8/8/8/8/4p3/2PP4/6K1 w - - 0 1",
+   "move": "dxe3",
+   "expect": [
+    "isolated-pawn@c2"
+   ],
+   "forbid": [
+    "doubled-pawns"
+   ],
+   "why": "dxe3 leaves the c2 pawn isolated."
+  },
+  {
+   "id": "pawn-neg-doubled-not-yet",
+   "fen": "r2qk2r/pppnppbp/3p1np1/5b2/2PP1B2/2N1PN2/PP3PPP/R2QKB1R w KQkq - 3 7",
+   "move": "Qb3",
+   "expect": [],
+   "forbid": [
+    "doubled-pawns"
+   ],
+   "why": "NOT: Black has doubled pawns on the f-file."
+  },
+  {
+   "id": "passed-pos-d5",
+   "fen": "qr4k1/pp3ppp/8/8/3P4/8/PP3PPP/QR4K1 w - - 0 18",
+   "move": "d5",
+   "expect": [
+    "passed-pawn@d5"
+   ],
+   "forbid": [],
+   "why": "The pawn on d5 is passed."
+  },
+  {
+   "id": "passed-neg-c6-guard",
+   "fen": "qr4k1/pp3ppp/2p5/8/3P4/8/PP3PPP/QR4K1 w - - 0 18",
+   "move": "d5",
+   "expect": [
+    "leaves-hanging@d5"
+   ],
+   "forbid": [
+    "passed-pawn"
+   ],
+   "why": "NOT: The pawn on d5 is passed."
+  },
+  {
+   "id": "passed-pos-black-d4",
+   "fen": "qr4k1/pp3ppp/8/3p4/8/8/PP3PPP/QR4K1 b - - 0 18",
+   "move": "d4",
+   "expect": [
+    "passed-pawn@d4"
+   ],
+   "forbid": [],
+   "why": "The pawn on d4 is passed."
+  },
+  {
+   "id": "passed-neg-same-file-blocker",
+   "fen": "qr4k1/ppp2ppp/8/8/8/3P4/PP3PPP/QR4K1 w - - 0 18",
+   "move": "d4",
+   "expect": [],
+   "forbid": [
+    "passed-pawn"
+   ],
+   "why": "NOT: White advances a passed d-pawn."
+  },
+  {
+   "id": "passed-pos-bxc5-outside",
+   "fen": "6k1/5ppp/8/2p5/1P6/8/5PPP/6K1 w - - 0 30",
+   "move": "bxc5",
+   "expect": [
+    "passed-pawn@c5"
+   ],
+   "forbid": [],
+   "why": "bxc5 creates an outside passed pawn."
+  },
+  {
+   "id": "passed-neg-c6-taken",
+   "fen": "2r3k1/5ppp/8/2P5/8/8/5PPP/6K1 w - - 0 30",
+   "move": "c6",
+   "expect": [],
+   "forbid": [
+    "passed-pawn"
+   ],
+   "why": "NOT: c6 advances a strong passed pawn."
+  },
+  {
+   "id": "passed-pos-c6-protected",
+   "fen": "2r3k1/5ppp/8/2P5/8/8/5PPP/2R3K1 w - - 0 30",
+   "move": "c6",
+   "expect": [
+    "passed-pawn@c6"
+   ],
+   "forbid": [],
+   "why": "The passed pawn on c6 is protected by the rook on c1."
+  },
+  {
+   "id": "passed-pos-kd5-blockade",
+   "fen": "8/5ppp/4k3/8/3P4/8/5PPP/6K1 b - - 0 30",
+   "move": "Kd5",
+   "expect": [
+    "blocks-passed-pawn@d4"
+   ],
+   "forbid": [],
+   "why": "The king on d5 blockades the passed pawn on d4."
+  },
+  {
+   "id": "passed-neg-nd5-blockade-taken",
+   "fen": "6k1/5ppp/8/8/2PP4/2n5/5PPP/6K1 b - - 0 30",
+   "move": "Nd5",
+   "expect": [],
+   "forbid": [
+    "blocks-passed-pawn"
+   ],
+   "why": "NOT: The knight on d5 blockades the d-pawn."
+  },
+  {
+   "id": "file-pos-re1-open",
+   "fen": "r2q2k1/pp3ppp/8/8/8/8/PPQ2PPP/R5K1 w - - 0 18",
+   "move": "Re1",
+   "expect": [
+    "open-file@e1"
+   ],
+   "forbid": [],
+   "why": "Re1 takes the open e-file and reaches e8."
+  },
+  {
+   "id": "file-pos-re1-half",
+   "fen": "r2q2k1/pp2pppp/8/8/8/8/PPQ2PPP/R5K1 w - - 0 18",
+   "move": "Re1",
+   "expect": [
+    "open-file@e1"
+   ],
+   "forbid": [],
+   "why": "Re1 takes the half-open e-file against the pawn on e7."
+  },
+  {
+   "id": "file-neg-own-pawn",
+   "fen": "r2q2k1/pp2pppp/8/8/8/8/PPQ1PPPP/R5K1 w - - 0 18",
+   "move": "Re1",
+   "expect": [],
+   "forbid": [
+    "open-file"
+   ],
+   "why": "NOT: Re1 takes an open or half-open file."
+  },
+  {
+   "id": "file-neg-own-knight",
+   "fen": "r2q2k1/pp2pppp/8/8/4N3/8/PPQ2PPP/R5K1 w - - 0 18",
+   "move": "Re1",
+   "expect": [],
+   "forbid": [
+    "open-file"
+   ],
+   "why": "NOT: The rook on e1 presses along the half-open file against e7."
+  },
+  {
+   "id": "file-neg-rd7-taken",
+   "fen": "3r2k1/p4ppp/8/8/8/8/5PPP/3R2K1 w - - 0 30",
+   "move": "Rd7",
+   "expect": [],
+   "forbid": [
+    "open-file"
+   ],
+   "why": "NOT: Rd7 brings an active rook to the seventh rank."
+  },
+  {
+   "id": "outpost-pos-nd5",
+   "fen": "r2q2k1/pp3ppp/8/8/2P5/2N5/PP3PPP/R2Q2K1 w - - 0 18",
+   "move": "Nd5",
+   "expect": [
+    "outpost@d5"
+   ],
+   "forbid": [],
+   "why": "The knight on d5 is on an outpost supported by c4; no black pawn can attack it."
+  },
+  {
+   "id": "outpost-neg-e-pawn",
+   "fen": "r2q2k1/pp2pppp/8/8/2P5/2N5/PP3PPP/R2Q2K1 w - - 0 18",
+   "move": "Nd5",
+   "expect": [],
+   "forbid": [
+    "outpost"
+   ],
+   "why": "NOT: d5 is an outpost."
+  },
+  {
+   "id": "outpost-neg-no-support",
+   "fen": "r2q2k1/pp3ppp/8/8/8/2N5/PP3PPP/R2Q2K1 w - - 0 18",
+   "move": "Nd5",
+   "expect": [],
+   "forbid": [
+    "outpost"
+   ],
+   "why": "NOT: The knight on d5 is supported by a pawn."
+  },
+  {
+   "id": "outpost-neg-pinned-support",
+   "fen": "2r2qk1/pp3ppp/8/8/2P2N2/8/PP3PPP/2KQ3R w - - 0 18",
+   "move": "Nd5",
+   "expect": [],
+   "forbid": [
+    "outpost"
+   ],
+   "why": "NOT: The c4 pawn supports the knight on d5."
+  },
+  {
+   "id": "outpost-pos-unpinned",
+   "fen": "2r2qk1/pp3ppp/8/8/2P2N2/8/PP3PPP/1K1Q3R w - - 0 18",
+   "move": "Nd5",
+   "expect": [
+    "outpost@d5"
+   ],
+   "forbid": [],
+   "why": "The knight on d5 is supported by the c4 pawn."
+  },
+  {
+   "id": "skewer-new-defended-behind",
+   "fen": "6k1/3p4/2r5/1q6/8/8/6P1/3Q1BK1 w - - 0 1",
+   "move": "Qd4",
+   "expect": [],
+   "forbid": [
+    "skewer"
+   ],
+   "why": "no line at all"
+  },
+  {
+   "id": "skewer-new-attacker-taken",
+   "fen": "3r2k1/8/8/3q4/8/8/8/3R2K1 w - - 0 1",
+   "move": "Rd2",
+   "expect": [],
+   "forbid": [
+    "skewer"
+   ],
+   "why": "the rook on d2 is simply taken"
+  },
+  {
+   "id": "skewer-new-real",
+   "fen": "6k1/8/8/r2q4/8/8/8/5RK1 w - - 0 1",
+   "move": "Rf5",
+   "expect": [],
+   "forbid": [
+    "skewer"
+   ],
+   "why": "the queen takes the rook on f5"
+  },
+  {
+   "id": "discovered-new-guarded",
+   "fen": "3rk3/3r4/8/8/3N4/8/8/3RK3 w - - 0 1",
+   "move": "Nf5",
+   "expect": [],
+   "forbid": [
+    "discovered-attack"
+   ],
+   "why": "the rook on d7 is guarded by d8, so taking it is an even trade"
+  },
+  {
+   "id": "discovered-new-real",
+   "fen": "3qk3/8/8/8/3N4/8/8/3RK3 w - - 0 1",
+   "move": "Nc6",
+   "expect": [
+    "discovered-attack@d8|fork@d8|attacks-piece@d8"
+   ],
+   "forbid": [],
+   "why": "the queen is attacked by the rook and the knight"
+  },
+  {
+   "id": "trapped-new-counter",
+   "fen": "6k1/8/8/8/8/1b6/P1P5/2K1R3 b - - 0 1",
+   "move": "Bxa2",
+   "expect": [
+    "wins-material@a2"
+   ],
+   "forbid": [],
+   "why": "the bishop takes and is trapped only by b3 next"
+  },
+  {
+   "id": "trapped-new-real",
+   "fen": "6k1/5ppp/8/8/8/8/bPP5/1K6 w - - 0 1",
+   "move": "Kxa2",
+   "expect": [
+    "wins-material@a2"
+   ],
+   "forbid": [
+    "trapped-piece"
+   ],
+   "why": "taking is not trapping"
+  },
+  {
+   "id": "ep-capture",
+   "fen": "4k3/8/8/3pP3/5K2/8/8/8 w - d6 0 1",
+   "move": "exd6",
+   "expect": [
+    "wins-material@d6"
+   ],
+   "forbid": [
+    "stops-advance"
+   ],
+   "why": "en passant wins a pawn"
+  },
+  {
+   "id": "ep-doubles-nothing",
+   "fen": "4k3/2p5/8/3pP3/8/8/8/4K3 w - d6 0 1",
+   "move": "exd6",
+   "expect": [
+    "even-trade@d6|leaves-hanging@d6"
+   ],
+   "forbid": [
+    "wins-material"
+   ],
+   "why": "the pawn is taken back"
+  },
+  {
+   "id": "promotion",
+   "fen": "7k/P7/8/8/8/8/8/K7 w - - 0 1",
+   "move": "a8=Q+",
+   "expect": [
+    "wins-material@a8"
+   ],
+   "forbid": [],
+   "why": "a new queen"
+  },
+  {
+   "id": "promotion-taken",
+   "fen": "1r5k/P7/8/8/8/8/8/K7 w - - 0 1",
+   "move": "a8=Q",
+   "expect": [],
+   "forbid": [
+    "wins-material@b8"
+   ],
+   "why": "the queen is taken on a8"
+  },
+  {
+   "id": "stalemate-trick",
+   "fen": "7k/5Q2/8/8/8/8/8/K7 w - - 0 1",
+   "move": "Kb2",
+   "expect": [],
+   "forbid": [
+    "forces-mate"
+   ],
+   "why": "nothing is forced"
+  },
+  {
+   "id": "mate",
+   "fen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+   "move": "Rd8#",
+   "expect": [
+    "checkmate@d8"
+   ],
+   "forbid": [
+    "wins-material",
+    "leaves-hanging"
+   ],
+   "why": "mate"
+  },
+  {
+   "id": "isolated-already",
+   "fen": "4k3/8/8/8/8/8/P7/4K3 w - - 0 1",
+   "move": "a3",
+   "expect": [],
+   "forbid": [
+    "isolated-pawn",
+    "doubled-pawns"
+   ],
+   "why": "it was isolated before"
+  },
+  {
+   "id": "doubled-undone",
+   "fen": "4k3/8/8/3p4/2P5/2P5/8/4K3 w - - 0 1",
+   "move": "cxd5",
+   "expect": [],
+   "forbid": [
+    "doubled-pawns"
+   ],
+   "why": "the move undoubles the pawns"
+  },
+  {
+   "id": "unpin-by-block",
+   "fen": "4k3/8/8/8/1b6/2N5/3P4/R3K3 w - - 0 1",
+   "move": "Kd1",
+   "expect": [],
+   "forbid": [
+    "unpins"
+   ],
+   "why": "d2 already stood between, so nothing was pinned"
+  },
+  {
+   "id": "unpin-real",
+   "fen": "4k3/8/8/8/1b6/2N5/8/4K3 w - - 0 1",
+   "move": "Kf2",
+   "expect": [
+    "unpins@c3"
+   ],
+   "forbid": [],
+   "why": "the king leaves the line"
+  },
+  {
+   "id": "file-neg-knight-behind-queen",
+   "fen": "5rk1/3q1ppp/8/3n4/8/8/5PPP/2Q3K1 b - - 0 1",
+   "move": "Rd8",
+   "expect": [],
+   "forbid": [
+    "open-file"
+   ],
+   "why": "NOT: the own knight on d5 stands in front of the rook, behind the own queen. Found in a held-out game."
+  },
+  {
+   "id": "file-pos-behind-queen",
+   "fen": "5rk1/3q1ppp/8/8/8/8/5PPP/2Q3K1 b - - 0 1",
+   "move": "Rd8",
+   "expect": [
+    "open-file@d8"
+   ],
+   "forbid": [],
+   "why": "Rd8 stands behind the own queen on the open d-file."
+  }
+ ]
+}

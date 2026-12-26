@@ -8,7 +8,7 @@ const base = qaConfig(production ? 'branch-review-production' : 'branch-review',
 const port = production ? 4391 : 4390, baseURL = `http://127.0.0.1:${port}`;
 export default defineConfig({
   ...base,
-  testIgnore: ['**/production.spec.js', '**/crossbrowser.spec.js', '**/live-*.spec.js', '**/engine-review.spec.js', '**/smoke.spec.js', '**/accuracy-v2.spec.js'],
+  testIgnore: [...base.testIgnore, '**/production.spec.js', '**/crossbrowser.spec.js', '**/live-*.spec.js', '**/engine-review.spec.js', '**/smoke.spec.js'],
   use: { ...base.use, baseURL },
   webServer: { ...base.webServer, command: `npx vite${production ? ' preview' : ''} --host 127.0.0.1 --port ${port} --strictPort`, url: baseURL },
 });

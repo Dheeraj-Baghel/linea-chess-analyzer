@@ -1,5 +1,9 @@
 # Linea — Chess Game Analyzer
 
+> **Rebuild in progress.** On the `rebuild-game-review` branch the old game review, coaching,
+> scoring and player reports have been removed. Sections below that describe them are
+> historical. See `src/review/README.md` for the replacement.
+
 **Contributors and coding agents** — Read [worker.md](worker.md) before editing and log each change there with your name and timestamp before committing or handing off.
 
 **[Live Linea](https://linea-chess-analyzer.vercel.app)** — deployed on the user's

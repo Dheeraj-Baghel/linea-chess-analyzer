@@ -1,6 +1,4 @@
 import { Chess, DEFAULT_POSITION } from 'chess.js';
-import { chanceLoss, whiteWinPercent } from './accuracy.js';
-import { allowedMateLabel } from './classificationRules.js';
 
 // The starter study is illustrative, not a historical game or a pre-scored review.
 export const SAMPLE_PGN = `[Event "Ruy Lopez · an open-ended study"]
@@ -19,30 +17,6 @@ export const SAMPLE_PGN = `[Event "Ruy Lopez · an open-ended study"]
 export const PIECE_NAMES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
 export const VALUES = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 export const UNICODE = { wk: '♔', wq: '♕', wr: '♖', wb: '♗', wn: '♘', wp: '♙', bk: '♚', bq: '♛', br: '♜', bb: '♝', bn: '♞', bp: '♟' };
-// Independent, evidence-backed Linea labels; never provider-proprietary labels.
-export const FEEDBACK = {
-  book: { label: 'Book', icon: '▤', image: '/icons/moves/book.png', color: 'var(--feedback-book)', description: 'Position-matched local opening evidence; numeric accuracy is independent.' },
-  forced: { label: 'Forced', icon: '□', color: 'var(--feedback-forced)', description: 'Only one legal move was available.' },
-  brilliant: { label: 'Brilliant', icon: '!!', image: '/icons/moves/brilliant.png', color: 'var(--feedback-brilliant)', description: 'Linea detected a strong, engine-supported material sacrifice. This is a conservative heuristic, not Chess.com’s label.' },
-  great: { label: 'Great', icon: '!', image: '/icons/moves/great.png', color: 'var(--feedback-great)', description: 'A verified best move with a large same-search gap to the second candidate.' },
-  best: { label: 'Best', icon: '★', image: '/icons/moves/best.png', color: 'var(--feedback-best)', description: 'The engine’s first choice at the review depth.' },
-  excellent: { label: 'Excellent', icon: '✓', image: '/icons/moves/excellent.png', color: 'var(--feedback-excellent)', description: 'Very close to the engine’s preferred move.' },
-  good: { label: 'Good', icon: '•', image: '/icons/moves/good.png', color: 'var(--feedback-good)', description: 'A small loss in estimated winning chances.' },
-  inaccuracy: { label: 'Inaccuracy', icon: '?!', image: '/icons/moves/inaccuracy.png', color: 'var(--feedback-inaccuracy)', description: 'A noticeable loss in estimated winning chances.' },
-  mistake: { label: 'Mistake', icon: '?', image: '/icons/moves/mistake.png', color: 'var(--feedback-mistake)', description: 'A significant loss in estimated winning chances.' },
-  miss: { label: 'Miss', icon: '×', image: '/icons/moves/miss.png', color: 'var(--feedback-miss)', description: 'A missed forced mate or verified large opportunity after an opponent error.' },
-  blunder: { label: 'Blunder', icon: '??', image: '/icons/moves/blunder.png', color: 'var(--feedback-blunder)', description: 'A large loss in estimated winning chances.' },
-};
-
-// A natural heading for every label ("d4 is a book move", "Qb6 is a missed chance").
-const HEADINGS = {
-  book: 'is a book move', forced: 'is the only legal move', brilliant: 'is brilliant', great: 'is a great move', best: 'is the best move',
-  excellent: 'is an excellent move', good: 'is a good move', inaccuracy: 'is an inaccuracy', mistake: 'is a mistake', miss: 'is a missed chance', blunder: 'is a blunder',
-};
-export function coachHeading(san, type) {
-  return `${san} ${HEADINGS[type] || `is ${FEEDBACK[type].label.toLowerCase()}`}`;
-}
-
 export function uciMove(uci) {
   return { from: uci.slice(0, 2), to: uci.slice(2, 4), ...(uci.length > 4 ? { promotion: uci[4] } : {}) };
 }
@@ -118,7 +92,7 @@ export function gameFromFen(fen) {
 // An exact copy of a board with its history and repetition counts.
 //
 // Replaying a game from its first move costs a legal-move generation per ply,
-// and the coach needs several such boards for every explanation. chess.js keeps
+// and board navigation needs independent copies. chess.js keeps
 // its whole state in plain fields, so a structured clone is the same board at a
 // fraction of the cost. The clone is compared with a replayed copy once; if
 // they ever differ (another chess.js version), every copy falls back to replay.
@@ -172,6 +146,24 @@ export function positionChess(game, ply, variation, variationPly) {
   return chess;
 }
 
+export function terminalPosition(chess) {
+  // FIDE 9.6: fivefold/75-move draws are automatic; threefold/50 are claimable.
+  // Reconstruct historical positions, preserving side/castling/legal EP rights.
+  let reason, kind = 'terminal';
+  if (chess.isCheckmate()) reason = 'checkmate';
+  else if (chess.isStalemate()) reason = 'stalemate';
+  else if (chess.isInsufficientMaterial()) reason = 'insufficient-material';
+  else if (Number(chess.fen().split(' ')[4]) >= 150) reason = 'seventy-five-move-rule';
+  else if (chess.isThreefoldRepetition()) {
+    const key = fen => fen.split(' ').slice(0, 4).join(' ');
+    const current = key(chess.fen()), history = chess.history({ verbose: true });
+    const positions = history.length ? [history[0].before, ...history.map(move => move.after)] : [chess.fen()];
+    if (positions.filter(fen => key(fen) === current).length >= 5) reason = 'fivefold-repetition';
+  }
+  if (!reason) return null;
+  return { rank: 1, cp: reason === 'checkmate' ? chess.turn() === 'w' ? -100000 : 100000 : 0, mate: reason === 'checkmate' ? 0 : null, winner: reason === 'checkmate' ? chess.turn() === 'w' ? 'b' : 'w' : null, depth: 0, pv: [], exact: true, source: 'rules', kind, reason, targetDepth: null, budgetMs: null, elapsedMs: 0 };
+}
+
 export function pvToSan(fen, pv, max = 10) {
   const chess = new Chess(fen), result = [];
   for (const uci of pv.slice(0, max)) {
@@ -197,37 +189,6 @@ export function advantage(line) {
   if (line.mate !== null && line.mate !== undefined) return line.mate === 0 ? `${line.cp >= 0 ? 'White' : 'Black'} wins by checkmate` : `${line.cp >= 0 ? 'White' : 'Black'} has forced mate in ${Math.abs(line.mate)}`;
   if (Math.abs(line.cp) < 30) return 'Approximately equal';
   return `${line.cp > 0 ? 'White' : 'Black'} is better`;
-}
-
-// Miss = a real, verified opportunity was available and not taken. After an
-// opponent error the mover must actually hold a clear winning chance before the
-// move (mover-perspective chance >= MISS_OPPORTUNITY). A large PV1-PV2 gap alone
-// is not an opportunity: in a drawn or lost position the gap usually measures the
-// only non-losing move, so failing to find it is an ordinary Mistake/Blunder.
-export const MISS_OPPORTUNITY = 65;
-export const CLASSIFIER_THRESHOLDS = Object.freeze({ best: 1, excellent: 1, good: 3, inaccuracy: 7, mistake: 15, greatGap: 12, missOpportunity: MISS_OPPORTUNITY });
-export function classify(before, after, move, context = {}) {
-  if (!before || !after) return null;
-  const comparisonBefore = context.comparisonBefore || before, comparisonAfter = context.comparisonAfter || after;
-  const loss = chanceLoss(comparisonBefore, comparisonAfter, move.color);
-  if (loss === null) return null;
-  // A move that gives checkmate cannot be improved on, whichever mate the search listed first (classifier 5).
-  const mates = after.reason === 'checkmate' || comparisonAfter.reason === 'checkmate';
-  const best = mates || comparisonBefore.pv?.[0] === move.uci && loss <= 1;
-  const sign = move.color === 'w' ? 1 : -1;
-  const missedMate = comparisonBefore.mate * sign > 0 && !(comparisonAfter.mate * sign > 0) && loss > 3;
-  const moverChanceBefore = whiteWinPercent(comparisonBefore) === null ? null : sign > 0 ? whiteWinPercent(comparisonBefore) : 100 - whiteWinPercent(comparisonBefore);
-  const opportunity = moverChanceBefore !== null && moverChanceBefore >= MISS_OPPORTUNITY;
-  let type = best ? 'best' : loss <= 1 ? 'excellent' : loss <= 3 ? 'good' : loss <= 7 ? 'inaccuracy' : loss <= 15 ? 'mistake' : 'blunder';
-  if (context.legalMovesCount === 1) type = 'forced';
-  else if (!context.provisional && context.isBookMove && loss <= 3) type = 'book';
-  // A mate in one on the board that was not played, whatever the played move keeps.
-  else if (context.mateInOneMissed) type = 'miss';
-  else if (!context.provisional && best && context.pvGap >= 12 && !context.obviousCapture) type = 'great';
-  else if (!context.provisional && (missedMate || context.opponentError && opportunity && context.pvGap >= 12 && loss > 7)) type = 'miss';
-  // Walking into a forced mate is judged by its consequence, not by the few points left to lose.
-  if (!context.provisional) type = allowedMateLabel(comparisonBefore, comparisonAfter, move.color, type);
-  return { type, loss, before, after, alternative: comparisonBefore.pv?.[0] || null, moverChanceBefore, ...context };
 }
 
 export function materialInfo(chess) {

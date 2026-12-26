@@ -1,81 +1,6 @@
 {
-  "note": "Homepage demo clips recorded by scripts/record-demos.mjs from the dev-only /demo-record views (real Board/report components, engine off). encoded=true enables playback.",
+  "note": "Existing opening concept clip (development only).",
   "clips": [
-    {
-      "id": "brilliant-review-loop",
-      "status": "live",
-      "encoded": true,
-      "view": "review",
-      "duration": 8.5,
-      "width": 1280,
-      "height": 900,
-      "fps": 24,
-      "bytes": {
-        "webm": 91773,
-        "mp4": 70216,
-        "poster": 65929
-      },
-      "recordedAt": "2026-12-13T14:47:43.691Z",
-      "kind": "live feature",
-      "source": "tests/fixtures/stockfish19-drawing-sacrifice.pgn (synthetic, not a historical game)",
-      "evidence": "tests/fixtures/demo/review-evidence.json",
-      "ply": 1,
-      "move": "Rxc2+",
-      "classification": "brilliant",
-      "engine": "Stockfish 19.0.1 lite-single",
-      "cta": "Open sample review imports this same fixture"
-    },
-    {
-      "id": "player-report-loop",
-      "status": "live",
-      "encoded": true,
-      "view": "report",
-      "duration": 10.5,
-      "width": 1280,
-      "height": 800,
-      "fps": 24,
-      "bytes": {
-        "webm": 186806,
-        "mp4": 169328,
-        "poster": 76985
-      },
-      "recordedAt": "2026-12-13T14:47:43.692Z",
-      "kind": "live feature",
-      "source": "tests/fixtures/demo/report-games.js (10 legal fixture games, fictional identities)",
-      "evidence": "tests/fixtures/demo/report-evidence.json (real batch review, balanced policy)",
-      "sample": {
-        "selected": 10,
-        "scoreReady": 7,
-        "meanAccuracy": 71.6,
-        "results": {
-          "win": 4,
-          "draw": 3,
-          "loss": 3,
-          "unknown": 0
-        },
-        "topTheme": "Piece safety"
-      }
-    },
-    {
-      "id": "ai-coach-concept-loop",
-      "status": "concept",
-      "encoded": true,
-      "view": "coach",
-      "duration": 9,
-      "width": 1280,
-      "height": 800,
-      "fps": 24,
-      "bytes": {
-        "webm": 115047,
-        "mp4": 73019,
-        "poster": 87924
-      },
-      "recordedAt": "2026-12-13T14:47:43.692Z",
-      "kind": "concept preview (Coming soon)",
-      "source": "Storyboard: 1.e4 e5 2.Nf3; highlighted squares d4/e5 computed with chess.js",
-      "mascot": "public/mascot/rook-coach.svg (original)",
-      "note": "Not an implemented AI conversation"
-    },
     {
       "id": "opening-lesson-concept-loop",
       "status": "concept",
@@ -91,7 +16,7 @@
         "poster": 87897
       },
       "recordedAt": "2026-12-13T14:47:43.692Z",
-      "kind": "concept preview (Coming soon)",
+      "kind": "opening concept",
       "source": "Storyboard: 1.e4 e5 2.Nf3 Nc6 3.Bc4; f7 attack verified with chess.js attackers()",
       "note": "Italian Game only; not a promised catalogue"
     }

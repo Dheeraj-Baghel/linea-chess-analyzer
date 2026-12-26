@@ -1,3 +1,8 @@
+> **Historical document.** This describes the earlier review system, which was removed on the
+> `rebuild-game-review` branch in December 2026. It is not current behaviour. The old code is
+> in Git at `fa968bc` and on `backup/game-review-hosted`. The new review is described in
+> `src/review/README.md`.
+
 # Linea coaching audit · 16 December 2026
 
 The local audit covers the opening and middlegame work as Stages 1 and 2, followed by Stages 3–10 in [the roadmap](MASTER_ROADMAP.md). It builds on the existing implementation. The original measurements in [the benchmark report](FINAL_BENCHMARK_REPORT.md) refer to the earlier version.

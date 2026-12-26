@@ -1,5 +1,3 @@
-/* Shared accessibility behavior, not a second theme or a blanket recolor.
-   Contrast lives with semantic tokens/components in styles.css and review.css. */
 [hidden] { display: none !important; }
 .sr-only {
   position: absolute !important;

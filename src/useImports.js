@@ -14,7 +14,7 @@ export function useImports(onImport) {
     if (value.length > 2000000) { store.setTextError(kind, 'Please use a single game under 2 MB.'); return; }
     try {
       if (kind === 'pgn') { assertSinglePgn(value); if (!state.focusColor) throw new Error('Choose White or Black as the player to focus on for this PGN.'); }
-      onImport(kind, value, kind === 'pgn' ? { color: state.focusColor, autoReview: true } : null); store.markLoaded(null);
+      onImport(kind, value, kind === 'pgn' ? { color: state.focusColor } : null); store.markLoaded(null);
     }
     catch (error) { store.setTextError(kind, error.message || 'The notation could not be read.'); }
   };
@@ -22,7 +22,7 @@ export function useImports(onImport) {
     if (row.key === store.getSnapshot().loadedKey) return;
     const provider = row.provider === 'chess.com' ? 'chesscom' : row.provider;
     try {
-      onImport('pgn', row.pgn, { provider: row.provider, id: row.id, url: row.url, username: row.username || null, color: row.color, autoReview: true });
+      onImport('pgn', row.pgn, { provider: row.provider, id: row.id, url: row.url, username: row.username || null, color: row.color });
       store.markLoaded(row.key);
     } catch (error) { store.patchProvider(provider, { error: `This game could not be loaded: ${error.message}` }); }
   };

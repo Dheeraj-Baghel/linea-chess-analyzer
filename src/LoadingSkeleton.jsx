@@ -26,14 +26,6 @@ export function ReportSkeleton({ kind = 'insights' }) {
   </div>;
 }
 
-export function PlayerReportLoading({ onBack }) {
-  return <main className="product-page player-report-page" aria-busy="true">
-    {onBack && <button className="text-button" onClick={onBack}>← Back to games</button>}
-    <h1>Saved player report</h1>
-    <p className="sr-only" role="status">Loading the saved player report…</p>
-    <ReportSkeleton kind="player-report" />
-  </main>;
-}
 
 export function InsightsEntryLoading() {
   return <main className="insights-entry-skeleton" aria-busy="true" data-loading-surface="insights-entry">

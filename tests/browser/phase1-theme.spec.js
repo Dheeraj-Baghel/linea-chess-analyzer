@@ -1,7 +1,6 @@
 import { test, expect } from './fixtures.js';
 import fs from 'node:fs/promises';
-import AxeBuilder from '@axe-core/playwright';
-import { clickMove, counter, currentFen, importText, originalPgn, shortPgn, square, start, advancedReview, closeTools, guidedReview, tool, reviewed } from './helpers.js';
+import { clickMove, counter, currentFen, importText, originalPgn, shortPgn, square, start, advancedReview, closeTools, tool } from './helpers.js';
 
 const screenshots = 'artifacts/screenshots/phase1';
 const evidence = 'artifacts/testing/phase1';
@@ -9,7 +8,7 @@ const evidence = 'artifacts/testing/phase1';
 // They now assert the same properties (compact shell, exact tokens, state retention,
 // accessibility, dialog focus) against the current cream/burnt-orange design and
 // analysis page v3, where the engine, settings and import moved out of the review header.
-const CANVAS = 'rgb(250, 247, 242)', ACTION = 'rgb(196, 82, 38)', CHART_LINE = 'rgb(130, 132, 127)';
+const CANVAS = 'rgb(250, 247, 242)', ACTION = 'rgb(196, 82, 38)';
 test.beforeEach(async () => { await fs.mkdir(screenshots, { recursive: true }); await fs.mkdir(evidence, { recursive: true }); });
 
 async function dimensions(page) {
@@ -18,12 +17,6 @@ async function dimensions(page) {
     return { width: innerWidth, height: innerHeight, pageWidth: document.documentElement.scrollWidth, header: rect('.workspace-topbar'), board: rect('.chessboard'), evaluation: rect('.eval-track'), transport: rect('.navigation-bar'), shell: rect('.workspace') };
   });
 }
-async function scan(page, name) {
-  const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-  await fs.writeFile(`${evidence}/axe-${name}.json`, JSON.stringify({ violations: result.violations, incomplete: result.incomplete }, null, 2));
-  expect(result.violations.map(item => ({ id: item.id, targets: item.nodes.map(node => node.target) }))).toEqual([]);
-}
-
 test('L02 compact desktop shell, exact theme tokens and unchanged native engine', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await start(page, { pause: false });
@@ -44,7 +37,7 @@ test('L02 compact desktop shell, exact theme tokens and unchanged native engine'
   expect(size.pageWidth).toBeLessThanOrEqual(1440);
   await expect(page.locator('html')).toHaveCSS('background-color', CANVAS);
   await expect(page.locator('.button.primary').first()).toHaveCSS('background-color', ACTION);
-  await expect(page.locator('.gr-move.current')).toHaveCount(1); await expect(page.locator('.gr-move.current')).toHaveAttribute('aria-current', 'step');
+  await expect(page.locator('.move-entry.current')).toHaveCount(1); await expect(page.locator('.move-entry.current')).toHaveAttribute('aria-current', 'step');
   const smallText = [...engineText, ...await page.locator('.player-rating, .move-counter > span').evaluateAll(nodes => nodes.map(node => ({ text: node.textContent.trim(), font: parseFloat(getComputedStyle(node).fontSize) })))];
   expect(smallText.length).toBeGreaterThanOrEqual(4); expect(smallText.every(item => item.font >= 12), JSON.stringify(smallText)).toBe(true);
   await page.screenshot({ path: `${screenshots}/desktop-1440.png`, fullPage: true });
@@ -92,14 +85,14 @@ test('L02 saved palettes migrate without changing board state, annotations, orig
   let workers = 0; page.on('worker', () => { workers++; });
   await start(page, { pause: false });
   await expect(page.locator('.chessboard')).toHaveClass(/theme-walnut/);
-  await importText(page, shortPgn, 'PGN game', { guided: false }); await advancedReview(page);
+  await importText(page, shortPgn, 'PGN game'); await advancedReview(page);
   await page.getByRole('button', { name: 'Resume position analysis', exact: true }).click();
   await expect(page.locator('.engine-status')).toHaveText('Search complete', { timeout: 30000 }); await closeTools(page);
   await clickMove(page, 'd2', 'd4');
   await (await tool(page, 'Rose annotation color')).click();
   await square(page, 'c4').click();
-  // A branch move hands the shared engine to the live branch review; wait for its verdict.
-  await expect(page.getByRole('region', { name: 'Live variation move review' }).locator('h3')).toHaveAttribute('data-feedback-type', /.+/, { timeout: 30000 });
+  // A branch move pauses live analysis; no search follows it.
+  await advancedReview(page); await expect(page.locator('.engine-status')).toHaveText('Paused'); await closeTools(page);
   const fen = await currentFen(page), beforeWorkers = workers;
   const searches = await page.evaluate(() => window.__phase1Searches.length);
   await (await tool(page, 'Display settings')).click();
@@ -111,7 +104,6 @@ test('L02 saved palettes migrate without changing board state, annotations, orig
   await expect(page.getByRole('button', { name: 'Return to game', exact: true })).toBeVisible();
   await expect(square(page, 'c4').locator('.square-mark')).toHaveCount(1);
   await expect(counter(page)).toHaveText('1');
-  await expect(page.getByRole('region', { name: 'Live variation move review' }).locator('h3')).toHaveAttribute('data-feedback-type', /.+/);
   expect(await currentFen(page)).toBe(fen);
   expect(await originalPgn(page)).toBe(shortPgn);
   expect(workers).toBe(beforeWorkers);
@@ -122,78 +114,13 @@ test('L02 saved palettes migrate without changing board state, annotations, orig
   await fs.writeFile(`${evidence}/preference-state-retention.json`, JSON.stringify({ workers, searches, stored, originalPgnPreserved: true, variationAndMarksPreserved: true }, null, 2));
 });
 
-test('L02 every classification stays legible on yellow selected moves', async ({ page }) => {
-  await start(page);
-  // Presentation-only fixtures mount the actual FeedbackBadge component. They
-  // are explicitly labeled synthetic styles, never represented as engine review.
-  await page.evaluate(async () => {
-    const [{ default: React }, { default: ReactDOM }, { FeedbackBadge }, { FEEDBACK }] = await Promise.all([
-      import('/node_modules/.vite/deps/react.js'), import('/node_modules/.vite/deps/react-dom_client.js'), import('/src/Panels.jsx'), import('/src/chess.js'),
-    ]);
-    // Vite's CommonJS prebundles expose their React APIs through default exports.
-    const { createElement: h } = React, { createRoot } = ReactDOM;
-    const fixture = document.createElement('section'); fixture.id = 'phase1-classification-fixture';
-    Object.assign(fixture.style, { padding: '24px', margin: '24px auto', maxWidth: '860px', background: 'var(--surface)', border: '1px solid var(--border)' });
-    document.body.appendChild(fixture);
-    createRoot(fixture).render(h('div', null,
-      h('h2', { style: { fontSize: '18px', marginBottom: '16px' } }, 'Synthetic classification styles - not game analysis'),
-      ...Object.keys(FEEDBACK).flatMap(type => [false, true].map(selected => h('button', { key: `${type}-${selected}`, className: `move-entry ${selected ? 'current' : ''}`, style: { width: '100%', marginBottom: '8px' }, 'data-category': type, 'data-selected': String(selected) }, h('span', null, 'Nf3'), h(FeedbackBadge, { record: { type }, text: true })))),
-    ));
-  });
-  const fixture = page.locator('#phase1-classification-fixture');
-  const categoryCount = await page.evaluate(async () => Object.keys((await import('/src/chess.js')).FEEDBACK).length);
-  await expect(fixture.locator('.feedback-badge')).toHaveCount(categoryCount * 2);
-  const colors = await fixture.locator('.move-entry').evaluateAll(nodes => {
-    const rgb = color => color.match(/[\d.]+/g).slice(0, 3).map(Number);
-    const lum = color => rgb(color).map(value => value / 255).map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4).reduce((sum, value, i) => sum + value * [.2126, .7152, .0722][i], 0);
-    const ratio = (fg, bg) => { const [a, b] = [lum(fg), lum(bg)].sort((a, b) => b - a); return (a + .05) / (b + .05); };
-    const background = node => {
-      for (let element = node; element; element = element.parentElement) {
-        const value = getComputedStyle(element).backgroundColor;
-        if (value !== 'rgba(0, 0, 0, 0)' && value !== 'transparent') return value;
-      }
-      return getComputedStyle(document.documentElement).backgroundColor;
-    };
-    return nodes.map(node => {
-      const badge = node.querySelector('.feedback-badge'), icon = node.querySelector('.feedback-icon');
-      return { category: node.dataset.category, selected: node.dataset.selected, label: badge.textContent.trim(), notationRatio: ratio(getComputedStyle(node).color, background(node)), badgeRatio: ratio(getComputedStyle(badge).color, background(badge)), iconRatio: ratio(getComputedStyle(icon).color, background(icon)), badgeForeground: getComputedStyle(badge).color, badgeBackground: background(badge) };
-    });
-  });
-  for (const row of colors) {
-    expect(row.notationRatio, JSON.stringify(row)).toBeGreaterThanOrEqual(4.5);
-    expect(row.badgeRatio, JSON.stringify(row)).toBeGreaterThanOrEqual(4.5);
-    expect(row.iconRatio, JSON.stringify(row)).toBeGreaterThanOrEqual(4.5);
-    expect(row.label).toBeTruthy();
-  }
-  await fixture.screenshot({ path: `${screenshots}/classification-style-fixture.png` });
-  await fs.writeFile(`${evidence}/selected-move-contrast.json`, JSON.stringify(colors, null, 2));
-});
-
-test('L02 real reviewed selected move, graph, report and mobile insights stay accessible', async ({ page }) => {
-  await start(page); await importText(page, '1. f3 e5 2. g4 Qh4# 0-1');
-  await reviewed(page, 40000);
-  await page.locator('.move-entry').nth(2).click();
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await scan(page, 'reviewed-yellow-move');
-  await page.screenshot({ path: `${screenshots}/reviewed-move.png`, fullPage: true });
-  await guidedReview(page);
-  await expect(page.locator('.review-chart polyline')).toHaveCSS('stroke', CHART_LINE);
-  await scan(page, 'desktop-report');
-  await page.screenshot({ path: `${screenshots}/desktop-report.png`, fullPage: true });
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole('navigation', { name: 'Analysis workspace views' }).getByRole('button', { name: 'Review', exact: true }).click();
-  await scan(page, 'mobile-report');
-  expect((await dimensions(page)).pageWidth).toBeLessThanOrEqual(390);
-  await page.screenshot({ path: `${screenshots}/mobile-report.png`, fullPage: true });
-});
-
 test('L02 short-height keyboard dialogs preserve focus and reduced motion', async ({ page }) => {
   // These three dialogs are opened from the site header (home and games pages); the review
   // screen reaches them through Analysis tools, which the product suite covers.
   await page.setViewportSize({ width: 1024, height: 500 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/'); await expect(page.getByRole('heading', { name: /Turn your mistakes/ })).toBeVisible();
-  for (const label of ['Display settings', 'Keyboard shortcuts and help (?)', 'Review my game']) {
+  for (const label of ['Display settings', 'Keyboard shortcuts and help (?)', 'Open a game']) {
     const invoker = page.getByRole('banner').getByRole('button', { name: label, exact: true });
     await invoker.click();
     const dialog = page.getByRole('dialog');
