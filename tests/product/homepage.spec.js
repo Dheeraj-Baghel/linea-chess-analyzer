@@ -96,7 +96,7 @@ test('home renders one screen on desktop, tablet and phone without loading previ
     await page.setViewportSize({ width, height }); await page.goto('/');
     await expect(page.getByText('FREE DURING BETA', { exact: true })).toBeInViewport();
     const buttons = page.locator('.hero-actions').getByRole('button');
-    await expect(buttons).toHaveText([/Review my game/, /Analyze my chess life/]);
+    await expect(buttons).toHaveText(['Review my game', 'Analyze my chess life']);
     const [review, analyze] = await buttons.evaluateAll(items => items.map(el => {
       const { x, y, width } = el.getBoundingClientRect();
       return { x, y, width, background: getComputedStyle(el).backgroundColor };

@@ -38,7 +38,7 @@ test('username archives, month/format filters and selected game import open the 
   await dialog.getByRole('combobox', { name: 'Filter games by time format', exact: true }).selectOption('all'); await expect(dialog.locator('.archive-game')).toHaveCount(1);
   expect(workers).toEqual([]); // Searching and looking at games starts nothing.
   await dialog.locator('.archive-game').click(); await expect(dialog).not.toBeVisible();
-  await expect(page.locator('.sample-badge')).toHaveText('CHESS.COM'); await expect(counter(page)).toHaveText('0');
+  await expect(page.locator('.sample-badge')).toHaveText('CHESS.COM'); await expect(counter(page)).toHaveText('8');
   // The searched player is Black, so the board opens from Black's side. The chosen game is reviewed at once (Phase 8, as in the live app).
   await expect(page.locator('.square').first()).toHaveAttribute('data-square', 'h1');
   await expect(page.locator('.review-status')).toContainText(/\/8|Checking|Reviewed/); await page.getByRole('button', { name: 'Start Game Review', exact: true }).click(); await expect(page.locator('.move-entry')).toHaveCount(8);

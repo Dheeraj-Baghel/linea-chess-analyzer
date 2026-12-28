@@ -47,7 +47,7 @@ test('an optional Google Fonts outage does not block the board or real local eng
   await advancedReview(page); await page.getByRole('button', { name: 'Resume position analysis', exact: true }).click();
   await expect(page.locator('.engine-status')).toHaveText('Search complete', { timeout: 30000 });
   await expect(page.locator('.engine-arrow')).toHaveCount(1);
-  await closeTools(page); await page.getByRole('button', { name: 'Next move (Right arrow)', exact: true }).click();
+  await closeTools(page); await page.keyboard.press('ArrowRight');
   await expect(page.locator('.move-counter strong')).toHaveText('29'); await advancedReview(page);
   await expect(page.locator('.engine-status')).toHaveText('Search complete', { timeout: 30000 });
   await expect(page.locator('.engine-error')).toHaveCount(0);

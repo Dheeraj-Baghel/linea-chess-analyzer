@@ -128,7 +128,7 @@ export default function PlayerReportPage({ state, batch, onOpen, onBack, onPract
   const { manifest, report, error } = state;
   const back = <button className="text-button" onClick={() => { batch.pause(); onBack(); }}>← Back to games</button>;
   if (!manifest || !report) return <main className="product-page">{back}<div className="product-empty"><h1>Player report</h1><p role="status">{error || 'Reading local games…'}</p></div></main>;
-  const open = (key, ply = 0) => { batch.pause(); onOpen(key, ply, manifest.key); };
+  const open = (key, ply = null) => { batch.pause(); onOpen(key, ply, manifest.key); };
   const dates = manifest.selectedGames.map(game => game.date).filter(Boolean).sort();
   return <main className="product-page player-report-page">{back}
     <div className="page-intro"><div><span className="eyebrow">IN THESE GAMES</span><h1>{manifest.username}’s review</h1>

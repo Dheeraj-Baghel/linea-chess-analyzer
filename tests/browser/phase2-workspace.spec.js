@@ -13,16 +13,16 @@ async function workerTrace(page) {
 }
 async function axe(page, name) { const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze(); await fs.writeFile(`${output}/axe-${name}.json`, JSON.stringify(result, null, 2)); expect(result.violations).toEqual([]); }
 
-test('two columns retain square board, player rows and usable transport at desktop and mobile widths', async ({ page }) => {
+test('two columns retain square board, player rows and controller-free layout at desktop and mobile widths', async ({ page }) => {
   await start(page); const measurements = [];
   for (const viewport of [{ width: 1440, height: 900 }, { width: 1366, height: 768 }, { width: 1920, height: 1080 }, { width: 1024, height: 900 }, { width: 768, height: 1024 }, { width: 390, height: 844 }, { width: 360, height: 800 }]) {
     await page.setViewportSize(viewport); if (viewport.width < 768) await page.getByRole('button', { name: 'Board', exact: true }).click();
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    const size = await page.evaluate(() => { const rect = selector => document.querySelector(selector)?.getBoundingClientRect().toJSON(); return { width: innerWidth, page: document.documentElement.scrollWidth, board: rect('.chessboard'), eval: rect('.eval-track'), report: rect('.review-column'), transport: rect('.navigation-bar'), rail: rect('.tool-rail'), extra: rect('.report-column') }; });
+    const size = await page.evaluate(() => { const rect = selector => document.querySelector(selector)?.getBoundingClientRect().toJSON(); return { width: innerWidth, page: document.documentElement.scrollWidth, board: rect('.chessboard'), eval: rect('.eval-track'), report: rect('.review-column'), boardColumn: rect('.board-column'), rail: rect('.tool-rail'), extra: rect('.report-column') }; });
     measurements.push(size); expect(size.page).toBeLessThanOrEqual(viewport.width); expect(Math.abs(size.board.height - size.board.width)).toBeLessThan(1); expect(Math.abs(size.eval.height - size.board.height)).toBeLessThan(1);
-    expect(size.rail).toBeUndefined(); expect(size.extra).toBeUndefined(); expect(await page.locator('.navigation-bar').count()).toBe(1);
+    expect(size.rail).toBeUndefined(); expect(size.extra).toBeUndefined(); expect(await page.locator('.navigation-bar').count()).toBe(0);
     if (viewport.width >= 1000) { expect(size.report.width).toBeGreaterThanOrEqual(360); expect(size.report.width).toBeLessThanOrEqual(420); // Analysis page v3 column: minmax(360px, 420px).
-      expect(size.transport.bottom).toBeLessThanOrEqual(viewport.height); }
+      expect(size.boardColumn.bottom).toBeLessThanOrEqual(viewport.height); }
   }
   await fs.writeFile(`${output}/layout-matrix.json`, JSON.stringify(measurements, null, 2));
 });
@@ -55,7 +55,7 @@ test('PGN/FEN/provider drafts and one pending request survive closing and resizi
 test('Go to start and confirmed New analysis preserve saved games and clear only current branch and marks', async ({ page }) => {
   await start(page); await importText(page, shortPgn, 'PGN game'); await clickMove(page, 'd2', 'd4'); await (await tool(page, 'Rose annotation color')).click(); await square(page, 'e4').click();
   // Going to the start now steps out of the branch and keeps it as a reopenable line in the move list.
-  await page.getByRole('button', { name: 'First position (Home)', exact: true }).click(); await expect(counter(page)).toHaveText('0'); await expect(page.getByRole('button', { name: 'Return to game', exact: true })).toHaveCount(0);
+  await page.keyboard.press('Home'); await expect(counter(page)).toHaveText('0'); await expect(page.getByRole('button', { name: 'Return to game', exact: true })).toHaveCount(0);
   const kept = page.getByRole('button', { name: /^Explore 1\. d4/ }); await expect(kept).toBeVisible(); await kept.click();
   await expect(counter(page)).toHaveText('1'); await expect(page.getByRole('button', { name: 'Return to game', exact: true })).toBeVisible(); await expect(square(page, 'e4').locator('.square-mark')).toHaveCount(1);
   await page.getByRole('button', { name: 'New analysis', exact: true }).click(); await page.getByRole('button', { name: 'Keep current analysis', exact: true }).click(); await expect(counter(page)).toHaveText('1');

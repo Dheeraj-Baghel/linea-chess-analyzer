@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react';
-import { ArrowLeft, ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react';
+import { Pause, Play, RotateCcw } from 'lucide-react';
 import { moveLabel } from '../../chess.js';
 import MoveIcon, { FEEDBACK } from './labels.jsx';
 
 // Plays through a saved engine line on the board: what was expected after the move, or the better move.
 // The game is not touched. `compact` is the form for a small screen: the way back and the buttons come
 // first, directly under the board, and the words after them.
-export default function LinePlayer({ line, playing, onStep, onMode, onToggle, onReplay, compact = false, onBack }) {
+export default function LinePlayer({ line, playing, onStep, onMode, onToggle, onReplay, compact = false }) {
   const { mode, step, lines, record, comment } = line, moves = lines[mode], reviewed = lines.played[0], feedback = FEEDBACK[record.type], next = moves[step], panel = useRef(null);
   // Read once when it opens; stepping leaves the focus on the buttons.
   useEffect(() => { panel.current?.focus({ preventScroll: true }); }, []);
@@ -18,13 +18,12 @@ export default function LinePlayer({ line, playing, onStep, onMode, onToggle, on
     <p className="explanation-step" aria-live="polite" aria-atomic="true">{step ? `Showing ${moveLabel(moves[step - 1])}` : 'Before the reviewed move'} · {step} / {moves.length}</p></>;
   const list = <div className="illustration-line" role="group" aria-label="Moves of the line"><button aria-current={!step ? 'step' : undefined} onClick={() => onStep(0)}>Start</button>{moves.map((move, index) => <button key={`${index}-${move.uci}`} aria-current={step === index + 1 ? 'step' : undefined} aria-label={`Show ${moveLabel(move)}`} onClick={() => onStep(index + 1)}>{moveLabel(move)}</button>)}</div>;
   const controls = <div className="illustration-controls" role="group" aria-label="Play the line">
-    <button className="icon-button" aria-label="Line: previous move" disabled={!step} onClick={() => onStep(step - 1)}><ChevronLeft size={18} /></button>
+    <button className="text-button" aria-label="Line: previous move" disabled={!step} onClick={() => onStep(step - 1)}>Previous</button>
     <button className="button secondary" onClick={onToggle} aria-label={playing ? 'Pause the line' : 'Play the line'}>{playing ? <Pause size={16} /> : <Play size={16} />}{playing ? 'Pause' : 'Play'}</button>
-    <button className="icon-button" aria-label="Line: next move" disabled={step >= moves.length} onClick={() => onStep(step + 1)}><ChevronRight size={18} /></button>
+    <button className="text-button" aria-label="Line: next move" disabled={step >= moves.length} onClick={() => onStep(step + 1)}>Next</button>
     <button className="text-button" onClick={onReplay}><RotateCcw size={15} />Replay</button>
   </div>;
   return <section ref={panel} tabIndex={-1} className={`gr-card commentary-box explanation-playback ${compact ? 'compact' : ''}`} role="region" aria-label="Engine line" data-line-step={step}>
-    {onBack && <button className="branch-return-button" onClick={onBack}><ArrowLeft size={14} aria-hidden="true" />Back to review</button>}
     {compact && controls}
     <p className="variation-review-context">ILLUSTRATIVE ENGINE LINE <span>Not the recorded game</span></p>
     {compact ? <>{place}{choice}{list}{origin}</> : <>{origin}{choice}{place}{list}{controls}</>}

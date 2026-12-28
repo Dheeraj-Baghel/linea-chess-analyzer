@@ -14,6 +14,16 @@ const guided = async (page, pgn) => { await review(page, pgn); await openMoves(p
 const real = JSON.parse(readFileSync('tests/fixtures/review-comparison/validation-set.json', 'utf8')).games.find(game => game.id === '182588901895').pgn;
 const comparison = readFileSync('tests/fixtures/review-comparison/linea-review-comparison-games.pgn', 'utf8').split(/\n(?=\[Event )/)[1].trim(); // 121 moves.
 
+test('the best next move has a wider green arrow without a star badge', async ({ page }) => {
+  await review(page, matePgn);
+  await page.keyboard.press('End');
+  await page.keyboard.press('ArrowLeft');
+  const hint = page.locator('.best-move-arrow[data-arrow-from="d8"][data-arrow-to="h4"]');
+  await expect(hint.locator('line')).toHaveAttribute('stroke-width', '11');
+  await expect(hint.locator('line')).toHaveAttribute('stroke', 'var(--success)');
+  await expect(hint.locator('text, circle')).toHaveCount(0);
+});
+
 test('labels stand in the move list with words for screen readers, and survive a reload without the engine', async ({ page }) => {
   const workers = []; page.on('worker', worker => { if (/engine/.test(worker.url())) workers.push(worker.url()); });
   await guided(page, matePgn); await expect(icons(page)).toHaveCount(4);
@@ -78,7 +88,7 @@ test('the card, the board and the comment speak of the same move', async ({ page
 
 test('Explain shows both lines and plays them on the board; Escape and Back return to the move', async ({ page }) => {
   await guided(page, matePgn); await button(page, 'Go to 2. g4, Blunder').click(); await button(page, 'Explain').click(); await expect(card(page)).toContainText('What can follow: 2… Qh4#'); await expect(card(page)).toContainText('Better: 2. '); await expect(card(page)).not.toContainText(/Observable|How sure|Provisional|Coach level/);
-  await button(page, 'Play reviewed line').click(); const line = page.getByRole('region', { name: 'Engine line' }); await expect(page.getByRole('heading', { name: 'Why this move?' })).toBeVisible(); await expect(line).toHaveAttribute('data-line-step', '1'); await expect(counter(page)).toHaveText('1'); await expect(page.locator('.illustration-arrow')).toHaveCount(1);
+  await button(page, 'Play reviewed line').click(); const line = page.getByRole('region', { name: 'Engine line' }); await expect(page.getByRole('heading', { name: 'Game Review', exact: true })).toBeVisible(); await expect(line).toHaveAttribute('data-line-step', '1'); await expect(counter(page)).toHaveText('1'); await expect(page.locator('.illustration-arrow')).toHaveCount(1);
   await page.keyboard.press('ArrowRight'); await expect(line).toHaveAttribute('data-line-step', '2'); await expect(page.locator('[data-square="h4"]')).toHaveAttribute('aria-label', /Black queen/); await button(page, 'Preferred alternative').click(); await expect(line).toHaveAttribute('data-line-step', '0'); await expect(page.locator('[data-square="g2"]')).toHaveAttribute('aria-label', /White pawn/);
   await button(page, 'Play the line').click(); await expect.poll(async () => Number(await line.getAttribute('data-line-step')), { timeout: 8000 }).toBeGreaterThanOrEqual(2); await button(page, 'Back to review').click(); await expect(heading(page)).toHaveText('g4 is a blunder'); await expect(counter(page)).toHaveText('3');
   await button(page, 'Explain').click(); await button(page, 'Play the better line').click(); await expect(button(page, 'Preferred alternative')).toHaveAttribute('aria-pressed', 'true'); await page.keyboard.press('Escape'); await expect(heading(page)).toHaveText('g4 is a blunder');
@@ -87,7 +97,9 @@ test('Explain shows both lines and plays them on the board; Escape and Back retu
 test('Try the better move, and a move of my own: each gets its label, and the game keeps its own', async ({ page }) => {
   await guided(page, matePgn); const before = await moveNames(page); await button(page, 'Go to 2. g4, Blunder').click(); await button(page, 'Show solution').click();
   const better = page.locator('.coach-alternative'), san = (await better.innerText()).match(/Try (\S+) instead/)[1]; await better.click();
-  await expect(page.getByRole('heading', { name: 'Move Review' })).toBeVisible(); await expect(heading(page)).toHaveText(`${san} is the best move`, { timeout: 30000 }); await expect(words(page)).toHaveText(/\S/, { timeout: 20000 }); await expect(page.locator('.inline-line')).toContainText('2.');
+  await expect(page.locator('.navigation-bar, .gr-stepper, .gr-transport, .review-panel-heading')).toHaveCount(0);
+  await expect(page.locator('.review-back-bar h2')).toHaveText('Game Review');
+  await expect(page.getByRole('heading', { name: 'Game Review', exact: true })).toBeVisible(); await expect(heading(page)).toHaveText(`${san} is the best move`, { timeout: 30000 }); await expect(words(page)).toHaveText(/\S/, { timeout: 20000 }); await expect(page.locator('.inline-line')).toContainText('2.');
   await button(page, 'Return to game').click(); await expect(counter(page)).toHaveText('2'); expect(await moveNames(page)).toEqual(before);
   await clickMove(page, 'h2', 'h3'); await expect(heading(page)).toHaveText(/^h3 is /, { timeout: 30000 }); await expect(page.locator('.board-feedback')).toHaveCount(1); await button(page, 'Resume').click(); await expect(counter(page)).toHaveText('3'); await expect(page.locator('.inline-line')).toHaveCount(0); expect(await moveNames(page)).toEqual(before);
 });

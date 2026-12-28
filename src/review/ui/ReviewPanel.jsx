@@ -1,5 +1,6 @@
+import ReviewBackBar from './ReviewBackBar.jsx';
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowUpRight, BookOpen, Check, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Lightbulb, Pause, Play, RefreshCw, RotateCcw, SkipForward, Sparkles, Star } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Check, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Lightbulb, Pause, Play, RefreshCw, RotateCcw, SkipForward, Sparkles, Star } from 'lucide-react';
 import { moveLabel, scoreText } from '../../chess.js';
 import { PHASES } from '../grading/phases.js';
 import { accuracyText, phaseText, ratingText } from './evaluation.js';
@@ -75,7 +76,7 @@ function Overview({ game, screen, ply, onStart, onNavigate }) {
       {note && <p role="status" className="ov-note">{note}</p>}
       {review.error && <p role="alert" className="inline-error">{review.error}</p>}
     </div>
-    <footer className="gr-footer"><button className="button primary full-width start-review" onClick={() => { onStart(); if (!ply && game.moves.length) onNavigate(1); }}><Play size={18} fill="currentColor" />Start Game Review</button></footer>
+    <footer className="gr-footer"><button className="button primary full-width start-review" onClick={() => { onStart(); if (game.moves.length && (!ply || ply === game.moves.length)) onNavigate(1); }}><Play size={18} fill="currentColor" />Start Game Review</button></footer>
   </>;
 }
 
@@ -132,12 +133,14 @@ export function KeyMoment({ next, onGo, className }) {
   return <button className={`${className} key-moment`} aria-label="Next key moment (K)" title="Next key moment (K)" disabled={!next} onClick={onGo}><SkipForward size={16} aria-hidden="true" /><span>Key moment</span></button>;
 }
 
-function Guided({ game, screen, ply, variation, variationPly, lastLine, playing, onTogglePlay, onNavigate, onVariationNavigate, onReopenLine, onTry, onRetry, onSearch, onShowLine, onKeyMoment, explain, onExplain }) {
-  const coach = useMemo(() => gameCoach(game), [game]), total = game.moves.length, current = variation ? variationPly : ply, limit = variation ? variation.moves.length : total;
+function Guided({ game, screen, ply, playing, onTogglePlay, variation, variationPly, lastLine, onNavigate, onVariationNavigate, onReopenLine, onTry, onRetry, onSearch, onShowLine, onKeyMoment, explain, onExplain }) {
+  const coach = useMemo(() => gameCoach(game), [game]), total = game.moves.length;
+  const current = variation ? variationPly : ply, limit = variation ? variation.moves.length : total;
+  const go = variation ? onVariationNavigate : onNavigate;
   // Where the panel scrolls (a phone held sideways), another move is shown from its label and comment.
   const body = useRef(null); useEffect(() => { if (body.current) body.current.scrollTop = 0; }, [ply, variation, variationPly]);
-  const go = target => (variation ? onVariationNavigate : onNavigate)(Math.max(0, Math.min(limit, target)));
-  return <>
+  return (
+    <>
     <div ref={body} className="gr-body guided-review" role="region" aria-label="Guided game review">
       <div className="coach-stage">
         <img className="coach-portrait" src={`/mascot/coach-${coach}.webp`} alt={`Linea ${coach} coach`} />
@@ -145,36 +148,41 @@ function Guided({ game, screen, ply, variation, variationPly, lastLine, playing,
       </div>
       {!variation && <div className="gr-actions with-key-moment">
         <button className="button secondary explain-toggle" aria-expanded={explain && Boolean(screen.record)} disabled={!screen.record} onClick={() => onExplain(!explain)}><Lightbulb size={16} />{explain && screen.record ? 'Hide' : 'Explain'}</button>
-        <button className="button primary" disabled={ply >= total} onClick={() => go(ply + 1)}><Play size={15} fill="currentColor" />Next</button>
+        <button className="button primary" disabled={ply >= total} onClick={() => onNavigate(ply + 1)}><Play size={15} fill="currentColor" />Next</button>
         <KeyMoment next={screen.nextKey} onGo={onKeyMoment} className="button secondary" />
       </div>}
       {!variation && wantsFacts() && <Suspense fallback={null}><FactsPanel evidence={screen.review.evidence} positions={screen.review.positions} grades={screen.review.grades} threatPositions={screen.review.threatPositions} ply={ply} onExport={screen.review.exportRecord} /></Suspense>}
       {(total > 0 || variation) && <><MoveTable game={game} records={screen.records} evaluationAt={screen.evaluationAt} ply={variation ? variation.basePly : ply} onNavigate={onNavigate} variation={variation} variationPly={variationPly} branchRecords={screen.branch.records} onVariationNavigate={onVariationNavigate} lastLine={lastLine} onReopenLine={onReopenLine} />
         {total > 0 && <div className="gr-chart"><ReviewChart game={game} evaluationAt={screen.evaluationAt} records={screen.records} ply={variation ? variation.basePly : ply} onNavigate={onNavigate} /></div>}</>}
     </div>
-    <footer className="gr-footer gr-transport" aria-label="Review navigation">
-      <button className="icon-button" aria-label="Review: first position" disabled={!current} onClick={() => go(0)}><ChevronFirst size={20} /></button>
-      <button className="icon-button" aria-label="Review: previous move" disabled={!current} onClick={() => go(current - 1)}><ChevronLeft size={20} /></button>
-      <button className="icon-button gr-play" aria-label={playing ? 'Review: pause playback' : variation ? 'Review: play variation' : 'Review: play game'} disabled={!limit} onClick={onTogglePlay}>{playing ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}</button>
-      <button className="icon-button" aria-label="Review: next move" disabled={current >= limit} onClick={() => go(current + 1)}><ChevronRight size={20} /></button>
-      <button className="icon-button" aria-label="Review: last position" disabled={current >= limit} onClick={() => go(limit)}><ChevronLast size={20} /></button>
-    </footer>
-  </>;
+    {limit > 0 && <nav className="review-move-arrows" aria-label="Review navigation">
+      <button aria-label="Review: first position" disabled={!current} onClick={() => go(0)}><ChevronFirst /></button>
+      <button aria-label="Review: previous move" disabled={!current} onClick={() => go(current - 1)}><ChevronLeft /></button>
+      <button className="review-play" aria-label={playing ? 'Review: pause playback' : variation ? 'Review: play variation' : 'Review: play game'} onClick={onTogglePlay}>
+        {playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
+      </button>
+      <button aria-label="Review: next move" disabled={current >= limit} onClick={() => go(current + 1)}><ChevronRight /></button>
+      <button aria-label="Review: last position" disabled={current >= limit} onClick={() => go(limit)}><ChevronLast /></button>
+    </nav>}
+    </>
+  );
 }
 
 // The review beside the board, in three forms: the overview, the guided review, and a line that is played
 // through. All of them only read the review; changing between them searches nothing. On a phone the line is
 // with the board (`lineAtBoard`), see BoardReview.jsx.
 export default function ReviewPanel(props) {
-  const { game, screen, ply, variation, variationPly, playing, onTogglePlay, onOverview, onStart, onNavigate, onVariationNavigate, onReturn, onReplay, onCloseLine, lineAtBoard, compactLine } = props, { review, branch } = screen, line = lineAtBoard ? null : screen.line;
-  const total = game.moves.length, guided = Boolean(line || variation || screen.guided), current = variation ? variationPly : ply, limit = variation ? variation.moves.length : total, go = variation ? onVariationNavigate : onNavigate;
+  const { game, screen, ply, variation, playing, onTogglePlay, onStart, onNavigate, onOverview, onReturn, onReplay, onCloseLine, lineAtBoard, compactLine } = props, { review, branch } = screen, line = lineAtBoard ? null : screen.line;
+  const total = game.moves.length, guided = Boolean(line || variation || screen.guided);
   return <aside className={`review-panel ${guided ? 'mode-guided' : 'mode-overview'}`} aria-label="Game review panel" data-review={review.status}>
-    <header className="review-panel-heading">
-      {line ? <><div className="gr-head-top"><button key="close-line" className="branch-return-button" onClick={onCloseLine}><ArrowLeft size={14} />Back to review</button><span className="eyebrow">LINEA REVIEW</span></div><div className="gr-head-main"><h2>Why this move?</h2></div></>
-        : guided ? <><div className="gr-head-top">{variation ? <button type="button" className="branch-return-button" onClick={onReturn} title={variation.basePly ? `Return to ${moveLabel(game.moves[variation.basePly - 1])}` : 'Return to the starting position'}><ArrowLeft size={14} aria-hidden="true" /><span>Return to game</span></button> : <button key="overview" className="text-button gr-back" onClick={onOverview}><ArrowLeft size={14} />Back to Overview</button>}<span className="eyebrow">LINEA REVIEW</span></div>
-          <div className="gr-head-main"><h2>{variation ? 'Move Review' : 'Game Review'}</h2><div className="gr-stepper"><button className="icon-button" aria-label="Previous move in review" disabled={!current} onClick={() => go(current - 1)}><ChevronLeft size={16} /></button><span>{current} / {limit}</span><button className="icon-button" aria-label="Next move in review" disabled={current >= limit} onClick={() => go(current + 1)}><ChevronRight size={16} /></button></div></div></>
-          : <div className="gr-head-main"><div><span className="eyebrow">LINEA REVIEW</span><h2>Game Review</h2></div>{total > 0 && <span className="review-status"><ReviewStatus review={review} moves={total} holding={branch.holding} onSearch={props.onSearch} archived={game.archivedReview} /></span>}</div>}
-    </header>
+    {guided ? <ReviewBackBar key={line ? 'line' : variation ? 'variation' : 'overview'}
+      label={line ? 'Back to review' : variation ? 'Return to game' : 'Back to Overview'}
+      onBack={line ? onCloseLine : variation ? onReturn : onOverview} />
+      : <header className="review-panel-heading">
+        <div className="gr-head-main"><div><span className="eyebrow">LINEA REVIEW</span><h2>Game Review</h2></div>
+          {total > 0 && <span className="review-status"><ReviewStatus review={review} moves={total} holding={branch.holding} onSearch={props.onSearch} archived={game.archivedReview} /></span>}
+        </div>
+      </header>}
     {line ? <div className="gr-body guided-review"><LinePlayer compact={compactLine} line={line} playing={playing} onStep={screen.setStep} onMode={screen.setMode} onToggle={onTogglePlay} onReplay={onReplay} /></div>
       : !total && !variation ? <div className="gr-body"><section className="product-empty"><h3>Position analysis</h3><p>This FEN has no recorded game to review. Make legal moves on the board, or open Analysis tools for the engine.</p></section></div>
         : guided ? <Guided {...props} /> : <Overview game={game} screen={screen} ply={ply} onStart={onStart} onNavigate={onNavigate} />}

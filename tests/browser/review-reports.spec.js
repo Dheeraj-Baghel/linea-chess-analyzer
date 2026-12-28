@@ -18,6 +18,7 @@ const mockGame = (id, white, black, pgn) => ({
 });
 async function browse(page, provider) {
   const root = 'https://api.chess.com/pub/player/alice/games/';
+  await page.route('https://api.chess.com/pub/player/alice', route => route.fulfill({ json: {} }));
   const games = [mockGame(1001, 'Alice', 'Bob', matePgn), mockGame(1000, 'Chris', 'Alice',
     '[White "Chris"]\n[Black "Alice"]\n[Result "1-0"]\n\n1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# 1-0')];
   await page.route(root + '**', route => route.fulfill({ json: route.request().url().endsWith('archives') ? { archives: [root + '2026/09'] } : { games } }));
@@ -45,7 +46,7 @@ test('selected reports resume after a reload, open the right moment, and reuse b
   const errors = collectErrors(page);
   await browse(page, 'Chess.com');
   await page.locator('.game-check input').first().check(); await page.locator('.game-check input').last().check();
-  await button(page, 'Analyze selected (2)').click(); await page.waitForURL('**/player-report/**');
+  await button(page, 'Analyze selected 2').click(); await page.waitForURL('**/player-report/**');
   await button(page, 'Pause batch').click(); await expect(button(page, 'Resume batch')).toBeVisible();
   await page.reload(); await expect(button(page, 'Resume batch')).toBeVisible(); expect(await count(page)).toBe(0);
   await button(page, 'Resume batch').click(); await complete(page);
@@ -74,11 +75,11 @@ test('selected reports resume after a reload, open the right moment, and reuse b
 });
 
 test('Lichess reports stay local, and reanalyzing a compatible selection does not start Stockfish', async ({ page }) => {
-  await browse(page, 'Lichess'); await button(page, 'Analyze all (1)').click(); await complete(page);
+  await browse(page, 'Lichess'); await button(page, 'Analyze all 1').click(); await complete(page);
   const calls = await count(page); expect(calls).toBeGreaterThan(0);
-  await button(page, '← Back to games').click(); await button(page, 'Analyze all (1)').click(); await complete(page);
+  await button(page, '← Back to games').click(); await button(page, 'Analyze all 1').click(); await complete(page);
   expect(await count(page)).toBe(calls);
-  await page.locator('.report-game').first().click(); await expect(counter(page)).toHaveText('0');
+  await page.locator('.report-game').first().click(); await expect(counter(page)).toHaveText('4');
   await expect(page.locator('.sample-badge')).toContainText(/LICHESS/i);
 });
 

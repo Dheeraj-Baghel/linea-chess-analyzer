@@ -17,8 +17,8 @@ const frame = page => page.evaluate(() => new Promise(resolve => requestAnimatio
 function geometry(page) {
   return page.evaluate(() => {
     const rect = selector => { const node = [...document.querySelectorAll(selector)].find(item => item.getClientRects().length); return node ? node.getBoundingClientRect().toJSON() : null; };
-    const controls = [...document.querySelectorAll('.navigation-bar button')].filter(node => node.getClientRects().length).map(node => node.getBoundingClientRect().toJSON());
-    return { width: innerWidth, height: innerHeight, pageWidth: document.documentElement.scrollWidth, pageHeight: document.documentElement.scrollHeight, board: rect('.chessboard'), transport: rect('.navigation-bar'), header: rect('.workspace-topbar'), panel: rect('.review-panel'), controls };
+    const controls = [...document.querySelectorAll('.workspace-tools, .review-back-bar button')].filter(node => node.getClientRects().length).map(node => node.getBoundingClientRect().toJSON());
+    return { width: innerWidth, height: innerHeight, pageWidth: document.documentElement.scrollWidth, pageHeight: document.documentElement.scrollHeight, board: rect('.chessboard'), boardColumn: rect('.board-column'), transport: rect('.navigation-bar'), header: rect('.workspace-topbar'), panel: rect('.review-panel'), controls };
   });
 }
 async function importPosition(page, fen) {
@@ -30,7 +30,7 @@ async function importPosition(page, fen) {
   await expect(dialog).toHaveCount(0); await expect(page.getByRole('gridcell')).toHaveCount(64);
 }
 
-test('audit 07: the board, one-row header and transport fit the first screen at every audited size', async ({ page }) => {
+test('audit 07: the board, one-row header and player rows fit the first screen at every audited size', async ({ page }) => {
   test.setTimeout(120000);
   await sample(page);
   for (const [width, height] of [...PORTRAIT, ...LANDSCAPE, ...DESKTOP]) {
@@ -41,9 +41,9 @@ test('audit 07: the board, one-row header and transport fit the first screen at 
     expect(measured.board.width, `${size} board is never smaller than before`).toBeGreaterThanOrEqual(AUDITED[size]);
     expect(measured.board.right, `${size} board is inside the viewport`).toBeLessThanOrEqual(width);
     expect(measured.header.height, `${size} header is one row`).toBeLessThanOrEqual(60);
-    expect(measured.transport.bottom, `${size} transport is visible without scrolling`).toBeLessThanOrEqual(height);
-    expect(measured.transport.right, `${size} transport is inside the viewport`).toBeLessThanOrEqual(width);
-    for (const control of measured.controls) expect(Math.min(control.width, control.height), `${size} transport targets`).toBeGreaterThanOrEqual(36);
+    expect(measured.boardColumn.bottom, `${size} board column is visible without scrolling`).toBeLessThanOrEqual(height);
+    expect(measured.boardColumn.right, `${size} board column is inside the viewport`).toBeLessThanOrEqual(width);
+    for (const control of measured.controls) expect(Math.min(control.width, control.height), `${size} tools and back targets`).toBeGreaterThanOrEqual(36);
   }
 });
 
@@ -56,22 +56,27 @@ for (const [width, height] of LANDSCAPE) {
     expect(measured.panel.left, 'the move list is beside the board').toBeGreaterThanOrEqual(measured.board.right);
     expect(measured.panel.right).toBeLessThanOrEqual(width);
     expect(measured.panel.width).toBeGreaterThanOrEqual(280);
-    expect(measured.transport.left, 'transport is beside the board').toBeGreaterThanOrEqual(measured.board.right);
-    for (const control of measured.controls) expect(control.height).toBeGreaterThanOrEqual(44);
+    expect(measured.transport).toBeNull();
+    await expect(page.locator('.review-back-bar h2')).toHaveText('Game Review');
     // Both surfaces are visible, so the phone Board/Moves tabs are not shown.
     await expect(page.getByRole('navigation', { name: 'Analysis workspace views' })).toBeHidden();
     await expect(page.locator('.move-entry.current')).toBeVisible();
-    // Secondary playback speed gives way first; the essential transport stays.
-    for (const name of ['First position (Home)', 'Previous move (Left arrow)', 'Next move (Right arrow)', 'Last position (End)', 'Flip board (F)']) await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Analysis tools', exact: true }).click();
+    for (const name of ['Go to move', 'Playback speed']) await expect(page.getByRole('combobox', { name, exact: true })).toBeVisible();
+    for (const name of ['Flip board (F)', 'Play moves']) {
+      const control = page.getByRole('button', { name, exact: true });
+      await expect(control).toBeVisible();
+      expect((await control.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    }
   });
 }
 
-test('audit 07: the move list scrolls inside itself on a short screen and the page keeps one transport', async ({ page }) => {
+test('audit 07: the move list scrolls inside itself on a short screen and the page has no playback bar', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 }); await sample(page); await openMoves(page);
-  await expect(page.locator('.navigation-bar')).toHaveCount(1);
+  await expect(page.locator('.navigation-bar, .gr-transport, .gr-stepper')).toHaveCount(0);
   expect(await page.locator('.gr-moves').evaluate(list => list.scrollHeight > list.clientHeight)).toBe(true);
   const before = await counter(page).textContent();
-  await page.getByRole('button', { name: 'Next move (Right arrow)', exact: true }).click();
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
   await expect(counter(page)).toHaveText(String(Number(before) + 1));
   const measured = await geometry(page);
   expect(measured.pageHeight).toBeLessThanOrEqual(390); expect(measured.pageWidth).toBeLessThanOrEqual(844);
@@ -88,26 +93,30 @@ test.describe('rotation', () => {
       window.Worker = class extends Native { constructor(...args) { super(...args); window.__workers += 1; } };
     });
     await sample(page);
-    await page.getByRole('button', { name: 'First position (Home)', exact: true }).tap();
-    for (let index = 0; index < 4; index++) await page.getByRole('button', { name: 'Next move (Right arrow)', exact: true }).tap();
+    for (let index = 0; index <= 4; index++) {
+      await page.getByRole('button', { name: 'Analysis tools', exact: true }).tap();
+      await page.getByRole('combobox', { name: 'Go to move', exact: true }).selectOption(String(index));
+      await expect(counter(page)).toHaveText(String(index));
+    }
     await expect(counter(page)).toHaveText('4');
     // A manual mark on the main line, then a branch from the same position.
     await page.getByRole('button', { name: 'Analysis tools', exact: true }).tap();
     await page.getByRole('dialog').getByRole('button', { name: /^Annotate/ }).tap();
     await square(page, 'h4').tap(); await expect(square(page, 'h4').locator('.square-mark')).toHaveCount(1);
     await page.getByRole('button', { name: 'Exit annotation mode', exact: true }).tap();
+    await page.getByRole('button', { name: 'Analysis tools', exact: true }).tap();
     await page.getByRole('button', { name: 'Flip board (F)', exact: true }).tap();
-    await expect(page.getByRole('button', { name: 'Flip board (F)', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.square').first()).toHaveAttribute('data-square', 'h1');
     await page.evaluate(() => { window.__board = document.querySelector('.chessboard'); });
     const state = async () => ({
       counter: await counter(page).textContent(), mark: await square(page, 'h4').locator('.square-mark').count(),
-      flipped: await page.getByRole('button', { name: 'Flip board (F)', exact: true }).getAttribute('aria-pressed'),
+      flipped: await page.locator('.square').first().getAttribute('data-square'),
       sameBoard: await page.evaluate(() => window.__board === document.querySelector('.chessboard')),
       position: await page.evaluate(() => [...document.querySelectorAll('[data-square]')].map(node => node.getAttribute('aria-label')).join('|')),
       workers: await page.evaluate(() => window.__workers), url: page.url(),
     });
     const portrait = await state();
-    expect(portrait).toMatchObject({ counter: '4', mark: 1, flipped: 'true', sameBoard: true });
+    expect(portrait).toMatchObject({ counter: '4', mark: 1, flipped: 'h1', sameBoard: true });
 
     await page.setViewportSize({ width: 844, height: 390 }); await frame(page);
     expect(await state()).toEqual(portrait);
@@ -140,12 +149,12 @@ test.describe('rotation', () => {
   });
 });
 
-test('audit 07: 1024 × 768 keeps the header on one row and playback on the first screen', async ({ page }) => {
+test('audit 07: 1024 × 768 keeps the header on one row and the board on the first screen', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 }); await sample(page); await frame(page);
   const measured = await geometry(page);
   expect(measured.header.height).toBeLessThanOrEqual(56);
   expect(measured.board.width).toBe(548);
-  expect(measured.transport.bottom).toBeLessThanOrEqual(768);
+  expect(measured.boardColumn.bottom).toBeLessThanOrEqual(768);
   expect(measured.pageHeight).toBeLessThanOrEqual(768);
   for (const name of ['Practice', 'Analysis tools', 'Export', 'New analysis']) await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
   // The large desktop layout is unchanged.
@@ -237,8 +246,8 @@ test('recommendation 12: the landscape homepage fits one screen with the copy be
     const measured = await page.evaluate(() => { const rect = selector => document.querySelector(selector).getBoundingClientRect().toJSON(); return { pageHeight: document.documentElement.scrollHeight, pageWidth: document.documentElement.scrollWidth, copy: rect('.hero-copy'), stage: rect('.hero-stage') }; });
     expect(measured.pageHeight, `${width}x${height}`).toBeLessThanOrEqual(height); expect(measured.pageWidth).toBeLessThanOrEqual(width);
     expect(measured.stage.left, 'the board does not sit behind the copy').toBeGreaterThanOrEqual(measured.copy.right - 1);
-    for (const name of ['Review my game ↗', 'Analyze my chess life ↗']) {
-      const box = await page.locator('.hero-actions').getByRole('button').filter({ hasText: name.slice(0, -2) }).boundingBox();
+    for (const name of ['Review my game', 'Analyze my chess life']) {
+      const box = await page.locator('.hero-actions').getByRole('button', { name, exact: true }).boundingBox();
       expect(box.height).toBeGreaterThanOrEqual(44); expect(box.y + box.height).toBeLessThanOrEqual(height);
     }
   }

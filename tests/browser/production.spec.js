@@ -6,12 +6,13 @@ test('compiled production bundle loads with its real Stockfish worker and workin
   page.on('response', response => { if (response.url().startsWith(`${baseURL}/`) && response.status() >= 400) missing.push({ url: response.url(), status: response.status() }); });
   await start(page, { pause: false }); await advancedReview(page); await expect(page.locator('.engine-status')).toHaveText('Search complete', { timeout: 30000 });
   await page.getByRole('button', { name: 'Pause position analysis', exact: true }).click(); await closeTools(page); await importText(page, shortPgn);
-  await expect(page.getByRole('button', { name: 'First position (Home)' })).toBeDisabled();
+  await expect(page.locator('.navigation-bar')).toHaveCount(0);
+  await page.keyboard.press('ArrowLeft'); await expect(counter(page)).toHaveText('0');
   await square(page, 'd2').click(); await square(page, 'd4').click(); await expect(page.getByRole('button', { name: 'Return to game', exact: true })).toBeVisible();
   expect(await originalPgn(page)).toBe(shortPgn);
   await page.getByRole('button', { name: 'Return to game', exact: true }).click(); await expect(counter(page)).toHaveText('0');
-  await page.getByRole('button', { name: 'Next move (Right arrow)', exact: true }).click(); await expect(counter(page)).toHaveText('1');
-  await page.getByRole('button', { name: 'Flip board (F)', exact: true }).click(); await expect(page.locator('.square').first()).toHaveAttribute('data-square', 'h1');
+  await page.getByRole('button', { name: 'Next', exact: true }).click(); await expect(counter(page)).toHaveText('1');
+  await page.keyboard.press('f'); await expect(page.locator('.square').first()).toHaveAttribute('data-square', 'h1');
   expect(errors).toEqual([]); expect(missing).toEqual([]);
 });
 

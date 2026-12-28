@@ -59,10 +59,10 @@ export default function HomePage({ onImport, paused, motionEnabled }) {
       <div className="hero-copy" data-intro={interactive ? (reveal ? 'play' : 'waiting') : undefined}>
         <span className="beta-badge">FREE DURING BETA</span>
         <h1 id="home-title"><span>Turn your mistakes</span> <em>into better moves.</em></h1>
-        <p>Replay your games, try different moves, and explore positions with Stockfish.<br />{' '}Import from Chess.com or Lichess, or upload a PGN.</p>
+        <p>Replay your games, try different moves, and explore positions with Stockfish.</p>
         <div className="hero-actions">
-          <button className="button primary" onClick={() => onImport()}>Review my game <span aria-hidden="true">↗</span></button>
-          <button className="button primary" onClick={() => location.assign('/insights')}>Analyze my chess life <span aria-hidden="true">↗</span></button>
+          <button className="button primary" onClick={() => onImport()}>Review my game</button>
+          <button className="button primary" onClick={() => location.assign('/insights')}>Analyze my chess life</button>
         </div>
       </div>
       <div className="hero-stage">

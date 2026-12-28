@@ -25,7 +25,7 @@ test('offline: coach, a practice drill and a saved player report reopen without 
   await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
   await openImport(page); await button(page, 'Lichess').click();
   await page.fill('#provider-username', 'alice'); await button(page, 'Find recent games').click();
-  await button(page, 'Analyze all (1)').click();
+  await button(page, 'Analyze all 1').click();
   await expect(page.locator('.batch-progress strong')).toHaveText('completed', { timeout: 90000 });
   const reportURL = page.url();
   await page.getByRole('link', { name: 'Linea chess analysis' }).first().click();

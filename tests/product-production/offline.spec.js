@@ -15,7 +15,7 @@ test('production saved game reloads fully offline with pinned cached app and eng
   expect(manifest.paths).toContain('/index.html'); expect(manifest.paths).toContain('/engine/stockfish-19-lite-single.wasm');
   await importText(page, matePgn);
   // The imported game is reviewed at once. Its labels are what must come back without a connection.
-  await reviewed(page); await openMoves(page); await page.getByRole('button', { name: 'Last position (End)' }).click(); const labels = await moveNames(page); expect(labels.every(name => /, [A-Z][a-z]+$/.test(name))).toBe(true);
+  await reviewed(page); await openMoves(page); await page.keyboard.press('End'); const labels = await moveNames(page); expect(labels.every(name => /, [A-Z][a-z]+$/.test(name))).toBe(true);
   await openTools(page);
   await page.getByRole('button', { name: 'Recent local games', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveText(/ready to reopen offline/);
@@ -26,7 +26,7 @@ test('production saved game reloads fully offline with pinned cached app and eng
   await expect(counter(page)).toHaveText('4'); await expect(page.getByRole('table', { name: 'Recorded game moves' })).toBeVisible();
   expect(await page.evaluate(() => window.__offlineWorkers)).toBe(0);
   // Explicit live search also starts offline from the exact cached worker/WASM.
-  await page.getByRole('button', { name: 'First position (Home)', exact: true }).click(); await openTools(page); await page.getByRole('button', { name: 'Resume position analysis', exact: true }).click();
+  await page.keyboard.press('Home'); await openTools(page); await page.getByRole('button', { name: 'Resume position analysis', exact: true }).click();
   await expect(page.locator('.engine-status')).toHaveText('Search complete', { timeout: 30000 });
   expect(await page.evaluate(() => window.__offlineWorkers)).toBe(1);
   await fs.mkdir('artifacts/testing/product-evolution/final', { recursive: true });

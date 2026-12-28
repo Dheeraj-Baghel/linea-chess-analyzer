@@ -14,7 +14,7 @@ test.beforeEach(async () => { await fs.mkdir(screenshots, { recursive: true }); 
 async function dimensions(page) {
   return page.evaluate(() => {
     const rect = selector => document.querySelector(selector).getBoundingClientRect().toJSON();
-    return { width: innerWidth, height: innerHeight, pageWidth: document.documentElement.scrollWidth, header: rect('.workspace-topbar'), board: rect('.chessboard'), evaluation: rect('.eval-track'), transport: rect('.navigation-bar'), shell: rect('.workspace') };
+    return { width: innerWidth, height: innerHeight, pageWidth: document.documentElement.scrollWidth, header: rect('.workspace-topbar'), board: rect('.chessboard'), evaluation: rect('.eval-track'), boardColumn: rect('.board-column'), shell: rect('.workspace') };
   });
 }
 test('L02 compact desktop shell, exact theme tokens and unchanged native engine', async ({ page }) => {
@@ -33,7 +33,7 @@ test('L02 compact desktop shell, exact theme tokens and unchanged native engine'
   expect(size.board.width).toBeGreaterThanOrEqual(480);
   expect(size.board.width).toBeLessThanOrEqual(680);
   expect(Math.abs(size.evaluation.height - size.board.height)).toBeLessThan(1);
-  expect(size.transport.bottom).toBeLessThanOrEqual(900);
+  expect(size.boardColumn.bottom).toBeLessThanOrEqual(900);
   expect(size.pageWidth).toBeLessThanOrEqual(1440);
   await expect(page.locator('html')).toHaveCSS('background-color', CANVAS);
   await expect(page.locator('.button.primary').first()).toHaveCSS('background-color', ACTION);
@@ -58,7 +58,7 @@ test('L02 responsive theme has no overflow and preserves visible mobile import/s
     await expect(page.getByRole('button', { name: 'Analysis tools', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: /^← Back/ })).toBeVisible();
     if (viewport.width === 390) {
-      const controls = await page.locator('.workspace-topbar button, .mobile-tabs button, .navigation-bar button').evaluateAll(nodes => nodes.filter(node => node.getClientRects().length).map(node => ({ label: node.getAttribute('aria-label') || node.textContent, width: node.getBoundingClientRect().width, height: node.getBoundingClientRect().height })));
+      const controls = await page.locator('.workspace-topbar button, .mobile-tabs button, .review-back-bar button').evaluateAll(nodes => nodes.filter(node => node.getClientRects().length).map(node => ({ label: node.getAttribute('aria-label') || node.textContent, width: node.getBoundingClientRect().width, height: node.getBoundingClientRect().height })));
       expect(controls.length).toBeGreaterThanOrEqual(12); // Phase 9 restores Practice in the toolbar.
       expect(controls.every(control => control.width >= 44 && control.height >= 44), JSON.stringify(controls)).toBe(true);
       await page.screenshot({ path: `${screenshots}/mobile-390.png`, fullPage: true });

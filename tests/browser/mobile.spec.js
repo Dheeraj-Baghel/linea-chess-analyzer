@@ -46,9 +46,9 @@ test('touch promotion picker and expanded navigation remain accessible', async (
   await open(page); await importText(page, '7k/P7/8/8/8/8/8/6K1 w - - 0 1', 'FEN position');
   await square(page, 'a7').tap(); await square(page, 'a8').tap(); await page.getByRole('button', { name: 'Promote to knight', exact: true }).tap();
   await expect(square(page, 'a8')).toHaveAttribute('aria-label', /White knight/);
-  await (await tool(page, 'Expand board into focus view')).tap(); await expect(page.locator('.navigation-bar')).toBeVisible();
+  await (await tool(page, 'Expand board into focus view')).tap(); await expect(page.locator('.navigation-bar, .gr-stepper, .gr-transport')).toHaveCount(0);
   // First position leaves the branch and returns to the recorded position.
-  await page.getByRole('button', { name: 'First position (Home)', exact: true }).tap(); await expect(counter(page)).toHaveText('0');
+  await page.getByRole('button', { name: 'Return to game', exact: true }).tap(); await expect(counter(page)).toHaveText('0');
   await page.getByRole('button', { name: 'Exit focus view', exact: true }).tap();
 });
 

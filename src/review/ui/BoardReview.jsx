@@ -1,4 +1,5 @@
-import { ArrowLeft, ArrowUpRight, Play, RefreshCw, RotateCcw } from 'lucide-react';
+import ReviewBackBar from './ReviewBackBar.jsx';
+import { ArrowUpRight, Play, RefreshCw, RotateCcw } from 'lucide-react';
 import { moveLabel, scoreText } from '../../chess.js';
 import Comment from './Comment.jsx';
 import MoveIcon, { ERRORS, FEEDBACK, moveHeading } from './labels.jsx';
@@ -19,12 +20,16 @@ function Head({ record, title, detail }) {
 }
 const tone = record => record ? { '--tone': FEEDBACK[record.type].color } : undefined;
 
-function MoveSummary({ move, screen, ply, onTry, onRetry, onShowLine, onDetails }) {
+function MoveSummary({ onNavigate, total, move, screen, ply, onTry, onRetry, onShowLine, onDetails }) {
   const { record, comment, waiting, lines } = screen, better = ERRORS.includes(record.type) ? lines.better[0] : null;
   return <section className="board-coach" role="region" aria-label="Current move coaching" style={tone(record)}>
     <Head record={record} title={moveHeading(move.san, record.type)} />
     {screen.preview ? <p className="gr-text">{screen.preview}</p> : <Comment comment={comment} waiting={waiting} />}
     <div className="board-coach-actions">
+      {onNavigate && <>
+        <button className="text-button" aria-label="Previous move (Left arrow)" onClick={() => onNavigate(ply - 1)}>Previous</button>
+        <button className="text-button" aria-label="Next move (Right arrow)" disabled={ply >= total} onClick={() => onNavigate(ply + 1)}>Next</button>
+      </>}
       {onRetry && <button className="text-button coach-retry" onClick={onRetry}><RotateCcw size={14} aria-hidden="true" />Try this position again</button>}
       {screen.preview ? <button className="text-button" onClick={screen.reveal}>Show solution</button> : better && <button className="coach-alternative" onClick={() => onTry(ply - 1, lines.better.slice(0, 6))}>Try {better.san} instead <ArrowUpRight size={14} aria-hidden="true" /></button>}
       {!screen.preview && lines.played.length > 1 && <button className="text-button board-line" onClick={() => onShowLine('played')}><Play size={14} aria-hidden="true" />Play the line</button>}
@@ -33,13 +38,12 @@ function MoveSummary({ move, screen, ply, onTry, onRetry, onShowLine, onDetails 
   </section>;
 }
 
-function TriedSummary({ screen, variation, variationPly, onShowLine, onDetails, onReturn, onSearch }) {
+function TriedSummary({ screen, variation, variationPly, onShowLine, onDetails, onSearch }) {
   const { branch, comment, waiting, lines } = screen, { record, status, error } = branch, move = variation.moves[variationPly - 1], action = variationPly > 0 && TRIED_ACTION[status];
   return <section className="board-coach board-tried" role="region" aria-label="Variation move feedback" data-review-status={status} style={tone(record)}>
     <Head record={record} title={record ? moveHeading(move.san, record.type) : triedState(status, variationPly)} detail={record ? 'Your move, not the recorded game' : move && moveLabel(move)} />
     {record ? <Comment comment={comment} waiting={waiting} /> : error && <p className="gr-text">{error}</p>}
     <div className="board-coach-actions">
-      <button type="button" className="branch-return-button" onClick={onReturn}><ArrowLeft size={14} aria-hidden="true" /><span>Return to game</span></button>
       {action && <button className="text-button" onClick={() => { onSearch(); branch.retry(); }}><RefreshCw size={14} aria-hidden="true" />{action}</button>}
       {record && lines.played.length > 1 && <button className="text-button board-line" onClick={() => onShowLine('played')}><Play size={14} aria-hidden="true" />Play the line</button>}
       <button className="text-button board-details" onClick={onDetails}>Details</button>
@@ -47,14 +51,12 @@ function TriedSummary({ screen, variation, variationPly, onShowLine, onDetails, 
   </section>;
 }
 
-// `children` is the transport of the board. A tried move is told above it and a move of the game below it,
-// as in the live app. On a phone the line that is played brings its own transport.
-export default function BoardReview({ children, phone, game, screen, ply, variation, variationPly, playing, onTogglePlay, onReplay, onShowLine, onCloseLine, onTry, onRetry, onDetails, onReturn, onSearch }) {
+export default function BoardReview({ onNavigate, game, screen, ply, variation, variationPly, playing, onTogglePlay, onReplay, onShowLine, onCloseLine, onTry, onRetry, onDetails, onReturn, onSearch }) {
   const { line, record, guided } = screen, move = game.moves[ply - 1];
   return <>
-    {line ? <LinePlayer compact line={line} playing={playing} onStep={screen.setStep} onMode={screen.setMode} onToggle={onTogglePlay} onReplay={onReplay} onBack={onCloseLine} />
-      : variation ? <TriedSummary screen={screen} variation={variation} variationPly={variationPly} onShowLine={onShowLine} onDetails={() => onDetails(false)} onReturn={onReturn} onSearch={onSearch} /> : null}
-    {line && phone ? null : children}
-    {!line && !variation && guided && record && move && <MoveSummary move={move} screen={screen} ply={ply} onTry={onTry} onRetry={onRetry} onShowLine={onShowLine} onDetails={() => onDetails(true)} />}
+    {(line || variation) && <ReviewBackBar label={line ? 'Back to review' : 'Return to game'} onBack={line ? onCloseLine : onReturn} />}
+    {line ? <LinePlayer compact line={line} playing={playing} onStep={screen.setStep} onMode={screen.setMode} onToggle={onTogglePlay} onReplay={onReplay} />
+      : variation ? <TriedSummary screen={screen} variation={variation} variationPly={variationPly} onShowLine={onShowLine} onDetails={() => onDetails(false)} onSearch={onSearch} /> : null}
+    {!line && !variation && guided && record && move && <MoveSummary onNavigate={onNavigate} total={game.moves.length} move={move} screen={screen} ply={ply} onTry={onTry} onRetry={onRetry} onShowLine={onShowLine} onDetails={() => onDetails(true)} />}
   </>;
 }

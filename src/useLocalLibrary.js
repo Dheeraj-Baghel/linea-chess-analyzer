@@ -32,12 +32,13 @@ export function useLocalLibrary({ game, draft, onOpen, onRoute, onLibrary }) {
       const value = savedDraft?.signature === record.signature ? savedDraft.value : {};
       const next = { ...gameFromSaved(record), archivedReview };
       deleted.current.delete(key);
-      const ply = route?.ply ?? value.ply ?? 0;
+      const wholeGame = route?.ply == null && next.moves.length > 0;
+      const ply = route?.ply ?? (wholeGame ? next.moves.length : value.ply ?? 0);
       if (route?.reportKey) {
         // A report can be for the opposite side of a game saved before.
         next.source = { ...next.source, color: route.color, returnReportId: route.reportKey };
-        latest.current.onOpen(next, { ...value, ply, variation: null, flipped: route.color === 'b', guided: ply > 0 });
-      } else latest.current.onOpen(next, { ...value, ply, variation: ply === value.ply ? value.variation : null });
+        latest.current.onOpen(next, { ...value, ply, variation: null, flipped: route.color === 'b', guided: !wholeGame && ply > 0 });
+      } else latest.current.onOpen(next, { ...value, ply, wholeGame, variation: wholeGame || ply === value.ply ? value.variation : null });
       writeWorkspaceRoute(workspaceUrl(key, ply), { replace: Boolean(route && !route.reportKey) });
     } catch (error) {
       if (epoch !== opening.current) return;
@@ -99,7 +100,7 @@ export function useLocalLibrary({ game, draft, onOpen, onRoute, onLibrary }) {
         const previous = await library.read('drafts', record.key);
         if (obsolete || epoch !== opening.current) return;
         if (previous?.signature === record.signature) {
-          latest.current.onOpen({ ...game, localKey: record.key }, previous.value);
+          latest.current.onOpen({ ...game, localKey: record.key }, { ...previous.value, wholeGame: true });
         } else await library.saveDraft(record.key, record.signature, latest.current.draft);
       }
     }).catch(error => {

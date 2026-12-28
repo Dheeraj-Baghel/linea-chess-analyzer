@@ -27,7 +27,7 @@ test('F01 Lichess history picker preserves PGN/clocks and opens the game only af
   expect(await originalPgn(page)).toBe(data.pgn);
   await expect(page.locator('.square').first()).toHaveAttribute('data-square', 'h1'); // From the searched player's side.
   await expect(page.locator('.review-status')).toContainText(/Checking|Reviewed/); // The chosen game is reviewed at once (Phase 8, as in the live app).
-  await page.getByRole('button', { name: 'Next move (Right arrow)', exact: true }).click();
+  await page.keyboard.press('Home'); await page.keyboard.press('ArrowRight');
   await expect(page.locator('.player-w .player-clock')).toHaveText(/05:00/); // The board now opens from the imported player's side, so name the clock.
   await open(page); await expect(page.getByRole('dialog').locator('.archive-game')).toBeDisabled();
 });

@@ -54,21 +54,14 @@
 .explanation-playback.compact .illustration-comparison { margin-top: 0; }
 .explanation-playback.compact .explanation-step { margin-block: 0 8px; }
 .explanation-playback.compact .explanation-origin { margin-top: 10px; }
-@media (max-width: 767px) {
-  .navigation-bar > .key-moment { grid-column: 1; grid-row: 2; justify-self: end; min-height: 44px; padding-inline: 8px; }
-}
-@media (max-width: 359px) { .workspace-new .review-panel-heading:has(.gr-stepper) h2 { font-size: 16px; } }
 /* No room for the words beside the symbol. */
 @media (max-width: 359px) { .key-moment > span { display: none; } }
 .layout-short .key-moment > span { display: none; }
-/* A phone held sideways has the transport of the board below the panel, and it steps the line too. */
-.workspace-new.layout-short .review-column .illustration-controls { display: none; }
+
 /* A finger needs more room than a mouse. The laptop keeps its rows. */
 @media (max-width: 767px), (pointer: coarse) {
   .workspace-new .guided-review :is(.gr-actions .button, .coach-alternative, .play-review-line, .variation-explain-toggle), .workspace-new .illustration-comparison button { min-height: 44px; }
   .workspace-new .illustration-line button { min-height: 40px; min-width: 40px; }
-  .workspace-new .review-column .gr-stepper .icon-button { width: 40px; height: 40px; min-height: 40px; }
-  .workspace-new .review-column .gr-stepper > span { min-width: 58px; }
   .workspace-new .review-column .gr-back { min-height: 44px; }
   .workspace-new .review-panel .gr-move.move-entry, .workspace-new .inline-line button { min-height: 40px; }
 }

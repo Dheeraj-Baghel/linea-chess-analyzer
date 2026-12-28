@@ -20,7 +20,7 @@ test('live public Lichess export imports a longer completed game with exact PGN 
   await expect(page.locator('.sample-badge')).toHaveText('LICHESS'); expect(await originalPgn(page)).toBe(data.pgn.trim());
   await expect(page.locator('.accuracy-coverage')).toHaveText(/Loading review engine|Reviewing|Partial|Full/, { timeout: 15000 });
   const pause = page.getByRole('button', { name: /\d+\/\d+ · Pause/ }); if (await pause.isVisible()) await pause.click();
-  await page.getByRole('tab', { name: /^Moves/ }).click(); await page.getByRole('button', { name: 'Next move (Right arrow)', exact: true }).click(); await expect(counter(page)).toHaveText('1');
+  await page.getByRole('tab', { name: /^Moves/ }).click(); await page.keyboard.press('ArrowRight'); await expect(counter(page)).toHaveText('1');
   await expect(page.locator('.player-clock').last()).toHaveText(/02:30/);
   await fs.mkdir('artifacts/testing/phase3a', { recursive: true }); await fs.mkdir('artifacts/screenshots/phase3a', { recursive: true });
   await fs.writeFile('artifacts/testing/phase3a/live-game.json', JSON.stringify({ checkedAt: new Date().toISOString(), id: data.id, players: data.players, plies: game.moves.length, timeControl: game.headers.TimeControl, clocks: game.moves.filter(move => move.clock).length, pgnPreserved: true, cors: responses[0].headers()['access-control-allow-origin'] }, null, 2));

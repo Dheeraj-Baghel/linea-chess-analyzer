@@ -39,6 +39,7 @@ test('a PGN file: replay, variation, original export and reload; the review star
   await expect(page.locator('#import-text')).toHaveValue(pgn);
   await page.locator('[aria-label^="PGN player"]').selectOption('w');
   await button(page, 'Load game').click(); await page.waitForURL('**/review/**'); await expect(page.locator('.review-status')).toHaveText('Reviewed', { timeout: 100000 });
+  await expect(square(page, 'h4')).toHaveAttribute('aria-label', /Black queen.*last move/);
   await button(page, 'Start Game Review').click(); await expect(page.locator('.move-entry')).toHaveCount(4); await expect(page.locator('.move-counter strong')).toHaveText('1');
   await page.keyboard.press('Home');
   await square(page, 'd2').click(); await square(page, 'd4').click();
@@ -88,6 +89,7 @@ for (const [name, fen, from, to, piece] of [
 for (const provider of ['Chess.com', 'Lichess', 'game link']) test(`${provider} opens one game and reviews only that one; a reload starts nothing`, async ({ page }) => {
   await setup(page);
   const root = 'https://api.chess.com/pub/player/alice/games/';
+  await page.route('https://api.chess.com/pub/player/alice', route => route.fulfill({ json: {} }));
   await page.route(root + '**', route => route.fulfill({ json: route.request().url().endsWith('archives') ? { archives: [root + '2026/09'] } : { games: [{
     rules: 'chess', url: 'https://www.chess.com/game/live/1000', pgn, time_class: 'rapid', time_control: '600', end_time: 1792000000,
     white: { username: 'Alice', rating: 1500, result: 'checkmated' }, black: { username: 'Bob', rating: 1600, result: 'win' },
@@ -102,10 +104,15 @@ for (const provider of ['Chess.com', 'Lichess', 'game link']) test(`${provider} 
     await button(page, provider).click(); await page.fill('#provider-username', provider === 'Chess.com' ? 'alice' : 'bob');
     await button(page, 'Find recent games').click();
     await expect(page.locator('.open-game')).toHaveCount(1);
+    await expect(page.locator('.history-avatar')).toHaveAttribute('src', provider === 'Chess.com' ? '/icons/sources/chesscom.png' : '/icons/sources/lichess.png');
     // Phase 9 restores the report button. Browsing must still do no engine work.
-    await expect(button(page, 'Analyze all (1)')).toBeEnabled();
+    await expect(button(page, 'Analyze all 1')).toBeEnabled();
     expect(await page.evaluate(() => window.uci)).toEqual([]);
     await page.locator('.open-game').click();
   }
-  await page.waitForURL('**/review/**'); await expect(page.locator('.review-status')).toContainText(/Pause|Reviewed/); await expect(page.locator('.review-status')).toHaveText('Reviewed', { timeout: 100000 }); expect(new Set((await page.evaluate(() => window.uci)).filter(command => command.startsWith('go ')).map(command => /nodes/.test(command)))).toEqual(new Set([true])); await page.reload(); await expect(page.locator('.review-status')).toHaveText('Reviewed'); await page.waitForTimeout(500); expect(await page.evaluate(() => window.uci)).toEqual([]);
+  await page.waitForURL('**/review/**');
+  await expect(page.locator('.move-counter strong')).toHaveText('4');
+  await expect(square(page, 'd8')).toHaveAttribute('aria-label', /empty.*last move/);
+  await expect(square(page, 'h4')).toHaveAttribute('aria-label', /Black queen.*last move/);
+  await expect(page.locator('.review-status')).toContainText(/Pause|Reviewed/); await expect(page.locator('.review-status')).toHaveText('Reviewed', { timeout: 100000 }); expect(new Set((await page.evaluate(() => window.uci)).filter(command => command.startsWith('go ')).map(command => /nodes/.test(command)))).toEqual(new Set([true])); await page.reload(); await expect(page.locator('.review-status')).toHaveText('Reviewed'); await page.waitForTimeout(500); expect(await page.evaluate(() => window.uci)).toEqual([]);
 });

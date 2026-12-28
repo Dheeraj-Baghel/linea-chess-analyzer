@@ -49,7 +49,7 @@ test('a line is played on the board of a phone and leads back to the tab it was 
 test('a tried move is judged beside the board of a phone, and the game is one tap away', async ({ page }) => {
   await guided(page, 390, 844); await blunder(page); await tab(page, 'Board').click(); const better = page.locator('.board-coach .coach-alternative'), san = (await better.innerText()).match(/Try (\S+) instead/)[1]; await better.click();
   await expect(tried(page).locator('h3')).toHaveText(BETTER, { timeout: 30000 }); await expect(tried(page).locator('h3')).toContainText(san); await expect(tried(page).locator('.gr-text')).toHaveText(/\S/, { timeout: 20000 }); await expect(card(page)).toHaveCount(0); await button(page, 'Return to game').click(); await expect(counter(page)).toHaveText('2'); await expect(tried(page)).toHaveCount(0);
-  await clickMove(page, 'h2', 'h3'); await expect(tried(page).locator('h3')).toHaveText(/^h3 is /, { timeout: 30000 }); await button(page, 'Details').click(); await expect(page.getByRole('heading', { name: 'Move Review' })).toBeVisible(); await expect(page.locator('.gr-card h3')).toHaveText(/^h3 is /);
+  await clickMove(page, 'h2', 'h3'); await expect(tried(page).locator('h3')).toHaveText(/^h3 is /, { timeout: 30000 }); await button(page, 'Details').click(); await expect(page.getByRole('heading', { name: 'Game Review', exact: true })).toBeVisible(); await expect(page.locator('.gr-card h3')).toHaveText(/^h3 is /);
 });
 
 test('the move list shows the current move when its tab is opened, also after moves were made on the board tab', async ({ page }) => {
@@ -60,7 +60,7 @@ test('the move list shows the current move when its tab is opened, also after mo
 
 test('turning the phone keeps the move, the tried line and the line that is played', async ({ page }) => {
   await guided(page, 390, 844); await blunder(page); await button(page, 'Explain').click(); await button(page, 'Play reviewed line').click(); await button(page, 'Line: next move').click();
-  await page.setViewportSize({ width: 844, height: 390 }); await expect(line(page)).toHaveCount(1); await expect(line(page)).toBeVisible(); await expect(line(page)).toHaveAttribute('data-line-step', '2'); await expect(page.locator('.navigation-bar')).toBeVisible();
+  await page.setViewportSize({ width: 844, height: 390 }); await expect(line(page)).toHaveCount(1); await expect(line(page)).toBeVisible(); await expect(line(page)).toHaveAttribute('data-line-step', '2'); await expect(page.locator('.navigation-bar, .gr-stepper, .gr-transport')).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 }); await expect(line(page)).toHaveCount(1); await expect(line(page)).toHaveAttribute('data-line-step', '2'); await button(page, 'Back to review').click(); await expect(page.locator('.gr-card h3')).toHaveText('g4 is a blunder');
 });
 
@@ -81,12 +81,12 @@ async function check(page, name, scope) {
 }
 for (const [width, height] of SMALL) test(`the review, its explanation and the overview fit and can be reached at ${width}x${height}, in both themes`, async ({ page }) => {
   test.setTimeout(150000); await guided(page, width, height); await blunder(page); await expect(page.locator('.gr-card .gr-text')).toHaveText(/\S/, { timeout: 20000 });
-  await check(page, 'review', '.review-column .gr-actions, .review-column .gr-card, .review-panel-heading'); await button(page, 'Explain').click(); await check(page, 'explanation', '.review-column .gr-card');
+  await check(page, 'review', '.review-column .gr-actions, .review-column .gr-card, .review-back-bar'); await button(page, 'Explain').click(); await check(page, 'explanation', '.review-column .gr-card');
   await overviewReview(page); await check(page, 'overview', '.review-panel-heading, .gr-footer');
 });
 for (const [width, height] of SMALL) test(`the board, a line and a tried move fit and can be reached at ${width}x${height}, in both themes`, async ({ page }) => {
   test.setTimeout(150000); await guided(page, width, height); await blunder(page); const phone = await tab(page, 'Board').isVisible();
-  if (phone) { await tab(page, 'Board').click(); await expect(page.locator('.board-coach .gr-text')).toHaveText(/\S/, { timeout: 20000 }); await check(page, 'board', '.board-column .navigation-bar, .board-coach'); } else { await expect(page.locator('.board-coach')).toHaveCount(0); await button(page, 'Explain').click(); }
+  if (phone) { await tab(page, 'Board').click(); await expect(page.locator('.board-coach .gr-text')).toHaveText(/\S/, { timeout: 20000 }); await check(page, 'board', '.board-column .review-back-bar, .board-coach'); } else { await expect(page.locator('.board-coach')).toHaveCount(0); await button(page, 'Explain').click(); }
   await button(page, phone ? 'Play the line' : 'Play reviewed line').click(); await expect(line(page)).toHaveCount(1); await check(page, 'line', '.explanation-playback'); await page.keyboard.press('Escape');
   await page.locator('.coach-alternative:visible').click(); await expect(page.locator('h3[data-label]:visible').first()).toHaveText(BETTER, { timeout: 30000 }); await check(page, 'tried move', phone ? '.board-coach' : '.review-column .gr-card, .review-column .gr-actions');
 });
@@ -99,7 +99,7 @@ test('closing a line beside the board gives the keyboard back to Explain, not to
 
 test('a phone held sideways shows the comment of a move that is chosen in the list, and one transport for a line', async ({ page }) => {
   await guided(page, 844, 390, real); const move = page.locator('.gr-move.move-entry').nth(20); await move.scrollIntoViewIfNeeded(); await move.click(); await expect(page.locator('.gr-card h3')).toBeInViewport({ ratio: 1 }); await expect(page.locator('.gr-move.move-entry.current')).toHaveCount(1);
-  await button(page, 'Explain').click(); await button(page, 'Play reviewed line').click(); await expect(page.locator('.illustration-controls')).toBeHidden(); await button(page, 'Next move (Right arrow)').click(); await expect(line(page)).toHaveAttribute('data-line-step', '2');
+  await button(page, 'Explain').click(); await button(page, 'Play reviewed line').click(); await expect(page.locator('.illustration-controls')).toBeVisible(); await button(page, 'Line: next move').click(); await expect(line(page)).toHaveAttribute('data-line-step', '2');
 });
 
 test('a long player name does not reach into the board on a small phone', async ({ page }) => {

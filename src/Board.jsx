@@ -14,15 +14,15 @@ function Arrow({ from, to, color, engine, best, illustrative, recommendation, ex
   if (!a || !b || from === to) return null;
   const length = Math.hypot(b.x - a.x, b.y - a.y);
   const dx = (b.x - a.x) / length, dy = (b.y - a.y) / length;
+  const markerSize = best ? 4.5 : engine ? 5.5 : 4.8;
   const marker = `${id}-${index}`;
   return <g data-explanation-kind={explanationKind} data-next-move-recommendation={recommendation || undefined} data-arrow-from={from} data-arrow-to={to} className={illustrative ? 'illustration-arrow' : engine ? `engine-arrow ${best ? 'best-move-arrow' : ''}` : 'manual-arrow'}>
     {(illustrative || recommendation) && <title>{label || 'Next move in the illustrative engine line'}</title>}
-    <defs><marker id={marker} markerWidth={engine ? 5.5 : 4.8} markerHeight={engine ? 5.5 : 4.8} refX="9" refY="5" orient="auto" markerUnits="strokeWidth" viewBox="0 0 12 10">
+    <defs><marker id={marker} markerWidth={markerSize} markerHeight={markerSize} refX="9" refY="5" orient="auto" markerUnits="strokeWidth" viewBox="0 0 12 10">
       {engine ? <path d="M1 1 L8 5 L1 9" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /> : <path d="M0 0 L10 5 L0 10 Z" fill={color} />}
     </marker></defs>
-    <line x1={a.x + dx * 14} y1={a.y + dy * 14} x2={b.x - dx * (engine ? 21 : 27)} y2={b.y - dy * (engine ? 21 : 27)} stroke={color} strokeWidth={engine ? 7 : 12} strokeLinecap="round" strokeDasharray={engine ? '15 12' : undefined} markerEnd={`url(#${marker})`} opacity={engine ? .93 : .76} />
+    <line x1={a.x + dx * 14} y1={a.y + dy * 14} x2={b.x - dx * (engine ? 21 : 27)} y2={b.y - dy * (engine ? 21 : 27)} stroke={color} strokeWidth={best ? 11 : engine ? 7 : 12} strokeLinecap="round" strokeDasharray={engine ? '15 12' : undefined} markerEnd={`url(#${marker})`} opacity={engine ? .93 : .76} />
     {engine && !best && !illustrative && <g transform={`translate(${a.x + (b.x - a.x) * .48},${a.y + (b.y - a.y) * .48})`}><circle r="16" fill={color} stroke="var(--engine-arrow-label)" strokeWidth="2" /><text textAnchor="middle" dominantBaseline="central" fill="var(--engine-arrow-label)" fontSize="19" fontWeight="700">{index + 1}</text></g>}
-    {engine && best && <g className="best-move-label" transform={`translate(${a.x + (b.x - a.x) * .46},${a.y + (b.y - a.y) * .46})`}><circle r="20" fill={color} stroke="white" strokeWidth="3" /><text textAnchor="middle" dominantBaseline="central" fill="white" fontSize="17" fontWeight="800">★</text></g>}
   </g>;
 }
 

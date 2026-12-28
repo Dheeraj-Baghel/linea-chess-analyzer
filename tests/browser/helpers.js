@@ -1,3 +1,4 @@
+import { Chess } from 'chess.js';
 import { expect } from '@playwright/test';
 
 export const shortPgn = `[Event "Browser regression study"]
@@ -88,6 +89,18 @@ export async function importText(page, text, type = 'PGN game') {
   if (type !== 'FEN position') await dialog.getByRole('combobox', { name: 'PGN player to focus on' }).selectOption('w');
   await dialog.getByRole('button', { name: type === 'FEN position' ? 'Load position' : 'Load game', exact: true }).click();
   await expect(dialog).not.toBeVisible();
+  if (type !== 'FEN position') {
+    const game = new Chess();
+    game.loadPgn(text.trim());
+    const moves = game.history({ verbose: true });
+    await expect(counter(page)).toHaveText(String(moves.length));
+    if (moves.length) {
+      await expect(square(page, moves.at(-1).to)).toHaveClass(/last-move/);
+      // Board interaction fixtures play from the initial position.
+      await expect(page.locator('#analysis-board .navigation-bar')).toHaveCount(0);
+      await page.keyboard.press('Home');
+    }
+  }
   await expect(counter(page)).toHaveText('0');
 }
 // Opens the Analysis tools dialog (former "Advanced analysis & evidence" disclosure).

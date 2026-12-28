@@ -71,7 +71,7 @@ test('real Stockfish evaluates, supports 3 candidate lines, pause/resume and sep
   await page.getByRole('checkbox', { name: 'Best-move arrow', exact: true }).check();
   await page.getByRole('button', { name: 'Pause position analysis', exact: true }).click();
   await expect(page.locator('.engine-status')).toHaveText('Paused');
-  await closeTools(page); await page.getByRole('button', { name: 'Next move (Right arrow)', exact: true }).click();
+  await closeTools(page); await page.keyboard.press('ArrowRight');
   await advancedReview(page); await expect(page.locator('.engine-evaluation strong')).toHaveText('—'); await expect(page.locator('.engine-arrow')).toHaveCount(0);
   await page.getByRole('button', { name: 'Resume position analysis', exact: true }).click();
   await expect(page.locator('.engine-status')).toHaveText('Search complete', { timeout: 20000 });
@@ -101,7 +101,8 @@ test('real Stockfish evaluates, supports 3 candidate lines, pause/resume and sep
 
 test('an actual engine candidate matching the recorded move navigates the mainline without a false variation', async ({ page }) => {
   await start(page); await importText(page, '1. e4 *');
-  await expect(page.getByRole('button', { name: 'First position (Home)' })).toBeDisabled();
+  await expect(page.locator('.navigation-bar')).toHaveCount(0);
+  await page.keyboard.press('ArrowLeft'); await expect(counter(page)).toHaveText('0');
   await resumeEngine(page);
   await advancedReview(page);
   await expect(page.locator('.engine-status')).toHaveText('Search complete', { timeout: 30000 });
@@ -113,7 +114,8 @@ test('an actual engine candidate matching the recorded move navigates the mainli
   // Same initial position/settings reuse the real computed candidate while
   // paused. No UCI result or chess move is fabricated by this regression.
   await closeTools(page); await importText(page, original);
-  await expect(page.getByRole('button', { name: 'First position (Home)' })).toBeDisabled();
+  await expect(page.locator('.navigation-bar')).toHaveCount(0);
+  await page.keyboard.press('ArrowLeft'); await expect(counter(page)).toHaveText('0');
   await advancedReview(page);
   await expect(candidate).toHaveText(`1.${san}`);
   await candidate.click();
@@ -126,7 +128,8 @@ test('an actual engine candidate matching the recorded move navigates the mainli
 test('real engine remains responsive through rapid navigation and keeps score bound to the current position', async ({ page }) => {
   const errors = collectErrors(page); await start(page, { pause: false });
   await importText(page, shortPgn);
-  await expect(page.getByRole('button', { name: 'First position (Home)' })).toBeDisabled();
+  await expect(page.locator('.navigation-bar')).toHaveCount(0);
+  await page.keyboard.press('ArrowLeft'); await expect(counter(page)).toHaveText('0');
   await resumeEngine(page);
   for (let i = 0; i < 7; i++) await page.keyboard.press('ArrowRight');
   for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowLeft');
@@ -151,7 +154,7 @@ for (const asset of ['js', 'wasm']) test(`real local engine ${asset} transport f
   await page.goto('/sample'); await expect(page.getByRole('gridcell')).toHaveCount(64);
   await resumeEngine(page); await advancedReview(page);
   await expect(page.locator('.engine-status')).toHaveText('Unavailable', { timeout: 40000 });
-  await closeTools(page); await page.getByRole('button', { name: 'Next move (Right arrow)', exact: true }).click(); await expect(counter(page)).toHaveText('29');
+  await closeTools(page); await page.keyboard.press('ArrowRight'); await expect(counter(page)).toHaveText('29');
   await advancedReview(page); await page.unroute(resource); await page.getByRole('button', { name: 'Retry engine', exact: true }).click();
   await advancedReview(page);
   await expect(page.locator('.engine-status')).toHaveText('Search complete', { timeout: 30000 });

@@ -50,5 +50,5 @@ test('F02 local dataset failure shows unavailable while board navigation remains
   await page.route('**/src/data/openings-index.json*', route => route.abort());
   await page.goto('/sample'); await expect(page.getByRole('gridcell')).toHaveCount(64);
   await expect(info(page)).toHaveText(/Opening unavailable/);
-  await page.getByRole('button', { name: 'Next move (Right arrow)', exact: true }).click(); await expect(counter(page)).toHaveText('29');
+  await page.keyboard.press('ArrowRight'); await expect(counter(page)).toHaveText('29');
 });

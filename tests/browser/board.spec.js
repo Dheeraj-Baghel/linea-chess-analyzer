@@ -13,7 +13,7 @@ test('the highlighted move stays within the recorded move-list scroll viewport',
     return current.top >= list.top && current.bottom <= list.bottom;
   });
   await expect.poll(visible).toBe(true);
-  await page.getByRole('button', { name: 'Last position (End)', exact: true }).click();
+  await page.keyboard.press('End');
   await expect.poll(visible).toBe(true);
   await page.keyboard.press('Home'); await page.keyboard.press('ArrowRight');
   await expect.poll(visible).toBe(true);
@@ -21,18 +21,18 @@ test('the highlighted move stays within the recorded move-list scroll viewport',
 
 test('all navigation controls, keyboard shortcuts and clicked move highlight stay synchronized', async ({ page }) => {
   const errors = collectErrors(page); await start(page); await importText(page, shortPgn); await openMoves(page); await page.keyboard.press('Home'); await expect(counter(page)).toHaveText('0');
-  await page.getByRole('button', { name: 'Next move (Right arrow)', exact: true }).click();
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
   await expect(counter(page)).toHaveText('1');
-  await page.getByRole('button', { name: 'First position (Home)', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'First position (Home)', exact: true })).toBeDisabled();
-  await page.getByRole('button', { name: 'Next move (Right arrow)', exact: true }).click();
+  await page.keyboard.press('Home');
+  await page.keyboard.press('ArrowLeft'); await expect(counter(page)).toHaveText('0');
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
   await expect(counter(page)).toHaveText('1');
   await expect(square(page, 'e4')).toHaveAttribute('aria-label', /White pawn/);
   await expect(page.locator('.move-entry[aria-current="step"]')).toHaveText(/e4/);
   await page.keyboard.press('ArrowRight'); await expect(counter(page)).toHaveText('2');
   await page.keyboard.press('ArrowLeft'); await expect(counter(page)).toHaveText('1');
-  await page.getByRole('button', { name: 'Last position (End)', exact: true }).click(); await expect(counter(page)).toHaveText('8');
-  await expect(page.getByRole('button', { name: 'Next move (Right arrow)', exact: true })).toBeDisabled();
+  await page.keyboard.press('End'); await expect(counter(page)).toHaveText('8');
+  await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
   await page.keyboard.press('Home'); await expect(counter(page)).toHaveText('0');
   await page.getByRole('button', { name: /^Go to 2\. Nf3(,|$)/ }).click(); await expect(counter(page)).toHaveText('3');
   await expect(page.locator('.move-entry.current')).toHaveAttribute('aria-label', /^Go to 2\. Nf3(,|$)/);
@@ -41,7 +41,8 @@ test('all navigation controls, keyboard shortcuts and clicked move highlight sta
 
 test('legal hints, capture rings and illegal moves use real chess legality', async ({ page }) => {
   await start(page); await importText(page, shortPgn);
-  await expect(page.getByRole('button', { name: 'First position (Home)', exact: true })).toBeDisabled();
+  await expect(page.locator('.navigation-bar')).toHaveCount(0);
+  await page.keyboard.press('ArrowLeft'); await expect(counter(page)).toHaveText('0');
   await square(page, 'e2').click();
   await expect(square(page, 'e2')).toHaveAttribute('aria-selected', 'true');
   await expect(square(page, 'e3')).toHaveAttribute('aria-label', /legal destination/);
@@ -62,39 +63,42 @@ test('legal hints, capture rings and illegal moves use real chess legality', asy
 
 test('alternative click moves and variation navigation never mutate the original game', async ({ page }) => {
   const errors = collectErrors(page); await start(page); await importText(page, shortPgn);
-  await expect(page.getByRole('button', { name: 'First position (Home)', exact: true })).toBeDisabled();
+  await expect(page.locator('.navigation-bar')).toHaveCount(0);
+  await page.keyboard.press('ArrowLeft'); await expect(counter(page)).toHaveText('0');
   await clickMove(page, 'd2', 'd4');
-  await expect(page.locator('.branch-return-button')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Return to game', exact: true })).toBeVisible();
   await expect(counter(page)).toHaveText('1');
   expect(await originalPgn(page)).toBe(shortPgn);
   await clickMove(page, 'd7', 'd5');
   await expect(counter(page)).toHaveText('2');
-  await page.getByRole('button', { name: 'Previous move (Left arrow)', exact: true }).click(); await expect(counter(page)).toHaveText('1');
-  await page.getByRole('button', { name: 'Next move (Right arrow)', exact: true }).click(); await expect(counter(page)).toHaveText('2');
+  await page.keyboard.press('ArrowLeft'); await expect(counter(page)).toHaveText('1');
+  await page.keyboard.press('ArrowRight'); await expect(counter(page)).toHaveText('2');
   await page.getByRole('button', { name: 'Return to game', exact: true }).click();
-  await expect(counter(page)).toHaveText('0'); await expect(page.locator('.branch-return-button')).toHaveCount(0);
+  await expect(counter(page)).toHaveText('0'); await expect(page.getByRole('button', { name: 'Return to game', exact: true })).toHaveCount(0);
   expect(await currentFen(page)).toBe(initial); expect(await originalPgn(page)).toBe(shortPgn);
   expect(errors).toEqual([]);
 });
 
 test('drag moves work, variations can branch and recorded-move clicks return to game', async ({ page }) => {
   await start(page); await importText(page, shortPgn);
-  await expect(page.getByRole('button', { name: 'First position (Home)', exact: true })).toBeDisabled();
+  await expect(page.locator('.navigation-bar')).toHaveCount(0);
+  await page.keyboard.press('ArrowLeft'); await expect(counter(page)).toHaveText('0');
   await drag(page, 'd2', 'd4');
   await expect(square(page, 'd4')).toHaveAttribute('aria-label', /White pawn/);
-  await expect(page.locator('.branch-return-button')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Return to game', exact: true })).toBeVisible();
   await drag(page, 'd7', 'd5'); await expect(counter(page)).toHaveText('2');
-  await page.getByRole('button', { name: 'Previous move (Left arrow)', exact: true }).click();
+  await page.keyboard.press('ArrowLeft');
   await drag(page, 'g8', 'f6'); await expect(counter(page)).toHaveText('2');
   await expect(page.locator('.variation-moves')).toHaveText(/Nf6/);
   await expect(page.locator('.variation-moves')).not.toHaveText(/d5/);
   await page.getByRole('button', { name: /^Go to 2\. Nf3/ }).click();
-  await expect(page.locator('.branch-return-button')).toHaveCount(0); await expect(counter(page)).toHaveText('3');
+  await expect(page.getByRole('button', { name: 'Return to game', exact: true })).toHaveCount(0); await expect(counter(page)).toHaveText('3');
 });
 
 test('annotation drag, right-pointer drawing, color replacement, eraser and clear cannot move pieces', async ({ page }) => {
   const errors = collectErrors(page); await start(page); await importText(page, shortPgn);
-  await expect(page.getByRole('button', { name: 'First position (Home)', exact: true })).toBeDisabled();
+  await expect(page.locator('.navigation-bar')).toHaveCount(0);
+  await page.keyboard.press('ArrowLeft'); await expect(counter(page)).toHaveText('0');
   await (await tool(page, /^Annotate/)).click();
   await drag(page, 'e2', 'e4'); await expect(page.locator('.manual-arrow')).toHaveCount(1); await expect(counter(page)).toHaveText('0');
   await square(page, 'd4').click(); await expect(square(page, 'd4').locator('.square-mark')).toHaveCount(1);
@@ -114,19 +118,21 @@ test('annotation drag, right-pointer drawing, color replacement, eraser and clea
 
 test('two-tap arrow tool and per-position marks survive navigation without mixing with engine arrows', async ({ page }) => {
   await start(page); await importText(page, shortPgn);
-  await expect(page.getByRole('button', { name: 'First position (Home)', exact: true })).toBeDisabled();
+  await expect(page.locator('.navigation-bar')).toHaveCount(0);
+  await page.keyboard.press('ArrowLeft'); await expect(counter(page)).toHaveText('0');
   await (await tool(page, 'Two-tap arrow tool: choose the start, then the destination')).click();
   await square(page, 'e2').click(); await expect(square(page, 'e2')).toHaveClass(/arrow-origin/);
   await square(page, 'e4').click(); await expect(page.locator('.manual-arrow')).toHaveCount(1);
-  await page.getByRole('button', { name: 'Next move (Right arrow)', exact: true }).click();
+  await page.keyboard.press('ArrowRight');
   await expect(page.locator('.manual-arrow')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Previous move (Left arrow)', exact: true }).click();
+  await page.keyboard.press('ArrowLeft');
   await expect(page.locator('.manual-arrow')).toHaveCount(1);
 });
 
 test('flip keeps board square colors, coordinates, and White-perspective evaluation orientation correct', async ({ page }) => {
   await start(page); await importText(page, shortPgn);
-  await expect(page.getByRole('button', { name: 'First position (Home)', exact: true })).toBeDisabled();
+  await expect(page.locator('.navigation-bar')).toHaveCount(0);
+  await page.keyboard.press('ArrowLeft'); await expect(counter(page)).toHaveText('0');
   await expect(page.locator('.square').first()).toHaveAttribute('data-square', 'a8');
   await expect(square(page, 'a1')).toHaveClass(/dark/);
   await expect(square(page, 'a8')).toHaveClass(/light/);
@@ -137,7 +143,7 @@ test('flip keeps board square colors, coordinates, and White-perspective evaluat
   await expect(page.locator('.eval-track')).toHaveClass(/flipped/);
   await page.keyboard.press('c'); await expect(page.locator('.coordinate')).toHaveCount(0);
   await page.keyboard.press('c'); await expect(page.locator('.coordinate')).toHaveCount(16);
-  await page.getByRole('button', { name: 'Flip board (F)', exact: true }).click();
+  await (await tool(page, 'Flip board (F)')).click();
   await expect(page.locator('.square').first()).toHaveAttribute('data-square', 'a8');
 });
 
@@ -148,7 +154,7 @@ for (const promoted of ['queen', 'rook', 'bishop', 'knight']) {
     await expect(page.getByRole('dialog', { name: 'Choose your promotion.' })).toBeVisible();
     await page.getByRole('button', { name: `Promote to ${promoted}`, exact: true }).click();
     await expect(square(page, 'a8')).toHaveAttribute('aria-label', new RegExp(`White ${promoted}`));
-    await expect(page.locator('.branch-return-button')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Return to game', exact: true })).toBeVisible();
     expect(await originalPgn(page)).toContain(fen);
   });
 }
@@ -177,11 +183,12 @@ test('captured black pieces have a thin grey edge in dark mode only, and white p
 
 test('check/checkmate, last-move highlights and recorded clocks display from real game metadata', async ({ page }) => {
   await start(page); await importText(page, shortPgn);
-  await expect(page.getByRole('button', { name: 'First position (Home)', exact: true })).toBeDisabled();
+  await expect(page.locator('.navigation-bar')).toHaveCount(0);
+  await page.keyboard.press('ArrowLeft'); await expect(counter(page)).toHaveText('0');
   await openMoves(page); await page.getByRole('button', { name: /^Go to 1… e5(,|$)/ }).click();
   await expect(page.locator('.player-clock').first()).toHaveText(/04:59/); await expect(page.locator('.player-clock').last()).toHaveText(/05:01/);
   await expect(square(page, 'e7')).toHaveClass(/last-move/); await expect(square(page, 'e5')).toHaveClass(/last-move/);
-  await importText(page, matePgn); await page.getByRole('button', { name: 'Last position (End)', exact: true }).click();
+  await importText(page, matePgn); await page.keyboard.press('End');
   await expect(page.locator('.workspace h1')).toContainText('Black wins');
   await expect(square(page, 'e1')).toHaveClass(/in-check/);
   await advancedReview(page); await expect(page.locator('.engine-evaluation strong')).toHaveText('−M0');
@@ -190,33 +197,40 @@ test('check/checkmate, last-move highlights and recorded clocks display from rea
 
 test('autoplay uses selectable speeds, pauses on board interaction and restarts at the end', async ({ page }) => {
   await start(page); await importText(page, shortPgn);
-  await expect(page.getByRole('button', { name: 'First position (Home)', exact: true })).toBeDisabled();
+  await expect(page.locator('.navigation-bar')).toHaveCount(0);
+  await page.keyboard.press('ArrowLeft'); await expect(counter(page)).toHaveText('0');
+  await openMoves(page); await page.keyboard.press('Home');
+  await page.keyboard.press('ArrowLeft'); await expect(counter(page)).toHaveText('0');
+  await advancedReview(page);
   await page.getByRole('combobox', { name: 'Playback speed', exact: true }).selectOption('2');
-  await page.getByRole('button', { name: 'Autoplay game (Space)', exact: true }).click(); await expect(counter(page)).toHaveText('1');
-  await square(page, 'g8').click(); await expect(page.getByRole('button', { name: 'Autoplay game (Space)', exact: true })).toBeVisible();
+  await closeTools(page);
+  await (await tool(page, 'Play moves')).click(); await expect(counter(page)).toHaveText('1');
+  await square(page, 'g8').click(); await expect(await tool(page, 'Play moves')).toBeVisible(); await closeTools(page);
   const paused = await counter(page).innerText(); await page.waitForTimeout(950); await expect(counter(page)).toHaveText(paused);
-  await page.getByRole('button', { name: 'Last position (End)', exact: true }).click();
-  await page.getByRole('button', { name: 'Autoplay game (Space)', exact: true }).click(); await expect(counter(page)).toHaveText('0');
-  await page.getByRole('button', { name: 'Pause playback (Space)', exact: true }).click();
+  await page.keyboard.press('End');
+  await (await tool(page, 'Play moves')).click(); await expect(counter(page)).toHaveText('0');
+  await page.locator('#analysis-board').focus(); await page.keyboard.press('Space'); await page.waitForTimeout(850); await expect(counter(page)).toHaveText('0');
 });
 
 test('keyboard square selection, Escape cancellation and focus mode remain operable', async ({ page }) => {
   await start(page); await importText(page, shortPgn);
-  await expect(page.getByRole('button', { name: 'First position (Home)', exact: true })).toBeDisabled();
+  await expect(page.locator('.navigation-bar')).toHaveCount(0);
+  await page.keyboard.press('ArrowLeft'); await expect(counter(page)).toHaveText('0');
   await square(page, 'e2').focus(); await page.keyboard.press('Enter'); await expect(square(page, 'e2')).toHaveAttribute('aria-selected', 'true');
   await page.keyboard.press('Alt+ArrowUp'); await expect(square(page, 'e3')).toBeFocused();
   await page.keyboard.press('Alt+ArrowUp'); await expect(square(page, 'e4')).toBeFocused(); await page.keyboard.press('Enter'); await expect(counter(page)).toHaveText('1');
   await square(page, 'e7').focus(); await page.keyboard.press('Enter'); await page.keyboard.press('Escape'); await expect(square(page, 'e7')).toHaveAttribute('aria-selected', 'false');
   await (await tool(page, 'Expand board into focus view')).click();
-  await expect(page.locator('.app')).toHaveClass(/focus-view/); await expect(page.locator('.navigation-bar')).toBeVisible();
-  await page.getByRole('button', { name: 'Next move (Right arrow)', exact: true }).click(); await expect(counter(page)).toHaveText('2');
+  await expect(page.locator('.app')).toHaveClass(/focus-view/); await expect(page.locator('.navigation-bar, .gr-stepper, .gr-transport')).toHaveCount(0);
+  await page.keyboard.press('ArrowRight'); await expect(counter(page)).toHaveText('2');
   await page.getByRole('button', { name: 'Exit focus view', exact: true }).click(); await expect(page.locator('.review-column')).toBeVisible();
 });
 
 test('FEN/PGN clipboard and download preserve exact source, including original comments', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await start(page); await importText(page, shortPgn);
-  await expect(page.getByRole('button', { name: 'First position (Home)', exact: true })).toBeDisabled(); await clickMove(page, 'd2', 'd4');
+  await expect(page.locator('.navigation-bar')).toHaveCount(0);
+  await page.keyboard.press('ArrowLeft'); await expect(counter(page)).toHaveText('0'); await clickMove(page, 'd2', 'd4');
   await (await tool(page, 'Copy FEN')).click();
   const copiedFen = await page.evaluate(() => navigator.clipboard.readText()); expect(new Chess(copiedFen).get('d4')?.type).toBe('p');
   await (await tool(page, 'Copy PGN')).click(); expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(shortPgn);
@@ -235,7 +249,7 @@ test('invalid import shows feedback without deleting the current game; PGN file 
   await dialog.getByRole('button', { name: 'PGN game', exact: true }).first().click();
   await dialog.locator('input[type=file]').setInputFiles({ name: 'study.pgn', mimeType: 'application/x-chess-pgn', buffer: Buffer.from(shortPgn) });
   await expect(dialog.locator('#import-text')).toHaveValue(shortPgn); await dialog.getByRole('combobox', { name: 'PGN player to focus on' }).selectOption('w'); await dialog.getByRole('button', { name: 'Load game', exact: true }).click();
-  await expect(counter(page)).toHaveText('0'); await openMoves(page); await expect(page.locator('.move-entry')).toHaveCount(8);
+  await expect(counter(page)).toHaveText('8'); await openMoves(page); await expect(page.locator('.move-entry')).toHaveCount(8);
 });
 
 test('settings persist separately from transient games and respect reduced motion', async ({ page }) => {
