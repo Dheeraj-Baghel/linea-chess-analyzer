@@ -10,7 +10,6 @@ import './product.css';
 import './appearance.css';
 import './responsive.css';
 import './accessibility.css';
-import './notation.css';
 import { registerOfflineAssets } from './offline';
 import { InsightsEntryLoading } from './LoadingSkeleton.jsx';
 

@@ -4,12 +4,12 @@
 //
 // New results are therefore shown together, at most once every PROGRESS_MS. Anything else
 // (started, paused, finished, cancelled, a message, another game) is shown at once, with every
-// result so far. The deep check and the threat searches after a review are paced
+// result so far. The deep check, the special searches and the threat searches after a review are paced
 // in the same way. The session does not know about this: searching and saving are not delayed.
 export const PROGRESS_MS = 200;
 const PROGRESS = new Set(['results', 'done', 'info']);
 const changes = (before, after, ignored) => Object.keys(after).filter(key => after[key] !== before[key] && !ignored(key));
-const STAGES = ['deep', 'threats'];
+const STAGES = ['deep', 'special', 'threats'];
 const onlyStage = (before, after) => after?.status === 'running' && !changes(before, after, key => PROGRESS.has(key)).length;
 const onlyProgress = (before, after) => after.status === 'running' && !changes(before, after, key => PROGRESS.has(key)).length ||
   STAGES.some(stage => !changes(before, after, key => key === stage).length && onlyStage(before[stage], after[stage]));

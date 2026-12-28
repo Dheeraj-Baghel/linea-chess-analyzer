@@ -5,7 +5,7 @@ import ImportContent from './ImportContent';
 import { normalizeUsername } from './chesscom';
 import { normalizeLichessUsername } from './lichess';
 
-// "Open a game" import popup, restyled to the user's 22 Oct 2026 mockup:
+// "Review my game" import popup, restyled to the user's 22 Oct 2026 mockup:
 // 2x2 source cards with icons + sublabels, prefixed username field, full-width
 // yellow submit and a three-point trust footer. Accessible names of source buttons,
 // the username label and the submit button are unchanged (existing tests rely on them).

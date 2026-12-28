@@ -5,6 +5,9 @@ import { REVIEW_SETTINGS } from './settings.js';
 import { readThreatRecord, savedThreat, THREAT_SETTINGS, threatPlan, toThreatRecord } from './threats.js';
 import { deepResult, readDeepRecord, toDeepRecord } from '../deep/record.js';
 import { DEEP_SETTINGS, deepReview } from '../deep/rules.js';
+import { SPECIAL_SEARCH } from '../special/config.js';
+import { readSpecialRecord, toSpecialRecord } from '../special/record.js';
+import { searchKey, specialReview } from '../special/rules.js';
 
 // A worker that cannot load, or fails twice in a row, is given up while others still work: a
 // phone may have memory for one worker but not two. When the last worker cannot load, a
@@ -14,7 +17,8 @@ const WORKER_TRIES = 2, POSITION_TRIES = 3, FAILURES = 8;
 const noThreats = total => ({ status: 'idle', done: 0, total, message: '', results: {} });
 // `done` and `total` count moves here, not searches: how many are searched depends on what is found.
 const noDeep = { status: 'idle', done: 0, total: 0, message: '', results: {} };
-const idle = { gameId: null, status: 'idle', done: 0, total: 0, message: '', error: '', results: {}, info: null, deep: noDeep, threats: noThreats(0) };
+const noSpecial = noDeep;
+const idle = { gameId: null, status: 'idle', done: 0, total: 0, message: '', error: '', results: {}, info: null, deep: noDeep, special: noSpecial, threats: noThreats(0) };
 const count = results => Object.keys(results).length;
 const savedInfo = info => ({ workers: info.workers ?? null, crashes: info.crashes ?? 0, elapsedMs: info.elapsedMs ?? 0, startedAt: info.startedAt ?? null });
 
@@ -41,10 +45,11 @@ function createWriter(write, onError) {
 //             |  ^
 //             v  |  (pause, live analysis, reload, repeated crash)
 //           paused -> idle (cancel)
-// A complete review is saved at once and does not change again. The same run then goes on to two
-// more stages, each with its own record and its own state, `deep` and `threats`:
+// A complete review is saved at once and does not change again. The same run then goes on to three
+// more stages, each with its own record and its own state, `deep`, `special` and `threats`:
 //   1. the deep check (../deep): critical positions again, at depth 16 and if needed 20
-//   2. the threat searches (threats.js)
+//   2. the searches for Great and Brilliant (../special), which need a finished deep check
+//   3. the threat searches (threats.js)
 //   idle -> running -> complete
 //             |  ^
 //             v  |  (the same reasons, or skipped by the user; startChecks() goes on)
@@ -53,26 +58,30 @@ function createWriter(write, onError) {
 //
 // Only finished searches are kept. A search that was interrupted for any reason leaves
 // nothing behind and is made again from a cleared engine.
-export function createReviewSession({ createClient, store = null, workers = () => 1, checks = ['deep', 'threats'], now = () => new Date().toISOString(), clock = () => performance.now() }) {
-  let state = idle, game = null, gameKey = null, signature = null, plan = null, threats = null, threatInfo = null, deepInfo = null, run = null, epoch = 0, disposed = false, removing = null;
+export function createReviewSession({ createClient, store = null, workers = () => 1, checks = ['deep', 'special', 'threats'], now = () => new Date().toISOString(), clock = () => performance.now() }) {
+  let state = idle, game = null, gameKey = null, signature = null, plan = null, threats = null, threatInfo = null, deepInfo = null, specialInfo = null, run = null, epoch = 0, disposed = false, removing = null;
   const listeners = new Set();
   const emit = patch => { if (disposed) return; state = { ...state, ...patch }; for (const listener of listeners) listener(); };
   const emitThreats = patch => emit({ threats: { ...state.threats, ...patch } });
   const emitDeep = patch => emit({ deep: { ...state.deep, ...patch } });
+  const emitSpecial = patch => emit({ special: { ...state.special, ...patch } });
   const record = status => toRecord({ gameKey, signature, plan, results: state.results, status, info: state.info, now: now() });
   const threatRecord = () => toThreatRecord({ gameKey, signature, threats, results: state.threats.results, status: state.threats.status === 'complete' ? 'complete' : 'unfinished', info: threatInfo, now: now() });
   const deepRecord = () => toDeepRecord({ gameKey, signature, plan, results: state.deep.results, status: state.deep.status === 'complete' ? 'complete' : 'unfinished', info: deepInfo, now: now() });
+  const specialRecord = () => toSpecialRecord({ gameKey, signature, plan, results: state.special.results, status: state.special.status === 'complete' ? 'complete' : 'unfinished', info: specialInfo, now: now() });
   const reviewWriter = createWriter(row => store.saveReview(row), () => emit({ message: 'This review could not be saved. It stays here until you close the page.' }));
   const deepWriter = createWriter(row => store.saveDeep(row), () => emitDeep({ message: 'The deep check could not be saved. It stays here until you close the page.' }));
+  const specialWriter = createWriter(row => store.saveSpecial(row), () => emitSpecial({ message: 'The search for special moves could not be saved. It stays here until you close the page.' }));
   const threatWriter = createWriter(row => store.saveThreats(row), () => emitThreats({ message: 'The threat check could not be saved. It stays here until you close the page.' }));
 
   // The records are built here, so a write that still waits when another game opens stays correct.
   function save() { if (store && gameKey && signature && plan) reviewWriter.save(record(state.status === 'complete' ? 'complete' : 'unfinished')); }
   function saveDeep() { if (store && gameKey && signature && plan && deepInfo) deepWriter.save(deepRecord()); }
+  function saveSpecial() { if (store && gameKey && signature && plan && specialInfo) specialWriter.save(specialRecord()); }
   function saveThreats() { if (store && gameKey && signature && threats && threatInfo) threatWriter.save(threatRecord()); }
 
   function begin(stage) {
-    const slots = Array.from({ length: Math.max(1, Math.min(4, workers())) }, (_, slot) => slot);
+    const slots = Array.from({ length: Math.max(1, Math.min(4, workers(game.moves.length))) }, (_, slot) => slot);
     const job = run = { stage, slots, workers: slots.length, controller: new AbortController(), began: clock(), active: () => run === job && !disposed };
     job.client = createClient({ onPreempt: () => { if (run === job) halt('paused', job.stage === 'threats' ? 'Threats paused for live analysis.' : 'Paused for live analysis.'); } });
     return job;
@@ -84,6 +93,7 @@ export function createReviewSession({ createClient, store = null, workers = () =
     if (!run) return;
     const job = release();
     if (job.stage === 'deep') { deepInfo = timed(deepInfo, job); emitDeep({ status, message: error || message }); saveDeep(); return; }
+    if (job.stage === 'special') { specialInfo = timed(specialInfo, job); emitSpecial({ status, message: error || message }); saveSpecial(); return; }
     if (job.stage === 'threats') { threatInfo = timed(threatInfo, job); emitThreats({ status, message: error || message }); saveThreats(); return; }
     emit({ status, message, error, info: timed(state.info, job) });
     save();
@@ -106,10 +116,13 @@ export function createReviewSession({ createClient, store = null, workers = () =
     // threats were missing.
     const ready = count(merged()) === plan.length, deep = ready ? await readDeep().catch(() => null) : null;
     if (!current()) return;
+    const special = ready ? await readSpecial().catch(() => null) : null;
+    if (!current()) return;
     const found = ready ? await readThreats().catch(() => null) : null;
     if (!current()) return;
     const results = merged(), done = count(results);
     if (done) emit({ results, done, total: plan.length, info: state.info || savedInfo(saved.info), ...(run ? {} : { status: done === plan.length ? 'complete' : 'paused', message: '' }), ...(found ? { threats: withSaved(found) } : {}), ...(deep ? { deep: withDeep(deep, results) } : {}) });
+    if (ready && special) emitSpecial(withSpecial(special));
   }
   async function readDeep() {
     if (!store || !gameKey || !checks.includes('deep')) return null;
@@ -123,6 +136,22 @@ export function createReviewSession({ createClient, store = null, workers = () =
     const results = joined(saved.results, state.deep.results), { complete, done, total } = deepReview(scanned(quick), results);
     deepInfo ??= savedInfo(saved.info);
     return { ...state.deep, results, done, total, ...(run?.stage === 'deep' ? {} : { status: complete ? 'complete' : 'paused' }) };
+  }
+  async function readSpecial() {
+    if (!store || !gameKey || !checks.includes('special')) return null;
+    const target = { gameKey, signature, plan };
+    return readSpecialRecord(await store.readSpecial(target), target);
+  }
+  // What the special stage has and lacks. It rests on the labels of a finished deep check; without
+  // one there is nothing to search, and nothing is called complete.
+  function specialState(results) {
+    const quick = scanned(state.results), deep = deepReview(quick, state.deep.results);
+    return deep.complete ? specialReview(quick, deep.moves, { deep: state.deep.results, results }) : { complete: false, wanted: [], done: 0, total: 0 };
+  }
+  function withSpecial(saved) {
+    const results = { ...saved.results, ...state.special.results }, { complete, done, total } = specialState(results);
+    specialInfo ??= savedInfo(saved.info);
+    return { results, done, total, ...(run?.stage === 'special' ? {} : { status: complete ? 'complete' : 'paused' }) };
   }
   async function readThreats() {
     if (!store || !gameKey) return null;
@@ -145,7 +174,7 @@ export function createReviewSession({ createClient, store = null, workers = () =
       while (job.active() && waiting.length) {
         const position = waiting.shift(), limits = position.limits ?? settings;
         try {
-          const data = await job.client.analyze({ fen: position.fen, position: position.command ?? `position fen ${position.fen}`, depth: limits.depth, nodes: limits.nodes, multiPv: settings.multiPv, fresh: true, signal: job.controller.signal }, slot);
+          const data = await job.client.analyze({ fen: position.fen, position: position.command ?? `position fen ${position.fen}`, ...(position.searchMoves?.length ? { searchMoves: position.searchMoves } : {}), depth: limits.depth, nodes: limits.nodes, multiPv: settings.multiPv, fresh: true, signal: job.controller.signal }, slot);
           const result = read(data, limits);
           if (!job.active()) return;
           misses = 0;
@@ -153,9 +182,9 @@ export function createReviewSession({ createClient, store = null, workers = () =
         } catch (error) {
           if (!job.active() || error.name === 'AbortError') { if (job.active()) throw error; return; }
           waiting.unshift(position);
-          tries.set(position.ply, (tries.get(position.ply) || 0) + 1);
+          const id = position.id ?? position.ply; tries.set(id, (tries.get(id) || 0) + 1);
           crashed();
-          if (tries.get(position.ply) >= POSITION_TRIES || ++failures >= FAILURES || error.notLoaded && working === 1) throw error;
+          if (tries.get(id) >= POSITION_TRIES || ++failures >= FAILURES || error.notLoaded && working === 1) throw error;
           // The coordinator replaces a dead worker on the next search in this slot. A slot given
           // up here is not tried again in the threat stage of this run.
           if ((++misses >= WORKER_TRIES || error.notLoaded) && working > 1) { job.slots = job.slots.filter(other => other !== slot); break; }
@@ -205,12 +234,14 @@ export function createReviewSession({ createClient, store = null, workers = () =
   }
 
   // What a finished review still lacks, in order.
-  const nextStage = () => ['deep', 'threats'].find(stage => checks.includes(stage) && state[stage].status !== 'complete');
-  const running = stage => stage ? { [stage]: { ...state[stage], status: 'running', message: '' } } : {};
+  const nextStage = () => ['deep', 'special', 'threats'].find(stage => checks.includes(stage) && state[stage].status !== 'complete');
+  // `resumed` tells a stage that the user started again from one that follows the scan by itself: labels
+  // that were already shown for the first are not taken back while it runs.
+  const running = (stage, resumed = false) => stage ? { [stage]: { ...state[stage], status: 'running', message: '', ...(stage === 'deep' ? { resumed } : {}) } } : {};
   function openStage(job, stage) {
-    const info = { crashes: 0, elapsedMs: 0, startedAt: now(), ...(stage === 'deep' ? deepInfo : threatInfo), workers: job.workers };
+    const info = { crashes: 0, elapsedMs: 0, startedAt: now(), ...(stage === 'deep' ? deepInfo : stage === 'special' ? specialInfo : threatInfo), workers: job.workers };
     job.stage = stage; job.began = clock();
-    if (stage === 'deep') deepInfo = info; else threatInfo = info;
+    if (stage === 'deep') deepInfo = info; else if (stage === 'special') specialInfo = info; else threatInfo = info;
   }
   // Goes on with the checks of a finished review: one from storage that has none, or the rest of
   // one that was paused or skipped.
@@ -218,7 +249,7 @@ export function createReviewSession({ createClient, store = null, workers = () =
     const stage = nextStage();
     if (disposed || run || state.status !== 'complete' || !stage) return;
     const job = begin(stage); openStage(job, stage);
-    emit(running(stage));
+    emit(running(stage, true));
     await runChecks(job);
   }
   async function runChecks(job) {
@@ -232,6 +263,18 @@ export function createReviewSession({ createClient, store = null, workers = () =
       if (stage) openStage(job, stage); else release();
       emit({ deep: done, ...running(stage) });
       saveDeep();
+      if (!stage) return;
+    }
+    if (job.stage === 'special') {
+      await checkSpecial(job);
+      if (!job.active()) return;
+      specialInfo = timed(specialInfo, job);
+      const done = { ...state.special, status: 'complete', message: '' };
+      state = { ...state, special: done };
+      const stage = nextStage();
+      if (stage) openStage(job, stage); else release();
+      emit({ special: done, ...running(stage) });
+      saveSpecial();
       if (!stage) return;
     }
     await checkThreats(job);
@@ -262,6 +305,29 @@ export function createReviewSession({ createClient, store = null, workers = () =
     } catch (error) {
       if (!active()) return;
       if (error.name === 'AbortError') halt('paused', 'The engine was stopped.'); else halt('failed', '', error.message || 'The deep check stopped.');
+    }
+  }
+  // The searches for Great and Brilliant. All of them are known at the start, and each decides only
+  // its own move, so the order and the workers do not matter.
+  async function checkSpecial(job) {
+    const { active } = job;
+    try {
+      await removing;
+      if (!active()) return;
+      const found = await readSpecial().catch(() => null);
+      if (!active()) return;
+      const show = results => { const { done, total } = specialState(results); emitSpecial({ results, done, total }); };
+      show({ ...found?.results, ...state.special.results });
+      const { wanted } = specialState(state.special.results); if (!wanted.length) return;
+      await job.client.ready;
+      await search(job, {
+        waiting: wanted.map(item => ({ ...plan[item.ply], id: searchKey(item), key: searchKey(item), searchMoves: item.searchMoves, limits: { depth: item.depth, nodes: item.nodes } })), settings: SPECIAL_SEARCH,
+        keep({ key }, result) { show({ ...state.special.results, [key]: result }); saveSpecial(); },
+        crashed() { specialInfo = { ...specialInfo, crashes: specialInfo.crashes + 1 }; },
+      });
+    } catch (error) {
+      if (!active()) return;
+      if (error.name === 'AbortError') halt('paused', 'The engine was stopped.'); else halt('failed', '', error.message || 'The search for special moves stopped.');
     }
   }
   async function checkThreats(job) {
@@ -295,27 +361,29 @@ export function createReviewSession({ createClient, store = null, workers = () =
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
     // `key` is where the game is saved. It arrives after the game does, and stays null for a
     // game that is not saved; such a review lives in memory only.
-    setGame(next, key = null) {
+    // `saved` holds results that are known for the first positions of the game, as { results, deep,
+    // special }: a line that starts from a reviewed game is not searched again up to there.
+    setGame(next, key = null, saved = null) {
       const sameGame = game?.id === next.id;
       if (!sameGame) {
         halt('paused');
         const total = next.moves.length ? next.moves.length + 1 : 0;
-        epoch++; game = next; gameKey = key; signature = null; plan = null; threats = null; threatInfo = null; deepInfo = null;
-        emit({ ...idle, gameId: next.id, total, threats: noThreats(total) });
+        epoch++; game = next; gameKey = key; signature = null; plan = null; threats = null; threatInfo = null; deepInfo = null; specialInfo = null;
+        emit({ ...idle, gameId: next.id, total, threats: noThreats(total), ...(saved && total ? { results: { ...saved.results }, done: count(saved.results), deep: { ...noDeep, results: { ...saved.deep } }, special: { ...noSpecial, results: { ...saved.special } } } : {}) });
       } else if (gameKey === key) return;
       else gameKey = key;
-      const unsaved = state.threats.done, unsavedDeep = count(state.deep.results); // Checked before the game had a place.
-      if (key) load().catch(() => {}).then(() => { if (sameGame && state.done) { save(); if (unsavedDeep) saveDeep(); if (unsaved) saveThreats(); } });
+      const unsaved = state.threats.done, unsavedDeep = count(state.deep.results), unsavedSpecial = count(state.special.results); // Checked before the game had a place.
+      if (key) load().catch(() => {}).then(() => { if (sameGame && state.done) { save(); if (unsavedDeep) saveDeep(); if (unsavedSpecial) saveSpecial(); if (unsaved) saveThreats(); } });
     },
     start, startChecks,
     // Pauses whichever stage runs.
     pause(message = '') { halt('paused', message); },
     // Discards this unfinished review, or only the unfinished threat searches of a complete one.
-    // Whatever is complete, and any other record, is kept. A deep check is only stopped: what it has
-    // found stays true.
+    // Whatever is complete, and any other record, is kept. A deep check and the special
+    // searches are only stopped: what they have found stays true.
     async cancel() {
       const complete = state.status === 'complete';
-      if (run?.stage === 'deep') { halt('paused'); return; }
+      if (run?.stage === 'deep' || run?.stage === 'special') { halt('paused'); return; }
       if (state.status === 'idle' || complete && ['idle', 'complete'].includes(state.threats.status)) return;
       const target = gameKey && signature ? { gameKey, signature } : null, written = (complete ? threatWriter : reviewWriter).stop();
       release(); epoch++;
@@ -329,6 +397,7 @@ export function createReviewSession({ createClient, store = null, workers = () =
     retrySave() {
       if (reviewWriter.unsaved) { emit({ message: '' }); save(); }
       if (deepWriter.unsaved) { emitDeep({ message: '' }); saveDeep(); }
+      if (specialWriter.unsaved) { emitSpecial({ message: '' }); saveSpecial(); }
       if (threatWriter.unsaved) { emitThreats({ message: '' }); saveThreats(); }
     },
     // What grading reads: every position with its result so far, in the saved form.

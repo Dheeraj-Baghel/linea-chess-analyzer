@@ -148,7 +148,7 @@ for (const width of [390, 1440]) test.describe('Data recovery ' + width, () => {
     await expect(page.locator('.chessboard')).toHaveCount(0);
     await expect(button(page, 'Retry saving')).toHaveCount(0);
     await page.keyboard.press('Escape'); await expect(page.locator('.chessboard')).toHaveCount(0);
-    await page.locator('.hero-actions').getByRole('button', { name: 'Open a game' }).click();
+    await page.locator('.hero-actions').getByRole('button', { name: 'Review my game' }).click();
     await expect(page.getByRole('dialog')).toContainText('Bring your games');
   });
 

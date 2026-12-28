@@ -25,14 +25,20 @@ export function useLocalLibrary({ game, draft, onOpen, onRoute, onLibrary }) {
         if (route) { returnPath.current = '/'; latest.current.onRoute({ kind: 'unavailable' }); return; }
         throw new Error('That game is no longer saved. Choose another recent game.');
       }
-      const savedDraft = await library.read('drafts', key);
+      const [savedDraft, archivedReview] = await Promise.all([
+        library.read('drafts', key), library.hasArchivedReview(key).catch(() => false),
+      ]);
       if (epoch !== opening.current) return;
       const value = savedDraft?.signature === record.signature ? savedDraft.value : {};
-      const next = gameFromSaved(record);
+      const next = { ...gameFromSaved(record), archivedReview };
       deleted.current.delete(key);
       const ply = route?.ply ?? value.ply ?? 0;
-      latest.current.onOpen(next, { ...value, ply, variation: ply === value.ply ? value.variation : null });
-      writeWorkspaceRoute(workspaceUrl(key, ply), { replace: Boolean(route) });
+      if (route?.reportKey) {
+        // A report can be for the opposite side of a game saved before.
+        next.source = { ...next.source, color: route.color, returnReportId: route.reportKey };
+        latest.current.onOpen(next, { ...value, ply, variation: null, flipped: route.color === 'b', guided: ply > 0 });
+      } else latest.current.onOpen(next, { ...value, ply, variation: ply === value.ply ? value.variation : null });
+      writeWorkspaceRoute(workspaceUrl(key, ply), { replace: Boolean(route && !route.reportKey) });
     } catch (error) {
       if (epoch !== opening.current) return;
       if (route) { returnPath.current = '/'; latest.current.onRoute({ kind: 'unavailable', message: error.message }); }
@@ -56,7 +62,7 @@ export function useLocalLibrary({ game, draft, onOpen, onRoute, onLibrary }) {
       opening.current++;
       const next = readWorkspaceRoute();
       if (['library', 'missing'].includes(next.kind)) { returnPath.current = '/'; latest.current.onRoute({ kind: 'root' }); latest.current.onLibrary(); return; }
-      if (['root', 'sample', 'games'].includes(next.kind)) { latest.current.onRoute(next, first); return; }
+      if (['root', 'sample', 'games', 'player-report'].includes(next.kind)) { latest.current.onRoute(next, first); return; }
       if (next.kind === 'saved') {
         await actions.current.openSaved(next.key, next);
       }

@@ -24,6 +24,7 @@ describe('Manual analysis without automated review', () => {
   });
   it('sends old batch URLs to the library and never substitutes a sample', () => {
     expect(readWorkspaceRoute(new URL('https://example.org/player-report/foo')).kind).toBe('library');
+    expect(readWorkspaceRoute(new URL('https://example.org/player-report/report-v2%3Aabc'))).toEqual({ kind: 'player-report', key: 'report-v2:abc' });
   });
   it('reads the original PGN and computes the hosted game key without a scoring policy', async () => {
     const originalPgn = '[White "Alpha"]\n[Black "Beta"]\n[Result "*"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 *';

@@ -44,7 +44,7 @@ test('small-screen layout, promotion and reduced-motion accessibility work acros
   await page.setViewportSize({ width: 390, height: 844 }); await start(page);
   await importText(page, '7k/P7/8/8/8/8/8/6K1 w - - 0 1', 'FEN position');
   await clickMove(page, 'a7', 'a8'); await page.getByRole('button', { name: 'Promote to rook', exact: true }).click(); await expect(square(page, 'a8')).toHaveAttribute('aria-label', /White rook/);
-  await page.getByRole('navigation', { name: 'Analysis workspace views' }).getByRole('button', { name: 'Moves', exact: true }).click(); await advancedReview(page); await expect(page.locator('.engine-card')).toBeVisible();
+  await page.getByRole('navigation', { name: 'Analysis workspace views' }).getByRole('button', { name: 'Review', exact: true }).click(); await advancedReview(page); await expect(page.locator('.engine-card')).toBeVisible();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   await fs.mkdir('artifacts/testing/accessibility', { recursive: true }); await fs.writeFile(`artifacts/testing/accessibility/${testInfo.project.name}-mobile.json`, JSON.stringify({ violations: result.violations, incomplete: result.incomplete }, null, 2));

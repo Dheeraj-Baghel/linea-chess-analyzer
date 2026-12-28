@@ -1,5 +1,5 @@
 import { test, expect } from '../browser/fixtures.js';
-import { openImport } from '../browser/helpers.js';
+import { openImport, openMoves, showReview } from '../browser/helpers.js';
 import fs from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -21,7 +21,7 @@ async function providerFixture(page) {
 }
 test.beforeEach(async () => { await fs.mkdir(output, { recursive: true }); });
 
-test('public browser crosses months, browses 30, selects at most ten and opens one game without the engine', async ({ page }) => {
+test('public browser crosses months, browses 30, selects at most ten and opens one game; no engine runs before that', async ({ page }) => {
   const workers = []; page.on('worker', worker => workers.push(worker.url()));
   const calls = await providerFixture(page); await page.emulateMedia({ reducedMotion: 'reduce' }); await page.goto('/');
   await openImport(page); await page.getByLabel('Chess.com username').fill('Alice'); await page.getByRole('button', { name: 'Find recent games', exact: true }).click();
@@ -39,9 +39,10 @@ test('public browser crosses months, browses 30, selects at most ten and opens o
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze(); expect(scan.violations).toEqual([]);
   }
-  // The second row is a game Alice played as Black: it opens from her side and nothing is analysed.
+  // The second row is a game Alice played as Black: it opens from her side and is reviewed at once (Phase 8, as in the live app).
+  expect(workers).toEqual([]); // Browsing and selecting games starts nothing.
   await page.locator('.open-game').nth(1).click(); await expect(page.locator('.square').first()).toHaveAttribute('data-square', 'h1');
-  await expect(page.locator('.move-entry')).toHaveCount(4); expect(workers).toEqual([]);
+  await expect(page.locator('.review-status')).toContainText(/\/4|Checking|Reviewed/); await showReview(page); await openMoves(page); await expect(page.locator('.move-entry')).toHaveCount(4);
   await page.getByRole('button', { name: '← Back', exact: true }).click();
   await expect(page.locator('.game-browser-row')).toHaveCount(30); await expect(page.locator('.game-check input:checked')).toHaveCount(10);
 });

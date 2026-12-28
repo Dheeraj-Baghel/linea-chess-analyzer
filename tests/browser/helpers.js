@@ -53,12 +53,12 @@ export async function pauseEngine(page) {
   await closeTools(page);
 }
 // The redesigned review screen has no import button: an import starts from the
-// header of the homepage ("Open a game") or of the games page ("Import game").
+// header of the homepage ("Review my game") or of the games page ("Import game").
 export async function openImport(page) {
   // An import passes the homepage. Its 3D board can use up the dialog's click budget on a
   // machine without a GPU, so take the supported reduced-motion path, as branch-review did.
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  const entry = page.getByRole('button', { name: /^(Import game|Open a game)$/ }).first(), back = page.getByRole('button', { name: /^← Back/ });
+  const entry = page.getByRole('button', { name: /^(Import game|Review my game)$/ }).first(), back = page.getByRole('button', { name: /^← Back/ });
   // Wait for the page to render one of the two entry points before choosing (the
   // app shell loads as its own chunk since Phase 1F, shortly after the load event).
   await expect(entry.or(back).first()).toBeVisible();
@@ -128,9 +128,20 @@ export async function drag(page, from, to, button = 'left') {
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 12 });
   await page.mouse.up({ button });
 }
-// The deep check with short searches, for tests that are about something else: the same stage, order
+// The review panel beside the board. Its overview has one button that says where the review stands and
+// starts, pauses or goes on with it; `data-review` is the state of the first look at every move.
+export const reviewPanel = page => page.getByRole('complementary', { name: 'Game review panel' });
+export const reviewStatus = page => page.locator('.review-status button');
+export const chart = page => page.getByRole('slider', { name: /^Game evaluation chart/ });
+export const moveNames = page => page.locator('.gr-move.move-entry').evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-label')));
+export const scanned = page => expect(reviewPanel(page)).toHaveAttribute('data-review', 'complete', { timeout: 45000 });
+export const reviewed = page => expect(reviewStatus(page)).toHaveText('Reviewed', { timeout: 60000 });
+export const openMoves = async page => { const begin = page.getByRole('button', { name: 'Start Game Review', exact: true }); if (await begin.isVisible()) await begin.click(); await expect(page.locator('.gr-moves')).toBeVisible(); };
+// On a phone the review is on a tab of its own. After a reload the page is there before its tabs, so wait for the board screen first.
+export const showReview = async page => { await expect(page.locator('.workspace-topbar')).toBeVisible(); const tab = page.getByRole('navigation', { name: 'Analysis workspace views' }).getByRole('button', { name: 'Review', exact: true }); if (await tab.isVisible()) await tab.click(); };
+// The deep check and the special searches with short searches, for tests that are about something else: the same stage, order
 // and records, at depth 12. tests/browser/review-deep.spec.js uses the real depths.
-export const shortDeepCheck = page => page.addInitScript(() => { const post = Worker.prototype.postMessage; Worker.prototype.postMessage = function (command, ...rest) { post.call(this, /^go depth (16|20) nodes [12]000000$/.test(command) ? 'go depth 12 nodes 400000' : command, ...rest); }; });
+export const shortDeepCheck = page => page.addInitScript(() => { const post = Worker.prototype.postMessage; Worker.prototype.postMessage = function (command, ...rest) { post.call(this, typeof command === 'string' ? command.replace(/^go depth (14|16|20) nodes [12]000000/, 'go depth 12 nodes 400000') : command, ...rest); }; });
 export function collectErrors(page) {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));

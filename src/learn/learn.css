@@ -138,6 +138,9 @@
 }
 /* Short landscape (a rotated phone): the board takes the height, the lesson scrolls beside it. */
 @media (orientation: landscape) and (max-height: 600px) and (min-width: 560px) {
+  /* The sticky board stops at the end of its grid. Leave the same 8px below
+     that grid as above the board, even at the end of the Hint controls. */
+  .learn:has(.lesson-layout.interactive) { padding-bottom: 8px; }
   .learn-top, .lesson-tabs, .learn-tools { position: static; }
   .learn-top { min-height: 48px; }
   .lesson-head { align-items: center; }

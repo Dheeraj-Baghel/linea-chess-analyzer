@@ -44,9 +44,10 @@ export function gradeMove(before, after, options = {}) {
   if (had === 'for' && has === 'for') return Math.abs(to.mate) <= Math.abs(from.mate) - 1 ? grade('mate-kept', config.mateFor.kept) : grade('mate-slower', config.mateFor.slower);
   if (had === 'against' && has === 'against') return Math.abs(to.mate) >= Math.abs(from.mate) ? grade('mated-resisted', config.mateAgainst.resisted) : grade('mated-sooner', config.mateAgainst.sooner);
   // The rest follows from the loss, with a mate as certainty.
-  if (had === 'for') return grade(has === 'against' ? 'mate-reversed' : 'mate-missed');
+  const turned = () => labelForLoss(Math.max(0, first - last), config) === 'excellent' ? config.mateTurned : null;
+  if (had === 'for') return has === 'against' ? grade('mate-reversed') : grade('mate-missed', turned());
   if (had === 'against') return grade('mate-escaped');
-  if (has === 'against') return grade('mate-allowed');
+  if (has === 'against') return grade('mate-allowed', turned());
   if (has === 'for') return grade('mate-found');
   return grade('loss');
 }

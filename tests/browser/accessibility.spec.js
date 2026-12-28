@@ -24,7 +24,7 @@ test('display settings and promotion picker meet automated WCAG A/AA checks', as
 });
 test('phone board and moves meet automated WCAG A/AA checks', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); await start(page); await scan(page, 'mobile-board');
-  await page.getByRole('navigation', { name: 'Analysis workspace views' }).getByRole('button', { name: 'Moves', exact: true }).click(); await scan(page, 'mobile-moves');
+  await page.getByRole('navigation', { name: 'Analysis workspace views' }).getByRole('button', { name: 'Review', exact: true }).click(); await scan(page, 'mobile-moves');
 });
 
 test('populated archive results, URL error state and PGN/FEN dialogs have accessible labels and contrast', async ({ page }) => {

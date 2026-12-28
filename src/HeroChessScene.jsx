@@ -29,9 +29,19 @@ function toFloatGeometry(source) {
   }
   return geometry;
 }
+// On a software rasterizer a second full scene render for transmitted light
+// can block the import controls for seconds. Keep the 3D models, but use a
+// single pass with specular highlights. Never store or send renderer info.
+function softwareRendering(renderer) {
+  const context = renderer.getContext();
+  const info = context.getExtension('WEBGL_debug_renderer_info');
+  return Boolean(info && /SwiftShader|llvmpipe|softpipe|Software Rasterizer|Basic Render Driver/i.test(context.getParameter(info.UNMASKED_RENDERER_WEBGL)));
+}
+
 // Single-tone opal and smoked glass. Keep the silhouettes legible over wood.
-function glassPiece(side) {
+function glassPiece(side, software) {
   const white = side === 'white';
+  if (software) return new THREE.MeshPhongMaterial({ color: white ? '#e7edf8' : '#282932', specular: '#999999', shininess: 65 });
   return new THREE.MeshPhysicalMaterial({
     color: white ? '#f2f6ff' : '#161922',
     roughness: .14, metalness: 0, ior: 1.52,
@@ -40,7 +50,7 @@ function glassPiece(side) {
   });
 }
 
-function extractPieces(gltf) {
+function extractPieces(gltf, software) {
   const result = {};
   gltf.scene.traverse(node => {
     const match = node.isMesh && /^piece_(\w+)_(white|black)/.exec(node.name || node.parent?.name || '');
@@ -60,7 +70,7 @@ function extractPieces(gltf) {
     const center = foot.getCenter(point);
     geometry.translate(-center.x, -floor, -center.z);
     geometry.scale(1 / MODEL_SQUARE, 1 / MODEL_SQUARE, 1 / MODEL_SQUARE);
-    const material = glassPiece(match[2]);
+    const material = glassPiece(match[2], software);
     result[key] = { geometry, material };
   });
   return result;
@@ -86,18 +96,28 @@ function Instances({ geometry, material, positions, entrance }) {
 }
 function Scene({ fen, active, host, motion, onFailure }) {
   const group = useRef(null), stage = useRef(null), entrance = useRef(0), particles = useRef(null), frames = useRef(0);
-  const { gl, scene, camera, size, invalidate } = useThree();
+  const { gl, scene, camera, size, invalidate, setDpr } = useThree();
+  const software = useMemo(() => softwareRendering(gl), [gl]);
+  useLayoutEffect(() => {
+    if (software) setDpr(THREE.MathUtils.clamp(Math.sqrt(320000 / (size.width * size.height)), .45, 1));
+  }, [software, setDpr, size.width, size.height]);
   const gltf = useLoader(GLTFLoader, PIECE_URL);
   const assets = useMemo(() => {
-    const pieces = extractPieces(gltf);
+    const pieces = extractPieces(gltf, software);
     const light = woodTexture('#d9b98a', '#8a6236', 11), dark = woodTexture('#5a3520', '#24130a', 29), rim = woodTexture('#3b2214', '#140904', 47, 512);
     const materials = { light: new THREE.MeshStandardMaterial({ map: light, roughness: .42 }), dark: new THREE.MeshStandardMaterial({ map: dark, roughness: .45 }), frame: new THREE.MeshStandardMaterial({ map: rim, roughness: .35 }), inlay: new THREE.MeshStandardMaterial({ color: '#c9a45c', roughness: .3, metalness: .6 }), particles: new THREE.PointsMaterial({ color: '#C45226', size: .035, transparent: true, opacity: .5, depthWrite: false, blending: THREE.AdditiveBlending }) };
     const tile = new THREE.BoxGeometry(1, .06, 1), frame = new THREE.BoxGeometry(9.2, .32, 9.2), inlay = new THREE.BoxGeometry(8.16, .3, 8.16), particleGeometry = new THREE.BufferGeometry(), points = [];
     for (let i = 0; i < 80; i++) { const a = i * 2.39996, radius = 5.5 + (i % 9) * .27; points.push(Math.cos(a) * radius, -.2 + i % 7 * .3, Math.sin(a) * radius); }
     particleGeometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
     return { pieces, materials, textures: [light, dark, rim], tile, frame, inlay, particleGeometry };
-  }, [gltf]);
-  useEffect(() => { const pmrem = new THREE.PMREMGenerator(gl), env = pmrem.fromScene(new RoomEnvironment(), .04); scene.environment = env.texture; scene.environmentIntensity = .55; return () => { scene.environment = null; env.dispose(); pmrem.dispose(); }; }, [gl, scene]);
+  }, [gltf, software]);
+  useEffect(() => {
+    if (software) return undefined;
+    const pmrem = new THREE.PMREMGenerator(gl), room = new RoomEnvironment(), env = pmrem.fromScene(room, .04);
+    room.dispose();
+    scene.environment = env.texture; scene.environmentIntensity = .55;
+    return () => { scene.environment = null; env.dispose(); pmrem.dispose(); };
+  }, [gl, scene, software]);
   useEffect(() => () => { Object.values(assets.pieces).forEach(({ geometry, material }) => { geometry.dispose(); material.dispose(); }); Object.values(assets.materials).forEach(value => value.dispose()); assets.textures.forEach(value => value.dispose()); [assets.tile, assets.frame, assets.inlay, assets.particleGeometry].forEach(value => value.dispose()); }, [assets]);
   useEffect(() => { assets.particleGeometry.setDrawRange(0, size.width < 600 ? 24 : 80); }, [assets, size.width]);
   useEffect(() => {

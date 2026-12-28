@@ -1,21 +1,22 @@
-// The label icons are drawn for Linea. Each has its own outline, so they differ without colour;
-// errors also carry the usual signs of chess notation (?!, ? and ??).
-export const LABELS = Object.freeze({ best: 'Best', excellent: 'Excellent', good: 'Good', inaccuracy: 'Inaccuracy', mistake: 'Mistake', blunder: 'Blunder' });
-const SHAPES = {
-  best: <path d="M10 1 19 10 10 19 1 10Z" />,
-  excellent: <path d="M10 2.5 18 10h-3.6L10 5.9 5.6 10H2ZM10 9.5 18 17h-3.6L10 12.9 5.6 17H2Z" />,
-  good: <circle cx="10" cy="10" r="5" />,
-  inaccuracy: <path d="M4 2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z" />,
-  mistake: <path d="M10 1 19.5 18.5H.5Z" />,
-  blunder: <path d="M6.2 1h7.6L19 6.2v7.6L13.8 19H6.2L1 13.8V6.2Z" />,
-};
-const SIGNS = { inaccuracy: '?!', mistake: '?', blunder: '??' };
+// The one list of labels, from best to worst, with the pictures and colours of Linea's review. The
+// word always stands beside the picture or in the name of its button, so colour is never the only sign.
+const label = (name, heading, description, image = 'png') => (key => Object.freeze({ label: name, heading, description, image: `/icons/moves/${key}.${image}`, color: `var(--feedback-${key})` }))(name.toLowerCase());
+export const FEEDBACK = Object.freeze({
+  brilliant: label('Brilliant', 'is brilliant', 'A strong move that offers a piece.'),
+  great: label('Great', 'is a great move', 'The only good move in the position.'),
+  best: label('Best', 'is the best move', 'The engine’s first choice.'),
+  excellent: label('Excellent', 'is an excellent move', 'Almost as good as the best move.'),
+  good: label('Good', 'is a good move', 'A small loss in winning chances.'),
+  book: label('Book', 'is a book move', 'A known opening position.'),
+  forced: label('Forced', 'is the only legal move', 'There was no other legal move.', 'svg'),
+  inaccuracy: label('Inaccuracy', 'is an inaccuracy', 'A noticeable loss in winning chances.'),
+  mistake: label('Mistake', 'is a mistake', 'A clear loss in winning chances.'),
+  miss: label('Miss', 'is a missed chance', 'A chance after the opponent’s error was not taken.'),
+  blunder: label('Blunder', 'is a blunder', 'A large loss in winning chances.'),
+});
+export const ERRORS = Object.freeze(['inaccuracy', 'mistake', 'miss', 'blunder']);
+export const moveHeading = (san, type) => `${san} ${FEEDBACK[type].heading}`;
 
-// The word is given beside or on the button the icon sits in, so the icon itself is hidden from
-// screen readers.
-export function LabelIcon({ label, size = 18 }) {
-  if (!LABELS[label]) return null;
-  return <svg className={`review-label review-label-${label}`} data-label={label} width={size} height={size} viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-    {SHAPES[label]}{SIGNS[label] && <text x="10" y={label === 'mistake' ? 16.5 : 14.2} textAnchor="middle">{SIGNS[label]}</text>}
-  </svg>;
+export default function MoveIcon({ type, size = 18, className = '' }) {
+  return FEEDBACK[type] ? <img className={`move-icon ${className}`} data-label={type} src={FEEDBACK[type].image} alt="" aria-hidden="true" draggable="false" width={size} height={size} /> : null;
 }

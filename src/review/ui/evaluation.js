@@ -11,5 +11,27 @@ export function evaluationText(position, chance, { brief = false } = {}) {
   return position.claimableDraw ? `${value} · draw claimable${brief ? '' : ` (${CLAIMS[position.claimableDraw]})`}` : value;
 }
 
-// Why the label of a move is not the last word. Said only in the line about the move on the board.
+// The label on the screen: a special one, or else the ordinary one, which stays in `label` for
+// accuracy and for the reason of an error. `withheld`: the move may still turn out to be Book.
+export const shownLabel = grade => !grade || grade.withheld ? null : grade.special?.label ?? grade.label;
+
+// Why the label of a move is not the last word.
 export const labelDoubt = grade => grade?.waiting ? 'quick label' : grade?.uncertain ? 'label uncertain' : '';
+
+// The numbers of a game in words. A number that is missing is a dash, and `reason` says why.
+const ACCURACY_REASONS = { 'too-few-moves': 'Too few moves for an accuracy', 'no-moves': 'No moves' };
+const RATING_REASONS = { 'custom-start': 'No estimate: the game started from another position', 'unfinished-game': 'No estimate: the game is not finished', 'no-rating': 'No estimate: the player’s rating is not known', 'rating-gap': 'No estimate: the players’ ratings are too far apart', 'too-few-moves': 'No estimate: too few moves' };
+// One decimal, cut and not rounded, as on Chess.com: 99.97 is not a perfect game.
+const decimal = value => (Math.floor(value * 10 + 1e-9) / 10).toFixed(1);
+export function accuracyText(accuracy) {
+  if (!accuracy || accuracy.value === null) return { text: '—', reason: accuracy ? ACCURACY_REASONS[accuracy.reason] ?? 'The review is not finished' : 'The review is not finished' };
+  return { text: decimal(accuracy.value), reason: '' };
+}
+export function ratingText(rating) {
+  if (!rating || rating.value === null) return { text: '—', range: '', reason: RATING_REASONS[rating?.reason] ?? 'The review is not finished' };
+  return { text: String(rating.value), range: `${rating.low}–${rating.high}`, reason: '' };
+}
+export function phaseText(summary) {
+  if (!summary || summary.reason === 'unfinished-review') return 'not reviewed yet'; if (summary.reason) return summary.reason === 'no-moves' ? 'no moves in this part' : 'too few moves';
+  return `accuracy ${decimal(summary.value)}`;
+}

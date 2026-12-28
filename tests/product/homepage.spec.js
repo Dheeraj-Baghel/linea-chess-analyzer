@@ -75,7 +75,7 @@ test('reduced motion uses a static board, retains import, and passes axe', async
   await page.emulateMedia({ reducedMotion: 'reduce' }); await page.goto('/');
   await expect(page.getByRole('img', { name: /Static preview of a legal/ })).toBeVisible();
   await expect(scene(page)).toHaveCount(0);
-  await page.locator('.hero-actions').getByRole('button', { name: 'Open a game' }).click();
+  await page.locator('.hero-actions').getByRole('button', { name: 'Review my game' }).click();
   await expect(page.getByRole('dialog')).toBeVisible(); await page.keyboard.press('Escape');
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(result.violations).toEqual([]);
@@ -96,7 +96,7 @@ test('home renders one screen on desktop, tablet and phone without loading previ
     await page.setViewportSize({ width, height }); await page.goto('/');
     await expect(page.getByText('FREE DURING BETA', { exact: true })).toBeInViewport();
     const buttons = page.locator('.hero-actions').getByRole('button');
-    await expect(buttons).toHaveText([/Open a game/, /Analyze my chess life/]);
+    await expect(buttons).toHaveText([/Review my game/, /Analyze my chess life/]);
     const [review, analyze] = await buttons.evaluateAll(items => items.map(el => {
       const { x, y, width } = el.getBoundingClientRect();
       return { x, y, width, background: getComputedStyle(el).backgroundColor };
@@ -115,11 +115,11 @@ test('home renders one screen on desktop, tablet and phone without loading previ
   expect(requests.filter(url => /\/previews\/.*\.(webm|mp4)|\/engine\/stockfish|\.wasm(\?|$)/.test(url))).toEqual([]);
 });
 
-test('Open a game still offers all import methods and pauses the homepage board', async ({ page }) => {
+test('Review my game still offers all import methods and pauses the homepage board', async ({ page }) => {
   await page.goto('/sample'); await expect(page.getByRole('gridcell')).toHaveCount(64);
   expect(await page.evaluate(() => performance.getEntriesByType('resource').some(entry => entry.name.includes('HeroChessScene')))).toBe(false);
   await page.getByRole('link', { name: 'Linea chess analysis', exact: true }).click(); await waitForBoard(page);
-  const review = page.locator('.hero-actions').getByRole('button', { name: 'Open a game', exact: true });
+  const review = page.locator('.hero-actions').getByRole('button', { name: 'Review my game', exact: true });
   await review.click();
   const dialog = page.getByRole('dialog');
   const sources = dialog.getByRole('group', { name: 'Import source', exact: true });

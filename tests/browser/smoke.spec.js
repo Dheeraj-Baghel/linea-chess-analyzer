@@ -64,8 +64,8 @@ test.describe('mobile smoke', () => {
     page.on('pageerror', error => errors.push(error.message));
     await page.goto('/sample');
     await expect(page.getByRole('gridcell')).toHaveCount(64);
-    await page.getByRole('navigation', { name: 'Analysis workspace views' }).getByRole('button', { name: 'Moves', exact: true }).tap();
-    await expect(page.locator('.move-list')).toBeVisible();
+    await page.getByRole('navigation', { name: 'Analysis workspace views' }).getByRole('button', { name: 'Review', exact: true }).tap();
+    await expect(page.locator('.review-panel')).toBeVisible();
     await advancedReview(page); await expect(page.locator('.engine-card')).toBeVisible(); await closeTools(page);
     await page.getByRole('navigation', { name: 'Analysis workspace views' }).getByRole('button', { name: 'Board', exact: true }).tap();
     await expect(page.getByRole('grid')).toBeVisible();

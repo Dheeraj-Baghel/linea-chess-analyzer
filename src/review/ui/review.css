@@ -1,61 +1,83 @@
-.review-controls { position: relative; display: grid; gap: 8px; flex-shrink: 0; padding: 12px 18px; border-bottom: 1px solid var(--border); }
-.review-controls .review-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
-.review-controls .button, .review-controls .text-button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
-.review-controls .review-progress { display: flex; align-items: center; gap: 12px; color: var(--text-secondary); font-size: 13px; }
-.review-controls progress { flex: 1; min-width: 60px; height: 8px; accent-color: var(--action); }
-.review-controls .review-message { color: var(--text-secondary); font-size: 13px; }
-.review-controls .review-line { color: var(--text-secondary); font-size: 13px; font-variant-numeric: tabular-nums; }
-.review-controls .review-line .review-message { display: inline; }
-.review-controls .review-line > span { white-space: nowrap; }
-.review-controls .review-line:has(> .review-message:empty) { display: none; }
-/* Room for the threat count and its button, so nothing moves when the check starts or ends. */
-.review-controls[data-status="complete"] .review-actions { min-height: 44px; }
-.review-controls[data-status="complete"] .review-line { min-height: 40px; line-height: 20px; }
-/* The current move has a fixed place, the value on its own row, so the page does not jump. */
-.review-graph { position: relative; height: 72px; overflow: hidden; border: 1px solid var(--border-control); border-radius: 6px; background: var(--eval-black); cursor: pointer; touch-action: manipulation; }
-.review-graph svg { display: block; width: 100%; height: 100%; }
-.review-graph-white { fill: var(--eval-white); }
-.review-graph-line { fill: none; stroke: var(--warm-grey); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.review-graph-middle { stroke: var(--warm-grey); stroke-width: 1; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
-.review-graph-current { position: absolute; inset-block: 0; width: 2px; margin-left: -1px; background: var(--action); }
-.review-graph-dot { position: absolute; width: 10px; height: 10px; margin: -5px; border: 2px solid var(--eval-white); border-radius: 50%; background: var(--action); }
-.review-current { display: flex; align-items: center; align-content: flex-start; flex-wrap: wrap; gap: 0 10px; height: 44px; line-height: 22px; overflow: hidden; color: var(--text-secondary); font-size: 14px; white-space: nowrap; }
-.review-current strong { flex-shrink: 0; color: var(--text-primary); }
-.review-word { display: inline-flex; flex-shrink: 0; align-items: center; gap: 5px; color: var(--text-primary); font-weight: 600; }
-.review-value { flex: 1 0 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.review-label { flex-shrink: 0; fill: var(--label-ink); }
-.review-label text { fill: var(--surface); font: 700 12px system-ui, sans-serif; }
-.review-label-best { --label-ink: var(--label-best); }
-.review-label-excellent { --label-ink: var(--label-excellent); }
-.review-label-good { --label-ink: var(--label-good); }
-.review-label-inaccuracy { --label-ink: var(--label-inaccuracy); }
-.review-label-mistake { --label-ink: var(--label-mistake); }
-.review-label-blunder { --label-ink: var(--label-blunder); }
-.move-entry.current .review-label { fill: var(--on-selection); }
-.move-entry.current .review-label text { fill: var(--selection); }
-@media (max-width: 1023px) {
-  /* The graph takes the place of the heading, so the move list keeps its room. */
-  .review-controls:not([data-status="idle"]) ~ .moves-content .opening-header { display: none; }
+/* Rules of the review that are new. The look of the panel is in product.css and responsive.css, the
+   colours of the labels are in styles.css and appearance.css. */
+.move-coach-metrics { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 12px 0; margin-top: 12px; border-block: 1px solid var(--border-control); }
+.move-coach-metrics > span { display: flex; flex-direction: column; gap: 4px; color: var(--text-secondary); font-size: 12px; }
+.move-coach-metrics b { color: var(--text-primary); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.better-continuation { display: flex; align-items: flex-start; flex-direction: column; gap: 4px; margin-top: 8px; }
+.better-continuation > span { color: var(--text-secondary); font-size: 13px; line-height: 1.6; }
+.better-continuation strong { color: var(--text-primary); font-weight: 600; }
+.better-continuation .text-button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; }
+.workspace-new .gr-explain .move-coach-metrics { margin-top: 6px; padding: 8px 0 0; border-bottom: 0; }
+
+/* Accuracy and rating: the range in small text below the number, and short notes. */
+.ov-metric-row > span { line-height: 1.15; }
+/* A rating is a range here, wider than the single number of the old screen. The icons of the parts stay in line with it. */
+.ov-metric-row, .ov-phase-row { grid-template-columns: 76px minmax(120px, 1fr) 76px; }
+.ov-range { display: block; color: var(--text-secondary); font-size: 12px; font-weight: 500; letter-spacing: -.01em; white-space: nowrap; }
+.ov-note { margin: 4px 0 2px; color: var(--text-secondary); font-size: 12px; line-height: 1.4; text-align: center; }
+
+/* A part of the game: the accuracy appears on hover and with the keyboard. */
+.ov-phase-icon { position: relative; border-radius: 6px; }
+.ov-phase-tip { position: absolute; z-index: 5; left: 0; top: 50%; padding: 3px 7px; transform: translate(28px, -50%); border-radius: 5px; background: var(--text-primary); color: var(--surface); font-size: 12px; font-weight: 500; white-space: nowrap; opacity: 0; pointer-events: none; }
+.ov-phase-row > span:last-child .ov-phase-tip { left: auto; right: 0; transform: translate(-28px, -50%); }
+.ov-phase-icon:is(:hover, :focus-visible) .ov-phase-tip { opacity: 1; }
+
+/* The comment is on its way. */
+.gr-waiting { display: flex; align-items: center; gap: 5px; min-height: 18px; }
+.gr-waiting i { width: 6px; height: 6px; border-radius: 50%; background: var(--text-secondary); opacity: .35; }
+@media (prefers-reduced-motion: no-preference) {
+  .workspace-new:not(.motion-off) .gr-waiting i { animation: gr-waiting 1s ease-in-out infinite; }
+  .gr-waiting i:nth-child(2) { animation-delay: .15s !important; }
+  .gr-waiting i:nth-child(3) { animation-delay: .3s !important; }
 }
-@media (max-width: 767px) { .review-graph { height: 60px; } }
-/* A plain "Paused." repeats what Resume already shows, so on small screens it is only read out. */
-@media (max-width: 767px), (max-height: 600px) {
-  .review-controls .review-message-plain { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@keyframes gr-waiting { 50% { opacity: 1; } }
+
+/* The next key moment: a third button in a row that is there anyway. */
+.gr-actions.with-key-moment { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+.key-moment { display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+.gr-actions .button.key-moment { padding-inline: 12px; }
+.key-moment:disabled { opacity: .5; }
+
+/* Phones and the focus view: what stays with the board (BoardReview.jsx). */
+.board-coach { --tone: var(--action); display: grid; gap: 6px; min-width: 0; margin: 8px 0 0 32px; padding: 10px 12px; border: 1px solid var(--border); border-left: 3px solid var(--tone); border-radius: 10px; background: var(--surface); }
+.board-coach-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.board-coach-head > div { flex: 1; min-width: 0; }
+.board-coach-head h3 { margin: 0; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; }
+.board-coach-head small { display: block; margin-top: 2px; color: var(--text-secondary); font-size: 12px; }
+.board-coach-head .gr-eval-box { padding: 3px 7px; font-size: 14px; }
+.board-coach .gr-text { margin: 0; color: var(--text-primary); font-size: 13.5px; line-height: 1.45; }
+.board-coach-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.board-coach-actions > button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.board-coach-actions .board-details { margin-left: auto; }
+.board-coach .coach-alternative { padding: 4px 10px; border: 1px solid currentColor; border-radius: 8px; background: var(--success-surface); color: var(--success); font-size: 13px; font-weight: 700; }
+.explanation-playback.compact .illustration-controls { margin: 4px 0 8px; }
+.explanation-playback.compact .illustration-comparison { margin-top: 0; }
+.explanation-playback.compact .explanation-step { margin-block: 0 8px; }
+.explanation-playback.compact .explanation-origin { margin-top: 10px; }
+@media (max-width: 767px) {
+  .navigation-bar > .key-moment { grid-column: 1; grid-row: 2; justify-self: end; min-height: 44px; padding-inline: 8px; }
 }
-/* A rotated phone: keep the move list usable beside the board. */
-.workspace-new.layout-short .review-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 0 12px; padding: 2px 10px; }
-.workspace-new.layout-short .review-controls .review-progress { flex: 1; }
-.workspace-new.layout-short .review-controls[data-status="complete"] .review-line { flex: 1 0 100%; min-height: 20px; }
-/* Beside the board there is one line for it all, so the number of positions is only read out. */
-.workspace-new.layout-short .review-count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.workspace-new.layout-short .review-graph { flex: 1 0 100%; height: 30px; }
-.workspace-new.layout-short .review-current { flex: 1 0 100%; flex-wrap: nowrap; height: 22px; font-size: 13px; }
-.workspace-new.layout-short .review-value { flex: 0 1 auto; margin-left: auto; }
-/* Development only: see FactsPanel.jsx. */
-.review-facts { max-height: 38vh; overflow: auto; padding: 8px 10px; border: 1px dashed var(--border); border-radius: 8px; background: var(--surface-raised); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+@media (max-width: 359px) { .workspace-new .review-panel-heading:has(.gr-stepper) h2 { font-size: 16px; } }
+/* No room for the words beside the symbol. */
+@media (max-width: 359px) { .key-moment > span { display: none; } }
+.layout-short .key-moment > span { display: none; }
+/* A phone held sideways has the transport of the board below the panel, and it steps the line too. */
+.workspace-new.layout-short .review-column .illustration-controls { display: none; }
+/* A finger needs more room than a mouse. The laptop keeps its rows. */
+@media (max-width: 767px), (pointer: coarse) {
+  .workspace-new .guided-review :is(.gr-actions .button, .coach-alternative, .play-review-line, .variation-explain-toggle), .workspace-new .illustration-comparison button { min-height: 44px; }
+  .workspace-new .illustration-line button { min-height: 40px; min-width: 40px; }
+  .workspace-new .review-column .gr-stepper .icon-button { width: 40px; height: 40px; min-height: 40px; }
+  .workspace-new .review-column .gr-stepper > span { min-width: 58px; }
+  .workspace-new .review-column .gr-back { min-height: 44px; }
+  .workspace-new .review-panel .gr-move.move-entry, .workspace-new .inline-line button { min-height: 40px; }
+}
+
+/* Development only. */
+.review-facts { flex: none; max-height: 30vh; overflow: auto; padding: 8px 10px; border: 1px dashed var(--border); border-radius: 8px; background: var(--surface-raised); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
 .review-facts p, .review-facts dl, .review-facts ul { margin: 0 0 6px; padding: 0; list-style: none; }
 .review-facts dt { font-weight: 700; }
 .review-facts dd { margin: 0 0 4px; }
 .review-facts [data-status="unproven"] { color: var(--text-secondary); }
-.review-facts button { width: 100%; min-height: 44px; padding: 6px 8px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.review-facts button[aria-pressed="true"] { background: var(--surface-hover); }
+.review-facts li button { width: 100%; min-height: 44px; padding: 6px 8px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.review-facts li button[aria-pressed="true"] { background: var(--surface-hover); }

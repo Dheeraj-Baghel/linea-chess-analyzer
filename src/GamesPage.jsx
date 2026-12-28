@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { ArrowUpRight, Clock3, Zap, Flame, RefreshCw, Users, Layers } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { ArrowUpRight, Clock3, Zap, Flame, RefreshCw, Users, Layers, Sparkles } from 'lucide-react';
 import { SUPPORTED_FORMATS } from './gameBrowser';
 import { parseGame } from './chess';
 import { useOpening } from './useOpening';
@@ -50,7 +50,14 @@ function HistoryRow({ row, checked, onSelect, onOpen }) {
   </div>;
 }
 
-export default function GamesPage({ state, browser, onOpen, onImport }) {
+export default function GamesPage({ state, browser, onOpen, onImport, onAnalyze, onReports }) {
+  const [launching, setLaunching] = useState(false), [error, setError] = useState('');
+  const analyze = async () => {
+    setLaunching(true); setError('');
+    try { await onAnalyze(browser.sample()); }
+    catch (reason) { setError(reason.message || 'Could not save the selected games.'); }
+    finally { setLaunching(false); }
+  };
   const provider = state.provider === 'lichess' ? 'Lichess' : 'Chess.com';
   const count = state.rows.length, selected = state.selected.length;
   const totals = outcomes.map(label => state.rows.filter(row => result(row) === label).length);
@@ -74,9 +81,13 @@ export default function GamesPage({ state, browser, onOpen, onImport }) {
         return <button key={format} className={format === state.filter ? 'selected' : ''} aria-pressed={format === state.filter} onClick={() => browser.filter(format)}><Icon size={15}/>{format[0].toUpperCase() + format.slice(1)}</button>;
       })}</div>
       <button className="refresh-games" title={state.fetchedAt ? 'Last updated ' + new Date(state.fetchedAt).toLocaleString() : 'Refresh history'} aria-label="Refresh history" disabled={state.busy || !state.username} onClick={() => browser.refresh()}><RefreshCw size={17}/></button>
+      <button className="text-button" onClick={onReports}>Recent player reports</button>
+      <button className="button primary" disabled={state.busy || launching || !count} onClick={analyze}>
+        <Sparkles size={16} />{launching ? 'Preparing…' : selected ? `Analyze selected (${selected})` : count > 10 ? 'Analyze latest 10' : `Analyze all (${count})`}
+      </button>
     </div>
     <div role="status" className="browser-status">{state.busy || !/^\d+ eligible games loaded\.$/.test(state.notice) ? state.notice : ''}</div>
-    {state.error && <p className="inline-error" role="alert">{state.error}</p>}
+    {(state.error || error) && <p className="inline-error" role="alert">{state.error || error}</p>}
     <section className="history-list" aria-label="Eligible completed games" aria-busy={state.busy && !count}>
       <div className="history-line history-labels"><span aria-label="Select">#</span><span>Opponent</span><span>Opening</span><span>Result</span><span>Time control</span><span>Date ↓</span><span/></div>
       {state.rows.map(row => <HistoryRow key={row.key} row={row} checked={state.selected.includes(row.key)} onSelect={() => browser.select(row.key)} onOpen={onOpen} />)}

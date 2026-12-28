@@ -51,7 +51,11 @@
 .workspace-new .game-heading { margin-bottom: 4px; }
 .workspace-new .board-toolbar { margin-top: 8px; }
 .workspace-new .brand-caption, .workspace-new .header-divider { display: none; }
-.notation-column { min-width: 0; }
+.review-column { min-width: 0; }
+.review-panel { height: calc(100dvh - 172px); max-height: 900px; min-height: 400px; display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); overflow: hidden; }
+.review-panel-heading { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; gap: 12px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.review-panel-heading h2 { font-size: 21px; letter-spacing: -.03em; margin-top: 4px; }
+.review-panel-heading .text-button { font-size: 12px; }
 .focus-player { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; font-size: 12px; color: var(--text-secondary); margin: 12px 0; }
 .focus-player select { min-width: 0; width: 100%; padding: 7px; font-size: 12px; }
 .classification-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 10px; }
@@ -59,21 +63,31 @@
 .classification-shortcuts button > span:first-child { width: 18px; flex-shrink: 0; font-weight: 700; text-align: center; }
 .classification-shortcuts button strong { margin-left: auto; }
 .classification-shortcuts button:disabled { opacity: .62; color: var(--text-secondary); cursor: default; }
+.start-review { min-height: 44px; margin-bottom: 14px; }
+.review-panel details > summary { cursor: pointer; padding-block: 10px; color: var(--text-secondary); font-size: 12px; }
+.review-panel .move-entry { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; padding: 7px; font-size: 14px; min-height: 34px; }
+.review-panel .engine-card { width: 100%; margin-block: 12px; box-shadow: none; }
+.guided-review .review-chart { margin-top: 8px; height: 100px; }
+.guided-review .commentary-box { margin: 12px 0; padding: 14px 0; border: 0; border-block: 1px solid var(--border); background: none; }
 .workspace-new.focus-view .analysis-layout { display: block; --board-size: min(780px, calc(100dvh - 240px), calc(100vw - 80px)); max-width: calc(var(--board-size) + 32px); }
-.workspace-new.focus-view .notation-column { display: none; }
+.workspace-new.focus-view .review-column { display: none; }
 .board-enter .piece-image { animation: piece-entrance .38s ease-out both; }
 @keyframes piece-entrance { from { opacity: 0; transform: translateY(-8px) scale(.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @media (max-width: 999px) {
   .workspace-new .analysis-layout { --board-size: min(640px, calc(100vw - 64px), calc(100dvh - 270px)); display: flex; flex-direction: column; align-items: center; gap: 20px; }
   .workspace-new .board-column { margin-inline: auto; }
-  .workspace-new .notation-column { width: min(100%, 672px); }
+  .workspace-new .review-column { width: min(100%, 672px); }
+  .review-panel { height: auto; max-height: none; min-height: 0; }
   .workspace-new .workspace { padding-inline: 14px; }
 }
 @media (max-width: 767px) {
+  .review-panel-heading { padding-inline: 16px; }
+  .review-panel-heading h2 { font-size: 19px; }
   .classification-shortcuts button { min-height: 44px; }
   .workspace-new .board-toolbar { margin-left: 32px; }
   .workspace-new .game-heading h1 { font-size: 14px; }
   .workspace-new .workspace-actions { flex-wrap: wrap; }
+  .review-panel .move-entry { min-height: 44px; padding: 6px; gap: 3px; }
 }
 @media (prefers-reduced-motion: reduce) { .board-enter .piece-image { animation: none; } }
 .motion-off .board-enter .piece-image { animation: none; }
@@ -162,6 +176,8 @@ html:has(.home-screen) { overscroll-behavior-y: none; scroll-padding-top: 64px; 
 .demo-tilt { overflow: visible; }
 @media (hover: none) { .tilt-card:hover { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .tilt-card, .tilt-card:hover { transition: none; transform: none; } }
+
+/* Review my game popup (user mockup, 22 Oct 2026). Scoped so other dialogs are unchanged. */
 .import-modal-v2 { max-width: 560px; padding: 32px; border-radius: 20px; }
 .import-modal-v2 .modal-header h2 { font-size: 32px; letter-spacing: -.035em; }
 .import-modal-v2 .modal-header p { margin-top: 8px; color: var(--text-secondary); }
@@ -194,6 +210,11 @@ html:has(.home-screen) { overscroll-behavior-y: none; scroll-padding-top: 64px; 
 .import-trust strong { display: block; color: var(--text-primary); font-size: 13px; }
 .import-trust small { display: block; margin-top: 2px; color: var(--text-secondary); font-size: 11px; line-height: 1.4; }
 @media (max-width: 560px) { .import-modal-v2 { padding: 22px 18px; } .import-modal-v2 .modal-header h2 { font-size: 26px; } .import-trust { grid-template-columns: 1fr; } }
+
+/* ---------------------------------------------------------------------------
+   Analysis page v3 (user mockups, 22 Oct 2026): board column + one review panel.
+   Panel = fixed header, single bounded body, fixed footer (CTA / transport).
+   --------------------------------------------------------------------------- */
 .workspace-new .workspace { padding-top: 6px; padding-bottom: 16px; }
 .workspace-new .workspace-actions { display: flex; align-items: center; gap: 14px; margin: 0 0 8px; min-height: 28px; font-size: 12px; }
 .workspace-actions-spacer { flex: 1; }
@@ -207,10 +228,13 @@ html:has(.home-screen) { overscroll-behavior-y: none; scroll-padding-top: 64px; 
 .workspace-new .workspace-actions .text-button { display: inline-flex; align-items: center; gap: 5px; }
 .workspace-new .analysis-layout { --board-size: min(720px, calc(100dvh - 292px), calc(100vw - 600px)); grid-template-columns: calc(var(--board-size) + 44px) minmax(420px, 520px); align-items: stretch; gap: 24px; }
 /* Desktop: the panel is exactly as tall as the board column; only its body scrolls. */
-.workspace-new .notation-column { position: relative; min-height: 460px; }
+.workspace-new .review-column { position: relative; min-height: 460px; }
+.workspace-new .review-column > .review-panel { position: absolute; inset: 0; }
 .workspace-new .board-column { padding: 10px 12px 10px 0; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); width: calc(var(--board-size) + 44px); }
 .workspace-new .navigation-bar { margin: 4px 0 0 32px; }
 .workspace-new .board-column .board-info { margin: 2px 0 0 32px; min-height: 18px; font-size: 11.5px; }
+
+/* Board-first review layout: use the removed shell/header space for play. */
 .workspace-new .workspace { max-width: none; padding: 8px 12px 16px; }
 .workspace-new .analysis-layout {
   --board-size: min(760px, calc(100dvh - 210px), calc(100vw - 520px));
@@ -234,25 +258,140 @@ html:has(.home-screen) { overscroll-behavior-y: none; scroll-padding-top: 64px; 
 .workspace-brand strong { font-size: 22px; letter-spacing: -.7px; }
 .workspace-brand strong span { color: var(--accent-text); }
 .workspace-new-analysis { min-height: 36px; padding: 7px 15px; border-radius: 8px; }
+.workspace-new .review-panel-heading { padding: 10px 14px 8px; }
+.workspace-new .review-panel-heading h2 { font-size: 21px; }
+.workspace-new .ov-body { padding: 4px 10px 8px; }
+.workspace-new .ov-table { padding-left: 0; }
+.ov-side-head { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; gap: 8px; padding: 8px 6px 10px; border-bottom: 1px solid var(--border); color: var(--text-secondary); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.ov-side-head span:nth-child(2) { text-align: center; }
+.ov-side-head span:last-child { text-align: right; }
+.review-panel { height: 100%; max-height: none; min-height: 0; padding: 0; }
+.workspace-new .review-panel { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); overflow: hidden; box-shadow: 0 10px 32px color-mix(in srgb, #000 7%, transparent); }
+.review-panel-heading { flex-direction: column; align-items: stretch; gap: 6px; padding: 14px 20px 12px; }
+.review-panel-heading .eyebrow { color: var(--accent-text); letter-spacing: .12em; font-size: 10px; font-weight: 700; }
+.review-panel-heading h2 { font-size: 26px; font-weight: 700; letter-spacing: -.03em; margin: 2px 0 0; }
+.gr-head-main { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.gr-head-top { display: flex; align-items: center; justify-content: space-between; }
+.gr-back { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 12px; letter-spacing: .04em; }
+.review-status .text-button { padding: 7px 12px; border: 1px solid var(--border-control); border-radius: 8px; font-size: 12px; background: var(--surface-raised); }
+.gr-stepper { display: inline-flex; align-items: center; gap: 4px; padding: 2px; border: 1px solid var(--border-control); border-radius: 8px; font-variant-numeric: tabular-nums; font-weight: 600; }
+.gr-stepper > span { min-width: 64px; text-align: center; font-size: 15px; }
+.gr-stepper .icon-button { width: 34px; height: 34px; min-height: 34px; }
+.gr-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 4px 20px 8px; }
+.gr-footer { flex-shrink: 0; padding: 10px 16px 14px; border-top: 1px solid var(--border); }
+.review-panel .start-review { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; font-size: 17px; font-weight: 700; border-radius: 10px; margin: 0; }
+
+/* Overview: label column + two aligned player columns used by every section. */
+.ov-table { display: grid; padding: 6px 0 6px 132px; border-bottom: 1px solid var(--border); }
+.ov-row { display: grid; grid-template-columns: 64px minmax(130px, 1fr) 64px; align-items: center; min-height: 36px; border-bottom: 1px solid color-mix(in srgb, var(--border) 55%, transparent); }
+.ov-row > span:first-child, .ov-row > span:last-child { justify-self: center; }
+.ov-count { min-width: 34px; min-height: 24px; padding: 0 6px; border: 0; border-radius: 5px; background: none; color: var(--tone); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; }
+.ov-count:hover:not(:disabled) { background: var(--surface-hover); }
+.ov-count:disabled { cursor: default; color: var(--text-muted); }
+.ov-type { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 13px; color: var(--text-primary); }
+.ov-type .move-icon { flex: none; }
+.ov-type > span { flex: 1; text-align: center; }
+.ov-metrics, .ov-phase-quality { border-bottom: 1px solid var(--border); padding-block: 6px; }
+.ov-metric-row, .ov-phase-row { display: grid; grid-template-columns: 64px minmax(130px, 1fr) 64px; align-items: center; min-height: 38px; text-align: center; }
+.ov-metric-row span { font-size: 18px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.ov-metric-row strong, .ov-phase-row strong { font-size: 12px; font-weight: 650; color: var(--text-secondary); }
+.ov-phase-row > span { display: grid; place-items: center; min-height: 28px; color: var(--text-muted); }
+.ov-overview-chart { padding: 10px 0 2px; }
+.ov-overview-chart .review-chart { height: 132px; margin: 0; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; }
+.ov-phase-icon { width: 24px; height: 24px; display: grid; place-items: center; color: var(--text-secondary); font-weight: 700; }
+
+/* Guided review. */
+.guided-review { display: flex; flex-direction: column; gap: 10px; padding-top: 10px; }
+.gr-card.commentary-box { margin: 0; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-raised); }
+.gr-card-head { display: flex; align-items: center; gap: 12px; }
+.gr-card-head > div { flex: 1; min-width: 0; }
+.gr-card-icon { flex: none; width: 40px; height: 40px; }
+.gr-card-icon.empty { border-radius: 50%; background: var(--surface-hover); }
+.gr-card h3 { margin: 0; font-size: 19px; font-weight: 700; }
+.gr-move-label { margin: 2px 0 0; color: var(--text-primary); font-size: 14px; font-weight: 600; }
+.gr-eval-box { padding: 6px 14px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border-control); font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.commentary-box .gr-text { margin: 10px 0 0; color: var(--text-primary); font-size: 13.5px; line-height: 1.6; }
+.gr-explain { margin-top: 8px; display: grid; gap: 4px; font-size: 13px; }
+.gr-explain .move-coach-metrics { margin-top: 4px; padding: 8px 0; }
+.gr-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.gr-actions .button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; font-size: 15px; font-weight: 700; border-radius: 9px; }
+/* Live branch feedback shares the normal review card; no blocking popup. */
+.branch-return-button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 5px 10px; border: 1px solid var(--border-control); border-radius: 6px; background: var(--surface); color: var(--text-secondary); font: inherit; font-size: 12px; cursor: pointer; }
+.branch-return-button:hover { background: var(--surface-hover); color: var(--text-primary); }
+@media (pointer: coarse), (max-width: 767px) { .branch-return-button { min-height: 44px; } }
+.variation-review-context { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 12px; color: var(--text-secondary); font-size: 11px; font-weight: 700; letter-spacing: .06em; }
+.variation-review-context span { letter-spacing: 0; font-weight: 500; }
+.variation-explain-toggle { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; margin-top: 5px; }
+.variation-review-card .variation-moves { max-height: 124px; overflow-y: auto; }
+.variation-review-card .variation-moves button { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 4px 8px; border: 1px solid transparent; border-radius: 5px; }
+.variation-review-card .variation-moves button[aria-current="step"] { background: var(--surface); border-color: var(--notice-border); font-weight: 700; }
+.variation-retry { margin-top: 8px; display: inline-flex; align-items: center; gap: 6px; }
 /* Evidence-derived explanations and transient playback, without a new layout. */
+.explanation-origin { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; }
+.explanation-origin > span { font-size: 12px; }
+.explanation-step { margin: 12px 0 8px; color: var(--text-secondary); font-size: 12px; }
+.illustration-line { display: flex; flex-wrap: wrap; gap: 4px; max-height: 150px; overflow-y: auto; margin: 8px 0; }
+.illustration-line button { min-height: 36px; padding: 5px 8px; border: 1px solid transparent; border-radius: 5px; background: var(--surface); color: var(--text-primary); font-size: 12px; }
+.illustration-line button[aria-current="step"] { border-color: var(--action); font-weight: 700; }
+.illustration-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+.illustration-controls .button, .illustration-controls .text-button { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; }
+.illustration-controls .icon-button { width: 38px; height: 44px; }
+.illustration-disclaimer { font-size: 11.5px; line-height: 1.5; }
+.board-column > .explanation-playback { margin: 8px 0 8px 32px; }
+.illustration-arrow[data-explanation-kind="instead"] line { stroke-dasharray: none; stroke-width: 9; }
 .explanation-square[data-tone="threat"] { border: 3px solid var(--coach-target); background: color-mix(in srgb, var(--coach-target) 25%, transparent); }
 .explanation-square[data-tone="preferred"] { border: 3px dashed var(--coach-path); background: color-mix(in srgb, var(--coach-path) 26%, transparent); }
 .explanation-square[data-tone="defense"] { border: 3px double var(--annotation-blue); background: color-mix(in srgb, var(--annotation-blue) 20%, transparent); }
 .explanation-square { position: absolute; inset: 5px; border: 2px dashed var(--annotation-blue); border-radius: 4px; pointer-events: none; z-index: 2; }
+.illustration-comparison { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+.illustration-comparison button { min-height: 36px; padding: 6px 10px; border: 1px solid var(--border-control); border-radius: 6px; background: var(--surface); color: var(--text-secondary); font-size: 12px; }
+.illustration-comparison button[aria-pressed="true"] { border-color: var(--annotation-blue); color: var(--text-primary); }
+.illustration-view-label { font-size: 11.5px; line-height: 1.4; margin: 8px 0; color: var(--text-secondary); }
+.gr-moves { flex: 1 1 150px; min-height: 120px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; border: 1px solid var(--border); border-radius: 10px; font-size: 13px; }
+.gr-moves-head, .gr-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) 64px; align-items: center; }
+.gr-moves-head { position: sticky; top: 0; z-index: 1; padding: 7px 0; background: var(--surface); border-bottom: 1px solid var(--border); color: var(--text-secondary); font-size: 12px; }
+.gr-moves-head > span:first-child, .gr-num { text-align: center; }
+.gr-moves-head > span:last-child, .gr-eval { text-align: right; padding-right: 14px; }
+.gr-row { min-height: 31px; }
+.gr-row.current-row { --row-tone: var(--action); background: color-mix(in srgb, var(--row-tone) 22%, transparent); box-shadow: inset 3px 0 0 var(--row-tone); }
+.gr-num { color: var(--text-secondary); }
+.gr-eval { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.gr-row.current-row .gr-eval { color: var(--row-tone); }
+.review-panel .gr-move.move-entry { font-family: inherit; display: grid; grid-template-columns: 20px 1fr; align-items: center; gap: 8px; width: 100%; min-height: 30px; padding: 2px 6px; border: 0; border-radius: 6px; background: none; color: var(--text-primary); font-size: 13px; text-align: left; }
+.review-panel .gr-move.move-entry.current { color: var(--tone, var(--action)); font-weight: 700; background: none; }
+.gr-move.move-entry:hover { background: var(--surface-hover); }
+.gr-chart .review-chart { margin: 0; height: 92px; }
+.gr-transport { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.gr-transport .icon-button { width: 100%; height: 48px; min-height: 48px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-raised); color: var(--text-primary); }
+.gr-transport .gr-play { background: var(--surface-hover); }
+.gr-transport .icon-button:disabled { opacity: .45; }
 
-/* Analysis tools dialog. */
-.tools-drawer { max-width: 560px; }
+/* Live lines grow and wrap as Stockfish thinks. Keep the dialog and its close
+   button still, rather than re-centring the dialog on every engine reply. */
+.tools-drawer { max-width: 560px; height: min(900px, 100%); }
 .tools-drawer > * + * { margin-top: 16px; }
 .tools-section h3 { margin-bottom: 8px; font-size: 13px; color: var(--text-secondary); }
 .tools-section .board-toolbar { margin: 0; }
 .tools-copy { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; }
 .tools-copy .text-button { display: inline-flex; align-items: center; gap: 5px; }
+
+/* Shorter viewports: header and CTA stay visible, only the stats body scrolls. */
+@media (max-height: 820px) { .ov-row { min-height: 23px; } .review-panel-heading h2 { font-size: 23px; } }
 @media (max-width: 999px) {
   .workspace-new .analysis-layout { --board-size: min(640px, calc(100vw - 76px), calc(100dvh - 250px)); }
   .workspace-new .board-column { width: calc(var(--board-size) + 44px); }
-  .workspace-new .notation-column { min-height: 0; }
+  .workspace-new .review-column { min-height: 0; }
+  .workspace-new .review-column > .review-panel { position: static; height: auto; }
+  .gr-body { overflow: visible; }
+  .gr-moves { max-height: 300px; }
 }
 @media (max-width: 767px) { .workspace-game .opening-info { display: none; } }
+@media (max-width: 560px) {
+  .ov-table { padding-left: 0; }
+  .ov-row { grid-template-columns: 64px 1fr 64px; }
+  .ov-count { min-height: 36px; }
+  .gr-transport .icon-button { height: 44px; }
+}
 
 /* Keep captures attached to their player as the board rotates. */
 .workspace-new .player-details { min-width:0 }
@@ -261,23 +400,123 @@ html:has(.home-screen) { overscroll-behavior-y: none; scroll-padding-top: 64px; 
 .workspace-new .captured-pieces > .same-piece { margin-left:-12px }
 .workspace-new .captured-pieces .piece-image { flex:none; max-width:100%; object-fit:contain }
 .workspace-new .captured-pieces .material-plus { margin-left:2px; flex:none; font-size:13px; color:var(--text-secondary) }
+.workspace-new .review-chart { --eval-light:#f5f4ee; --eval-mid:#92928c; background:#414240; cursor:crosshair }
+.workspace-new .chart-line { stroke:#82847f; stroke-width:1 }
+.workspace-new .chart-empty { color:white }
+.eval-guide { position:absolute; inset-block:0; width:2px; transform:translateX(-50%); background:#81b54b; pointer-events:none }
+.eval-guide i { position:absolute; left:50%; width:11px; height:11px; border:2px solid white; border-radius:50%; background:#719e43; transform:translate(-50%,-50%); box-shadow:0 1px 5px #0006 }
+.workspace-new .chart-tooltip { background:#252622; color:white; border:0; min-width:auto; text-align:center; font-size:11px; padding:3px 7px }
+.workspace-new .chart-tooltip span { color:#f3f2ed }
+@media (prefers-reduced-motion:no-preference) {
+  .workspace-new:not(.motion-off) .eval-guide,.workspace-new:not(.motion-off) .chart-tooltip { transition:left 75ms ease-out }
+  .workspace-new:not(.motion-off) .eval-guide i { transition:top 75ms ease-out }
+}
 @media (min-width:1000px) {
   .workspace-new .workspace { padding-bottom:4px }
   .workspace-new .player-row { height:44px }
+  .workspace-new .ov-body { display:flex; flex-direction:column }
+  .workspace-new .ov-body > * { flex-shrink:0 }
+  .workspace-new .ov-side-head { grid-template-columns:1fr 1.2fr 1fr; padding-block:5px }
+  .ov-side-head span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  .workspace-new .ov-row { min-height:clamp(24px,3.2dvh,35px) }
+  .workspace-new .ov-metric-row,.workspace-new .ov-phase-row { min-height:clamp(26px,3.7dvh,38px) }
+  .workspace-new .ov-phase-quality,.workspace-new .ov-metrics { padding-block:3px }
+  .workspace-new .ov-overview-chart { flex:1 0 92px; display:flex; padding-top:7px }
+  .workspace-new .ov-overview-chart .review-chart { height:auto; width:100% }
+  .workspace-new .gr-footer { padding:8px 12px }
 }
 @media (min-width:1000px) {
-  .workspace-new .notation-column { container-type:size }
+  .workspace-new .review-column { container-type:size }
   .workspace-new .local-save-notice:not(.inline-error) { margin:0 0 5px; line-height:18px }
   .workspace-new .local-save-notice ~ .analysis-layout { --notice-height:24px }
   .workspace-new .local-save-notice.inline-error ~ .analysis-layout { --notice-height:76px }
   .workspace-new .analysis-layout { --board-size:min(760px,calc(100dvh - 220px - var(--notice-height,0px)),calc(100vw - 468px)) }
   .workspace-new .analysis-layout:has(.variation-banner) { --board-size:min(760px,calc(100dvh - 276px - var(--notice-height,0px)),calc(100vw - 468px)) }
+  @container (height < 715px) {
+    .workspace-new .review-panel-heading { padding-block:5px }
+    .workspace-new .ov-row { min-height:24px }
+    .workspace-new .ov-phase-row,.workspace-new .ov-metric-row { min-height:25px }
+    .workspace-new .ov-phase-row > span { min-height:23px }
+    .workspace-new .ov-overview-chart { flex-basis:65px; padding-top:4px }
+    .workspace-new .gr-footer { padding-block:5px }
+  }
 }
+.interactive-review-chart .chart-white-area { fill:var(--eval-light) }
+.interactive-review-chart .eval-midline { stroke:var(--eval-mid) }
+.ov-overview-chart .interactive-review-chart svg { position:absolute; inset:0 }
+@media (min-width:1000px) {
+  @container (height < 650px) {
+    .workspace-new .ov-phase-quality,.workspace-new .ov-metrics { padding-block:0 }
+    .workspace-new .ov-metric-row,.workspace-new .ov-phase-row { min-height:22px }
+    .workspace-new .ov-metric-row span { font-size:16px; line-height:22px }
+    .workspace-new .ov-side-head { padding-block:2px }
+  }
+}
+
+/* Guided review keeps the game and its active variation in one move list. */
+.workspace-new .mode-guided .guided-review { padding:12px; gap:9px }
+.coach-stage { display:grid; grid-template-columns:clamp(46px,5vw,64px) minmax(0,1fr); align-items:start; gap:12px; flex:none }
+.coach-portrait { width:100%; aspect-ratio:3/4; object-fit:contain; margin-top:6px }
+.coach-stage .gr-card { position:relative; min-width:0; background:var(--surface-raised); border:0; border-radius:16px; padding:12px 14px }
+.coach-stage .gr-card::before { content:''; position:absolute; left:-11px; top:43px; width:15px; height:18px; background:inherit; clip-path:polygon(100% 0,100% 100%,0 80%) }
+.coach-stage .gr-card-head { gap:7px }
+.coach-stage .gr-card-icon { width:24px; height:24px }
+.coach-stage .gr-card-icon.empty { display:none }
+.coach-stage .gr-card h3 { font-size:16px; line-height:1.2 }
+.coach-stage .gr-move-label { font-size:13px }
+.coach-stage .gr-eval-box { padding:4px 7px; font-size:15px; font-variant-numeric:tabular-nums }
+.coach-stage .gr-text { margin:6px 0 0; font-size:13px; line-height:1.4 }
+.coach-stage .variation-explain-toggle { min-height:28px; font-size:12px; margin:4px 8px 0 0 }
+.coach-stage .variation-review-context { margin:0 0 6px; font-size:10px }
+.coach-stage > .gr-actions { grid-column:1/-1; margin:0; gap:8px }
+.coach-stage > .gr-actions .button { min-height:38px; font-size:14px }
+.guided-review > .gr-actions { margin:0; gap:8px }
+.guided-review > .gr-actions .button { min-height:38px; font-size:14px }
+.guided-review .gr-moves { min-height:115px; flex:1 1 165px; border:none; border-radius:6px }
+.gr-moves .gr-row:nth-child(odd):not(.current-row) { background:color-mix(in srgb,var(--text-primary) 4%,transparent) }
+.gr-moves .gr-row.current-row { background:none; box-shadow:none }
+.gr-moves .gr-row .gr-move.move-entry.current,.inline-line button[aria-current="step"] { background:color-mix(in srgb,var(--action) 17%,var(--surface)); box-shadow:inset 0 -2px var(--action) }
+.gr-moves .gr-san,.inline-line button { color:var(--tone,var(--text-primary)); font-weight:650; font-size:14px; white-space:nowrap }
 /* The piece letter is the text; the figurine is drawn over it. */
+.notation-piece { font-size:0 }
+.notation-piece::before { content:attr(data-glyph); font-family:"Apple Symbols","DejaVu Sans",serif; font-size:18px; vertical-align:-1px; line-height:1 }
+.inline-line { margin:4px 8px 4px 18px; border-left:2px solid var(--accent-text); padding:5px 0 5px 8px }
+.inline-line .variation-moves { display:flex; align-items:center; flex-wrap:wrap; gap:2px 4px }
+.inline-line button { display:inline-flex; align-items:center; gap:5px; padding:3px 5px; border-radius:5px; min-height:30px }
+.inline-line small { color:var(--text-secondary); font-weight:500; font-size:12px }
+.gr-moves .gr-move.current .gr-san, .inline-line button[aria-current="step"], .inline-line button[aria-current="step"] :is(small, .gr-san) { color:var(--text-primary) }
+.inline-line button:hover { background:var(--surface-hover) }
+.gr-chart .review-chart { height:clamp(65px,10dvh,100px) }
+.review-dot { position:absolute; width:7px; height:7px; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none }
+.mode-guided .gr-transport { gap:6px }
+.mode-guided .gr-transport .icon-button { height:42px; min-height:42px }
+@media(max-width:480px) {
+  .coach-stage { grid-template-columns:42px minmax(0,1fr); gap:8px }
+  .coach-stage .gr-card { padding:10px }
+  .guided-review .gr-moves-head,.guided-review .gr-row { grid-template-columns:26px 1fr 1fr 47px }
+  .guided-review .gr-eval { padding-right:4px }
+}
+.coach-opening {
+  display:flex; align-items:center; gap:6px; margin-top:8px; min-width:0;
+  font-size:12px; line-height:1.4; color:var(--text-secondary); font-weight:600;
+}
+.coach-opening svg { flex:none; }
+.coach-opening span { white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
+.coach-opening strong { flex:none; padding-left:6px; border-left:1px solid var(--border); color:var(--text-primary); }
 .explanation-square[data-tone="plan"] {
   border:2px dashed var(--annotation-blue);
   background:color-mix(in srgb, var(--annotation-blue) 18%, transparent);
 }
+.coach-stage .coach-alternative {
+  display:inline-flex; align-items:center; gap:5px; margin-top:8px; padding:5px 9px;
+  font-size:13px; font-weight:700; border-radius:7px; border:1px solid currentColor;
+  color:var(--success); background:var(--success-surface);
+}
+.coach-stage .coach-alternative:hover { text-decoration:underline; }
+
+/* Keep the board, move list and chart in view when a lesson expands. */
+
+/* Entry points in the home and review toolbars share the same practice list. */
 .practice-trigger { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; font-weight:600; }
 .practice-trigger svg { flex:none; }
 @media(max-width:1270px) {
@@ -320,3 +559,6 @@ html:has(.home-screen) { overscroll-behavior-y: none; scroll-padding-top: 64px; 
   }
   .hero-copy[data-intro] .hero-actions button:focus-visible { animation: none; }
 }
+.saved-drill { border-block-end: 1px solid var(--border); padding-block: 12px; overflow-wrap: anywhere; }
+.saved-drill summary { cursor: pointer; }
+.saved-drill pre { white-space: pre-wrap; }

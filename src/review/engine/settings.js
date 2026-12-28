@@ -9,14 +9,21 @@ export const REVIEW_ENGINE = Object.freeze({ name: ENGINE_BUILD.name, version: E
 
 // The number of workers changes only the speed, never a result.
 export const WORKERS_KEY = 'linea-review-workers';
-export function reviewWorkers({ cores = 2, memory = null, phone = false, chosen = null } = {}) {
+// Each slot needs its own WASM instance and hash table. In short games, starting
+// them all at once can cost more than the searches, especially under RAM pressure.
+const PLIES_PER_WORKER = 16;
+export function reviewWorkers({ cores = 2, memory = null, phone = false, chosen = null, plies = Infinity } = {}) {
   if (Number.isInteger(chosen) && chosen >= 1 && chosen <= 4) return chosen;
   const most = phone || memory !== null && memory <= 4 ? 2 : 4;
-  return Math.max(1, Math.min(most, Math.floor(cores / 2)));
+  return Math.max(1, Math.min(most, Math.floor(cores / 2), Math.ceil(plies / PLIES_PER_WORKER)));
 }
-export function deviceWorkers(nav = globalThis.navigator, storage = globalThis.localStorage) {
+export function deviceWorkers(nav = globalThis.navigator, storage, plies) {
   let chosen = null;
-  try { chosen = Number(storage?.getItem(WORKERS_KEY)); } catch { /* Storage may be blocked. */ }
+  try {
+    if (storage === undefined) storage = globalThis.localStorage;
+    chosen = Number(storage?.getItem(WORKERS_KEY));
+  } catch { /* Storage may be blocked. */ }
   const phone = nav?.userAgentData?.mobile ?? (/Android|iPhone|iPad|iPod/i.test(nav?.userAgent || '') || /Mac/.test(nav?.platform || '') && nav?.maxTouchPoints > 1);
-  return reviewWorkers({ cores: nav?.hardwareConcurrency || 2, memory: nav?.deviceMemory ?? null, phone, chosen });
+  return reviewWorkers({ cores: nav?.hardwareConcurrency || 2, memory: nav?.deviceMemory ?? null, phone, chosen, plies });
 }
+export const workersForGame = plies => deviceWorkers(globalThis.navigator, undefined, plies);

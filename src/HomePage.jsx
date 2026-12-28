@@ -61,7 +61,7 @@ export default function HomePage({ onImport, paused, motionEnabled }) {
         <h1 id="home-title"><span>Turn your mistakes</span> <em>into better moves.</em></h1>
         <p>Replay your games, try different moves, and explore positions with Stockfish.<br />{' '}Import from Chess.com or Lichess, or upload a PGN.</p>
         <div className="hero-actions">
-          <button className="button primary" onClick={() => onImport()}>Open a game <span aria-hidden="true">↗</span></button>
+          <button className="button primary" onClick={() => onImport()}>Review my game <span aria-hidden="true">↗</span></button>
           <button className="button primary" onClick={() => location.assign('/insights')}>Analyze my chess life <span aria-hidden="true">↗</span></button>
         </div>
       </div>

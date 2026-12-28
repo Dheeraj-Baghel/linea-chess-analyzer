@@ -18,8 +18,8 @@ test('compiled production bundle loads with its real Stockfish worker and workin
 test('compiled mobile layout is square, navigable and free of horizontal overflow', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); await start(page);
   const tabs = page.getByRole('navigation', { name: 'Analysis workspace views' });
-  await tabs.getByRole('button', { name: 'Moves', exact: true }).click();
-  await expect(page.locator('.move-list')).toBeVisible();
+  await tabs.getByRole('button', { name: 'Review', exact: true }).click();
+  await expect(page.locator('.review-panel')).toBeVisible();
   await advancedReview(page); await expect(page.locator('.engine-card')).toBeVisible(); await closeTools(page);
   await page.getByRole('navigation', { name: 'Analysis workspace views' }).getByRole('button', { name: 'Board', exact: true }).click();
   const dimensions = await page.evaluate(() => ({ viewport: innerWidth, page: document.documentElement.scrollWidth, rect: document.querySelector('.chessboard').getBoundingClientRect().toJSON() }));

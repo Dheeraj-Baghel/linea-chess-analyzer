@@ -1,6 +1,6 @@
 import { test, expect } from './fixtures.js';
 import fs from 'node:fs/promises';
-import { clickMove, counter, currentFen, importText, originalPgn, shortPgn, square, start, advancedReview, closeTools, tool } from './helpers.js';
+import { clickMove, counter, currentFen, importText, originalPgn, shortPgn, square, start, advancedReview, closeTools, openMoves, reviewed, tool } from './helpers.js';
 
 const screenshots = 'artifacts/screenshots/phase1';
 const evidence = 'artifacts/testing/phase1';
@@ -37,7 +37,7 @@ test('L02 compact desktop shell, exact theme tokens and unchanged native engine'
   expect(size.pageWidth).toBeLessThanOrEqual(1440);
   await expect(page.locator('html')).toHaveCSS('background-color', CANVAS);
   await expect(page.locator('.button.primary').first()).toHaveCSS('background-color', ACTION);
-  await expect(page.locator('.move-entry.current')).toHaveCount(1); await expect(page.locator('.move-entry.current')).toHaveAttribute('aria-current', 'step');
+  await openMoves(page); await expect(page.locator('.move-entry.current')).toHaveCount(1); await expect(page.locator('.move-entry.current')).toHaveAttribute('aria-current', 'step');
   const smallText = [...engineText, ...await page.locator('.player-rating, .move-counter > span').evaluateAll(nodes => nodes.map(node => ({ text: node.textContent.trim(), font: parseFloat(getComputedStyle(node).fontSize) })))];
   expect(smallText.length).toBeGreaterThanOrEqual(4); expect(smallText.every(item => item.font >= 12), JSON.stringify(smallText)).toBe(true);
   await page.screenshot({ path: `${screenshots}/desktop-1440.png`, fullPage: true });
@@ -59,7 +59,7 @@ test('L02 responsive theme has no overflow and preserves visible mobile import/s
     await expect(page.getByRole('button', { name: /^← Back/ })).toBeVisible();
     if (viewport.width === 390) {
       const controls = await page.locator('.workspace-topbar button, .mobile-tabs button, .navigation-bar button').evaluateAll(nodes => nodes.filter(node => node.getClientRects().length).map(node => ({ label: node.getAttribute('aria-label') || node.textContent, width: node.getBoundingClientRect().width, height: node.getBoundingClientRect().height })));
-      expect(controls.length).toBeGreaterThanOrEqual(12);
+      expect(controls.length).toBeGreaterThanOrEqual(12); // Phase 9 restores Practice in the toolbar.
       expect(controls.every(control => control.width >= 44 && control.height >= 44), JSON.stringify(controls)).toBe(true);
       await page.screenshot({ path: `${screenshots}/mobile-390.png`, fullPage: true });
     }
@@ -85,13 +85,13 @@ test('L02 saved palettes migrate without changing board state, annotations, orig
   let workers = 0; page.on('worker', () => { workers++; });
   await start(page, { pause: false });
   await expect(page.locator('.chessboard')).toHaveClass(/theme-walnut/);
-  await importText(page, shortPgn, 'PGN game'); await advancedReview(page);
+  await importText(page, shortPgn, 'PGN game'); await reviewed(page); await advancedReview(page);
   await page.getByRole('button', { name: 'Resume position analysis', exact: true }).click();
   await expect(page.locator('.engine-status')).toHaveText('Search complete', { timeout: 30000 }); await closeTools(page);
-  await clickMove(page, 'd2', 'd4');
+  await clickMove(page, 'd2', 'd4'); await expect(page.locator('.variation-review-card')).toHaveAttribute('data-review-status', 'complete', { timeout: 60000 });
   await (await tool(page, 'Rose annotation color')).click();
   await square(page, 'c4').click();
-  // A branch move pauses live analysis; no search follows it.
+  // A branch move pauses live analysis. Its own review is over here, so nothing searches any more.
   await advancedReview(page); await expect(page.locator('.engine-status')).toHaveText('Paused'); await closeTools(page);
   const fen = await currentFen(page), beforeWorkers = workers;
   const searches = await page.evaluate(() => window.__phase1Searches.length);
@@ -120,7 +120,7 @@ test('L02 short-height keyboard dialogs preserve focus and reduced motion', asyn
   await page.setViewportSize({ width: 1024, height: 500 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/'); await expect(page.getByRole('heading', { name: /Turn your mistakes/ })).toBeVisible();
-  for (const label of ['Display settings', 'Keyboard shortcuts and help (?)', 'Open a game']) {
+  for (const label of ['Display settings', 'Keyboard shortcuts and help (?)', 'Review my game']) {
     const invoker = page.getByRole('banner').getByRole('button', { name: label, exact: true });
     await invoker.click();
     const dialog = page.getByRole('dialog');

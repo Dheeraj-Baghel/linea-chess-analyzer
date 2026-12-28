@@ -11,15 +11,17 @@ export const LICHESS_CURVE = Object.freeze({
 });
 
 export const GRADING = Object.freeze({
-  version: 'linea-grading-1',
+  version: 'linea-grading-2',
   curve: LICHESS_CURVE,
-  // Points of winning chance lost, first match wins. A loss of exactly 2, 5, 10 or 20 gets the
+  // Points of winning chance lost, first match wins. A loss of exactly 3, 5, 10 or 20 gets the
   // worse label. Values are never rounded before they are compared.
-  limits: Object.freeze([['excellent', 2], ['good', 5], ['inaccuracy', 10], ['mistake', 20], ['blunder', Infinity]].map(Object.freeze)),
+  limits: Object.freeze([['excellent', 3], ['good', 5], ['inaccuracy', 10], ['mistake', 20], ['blunder', Infinity]].map(Object.freeze)),
   // A forced mate is proven, not estimated, so it is certain: outside the reach of the curve.
   mateChance: 100,
   drawChance: 50,
   // While the mate stays, its length changes the label but never makes the move an error.
   mateFor: Object.freeze({ kept: 'excellent', slower: 'good' }),
+  // A forced mate missed or allowed is never better than this, however little it seems to lose.
+  mateTurned: 'good',
   mateAgainst: Object.freeze({ resisted: 'excellent', sooner: 'good' }),
 });

@@ -26,7 +26,7 @@ async function chooseExact(dialog, id = '123456') {
   await dialog.locator('.archive-game').click(); await expect(dialog).not.toBeVisible();
 }
 
-test('username archives, month/format filters and selected game import open the exact game without starting the engine', async ({ page }) => {
+test('username archives, month/format filters and selected game import open the exact game; no engine runs before a game is chosen', async ({ page }) => {
   const workers = []; page.on('worker', worker => workers.push(worker.url()));
   await fixtures(page); await start(page);
   const dialog = await openImport(page); await dialog.locator('#chesscom-user').fill('fixture-player');
@@ -36,11 +36,12 @@ test('username archives, month/format filters and selected game import open the 
   await dialog.getByRole('combobox', { name: 'Filter games by time format', exact: true }).selectOption('rapid'); await expect(dialog.locator('.archive-game')).toHaveCount(1);
   await dialog.getByRole('combobox', { name: 'Chess.com game archive month', exact: true }).selectOption('2026-09'); await expect(dialog.locator('.archive-game')).toHaveCount(0);
   await dialog.getByRole('combobox', { name: 'Filter games by time format', exact: true }).selectOption('all'); await expect(dialog.locator('.archive-game')).toHaveCount(1);
+  expect(workers).toEqual([]); // Searching and looking at games starts nothing.
   await dialog.locator('.archive-game').click(); await expect(dialog).not.toBeVisible();
   await expect(page.locator('.sample-badge')).toHaveText('CHESS.COM'); await expect(counter(page)).toHaveText('0');
-  // The searched player is Black, so the board opens from Black's side; nothing is analysed.
+  // The searched player is Black, so the board opens from Black's side. The chosen game is reviewed at once (Phase 8, as in the live app).
   await expect(page.locator('.square').first()).toHaveAttribute('data-square', 'h1');
-  await expect(page.locator('.move-entry')).toHaveCount(8); expect(workers).toEqual([]);
+  await expect(page.locator('.review-status')).toContainText(/\/8|Checking|Reviewed/); await page.getByRole('button', { name: 'Start Game Review', exact: true }).click(); await expect(page.locator('.move-entry')).toHaveCount(8);
   expect(await originalPgn(page)).toBe(shortPgn);
 });
 

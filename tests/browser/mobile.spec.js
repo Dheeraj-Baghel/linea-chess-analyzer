@@ -21,7 +21,7 @@ test('phone tap-to-move, hints, Return to game and all workspace tabs work', asy
   await back.tap();
   await expect(back).toHaveCount(0); await expect(counter(page)).toHaveText('0');
   // Both workspace tabs work: Moves holds the move list, Board the position.
-  await tab(page, 'Moves'); await expect(page.getByRole('region', { name: 'Recorded game moves' })).toBeVisible();
+  await tab(page, 'Review'); await expect(page.getByRole('complementary', { name: 'Game review panel' })).toBeVisible();
   await advancedReview(page); await expect(page.locator('.engine-card')).toBeVisible(); await closeTools(page);
   await tab(page, 'Board'); await expect(counter(page)).toHaveText('0'); expect(await originalPgn(page)).toBe(shortPgn);
 });

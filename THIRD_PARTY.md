@@ -50,14 +50,16 @@ and deterministic generation instructions are retained in the
 [vendor notice](vendor/chess-openings/NOTICE.md). Opening data is not proprietary
 review scoring. Public provider games are fetched only on explicit user action.
 
-## Accuracy v2 reference adaptation
+## Accuracy reference adaptation
 
-The [accuracy module](src/accuracy.js) adapts lila AccuracyPercent.scala at
+The [move accuracy formula](src/review/grading/scoreConfig.js) adapts lila AccuracyPercent.scala at
 `ea60d3bc7e9997f8f182d9dc3f3d468a036df20a`, copyright the lila authors,
 **AGPL-3.0-or-later**. Pinned scalalib Maths and scalachess evaluation references
 have their MIT notices retained. Exact upstream sources, revisions, SHA-256 and
 license texts are in the [accuracy reference notice](vendor/accuracy-reference/NOTICE.md).
-The [model documentation](ACCURACY_MODEL.md) identifies Linea-specific changes.
+The [current model documentation](src/review/README.md#accuracy-and-estimated-rating-phase-5)
+describes the fitted game score and Linea-specific changes. Practice and player reports
+reuse the same on-device engine and scoring rules; neither adds a provider or dependency.
 No publication/deployment occurred. Before redistribution/network publication,
 review corresponding-source and other applicable AGPL/GPL obligations; keeping
 links alone is not asserted to satisfy all requirements.
@@ -82,8 +84,12 @@ Pieces only (board node removed); see [public/models/staunton/NOTICE.md](public/
 Cburnett SVG set by Colin M.L. Burnett (Wikimedia Commons), used under its BSD option
 (also GFDL/GPL). See [notice](public/pieces/cburnett/NOTICE.txt). The skak set below is retained but no longer referenced.
 
-## Move sounds
+## Move sounds and review artwork
 
 `public/sounds/` holds Chess.com move/capture/check MP3s added at the user's request. **No licence verified - replace before any public deployment.** See [notice](public/sounds/NOTICE.txt).
+
+`public/icons/moves/` holds ten round move-label pictures (PNG) supplied by the user on 21 October 2026, restored from the
+earlier app on 27 December 2026. **Their origin and licence are not recorded - confirm before any public deployment.**
+`forced.svg` in the same folder was drawn for Linea. The coach figures in `public/mascot/` were already part of Linea.
 
 `public/icons/sources/` holds the Chess.com pawn and Lichess knight logos supplied by the user for the Review my game source cards (resized to 192 px). They are trademarks of their owners, used only to identify import sources; **trademark/brand-guideline use not verified - confirm before any public deployment.**

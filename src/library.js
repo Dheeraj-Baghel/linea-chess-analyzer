@@ -2,6 +2,7 @@ import { parseGame, gameFromFen } from './chess.js';
 import { REVIEW_FORMAT, reviewKey } from './review/engine/record.js';
 import { THREAT_FORMAT, threatKey } from './review/engine/threats.js';
 import { DEEP_FORMAT, deepKey, joinDeepRecords } from './review/deep/record.js';
+import { SPECIAL_FORMAT, joinSpecialRecords, specialKey } from './review/special/record.js';
 // Browser/device-local data only. Never clear the origin or another app's stores.
 export const LIBRARY_DATABASE = 'linea-library';
 export const LIBRARY_SCHEMA = 1;
@@ -70,7 +71,7 @@ export function createLibrary({ indexedDB = globalThis.indexedDB, name = LIBRARY
   const read = (store, key) => transaction([store], 'readonly', tx => { const request = tx.objectStore(store).get(key); return () => request.result ?? null; });
   const all = store => transaction([store], 'readonly', tx => { const request = tx.objectStore(store).getAll(); return () => request.result; });
   const put = async (store, value) => { await transaction([store], 'readwrite', tx => tx.objectStore(store).put(value)); announce(store); return value; };
-  // Game reviews, their deep checks and their threat searches. Only records of the named format are read, replaced or
+  // Game reviews, their deep checks, special searches and threat searches. Only records of the named format are read, replaced or
   // removed here. Those of the removed review system share the store and are left alone.
   const readOwn = async (key, format) => { const saved = await read('reviews', key); return saved?.format === format ? saved : null; };
   // Saves only for a game that is still in the library.
@@ -115,6 +116,15 @@ export function createLibrary({ indexedDB = globalThis.indexedDB, name = LIBRARY
       announce('games'); return record;
     },
     getGame: key => read('games', key),
+    // The hosted review used `${gameKey}\n${identity}`. Read a key only, not
+    // all the archived games or scores. The original stays downloadable.
+    hasArchivedReview(key) {
+      return transaction(['reviews'], 'readonly', tx => {
+        const prefix = `${key}\n`;
+        const request = tx.objectStore('reviews').getAllKeys(IDBKeyRange.bound(prefix, `${prefix}\uffff`), 1);
+        return () => request.result.length > 0;
+      });
+    },
     async listGames() { return (await all('games')).sort((a, b) => b.lastOpenedAt.localeCompare(a.lastOpenedAt)); },
     readReview: target => readOwn(reviewKey(target), REVIEW_FORMAT),
     // A finished review is never replaced, for example from another tab.
@@ -128,6 +138,9 @@ export function createLibrary({ indexedDB = globalThis.indexedDB, name = LIBRARY
     // The deep check of a review. A write adds to what is saved, also from another tab.
     readDeep: target => readOwn(deepKey(target), DEEP_FORMAT),
     saveDeep: deep => saveOwn(deep, DEEP_FORMAT, true, joinDeepRecords),
+    // The searches for Great and Brilliant, joined in the same way.
+    readSpecial: target => readOwn(specialKey(target), SPECIAL_FORMAT),
+    saveSpecial: special => saveOwn(special, SPECIAL_FORMAT, true, joinSpecialRecords),
     async saveDraft(key, signature, draft) {
       let saved = false;
       await transaction(['games', 'drafts', 'meta'], 'readwrite', (tx, guard) => {

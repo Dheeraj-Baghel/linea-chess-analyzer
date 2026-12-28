@@ -1,8 +1,9 @@
 import fs from 'node:fs';
 import postcss from 'postcss';
 import { describe, expect, it } from 'vitest';
+import { FEEDBACK } from '../../src/review/ui/labels.jsx';
 
-const sheets = ['styles.css', 'imports.css', 'notation.css', 'accessibility.css', 'review/ui/review.css'].map(name => ({ name, css: postcss.parse(fs.readFileSync(`src/${name}`, 'utf8')) }));
+const sheets = ['styles.css', 'imports.css', 'accessibility.css', 'review/ui/review.css'].map(name => ({ name, css: postcss.parse(fs.readFileSync(`src/${name}`, 'utf8')) }));
 const tokens = {};
 sheets[0].css.nodes.find(node => node.selector === ':root').walkDecls(decl => { tokens[decl.prop] = decl.value; });
 const resolve = name => tokens[name]?.startsWith('var(') ? resolve(tokens[name].slice(4, -1)) : tokens[name];
@@ -29,15 +30,15 @@ describe('Cream and burnt orange semantic token contract', () => {
       if (/(#[\da-f]{3,8}\b|\brgba?\(|\bhsla?\()/i.test(decl.value) && !(name === 'styles.css' && decl.parent.selector === ':root' && decl.prop.startsWith('--'))) outside.push(`${name}: ${decl.toString()}`);
     });
     expect(outside).toEqual([]);
-    for (const file of ['App.jsx', 'Board.jsx', 'Panels.jsx', 'MovesPanel.jsx', 'MovesPanel.jsx', 'PracticeDialog.jsx', 'OpeningInfo.jsx', 'ImportContent.jsx', 'LichessImport.jsx', 'LibraryDialog.jsx', 'UI.jsx', 'chess.js']) {
+    for (const file of ['App.jsx', 'Board.jsx', 'Panels.jsx', 'review/ui/ReviewPanel.jsx', 'review/ui/BoardReview.jsx', 'review/ui/LinePlayer.jsx', 'review/ui/MoveTable.jsx', 'review/ui/ReviewChart.jsx', 'PracticeDialog.jsx', 'OpeningInfo.jsx', 'ImportContent.jsx', 'LichessImport.jsx', 'LibraryDialog.jsx', 'UI.jsx', 'chess.js']) {
       expect(fs.readFileSync(`src/${file}`, 'utf8'), file).not.toMatch(/#[\da-f]{3,8}\b/i);
     }
   });
   it('resolves every semantic variable used by styles and presentation markup', () => {
-    const declared = new Set(['--ink']);
+    const declared = new Set(['--ink', ...Object.keys(FEEDBACK).map(type => `--feedback-${type}`)]);
     for (const { css } of sheets) css.walkDecls(decl => { if (decl.prop.startsWith('--')) declared.add(decl.prop); });
     const missing = [];
-    for (const file of [...sheets.map(({ name }) => name), 'App.jsx', 'Board.jsx', 'Panels.jsx', 'MovesPanel.jsx', 'PracticeDialog.jsx', 'OpeningInfo.jsx', 'LibraryDialog.jsx', 'chess.js']) {
+    for (const file of [...sheets.map(({ name }) => name), 'App.jsx', 'Board.jsx', 'Panels.jsx', 'review/ui/ReviewPanel.jsx', 'review/ui/BoardReview.jsx', 'review/ui/LinePlayer.jsx', 'review/ui/MoveTable.jsx', 'review/ui/ReviewChart.jsx', 'PracticeDialog.jsx', 'OpeningInfo.jsx', 'LibraryDialog.jsx', 'chess.js']) {
       for (const [, variable] of fs.readFileSync(`src/${file}`, 'utf8').matchAll(/var\((--[\w-]+)/g)) if (!declared.has(variable)) missing.push(`${file}: ${variable}`);
     }
     expect(missing).toEqual([]);

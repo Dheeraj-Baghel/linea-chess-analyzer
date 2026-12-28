@@ -1,8 +1,34 @@
 # Linea — Chess Game Analyzer
 
-> **Rebuild in progress.** On the `rebuild-game-review` branch the old game review, coaching,
-> scoring and player reports have been removed. Sections below that describe them are
-> historical. See `src/review/README.md` for the replacement.
+## Local game review · `rebuild-game-review`
+
+This branch is a local rebuild, not a release of the hosted site. Use Node 24, `npm ci`
+and `npm run dev`. For offline testing run `npm run build` then `npm run preview`.
+Browser saves belong to one origin: different ports or host names do not share them.
+
+- **Review my game** opens a game from PGN, Chess.com or Lichess. An imported game starts a local review.
+  Quick scores are provisional. Use **Start Game Review** to step through the moves;
+  **Explain** compares the saved lines. You can explore without changing the original PGN.
+- **Try this position again** appears for a settled error with a better move. For your own
+  errors, try it first or use **Show solution** to see the full coach comment. In **Practice**,
+  replay your saved positions with hints. Other sufficiently strong moves count too.
+- **Player reports:** enter a public username, choose up to ten games and press **Analyze**.
+  If nothing is selected, the button says how many recent games it will use. Reopen a
+  report from **Recent local games → Recent player reports**. A paused report requires
+  explicit resume; a closed browser is not doing analysis.
+- **Old data:** hosted-format reviews remain downloadable from **Recent local games**.
+  A fresh review is saved separately. Practice also has a separate export for the original
+  archive. Export before clearing site data. Nothing syncs to a server.
+
+See [the current review design and measurements](src/review/README.md) and
+[licensing and release checks](THIRD_PARTY.md). Run `npm run lint`, `npm run check:openings`,
+`npm test -- --maxWorkers=1`, and the Playwright suites one at a time. No push or deployment
+is part of these checks.
+
+## Historical hosted release notes
+
+The sections below describe earlier builds, including the removed analysis system. Their
+test counts, limits and deployment statements are not results for this branch.
 
 **Contributors and coding agents** — Read [worker.md](worker.md) before editing and log each change there with your name and timestamp before committing or handing off.
 

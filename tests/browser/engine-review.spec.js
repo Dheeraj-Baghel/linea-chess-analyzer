@@ -2,6 +2,7 @@ import { test, expect } from './fixtures.js';
 import { Chess } from 'chess.js';
 import fs from 'node:fs/promises';
 import { ENGINE_BUILD } from '../../src/engineBuild.js';
+import { MAX_WORKERS } from '../../src/engineCoordinator.js';
 import { collectErrors, counter, currentFen, importText, matePgn, originalPgn, shortPgn, start, advancedReview, resumeEngine, closeTools } from './helpers.js';
 
 // These checks use the actual vendored Stockfish WASM, not canned UCI scores.
@@ -35,16 +36,18 @@ test('one shared position worker reports the pinned Stockfish 19 Lite UCI identi
   await expect(page.locator('.engine-identity h3')).toContainText(ENGINE_BUILD.name);
   await expect(page.locator('.engine-identity h3')).toHaveAttribute('title', /19\.0\.1.*lite-single.*one thread/);
   await page.getByRole('button', { name: 'Pause position analysis', exact: true }).click();
+  // Position analysis has one worker. The game that is opened next is reviewed at once, with workers of its own.
+  expect(await page.evaluate(() => window.__nativeEngineIdentity.length)).toBe(1);
   await closeTools(page); await importText(page, matePgn);
   await resumeEngine(page); await advancedReview(page); await expect(page.locator('.engine-status')).toHaveText('Search complete', { timeout: 30000 }); await closeTools(page);
   const native = await page.evaluate(() => ({ engines: window.__nativeEngineIdentity, crossOriginIsolated }));
   expect(native.crossOriginIsolated).toBe(false);
-  expect(native.engines).toHaveLength(1);
+  expect(native.engines.length).toBeLessThanOrEqual(MAX_WORKERS); expect(native.engines[0].searches).toBeGreaterThan(1); // The first one is shared: it searched before and after the import.
   for (const engine of native.engines) {
     expect(engine.url).toBe(ENGINE_BUILD.workerUrl);
+    if (!engine.identity) continue; // Stopped by live analysis before it had loaded.
     expect(engine.identity).toBe(ENGINE_BUILD.uciName);
     expect(engine.threadOption).toMatch(/default 1 min 1 max 1$/);
-    expect(engine.searches).toBeGreaterThan(0);
   }
   expect(assets.some(asset => asset.url.endsWith(ENGINE_BUILD.wasmUrl) && asset.type.startsWith('application/wasm') && asset.status === 200)).toBe(true);
   expect(assets.every(asset => !asset.url.includes('stockfish-18'))).toBe(true);
@@ -88,7 +91,7 @@ test('real Stockfish evaluates, supports 3 candidate lines, pause/resume and sep
   await candidates.nth(alternative).click();
   await expect(page.getByRole('button', { name: 'Return to game', exact: true })).toBeVisible();
   expect(Number(await counter(page).innerText())).toBe(1);
-  await expect(page.locator('.variation-strip')).toBeVisible();
+  await expect(page.locator('.inline-line')).toBeVisible();
   expect(await currentFen(page)).toBe(expected.fen());
   expect(await originalPgn(page)).toBe(original);
   await page.getByRole('button', { name: 'Return to game', exact: true }).click();

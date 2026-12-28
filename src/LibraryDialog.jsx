@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Trash2, FolderOpen } from 'lucide-react';
-import { PRACTICE_KEY, downloadArchive, savedEvidence } from './legacyArchive';
+import { downloadArchive, savedEvidence } from './legacyArchive';
 import { Modal } from './UI';
 
 function clearInsights() {
@@ -28,7 +28,7 @@ const prompts = {
   practice: 'Delete all saved practice positions and progress? Your game library and Insights will be kept.',
 };
 
-export default function LibraryDialog({ local, offlineNotice, onClose }) {
+export default function LibraryDialog({ local, offlineNotice, onClose, clearPractice, onReports }) {
   const [notice, setNotice] = useState('');
   const [confirm, setConfirm] = useState(null), [busy, setBusy] = useState(false), [error, setError] = useState('');
   const exportSaved = async () => {
@@ -46,7 +46,7 @@ export default function LibraryDialog({ local, offlineNotice, onClose }) {
       setNotice('');
       if (confirm === 'all') await local.clear();
       else if (confirm === 'insights') { await clearInsights(); setNotice('Cached Insights cleared.'); }
-      else if (confirm === 'practice') { localStorage.removeItem(PRACTICE_KEY); setNotice('Saved practice cleared.'); }
+      else if (confirm === 'practice') { clearPractice(); setNotice('Saved practice cleared.'); }
       else await local.remove(confirm);
       setConfirm(null);
     }
@@ -76,6 +76,7 @@ export default function LibraryDialog({ local, offlineNotice, onClose }) {
       </div>
     </section>}
     {!confirm && <div className="modal-actions">
+      <button className="button secondary" onClick={onReports}>Recent player reports</button>
       <button className="button secondary" onClick={exportSaved}>Download saved reports and evidence</button>
       {local.error && <button className="button secondary" onClick={() => local.retry()}>Retry local storage</button>}
       <button className="button secondary" disabled={busy} onClick={() => setConfirm('all')}>Clear game library</button>

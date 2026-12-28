@@ -46,12 +46,12 @@ describe('winning chance', () => {
 });
 
 describe('label limits', () => {
-  it.each([[0, 'excellent'], [2 - 1e-9, 'excellent'], [2, 'good'], [5 - 1e-9, 'good'], [5, 'inaccuracy'], [10 - 1e-9, 'inaccuracy'], [10, 'mistake'], [20 - 1e-9, 'mistake'], [20, 'blunder'], [100, 'blunder']])('a loss of %d is %s', (loss, label) => expect(labelForLoss(loss)).toBe(label));
-  it.each(['w', 'b'].flatMap(color => [[2, 'excellent', 'good'], [5, 'good', 'inaccuracy'], [10, 'inaccuracy', 'mistake'], [20, 'mistake', 'blunder']].map(row => [color, ...row])))('%s: just under %d points is %s, just over is %s', (color, points, under, over) => {
+  it.each([[0, 'excellent'], [3 - 1e-9, 'excellent'], [3, 'good'], [5 - 1e-9, 'good'], [5, 'inaccuracy'], [10 - 1e-9, 'inaccuracy'], [10, 'mistake'], [20 - 1e-9, 'mistake'], [20, 'blunder'], [100, 'blunder']])('a loss of %d is %s', (loss, label) => expect(labelForLoss(loss)).toBe(label));
+  it.each(['w', 'b'].flatMap(color => [[3, 'excellent', 'good'], [5, 'good', 'inaccuracy'], [10, 'inaccuracy', 'mistake'], [20, 'mistake', 'blunder']].map(row => [color, ...row])))('%s: just under %d points is %s, just over is %s', (color, points, under, over) => {
     expect(move(color, score(0), score(cpFor(50 - points + .001)))).toMatchObject({ label: under, rule: 'loss' });
     expect(move(color, score(0), score(cpFor(50 - points - .001)))).toMatchObject({ label: over, rule: 'loss' });
   });
-  it('does not round: 1.996 points lost is still Excellent', () => { const grade = move('w', score(0), score(cpFor(48.004))); expect(grade.loss.toFixed(2)).toBe('2.00'); expect(grade.label).toBe('excellent'); });
+  it('does not round: 2.996 points lost is still Excellent', () => { const grade = move('w', score(0), score(cpFor(47.004))); expect(grade.loss.toFixed(2)).toBe('3.00'); expect(grade.label).toBe('excellent'); });
 });
 
 describe('order of the rules', () => {

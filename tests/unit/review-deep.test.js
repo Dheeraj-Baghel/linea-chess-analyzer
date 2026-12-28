@@ -58,7 +58,7 @@ describe('when a move is decided', () => {
     const { review } = one([0, -60], [[0], [-112]], [[0], [-160, [-90, -90]]]); expect(review).toMatchObject({ complete: true, done: 1, total: 1 }); expect(review.moves[1]).toMatchObject({ label: 'mistake', uncertain: true });
     expect(labelDoubt(review.moves[1])).toBe('label uncertain'); expect(labelDoubt({ waiting: true })).toBe('quick label'); expect(labelDoubt(undefined)).toBe('');
   });
-  it('is not called uncertain when only Excellent and Good change places', () => expect(one([0, -60], [[0], [-112]], [[0], [-30, [-10, -10]]]).review.moves[1]).toMatchObject({ label: 'good', uncertain: false }));
+  it('is not called uncertain when only Excellent and Good change places', () => expect(one([0, -60], [[0], [-112]], [[0], [-40, [-10, -10]]]).review.moves[1]).toMatchObject({ label: 'good', uncertain: false }));
   it('is Best when the played move becomes the engine\'s own', () => expect(one([0, -60], [[0, [0, 0], 'h1h2'], [-200]]).review.moves[1]).toMatchObject({ rule: 'engine-move', label: 'best', loss: 0 }));
 });
 

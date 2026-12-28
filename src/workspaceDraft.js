@@ -19,5 +19,5 @@ export function safeWorkspaceDraft(game, value = {}) {
     if (!Array.isArray(marks)) continue;
     annotations[fen] = marks.slice(0, 200).filter(mark => ['square', 'arrow'].includes(mark.type) && /^[a-h][1-8]$/.test(mark.from) && /^[a-h][1-8]$/.test(mark.to) && /^var\(--annotation-(fern|blue|amber|rose)\)$/.test(mark.color));
   }
-  return { ply, variation, variationPly: bounded(value.variationPly, variation?.moves.length || 0), annotations, flipped: Boolean(value.flipped), activePanel: 'moves' };
+  return { ply, variation, variationPly: bounded(value.variationPly, variation?.moves.length || 0), annotations, flipped: Boolean(value.flipped), guided: value.guided === true, activePanel: 'moves' };
 }

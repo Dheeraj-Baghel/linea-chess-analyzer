@@ -1,8 +1,8 @@
 # Game review
 
 The new game review, built in the phases of `BUILD_PLAN.md` (one level above this repository).
-`engine/`, `grading/`, `facts/` and the controls, labels and graph in `ui/` exist. The facts are
-shown only in a development panel. `coach/` is empty until its phase is approved.
+`coach/` writes a comment for every move and has its own `README.md`, the definition of every
+sentence it may say. `ui/` is the review screen; see "Screen" below.
 
 ## Data flow
 
@@ -10,9 +10,12 @@ shown only in a development panel. `coach/` is empty until its phase is approved
 parsed game (src/chess.js)
   -> engine/    searches each position; saves raw results
   -> grading/   raw results -> winning chances, labels, accuracy
+  -> special/   labels + board -> Forced, Book, Brilliant, Great, Miss
   -> facts/     raw results + board -> verified facts about each move
   -> coach/     label + facts + engine lines -> comment
-  -> ui/        shows saved results; the only folder with React
+  -> ui/        the overview, board feedback, coaching and line playback
+  -> practice/  drills, attempts and the local schedule
+  -> reports/   a user-selected group of games with per-player results
 ```
 
 Data moves one way. A folder may read from those above it, never from those below it.
@@ -26,10 +29,49 @@ Data moves one way. A folder may read from those above it, never from those belo
 3. Scores are stored from White's point of view. Mate is stored separately from centipawns.
 4. Raw results, grading rules and settings each carry a version.
 5. Every coach statement comes from a board fact or an engine line. If unsure, say less.
-6. Nothing runs until the user starts a review. A review and live position analysis never search
-   at the same time.
+6. An imported game is reviewed at once (Dheeraj, 27 December 2026). Everything else waits for the
+   user: a position without a game, the sample, a saved game that is opened, a tried line that comes
+   back with it. A review, a tried move and live analysis never search at the same time.
 7. Old records in the `reviews` store are never read as new ones, overwritten or deleted.
 8. Do not restore the old review wholesale. Read it with `git show fa968bc:<path>`.
+
+## Practice and player reports (Phase 9)
+
+Practice is separate from a game's saved workspace. A settled Inaccuracy, Mistake,
+Blunder or Miss with a legal, distinct engine move and more than three percentage
+points of loss can become an exercise. A missed mate in one is also eligible. The
+chosen player's exercises are added automatically. No moves or hints from the original
+board are displayed on the exercise board before the player asks. The engine move or
+another legal immediate mate succeeds without a new search. An alternative is checked
+at the same depth and node limit as the stored comparison, using the original move
+history. At most three points of chance loss is accepted, except when a forced mate
+is missed or allowed. An interrupted search gives no verdict.
+
+`linea-practice-v2` is local to this browser. A clean first try advances one box;
+assisted solves keep the current box, and revealing the solution resets it. The
+intervals are 1, 3, 7, 16 and 35 days. Reopening a review keeps attempts and due dates.
+`linea-practice-v1` is never rewritten: recoverable positions are checked with today's
+engine on request. Their old scores and suggested answers are not trusted. Original
+JSON, including unknown fields, remains downloadable. The library's explicitly
+confirmed clear-practice action clears both versions. A full store leaves unsaved
+changes in memory and offers retry and export.
+
+Player reports freeze a selection from one public account (1–10 games). They use
+the same engine coordinator, one game at a time, and the same review, deep and special
+records as single-game review. The threat stage is for the coach, not a requirement
+for the report. Only complete games count towards the move breakdown; only games
+with an accuracy count towards its arithmetic mean. A missing score is not zero.
+The profile reports observed results, not causes. Winning and saving counts use the
+player's pre-move chances (at least 80% or at most 20%); clock readings are after the
+move. Trend halves each need at least three dated, scored games. Drills from the
+report are optional. Exported summaries omit the drills and PGNs.
+
+New `report-v2:` records contain references and progress, not cached grades. Opening
+one validates the games and regrades current saved evidence without starting workers.
+If more analysis is needed the report offers Resume. Cancel stops the queue, not the
+game's saved checks. Older records are left alone and the original export remains
+available. After the first online production load and successful cache installation,
+saved data and the bundled analysis assets work without the provider APIs.
 
 ## Engine (Phase 1)
 
@@ -49,7 +91,9 @@ browser-wide lock, and `src/library.js` reads and writes the records.
 - **Interrupted searches** are thrown away. Only finished ones are saved.
 - **`info`** in a record (times, worker count, crashes) is for people. Never compare or grade it.
 - **Workers:** half the processor cores, at most 4, or at most 2 on a phone or with 4 GB of memory
-  or less. `localStorage['linea-review-workers'] = 1..4` overrides it. It changes only the speed.
+  or less. Automatic selection is also capped at one per 16 half-moves (rounded up). A tried line
+  counts only its new moves and uses at most two. `localStorage['linea-review-workers'] = 1..4`
+  overrides automatic selection. This changes scheduling, not depth, node limits, or the scores.
 - **Node limit:** 400,000. Without a limit, depth 12 needed a median of 20,426 nodes on the 2,956
   open positions of the 42 comparison games, 104,855 at the 99th percentile and 477,959 at most.
   One position reached the limit. It was stopped during depth 12 and scored +6.25 instead of +7.51.
@@ -200,10 +244,17 @@ The first rule that fits decides:
 | is mated | is mated, sooner | Good |
 | anything else with a mate on one side | | from the loss, a mate being 100% or 0% |
 
-6. Points of winning chance lost: under 2 Excellent, under 5 Good, under 10 Inaccuracy, under 20
-   Mistake, otherwise Blunder. A loss of exactly 2, 5, 10 or 20 gets the worse label.
+6. Points of winning chance lost: under 3 Excellent, under 5 Good, under 10 Inaccuracy, under 20
+   Mistake, otherwise Blunder. A loss of exactly 3, 5, 10 or 20 gets the worse label. A forced mate
+   missed or allowed is at best Good.
 
 The graph shows the engine's evaluation. A claimable draw is named in its text and does not move it.
+
+Excellent reached to 2 points in `linea-grading-1`. On 1,344 verified Chess.com labels, 3 points
+raised the agreement from 74.4% to 77.5%. Against the deep reference (32 development games) nothing
+serious moved: 163 of 171 serious errors called Mistake or Blunder, 10 of 1,589 sound moves flagged,
+as before. The deep check still picks moves that lose 3 points, but asks for 1,380 searches instead
+of 1,369, because a label near the new limit counts as unsettled.
 
 ### Measured on 25 December 2026 (`linea-grading-1`, depth 12)
 
@@ -225,3 +276,183 @@ Phase 4 adds a deeper second pass. The held-out games are for measuring only: ne
 
 A deeper search of the 22 moves labelled for allowing a mate changed 7 labels. In 4 the mate was
 already there before the move, unseen at depth 12.
+
+## Accuracy and estimated rating (Phase 5)
+
+`grading/score.js` works out both numbers from the grades; the constants are in `scoreConfig.js`
+(`linea-scores-1`). They are never saved. They are Linea's estimates, not Chess.com's numbers.
+
+**Accuracy.** Each move gets a score from the points it lost, with the published Lichess move
+formula. Accuracy is `100 - slope * (100 - average score)`, so a game without loss is 100. The quick
+scan and the deep check have their own slope. The quick number stands, marked as still being
+checked, until the whole deep check is done; it changes at most once.
+
+**Estimated rating.** It starts from the player's own rating and moves with how far the accuracy is
+above or below what is usual at that rating. It is always shown with a range and in steps of 50.
+`method: 'accuracy'` in the config leaves the own rating out.
+
+| No number | When |
+|---|---|
+| Accuracy | the quick scan is not finished, or the player made fewer than 10 moves |
+| Rating | no accuracy, a custom start, an unfinished game, no rating of the player in the PGN, players more than 400 points apart, or fewer than 20 moves |
+
+The rating range is 350 points each way, measured on 38 values from 19 games with one common player,
+rated 807 to 1305 and at most 38 points from the opponent. Outside 800 to 1300, with more than 200
+points between the players, or with an unknown opponent it is 550. That width, and the 200 and 400
+points, are careful choices and were not measured. `measured` in the result says which case it is.
+
+On a narrow phone held sideways (about 667 to 760 pixels wide) the range, or the reason for no rating,
+is only read out by screen readers: there is no room for it beside the moves. For the redesign in
+Phase 8.
+
+**Data.** 100 public games of 200 different players, 21 November 2026 or later, for the slope; the
+screen values of the 19 recorded games were not used for it. Older public values are not usable:
+Chess.com's screen shows newer numbers for those games. Mean absolute error, cross-validated by
+player: 3.1 points (Lichess game formula 7.1). On the 19 recorded games: 3.4. For the rating, whole
+games left out: 241 points, against 447 for the player's own rating.
+Measured on the 38 game ratings of those 19 games: each game is predicted with constants fitted on the
+other 18. The constants in the config were fitted on all 19; on those same ratings they miss by 218,
+which is too kind and not the number to quote.
+
+**Held-out result**, run once on 27 December 2026 after the method was locked: 60 further public games,
+no player shared with any other set. Numbers for 113 of 120 players; 7 had fewer than 10 moves.
+
+| | Mean absolute error | Bias | Within 5 points | Worst |
+|---|---|---|---|---|
+| After the deep check | **3.2** | -0.4 | 77% | 12 |
+| Quick scan only | 4.0 | -0.8 | 71% | 13 |
+
+Correlation 0.955. The deep check moved the number by 2.3 points on average, 9.3 at most. By rating:
+under 700 3.3, 700 to 1000 4.8, 1000 to 1300 2.5, 1300 to 1600 2.9, 1600 to 1900 3.1, 1900 to 2200
+2.7, 2200 to 2500 3.4, above 3.0. Bullet 3.2, blitz 3.2, rapid 3.3, daily 2.4 (6 players). Won 3.1, lost
+3.6, drawn 1.7. Players with 10 to 19 moves 4.9 (7 players). The set is used up: never tune to it.
+
+The estimated rating has no held-out test, because public data does not contain Chess.com's game
+ratings.
+
+### Parts of the game (Phase 8)
+
+`grading/phases.js` (`linea-phases-1`) gives each player an icon for the opening, the middlegame and the
+endgame. **These icons are Linea's own summary. They were not compared with Chess.com.**
+
+- **Split:** a position with 26 points or less of knights, bishops, rooks and queens on the board is
+  endgame. Otherwise it is opening up to move 12, then middlegame.
+- **Number:** the accuracy of the moves in that part, worked out exactly like the accuracy of the game.
+  It is shown on hover and with the keyboard. Fewer than 3 moves give a dash.
+- **Icon:** Best from 95, Excellent 85, Good 72, Inaccuracy 55, Mistake 35, else Blunder. A part with a
+  Blunder that decides the game (from 40 points of winning chance or more to 25 or less, at the depth
+  that judged the move) is Inaccuracy at best.
+
+On the 100 tuning games (200 players): with the limits of the live app (90, 80, 68, 55, 40) and no such
+rule, 27 of 106 parts with a deciding Blunder got Good or better. Now 2 do; there the deeper search
+does not call that move decisive. Half of all parts lie between 65 and 90.
+
+## Special labels (Phase 6)
+
+`special/rules.js` decides Forced, Book, Brilliant, Great and Miss from saved results and the board;
+the numbers are in `special/config.js` (`linea-special-1`). A special label stands above the ordinary
+one, which stays in `label` with its loss. Accuracy, rating and the reason of an error read only the
+ordinary one: on 124 reviewed games all of them are identical with and without special labels. Every
+move keeps `reasons`, why each label was given or refused. Nothing of this is saved.
+
+The first rule that fits wins. Checkmate comes before all of them and stays Best.
+
+| Order | Label | Given when |
+|---|---|---|
+| 1 | Forced | there is one legal move |
+| 2 | Book | the position after the move is in the CC0 opening data, within 40 half-moves, also after a break, whatever the move loses. Only a Blunder and a move that allows a forced mate are not Book |
+| 3 | Brilliant | the engine's own move gives a piece (below), leaves 50 or more, and every other move is at least 5 points worse and leaves at most 85 |
+| 4 | Great | the engine's own move, with 40 or more before it; every other move is at least 10 points worse and leaves at most 80. No recapture, and nothing that simply wins a pawn or more or takes a piece |
+| 5 | Miss | a mate in one is not played and no mate in one follows; or a mate in two is gone and 5 points are lost; or the opponent's Mistake or Blunder lost 10 or more, and the reply is an error that loses 5 or more, from at least 60 to no less than 10 |
+
+A mate in one that is overlooked is no Miss when a mate in one is there again on the next move. In the
+verified labels this happened 11 times and Chess.com said Excellent each time; the 4 times it was gone
+it said Miss. Ten of the 11 are from one game.
+
+**A piece is given** (`special/offer.js`) when a knight, bishop, rook or queen can be taken at once and,
+counted on its square alone, costs 2 or more after what the move itself took. It must not have been
+to win before, or it is the piece that moved, or a queen or rook that stays attacked by a move that
+takes nothing. Refused are recaptures, a piece that no move could save, and a queen that is traded:
+what is taken back at once, by captures alone, is worth about as much and there is no mate in it.
+
+**The extra searches** (`linea-special-settings-1`) have their own stage after the deep check, their own
+record (`linea-special-record-1`) and their own button to skip them. Great needs the position again
+without the played move at depth 14; a possible Brilliant needs that and the position after the move
+at depth 20. They are about 17 a game and 4% of the review's nodes. Without them Great and Brilliant
+are left out and the review line says so. Forced, Book and Miss need no search, so older reviews show
+them at once.
+
+**No label flickers.** While the deep check that follows a scan is running only Forced is shown. A
+move that waits for one of its two searches shows its ordinary label.
+
+### Measured on 27 December 2026
+
+1,603 verified Chess.com labels in 19 recorded games. One player is in all of them and the ratings are
+about 800 to 1300, so these numbers say little about other levels. The rules were made on the same
+games; the limits of Great and of the reply rule of Miss were the same with every single game left out.
+
+| Label | Chess.com's found | Wrong | In the 100 tuning games |
+|---|---|---|---|
+| Forced | 34 of 34 | 0 | 76 |
+| Book | 89 of 101 | 8 | 523 |
+| Brilliant | 2 of 3 | 0 | 9 |
+| Great | 38 of 64 | 7 | 175 |
+| Miss | 35 of 57 | 6 | 234 |
+
+Exactly the same label: 60.7% of the moves, 49.2% without special labels. The third Brilliant, 29.Nc3,
+misses the limit of 85 by 0.2. Leaving out moves that simply win something took 8 wrong Greats away
+and 5 right ones; with every game left out in turn it was 7 wrong and 37 right.
+
+In 65 well-known games 294 moves give a piece on the board. Of the 31 that are famous as sacrifices 16
+are Brilliant here; 8 of the others are not the engine's first move, 2 win anyway, 2 have another move as
+good, 2 give nothing that can be taken at once and 1 leaves a piece that was attacked already.
+
+**Book and Blunders.** All 8,192 moves of the opening data were graded, every doubtful one at depth 20.
+42 stay a Blunder or allow a forced mate and so are not Book, nearly all of them opening traps and
+unsound gambits, such as 1.f3 e5 2.g4 and 1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.Bxf7+.
+Dheeraj decided on 27 December 2026 that they stay Blunders, so the Book rule is final as built.
+
+**Time** on the built site with 4 workers on this desktop computer, the middle of 3 runs, in seconds:
+
+| Game | Quick scan | Deep check | Special labels | Threats |
+|---|---|---|---|---|
+| 20 half-moves | 1.8 | 9.0 | 0.6 | 0.8 |
+| 54 half-moves | 3.8 | 28.8 | 1.6 | 1.7 |
+| 82 half-moves | 4.8 | 43.3 | 1.9 | 3.0 |
+
+## Screen (Phase 8)
+
+The look comes from the live app (`fa968bc`), the data only from this folder.
+
+| File in `ui/` | Does |
+|---|---|
+| `useReviewScreen.js` | Everything the page needs: review, tried line, comment, played line, marks. `App.jsx` uses only this |
+| `useReview.js`, `reviewView.js` | The session of the game; labels worked out from its results |
+| `useBranchReview.js` | A second session for moves the reader tries. It gets what is known already and is never saved |
+| `useCoach.js`, `coachWorker.js` | Comments, in a worker: the move on the board first, then its neighbours |
+| `screenData.js` | The adapter: turns records into labels, counts, lines, marks on the board |
+| `ReviewPanel.jsx` | Overview, guided review, the card of a tried move, the key moment button |
+| `BoardReview.jsx` | What stays with the board on a phone and in the focus view: label and comment, a tried move, the played line |
+| `useReviewLayout.js` | The way between the Board and Review tabs, and between a move and its line; where the keyboard goes on |
+| `MoveTable.jsx`, `ReviewChart.jsx`, `LinePlayer.jsx` | Move list, evaluation chart, playing through a line |
+| `labels.jsx`, `mascot.js` | Names, pictures and colours of the labels; which coach a game gets |
+
+- **Label and comment never disagree.** A comment belongs to one label. When a deeper result changes the
+  label, the old comment goes at once. When only the lines change, it stays until the new one is there.
+- **A tried move** goes before the review of the game, which waits and then goes on by itself. In a
+  finished review the tried move is judged in the whole game; before that its line stands alone. A move
+  without a finished search has no label, and a comment only appears when the coach's checker accepts it.
+- **Explain** shows the two saved lines and the evaluations before and after. It claims nothing else.
+- **Colours of the board:** red squares and the red arrow are the squares of the comment and the reply it
+  names; green dashed is where the better move goes.
+- **Next key moment** (button, or K) goes to the next Brilliant, Great, Mistake, Miss or Blunder of either
+  side. An Inaccuracy is not one. It also works from the overview.
+- **Book comes last.** While the deeper check runs, only ordinary labels and Forced are shown, so a tried
+  move into a known position first reads Best and then Book (see Special labels).
+- **Small screens.** Below 768 px wide the board and the review are two tabs. A line is always played on the
+  Board tab, and leaving it goes back to the tab it came from; opening the Review tab ends the line. A
+  phone held sideways (up to 600 px high) shows both side by side, with one transport, the one of the board.
+  Buttons are at least 40 px high on small or touch screens; the laptop keeps its rows.
+- **Decided early:** 10 or more moves in a row with 97% or more for the same side add the note
+  that the accuracy may be too high.
+- **Development:** `localStorage['linea.facts'] = '1'` shows the facts behind a move, with the export of the record.

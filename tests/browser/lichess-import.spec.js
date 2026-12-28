@@ -12,7 +12,7 @@ async function open(page, mode = 'username') {
   return dialog;
 }
 
-test('F01 Lichess history picker preserves PGN/clocks and opens the game only after selection, without starting the engine', async ({ page }) => {
+test('F01 Lichess history picker preserves PGN/clocks and opens the game only after selection; no engine runs before that', async ({ page }) => {
   const workers = []; page.on('worker', worker => workers.push(worker.url()));
   const data = lichessRecord();
   await page.route('https://lichess.org/api/games/user/**', route => route.fulfill({ contentType: 'application/x-ndjson', body: JSON.stringify(data) + '\n' }));
@@ -22,10 +22,11 @@ test('F01 Lichess history picker preserves PGN/clocks and opens the game only af
   await expectExistingGame(page);
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze(); expect(axe.violations).toEqual([]);
   await fs.mkdir('artifacts/screenshots/phase3a', { recursive: true }); await page.screenshot({ path: 'artifacts/screenshots/phase3a/history-picker.png' });
+  expect(workers).toEqual([]); // Searching and looking at games starts nothing.
   await dialog.locator('.archive-game').click(); await expect(dialog).not.toBeVisible(); await expect(page.locator('.sample-badge')).toHaveText('LICHESS');
   expect(await originalPgn(page)).toBe(data.pgn);
   await expect(page.locator('.square').first()).toHaveAttribute('data-square', 'h1'); // From the searched player's side.
-  expect(workers).toEqual([]);
+  await expect(page.locator('.review-status')).toContainText(/Checking|Reviewed/); // The chosen game is reviewed at once (Phase 8, as in the live app).
   await page.getByRole('button', { name: 'Next move (Right arrow)', exact: true }).click();
   await expect(page.locator('.player-w .player-clock')).toHaveText(/05:00/); // The board now opens from the imported player's side, so name the clock.
   await open(page); await expect(page.getByRole('dialog').locator('.archive-game')).toBeDisabled();

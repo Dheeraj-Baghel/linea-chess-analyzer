@@ -61,6 +61,15 @@ describe('one engine result', () => {
 });
 
 describe('worker count', () => {
+  it('avoids starting a large pool for a short PGN or a tried line, without overriding player choice', () => {
+    const desktop = { hardwareConcurrency: 16, deviceMemory: 8 };
+    for (const plies of [1, 4, 14, 16]) expect(deviceWorkers(desktop, null, plies)).toBe(1);
+    expect(deviceWorkers(desktop, null, 32)).toBe(2);
+    expect(deviceWorkers(desktop, null, 48)).toBe(3);
+    expect(deviceWorkers(desktop, null, 241)).toBe(4);
+    expect(deviceWorkers(desktop, { getItem: () => '4' }, 4)).toBe(4);
+    expect(deviceWorkers({ ...desktop, deviceMemory: 4 }, null, 241)).toBe(2);
+  });
   it.each([[{ cores: 16 }, 4], [{ cores: 8 }, 4], [{ cores: 6 }, 3], [{ cores: 2 }, 1], [{ cores: 1 }, 1], [{ cores: 8, phone: true }, 2], [{ cores: 8, memory: 4 }, 2], [{ cores: 1, chosen: 4 }, 4], [{ cores: 8, chosen: 9 }, 4], [{ cores: 8, chosen: 0 }, 4]])('%o uses %i', (device, count) => expect(reviewWorkers(device)).toBe(count));
   it('reads the device, and a stored choice wins', () => {
     const phone = { userAgent: 'Mozilla/5.0 (Linux; Android 16; Pixel)', hardwareConcurrency: 8 };

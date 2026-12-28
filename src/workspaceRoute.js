@@ -5,7 +5,11 @@ export function readWorkspaceRoute(location = window.location) {
   const games = location.pathname.match(/^\/games\/(chesscom|lichess)\/([^/]+)\/?$/), report = location.pathname.match(/^\/player-report\/([^/]+)\/?$/);
   try {
     if (games) return { kind: 'games', provider: games[1], username: decodeURIComponent(games[2]), key: null, ply: null, view: 'moves' };
-    if (report) return { kind: 'library', key: null, ply: null, view: 'moves' };
+    if (report) {
+      const key = decodeURIComponent(report[1]);
+      // A v1 link still opens the library's original, lossless export.
+      return key.startsWith('report-v2:') ? { kind: 'player-report', key } : { kind: 'library', key: null, ply: null, view: 'moves' };
+    }
   } catch { return { kind: 'missing', key: null, ply: null, view: 'moves' }; }
   const match = location.pathname.match(/^\/review\/([^/]+)\/?$/);
   let key = null;
