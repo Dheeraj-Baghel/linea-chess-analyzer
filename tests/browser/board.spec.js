@@ -168,6 +168,13 @@ test('castling moves king and rook and en-passant removes the passed pawn', asyn
   await expect(square(page, 'd5')).toHaveAttribute('aria-label', /empty/); await expect(square(page, 'd6')).toHaveAttribute('aria-label', /White pawn/);
 });
 
+test('captured black pieces have a thin grey edge in dark mode only, and white pieces need none', async ({ page }) => {
+  await start(page); await importText(page, '1. e4 d5 2. exd5 Qxd5 3. Nc3 Qxa2 4. Rxa2 *'); await page.keyboard.press('End');
+  const edge = filter => filter.match(/rgb\(154, 154, 154\)/g) ?? []; // Every piece also has a soft grey shadow.
+  const edges = side => page.locator(`.player-${side} .captured-pieces .piece-image`).evaluateAll(nodes => nodes.map(node => getComputedStyle(node).filter)); await expect(page.locator('.player-w .captured-pieces .piece-image')).toHaveCount(2); await expect(page.locator('.player-b .captured-pieces .piece-image')).toHaveCount(2);
+  for (const [theme, count] of [['light', 0], ['dark', 4]]) { await page.evaluate(mode => { document.documentElement.dataset.theme = mode; }, theme); for (const filter of await edges('w')) expect(edge(filter), theme).toHaveLength(count); for (const filter of await edges('b')) expect(edge(filter), theme).toEqual([]); }
+});
+
 test('check/checkmate, last-move highlights and recorded clocks display from real game metadata', async ({ page }) => {
   await start(page); await importText(page, shortPgn);
   await expect(page.getByRole('button', { name: 'First position (Home)', exact: true })).toBeDisabled();

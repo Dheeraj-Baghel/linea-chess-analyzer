@@ -1,6 +1,7 @@
 // The one list of labels, from best to worst, with the pictures and colours of Linea's review. The
 // word always stands beside the picture or in the name of its button, so colour is never the only sign.
-const label = (name, heading, description, image = 'png') => (key => Object.freeze({ label: name, heading, description, image: `/icons/moves/${key}.${image}`, color: `var(--feedback-${key})` }))(name.toLowerCase());
+// `color` is for words; `mark` is the colour of the picture, for a dot that stands for it.
+const label = (name, heading, description, image = 'png') => (key => Object.freeze({ label: name, heading, description, image: `/icons/moves/${key}.${image}`, color: `var(--feedback-${key})`, mark: `var(--icon-${key})` }))(name.toLowerCase());
 export const FEEDBACK = Object.freeze({
   brilliant: label('Brilliant', 'is brilliant', 'A strong move that offers a piece.'),
   great: label('Great', 'is a great move', 'The only good move in the position.'),

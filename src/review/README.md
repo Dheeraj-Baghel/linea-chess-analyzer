@@ -443,6 +443,8 @@ The look comes from the live app (`fa968bc`), the data only from this folder.
   finished review the tried move is judged in the whole game; before that its line stands alone. A move
   without a finished search has no label, and a comment only appears when the coach's checker accepts it.
 - **Explain** shows the two saved lines and the evaluations before and after. It claims nothing else.
+- **Dots on the chart** have the colour of the label picture (`--icon-*` in `styles.css`), the same in both
+  themes. Words keep the `--feedback-*` colours, which are darker or lighter so that they can be read.
 - **Colours of the board:** red squares and the red arrow are the squares of the comment and the reply it
   names; green dashed is where the better move goes.
 - **Next key moment** (button, or K) goes to the next Brilliant, Great, Mistake, Miss or Blunder of either

@@ -28,7 +28,7 @@ export default function ReviewChart({ game, evaluationAt, records, ply, onNaviga
       <line x1={ply / total * 600} y1="0" x2={ply / total * 600} y2="100" stroke="var(--action)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
     </svg>
     {shown && <div className="eval-guide" style={{ left: `${shown.ply / total * 100}%` }}><i style={{ top: `${height(shown)}%` }} /></div>}
-    {points.map(point => point.type && !PLAIN.has(point.type) && <i key={point.ply} className="review-dot" data-label={point.type} style={{ left: `${point.ply / total * 100}%`, top: `${height(point)}%`, background: FEEDBACK[point.type].color }} />)}
+    {points.map(point => point.type && !PLAIN.has(point.type) && <i key={point.ply} className="review-dot" data-label={point.type} style={{ left: `${point.ply / total * 100}%`, top: `${height(point)}%`, background: FEEDBACK[point.type].mark }} />)}
     {!points.length && <span className="chart-empty">Review the game to plot its evaluation.</span>}
     {shown && shown.ply > 0 && <div className="chart-tooltip" style={{ top: height(shown) < 50 ? 'auto' : 4, bottom: height(shown) < 50 ? 4 : 'auto', left: `${Math.max(22, Math.min(78, shown.ply / total * 100))}%` }}><strong>{moveLabel(game.moves[shown.ply - 1])}</strong><span>{scoreText(shown)}{shown.type ? ` · ${FEEDBACK[shown.type].label}` : ''}</span></div>}
   </div>;

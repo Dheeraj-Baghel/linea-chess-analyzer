@@ -1,8 +1,9 @@
 # Linea — Chess Game Analyzer
 
-## Local game review · `rebuild-game-review`
+## Game review
 
-This branch is a local rebuild, not a release of the hosted site. Use Node 24, `npm ci`
+The review was rebuilt in December 2026 and replaces the earlier one, which is kept on the
+branch `backup/game-review-hosted`. Use Node 24, `npm ci`
 and `npm run dev`. For offline testing run `npm run build` then `npm run preview`.
 Browser saves belong to one origin: different ports or host names do not share them.
 

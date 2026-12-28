@@ -30,5 +30,7 @@ node_modules/
 tests/browser/
 tests/product/
 tests/product-production/
-tests/fixtures/review-comparison/
+# One file of this folder is read by a unit test that is part of the cloud build.
+tests/fixtures/review-comparison/*
+!tests/fixtures/review-comparison/validation-set.json
 scripts/review-comparison/

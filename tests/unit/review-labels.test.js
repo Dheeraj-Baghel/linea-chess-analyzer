@@ -12,7 +12,7 @@ describe('label icons', () => {
   it('covers every ordinary and special label, once', () => { expect([...types].sort()).toEqual(['best', ...GRADING.limits.map(([label]) => label), ...SPECIAL.order].sort()); expect(new Set(Object.values(FEEDBACK).map(item => item.label)).size).toBe(11); });
   it('has a picture of its own for each, a word and a heading', () => {
     const files = types.map(type => fs.readFileSync(`public${FEEDBACK[type].image}`).toString('base64')); expect(new Set(files).size).toBe(11);
-    for (const type of types) { expect(FEEDBACK[type].color).toBe(`var(--feedback-${type})`); expect(moveHeading('Nf3', type)).toMatch(/^Nf3 is \w/); }
+    for (const type of types) { expect(FEEDBACK[type].color).toBe(`var(--feedback-${type})`); expect(FEEDBACK[type].mark).toBe(`var(--icon-${type})`); expect(moveHeading('Nf3', type)).toMatch(/^Nf3 is \w/); }
   });
   it.each([['light', ['styles.css']], ['dark', ['styles.css', 'appearance.css']]])('gives readable words on every surface in the %s theme', (_, files) => {
     const tokens = {}; for (const file of files) for (const [, name, value] of fs.readFileSync(`src/${file}`, 'utf8').matchAll(/--([\w-]+): ([^;]+);/g)) if (file !== 'styles.css' || !(name in tokens)) tokens[name] = value;

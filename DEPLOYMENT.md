@@ -10,6 +10,7 @@ Vercel on 26 October 2026. Only Linea is covered; no other project is uploaded.
 - The current working version is committed to `redesign`; that is Vercel's
   **production branch**. Future pushes to `redesign` trigger production deployment.
 - Other branches create protected previews, not production replacements.
+- `backup/game-review-hosted` keeps the version that was live before the game review was rebuilt (`fa968bc`).
 - Historical evidence already tracked in Git is preserved. New/changed local
   capture reports are not included in this release's commits. No private games,
   browser saves, environment files or sibling applications are uploaded.

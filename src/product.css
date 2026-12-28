@@ -399,6 +399,8 @@ html:has(.home-screen) { overscroll-behavior-y: none; scroll-padding-top: 64px; 
 .workspace-new .captured-pieces > span { flex:0 1 18px; background:transparent; min-width:0 }
 .workspace-new .captured-pieces > .same-piece { margin-left:-12px }
 .workspace-new .captured-pieces .piece-image { flex:none; max-width:100%; object-fit:contain }
+/* Small black pieces are lost on a dark page without a light edge: those that White has captured, and the king in Practice. */
+[data-theme="dark"] :is(.player-w .captured-pieces .piece-image, .drill-player .piece-image[src$="/bk.svg"]) { filter:drop-shadow(.35px 0 var(--piece-outline)) drop-shadow(-.35px 0 var(--piece-outline)) drop-shadow(0 .35px var(--piece-outline)) drop-shadow(0 -.35px var(--piece-outline)) }
 .workspace-new .captured-pieces .material-plus { margin-left:2px; flex:none; font-size:13px; color:var(--text-secondary) }
 .workspace-new .review-chart { --eval-light:#f5f4ee; --eval-mid:#92928c; background:#414240; cursor:crosshair }
 .workspace-new .chart-line { stroke:#82847f; stroke-width:1 }

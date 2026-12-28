@@ -47,6 +47,19 @@ test('the chart follows the board, and the mouse and keyboard move through the g
   await openMoves(page); await page.locator('.gr-move.move-entry').nth(1).click(); await expect(slider).toHaveAttribute('aria-valuenow', '2'); // The move list moves the chart too.
 });
 
+test('a dot on the chart has the colour of the picture of its label, in both themes', async ({ page }) => {
+  await review(page, real); expect(await page.locator('.review-dot').count()).toBeGreaterThan(3);
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate(mode => { document.documentElement.dataset.theme = mode; }, theme);
+    const wrong = await page.evaluate(async () => {
+      const picture = async type => { const response = await fetch(`/icons/moves/${type}.${type === 'forced' ? 'svg' : 'png'}`), image = new Image(); image.src = URL.createObjectURL(await response.blob()); await image.decode(); const canvas = document.createElement('canvas'), side = canvas.width = canvas.height = 128, context = canvas.getContext('2d'); context.drawImage(image, 0, 0, side, side); const { data } = context.getImageData(0, 0, side, side), seen = {}; for (let at = 0; at < data.length; at += 4) if (data[at + 3] > 250) { const colour = `rgb(${data[at]}, ${data[at + 1]}, ${data[at + 2]})`; seen[colour] = (seen[colour] || 0) + 1; } return Object.entries(seen).sort((a, b) => b[1] - a[1])[0][0]; };
+      const found = []; for (const type of ['brilliant', 'great', 'best', 'excellent', 'good', 'book', 'forced', 'inaccuracy', 'mistake', 'miss', 'blunder']) { const probe = document.createElement('i'); probe.style.background = `var(--icon-${type})`; document.body.append(probe); const mark = getComputedStyle(probe).backgroundColor, icon = await picture(type); probe.remove(); if (mark !== icon) found.push(`${type}: ${mark}, picture ${icon}`); for (const dot of document.querySelectorAll(`.review-dot[data-label="${type}"]`)) if (getComputedStyle(dot).backgroundColor !== icon) found.push(`dot ${type}`); }
+      return found;
+    });
+    expect(wrong, theme).toEqual([]);
+  }
+});
+
 test('a count in the overview goes to the moves behind it, one after the other', async ({ page }) => {
   await review(page, real); const counts = await page.locator('.ov-row').evaluateAll(rows => rows.map(row => [...row.querySelectorAll('.ov-count')].map(node => Number(node.textContent)))), total = counts.flat().reduce((a, b) => a + b, 0);
   await openMoves(page); const forced = (await moveNames(page)).filter(name => name.endsWith(', Forced')).length; expect(total + forced).toBe(54); await overviewReview(page); await page.keyboard.press('Home');
