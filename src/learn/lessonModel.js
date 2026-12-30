@@ -3,7 +3,7 @@ import { Chess } from 'chess.js';
 // Pure lesson logic shared by the Learn pages, the unit tests and the Stockfish
 // verification script. A lesson is plain data; nothing here touches the DOM.
 export const START_FEN = new Chess().fen();
-export const CHAPTER_KINDS = { main: 'Main line', accepted: 'Accepted', declined: 'Declined', counter: 'Counterplay', trap: 'Trap', defense: 'Defence', risk: 'Risk' };
+export const CHAPTER_KINDS = { main: 'Main line', strategy: 'Strategy', accepted: 'Accepted', declined: 'Declined', counter: 'Counterplay', trap: 'Trap', defense: 'Defence', risk: 'Risk' };
 
 // Replays SAN moves from the start. Throws on the first illegal move, naming it.
 export function replay(sans) {

@@ -167,3 +167,15 @@
   .learn .learn-top nav { order: 3; width: 100%; justify-content: space-between; }
   .learn-tools { top: 0; }
 }
+
+.opening-branches { margin: 12px 0; border-top: 1px solid var(--border); }
+.opening-branches h3 { margin: 12px 0 4px; font-size: 15px; }
+.opening-branches a { display: block; padding: 9px 0; color: var(--text-secondary); font-size: 14px; }
+.opening-branches b { margin-right: 6px; color: var(--accent-text); }
+
+.opening-guide { padding: 14px 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); }
+.opening-guide h3 { margin: 16px 0 6px; font-size: 17px; }
+.opening-guide h3:first-child { margin-top: 0; }
+.opening-guide p { margin: 6px 0 10px; line-height: 1.55; font-size: 14px; }
+.opening-guide small { color: var(--text-secondary); line-height: 1.45; }
+.opening-theme { margin: 8px 0 14px; font-size: 14px; line-height: 1.6; }

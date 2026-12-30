@@ -73,7 +73,7 @@ export default function Learn() {
     </header>
     <main id="learn-main" tabIndex={-1}>
       {openings ? <Suspense fallback={<p role="status">Loading openings…</p>}>
-        <Openings base={OPENINGS} id={path.slice(OPENINGS.length + 1)} go={go} Link={Link} LinePlayer={LinePlayer} />
+        <Openings base={OPENINGS} id={path.slice(OPENINGS.length + 1)} go={go} Link={Link} LessonPage={LessonPage} progress={progress} update={update} />
       </Suspense> : words ? <Suspense fallback={<p role="status">Opening chess words…</p>}>
         <WordsPage id={path.slice(WORDS.length+1)} go={go} Link={Link} />
       </Suspense> : !id ? <Explorer go={go} progress={progress} />
@@ -162,14 +162,20 @@ function LessonBoard({ fen, lastMove, flipped, onMove, marks, resetKey }) {
     onAnnotate={noop} mode="move" tool="free" ink="" engineArrows={[]} onMove={onMove || noop} announce={noop} resetKey={resetKey} onInteraction={noop} /></div>;
 }
 function Evaluation({ evaluations, id }) {
-  const result = evaluations.positions[id];
+  const result = evaluations?.positions[id];
   if (!result) return null;
   return <p className="lesson-eval"><b>Stockfish</b> {evaluationText(result)}{result.depth ? ` at depth ${result.depth}` : ''} <span>(from White’s side; {evaluations.engine}, checked when the lesson was written)</span></p>;
 }
 
 const TABS = [['overview', 'Overview'], ['lines', 'Lines'], ['practice', 'Practice'], ['quiz', 'Quiz']];
-function LessonPage({ lesson, evaluations, go, saved, percent, update }) {
+function LessonPage({ lesson, evaluations, go, saved, percent, update, OpeningOverview }) {
   const [tab, setTab] = useState('overview');
+  const [chapter, setChapter] = useState(lesson.chapters[0].id);
+  const study = id => {
+    setChapter(id);
+    setTab('lines');
+    window.scrollTo(0, 0);
+  };
   const tabs = useRef(null);
   const key = event => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
@@ -178,17 +184,20 @@ function LessonPage({ lesson, evaluations, go, saved, percent, update }) {
     event.preventDefault(); setTab(TABS[next][0]); tabs.current.querySelectorAll('[role="tab"]')[next].focus();
   };
   return <article className="lesson">
-    <Link className="lesson-back" to={BASE} go={go}><ArrowLeft size={15} aria-hidden="true" />All gambits</Link>
+    <Link className="lesson-back" to={lesson.opening ? OPENINGS : BASE} go={go}><ArrowLeft size={15} aria-hidden="true" />{lesson.opening ? 'All openings' : 'All gambits'}</Link>
     <header className="lesson-head">
-      <div><span className="learn-eyebrow">{lesson.eco} · {sideName(lesson.side).toUpperCase()} GAMBIT</span><h1>{lesson.name}</h1><p>{lesson.tagline}</p></div>
+      <div><span className="learn-eyebrow">{lesson.eco} · {lesson.opening ? 'OPENING' : sideName(lesson.side).toUpperCase() + ' GAMBIT'}</span><h1>{lesson.name}</h1>
+        {(!lesson.opening || tab === 'overview' || tab === 'lines') && <p>{lesson.tagline}</p>}</div>
       <div className="lesson-progress"><progress value={percent} max={100} aria-label="Lesson progress" /><span>{percent}% complete</span></div>
     </header>
     <div className="lesson-tabs" role="tablist" aria-label="Lesson sections" ref={tabs} onKeyDown={key}>
       {TABS.map(([id, label]) => <button type="button" role="tab" key={id} id={`tab-${id}`} aria-selected={tab === id} aria-controls={`panel-${id}`} tabIndex={tab === id ? 0 : -1} onClick={() => setTab(id)}>{label}</button>)}
     </div>
     <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
-      {tab === 'overview' && <Overview lesson={lesson} evaluations={evaluations} setTab={setTab} />}
-      {tab === 'lines' && <Lines lesson={lesson} evaluations={evaluations} read={saved?.chapters || {}} onRead={id => update(lesson.id, current => { current.chapters[id] = true; return current; })} />}
+      {tab === 'overview' && (OpeningOverview
+        ? <OpeningOverview study={study} Link={Link} go={go} base={OPENINGS} LinePlayer={LinePlayer} lesson={lesson} setTab={setTab} />
+        : <Overview lesson={lesson} evaluations={evaluations} setTab={setTab} />)}
+      {tab === 'lines' && <Lines chapterId={chapter} setChapterId={setChapter} lesson={lesson} evaluations={evaluations} read={saved?.chapters || {}} onRead={id => update(lesson.id, current => { current.chapters[id] = true; return current; })} />}
       {tab === 'practice' && <Practice lesson={lesson} solved={saved?.practice || {}} onSolved={(id, clean) => update(lesson.id, current => { current.practice[id] = { solved: true, clean: clean || Boolean(current.practice[id]?.clean) }; return current; })} />}
       {tab === 'quiz' && <Quiz lesson={lesson} best={saved?.quiz?.best ?? null} onScore={score => update(lesson.id, current => { current.quiz = { best: Math.max(score, current.quiz?.best || 0), total: lesson.quiz.length }; return current; })} />}
     </div>
@@ -214,18 +223,27 @@ function Overview({ lesson, evaluations, setTab }) {
   </div>;
 }
 
-function Lines({ lesson, evaluations, read, onRead }) {
-  const [chapterId, setChapterId] = useState(lesson.chapters[0].id);
+function PlanNotes({ strategy }) {
+  return <div className="lesson-pair">
+    {strategy.plans.map(plan => <section key={plan.title}><h2>{plan.title}’s plan</h2>
+      {plan.theme && <p className="opening-theme">{plan.theme}</p>}
+      <ul>{plan.ideas.map(idea => <li key={idea}>{idea}</li>)}</ul>
+    </section>)}
+  </div>;
+}
+
+function Lines({ lesson, chapterId, setChapterId, evaluations, read, onRead }) {
   const chapter = lesson.chapters.find(item => item.id === chapterId);
   const sans = useMemo(() => chapterMoves(chapter), [chapter]);
-  const [step, setStep] = useState(lesson.setup.length);
+  const start = lesson.opening ? chapter.start || 0 : lesson.setup.length;
+  const [step, setStep] = useState(start);
   const last = sans.length, current = Math.min(step, last);
-  const choose = id => { setChapterId(id); setStep(lesson.setup.length); };
+  const choose = id => { setChapterId(id); setStep(lesson.opening ? lesson.chapters.find(item => item.id === id).start || 0 : start); };
   const reached = current === last;
   useEffect(() => { if (reached && !read[chapter.id]) onRead(chapter.id); }, [reached, chapter.id, read, onRead]);
   const note = current ? chapterNote(chapter, current - 1) : '';
   return <LinePlayer sans={sans} current={current} setStep={setStep} flipped={lesson.side === 'b'}
-    setupLength={lesson.setup.length} note={note}
+    setupLength={chapter.start ?? lesson.setup.length} note={note}
     verdict={reached && <div className="lesson-verdict"><p>{chapter.verdict.text}</p><Evaluation evaluations={evaluations} id={chapter.id} /></div>}>
       <div className="lesson-chapters" role="group" aria-label="Lines in this lesson">
         {lesson.chapters.map(item => <button type="button" key={item.id} aria-pressed={item.id === chapterId} onClick={() => choose(item.id)}>
@@ -234,6 +252,7 @@ function Lines({ lesson, evaluations, read, onRead }) {
       </div>
       <h2 className="lesson-line-title">{chapter.title}</h2>
       <p className="lesson-summary">{chapter.summary}</p>
+      {chapter.id === 'plan' && lesson.strategy && <PlanNotes strategy={lesson.strategy} />}
   </LinePlayer>;
 }
 
@@ -296,7 +315,7 @@ function Practice({ lesson, solved, onSolved }) {
     if (!move) return;
     const result = judgeMove(exercise, shown, move.san);
     if (result === 'correct') { setFeedback({ tone: 'good', text: shown === exercise.moves.length - 1 ? `${move.san} — that completes the exercise.` : `${move.san} is right.` }); advance(shown); }
-    else { setTries(value => value + 1); setResetKey(value => value + 1); setFeedback(result === 'playable' ? { tone: 'note', text: `${move.san} is a good move too, but this exercise follows another line. Look for a different move.` } : { tone: 'bad', text: `${move.san} is not the move here. Try again, or ask for a hint.` }); }
+    else { setTries(value => value + 1); setResetKey(value => value + 1); setFeedback(result === 'playable' ? { tone: 'note', text: `${move.san} is a good move too, but this exercise follows another line. Look for a different move.` } : { tone: 'bad', text: lesson.opening ? `${move.san} is legal, but this line uses a different move. Try again or ask for a hint.` : `${move.san} is not the move here. Try again, or ask for a hint.` }); }
   };
   const expected = myTurn ? positions[shown + 1].move : null;
   const marks = myTurn && hint >= 2 ? [{ square: expected.from, tone: 'idea', label: 'Piece to move' }] : [];
@@ -315,6 +334,7 @@ function Practice({ lesson, solved, onSolved }) {
         {feedback && <p>{feedback.text}</p>}
         {myTurn && hint >= 1 && <p><b>Hint.</b> {exercise.hints[shown]}</p>}
         {myTurn && hint >= 2 && <p>Move the {PIECE_NAMES[expected.piece]} on {expected.from}.</p>}
+        {finished && exercise.explanation && <p>{exercise.explanation}</p>}
         {finished && <p>{help || tries ? 'Solved with help. Run it again to do it clean.' : 'Solved first time, without hints.'}</p>}
       </div>
       <div className="lesson-actions">
@@ -338,7 +358,7 @@ function Quiz({ lesson, best, onScore }) {
   return <div className="lesson-layout">
     <LessonBoard fen={positions.at(-1).fen} lastMove={positions.at(-1).move} flipped={lesson.side === 'b'} />
     <div className="lesson-panel">
-      <p className="lesson-summary">{lesson.quiz.length} questions on the ideas of this gambit.{best !== null && ` Best score so far: ${best} of ${lesson.quiz.length}.`}</p>
+      <p className="lesson-summary">{lesson.quiz.length} questions on {lesson.opening ? 'this opening' : 'the ideas of this gambit'}.{best !== null && ` Best score so far: ${best} of ${lesson.quiz.length}.`}</p>
       <ol className="lesson-quiz">
         {lesson.quiz.map((item, index) => { const chosen = answers[index], locked = chosen !== undefined;
           return <li key={item.q}><fieldset disabled={locked}><legend>{item.q}</legend>
