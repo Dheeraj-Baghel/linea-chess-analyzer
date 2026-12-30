@@ -79,16 +79,31 @@ test('a count in the overview goes to the moves behind it, one after the other',
 test('the card, the board and the comment speak of the same move', async ({ page }) => {
   await guided(page, matePgn); await button(page, 'Go to 2. g4, Blunder').click(); await expect(heading(page)).toHaveText('g4 is a blunder');
   // The prompt must not give away the solution before the user asks.
-  await expect(page.locator('[data-explanation-square], .coach-alternative')).toHaveCount(0);
+  await expect(page.locator('[data-explanation-square], .coach-alternative, .coach-exact, [data-explanation-kind]')).toHaveCount(0);
+  await expect(words(page)).toHaveText('Black can checkmate on the next move. Can you prevent it?');
+  await expect(card(page)).not.toContainText('Qh4#');
   await button(page, 'Show solution').click();
-  await expect(words(page)).toContainText('Qh4#', { timeout: 20000 }); await expect(card(page).locator('.gr-eval-box')).toHaveText('−M1');
-  await expect(page.locator('.board-feedback [data-label="blunder"]')).toHaveCount(1); await expect(page.locator('[data-square="g4"]')).toHaveAttribute('aria-label', /, Blunder move/); await expect(page.locator('[data-explanation-kind="threat"][data-arrow-from="d8"][data-arrow-to="h4"]')).toHaveCount(1); await expect(page.locator('[data-explanation-square][data-tone="preferred"]')).toHaveCount(1);
-  await button(page, 'Next').click(); await expect(heading(page)).toHaveText('Qh4# is the best move'); await expect(words(page)).toHaveText('Checkmate.', { timeout: 20000 }); await expect(button(page, 'Next')).toBeDisabled(); await expect(page.locator('[data-explanation-square]')).toHaveCount(0);
+  await expect(words(page)).toHaveText("Black can checkmate in one move: the queen checks, and the king's own pieces block its way out. The pawn could have blocked this check before moving. A different pawn move that lets the bishop out was much better.", { timeout: 20000 });
+  await expect(words(page)).not.toHaveText(/[0-9+#=]|O-O/);
+  await expect(card(page).locator('.coach-exact')).toHaveCount(0);
+  await button(page, 'Explain').click();
+  await expect(card(page).locator('.gr-explain > .coach-exact:first-child')).toContainText('Qh4#');
+  await expect(card(page).locator('.coach-exact > span')).toHaveText('In moves');
+  await button(page, 'Hide').click();
+  await expect(card(page).locator('.coach-exact')).toHaveCount(0);
+  await expect(card(page).locator('.gr-eval-box')).toHaveText('−M1');
+  await expect(page.locator('.board-feedback [data-label="blunder"]')).toHaveCount(1); await expect(page.locator('[data-square="g4"]')).toHaveAttribute('aria-label', /, Blunder move/); await expect(page.locator('[data-explanation-kind="danger"][data-coach-arrow="move"][data-arrow-from="d8"][data-arrow-to="h4"]')).toHaveCount(1); await expect(page.locator('[data-explanation-square][data-tone="good"]')).toHaveCount(1);
+  await button(page, 'Next').click(); await expect(heading(page)).toHaveText('Qh4# is the best move'); await expect(words(page)).toHaveText("Checkmate: Black's queen gives check along a diagonal, and the king's own pieces block its way out. This is called Fool’s mate.", { timeout: 20000 }); await expect(button(page, 'Next')).toBeDisabled(); await expect(page.locator('[data-explanation-square]')).toHaveCount(5);
+  for (const sq of ['d1','f1','d2','e2']) await expect(page.locator(`[data-explanation-square="${sq}"][data-tone="key"]`)).toHaveCount(1);
+  await expect(page.locator('[data-explanation-square="e1"][data-tone="danger"]')).toHaveCount(1);
+  await expect(page.locator('[data-coach-arrow="line"][data-arrow-from="h4"][data-arrow-to="e1"]')).toHaveCount(1);
+  await expect(page.locator('[data-tone="good"][data-explanation-square], [data-coach-arrow="move"]')).toHaveCount(0);
 });
 
 test('Explain shows both lines and plays them on the board; Escape and Back return to the move', async ({ page }) => {
   await guided(page, matePgn); await button(page, 'Go to 2. g4, Blunder').click(); await button(page, 'Explain').click(); await expect(card(page)).toContainText('What can follow: 2… Qh4#'); await expect(card(page)).toContainText('Better: 2. '); await expect(card(page)).not.toContainText(/Observable|How sure|Provisional|Coach level/);
   await button(page, 'Play reviewed line').click(); const line = page.getByRole('region', { name: 'Engine line' }); await expect(page.getByRole('heading', { name: 'Game Review', exact: true })).toBeVisible(); await expect(line).toHaveAttribute('data-line-step', '1'); await expect(counter(page)).toHaveText('1'); await expect(page.locator('.illustration-arrow')).toHaveCount(1);
+  await expect(page.locator('[data-coach-arrow],[data-coach-shape],.coach-word')).toHaveCount(0);
   await page.keyboard.press('ArrowRight'); await expect(line).toHaveAttribute('data-line-step', '2'); await expect(page.locator('[data-square="h4"]')).toHaveAttribute('aria-label', /Black queen/); await button(page, 'Preferred alternative').click(); await expect(line).toHaveAttribute('data-line-step', '0'); await expect(page.locator('[data-square="g2"]')).toHaveAttribute('aria-label', /White pawn/);
   await button(page, 'Play the line').click(); await expect.poll(async () => Number(await line.getAttribute('data-line-step')), { timeout: 8000 }).toBeGreaterThanOrEqual(2); await button(page, 'Back to review').click(); await expect(heading(page)).toHaveText('g4 is a blunder'); await expect(counter(page)).toHaveText('3');
   await button(page, 'Explain').click(); await button(page, 'Play the better line').click(); await expect(button(page, 'Preferred alternative')).toHaveAttribute('aria-pressed', 'true'); await page.keyboard.press('Escape'); await expect(heading(page)).toHaveText('g4 is a blunder');
@@ -100,6 +115,9 @@ test('Try the better move, and a move of my own: each gets its label, and the ga
   await expect(page.locator('.navigation-bar, .gr-stepper, .gr-transport, .review-panel-heading')).toHaveCount(0);
   await expect(page.locator('.review-back-bar h2')).toHaveText('Game Review');
   await expect(page.getByRole('heading', { name: 'Game Review', exact: true })).toBeVisible(); await expect(heading(page)).toHaveText(`${san} is the best move`, { timeout: 30000 }); await expect(words(page)).toHaveText(/\S/, { timeout: 20000 }); await expect(page.locator('.inline-line')).toContainText('2.');
+  await expect(words(page)).not.toHaveText(/[0-9+#=]|O-O/);
+  await button(page, 'Explain this move').click();
+  await expect(card(page).locator('.gr-explain > .coach-exact:first-child')).not.toBeEmpty();
   await button(page, 'Return to game').click(); await expect(counter(page)).toHaveText('2'); expect(await moveNames(page)).toEqual(before);
   await clickMove(page, 'h2', 'h3'); await expect(heading(page)).toHaveText(/^h3 is /, { timeout: 30000 }); await expect(page.locator('.board-feedback')).toHaveCount(1); await button(page, 'Resume').click(); await expect(counter(page)).toHaveText('3'); await expect(page.locator('.inline-line')).toHaveCount(0); expect(await moveNames(page)).toEqual(before);
 });
@@ -130,6 +148,38 @@ for (const [width, height] of [[1440, 900], [1280, 720], [390, 844], [320, 568],
   await page.reload(); await showReview(page); await complete(page); await expect(chart(page)).toHaveAttribute('aria-valuenow', '49'); await expect.poll(outside).toBe(0);
 });
 
+for (const [width, height] of [[1440, 900], [1280, 720]]) test(`a shorter move list follows only a visible current move at ${width}x${height}`, async ({ page }) => {
+  await page.setViewportSize({ width, height });
+  await guided(page, real);
+  await page.locator('.gr-move.move-entry').nth(48).click();
+  await expect(chart(page)).toHaveAttribute('aria-valuenow', '49');
+  const list = page.locator('.gr-moves');
+  const frames = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await frames();
+  const initial = await list.evaluate(view => {
+    const row = view.querySelector('.current-row'), bottom = view.getBoundingClientRect().bottom;
+    view.scrollTop += Math.ceil(row.getBoundingClientRect().bottom - bottom);
+    return { height: view.clientHeight, gap: bottom - row.getBoundingClientRect().bottom };
+  });
+  expect(Math.abs(initial.gap)).toBeLessThanOrEqual(1);
+  // Reproduce the height change without relying on the coach worker’s timing.
+  await page.setViewportSize({ width, height: height - 120 });
+  await expect.poll(() => list.evaluate(view => view.clientHeight)).toBeLessThan(initial.height);
+  await expect.poll(() => list.evaluate(view => {
+    const row = view.querySelector('.current-row').getBoundingClientRect(), box = view.getBoundingClientRect();
+    return row.top >= box.top + 28 && row.bottom <= box.bottom;
+  })).toBe(true);
+  const shorter = await list.evaluate(view => {
+    view.scrollTop = 0;
+    return { height: view.clientHeight, hidden: view.querySelector('.current-row').getBoundingClientRect().top >= view.getBoundingClientRect().bottom };
+  });
+  expect(shorter.hidden).toBe(true);
+  await page.setViewportSize({ width, height: height - 160 });
+  await frames();
+  expect(await list.evaluate(view => view.clientHeight)).toBeLessThan(shorter.height);
+  expect(await list.evaluate(view => view.scrollTop)).toBe(0);
+});
+
 // The cause of a slow review, not its time: the app was drawn once for every finished position.
 // A stand-in engine (which leaves the worker of the comments without an answer) answers at once, so many positions finish between two updates on any machine.
 // Each answer is its own task, as from a real worker; otherwise React would join the updates itself.
@@ -145,4 +195,183 @@ test('a review draws the app a few times, not once for every position, and still
   await page.goto('/sample'); await importText(page, comparison); await page.evaluate(() => { window.__commits = 0; }); await complete(page);
   const commits = await page.evaluate(() => window.__commits); test.info().annotations.push({ type: 'draws', description: String(commits) }); expect(commits).toBeGreaterThan(1); expect(commits).toBeLessThan(60); await openMoves(page); await expect(icons(page)).toHaveCount(121);
   await page.waitForTimeout(1200); await page.reload(); await complete(page); // Every position was saved, not only the drawn ones.
+});
+
+// Exercise the rarer diagrams with fixed reviewed moves. Real-engine tests
+// above cover the complete trip from imported game through reveal and playback.
+test('board fixture: fork, loose knight, pin and quiet control follow the same card and clear while waiting',async ({page})=>{
+  await page.goto('/sample');
+  const show=(index,options={})=>page.evaluate(async ([n,opts])=>{
+    const {present}=await import('/tests/fixtures/coach-board.jsx'); present(n,opts);
+  },[index,options]);
+  const host=page.locator('#diagram-test');
+  const mark=(square,tone)=>host.locator(`[data-explanation-square="${square}"][data-tone="${tone}"]`);
+  const arrow=(type,from,to)=>host.locator(`[data-coach-arrow="${type}"][data-arrow-from="${from}"][data-arrow-to="${to}"]`);
+  await show(8);
+  await expect(host.locator('.gr-text')).toContainText('forks');
+  await expect(mark('d3','key')).toBeVisible();
+  for(const target of ['e1','f2']) {
+    await expect(mark(target,'danger')).toBeVisible(); await expect(arrow('line','d3',target)).toBeVisible();
+  }
+  await expect(host.locator('[data-square="e1"]')).toHaveAttribute('aria-label',/coach: in danger/);
+  await show(9,{waiting:true}); await expect(host.locator('.gr-waiting')).toHaveCount(1);
+  await expect(host.locator('[data-explanation-square], [data-coach-arrow], [aria-label*="coach:"]')).toHaveCount(0);
+  await expect(host.locator('.manual-arrow')).toHaveCount(1);
+  await show(9,{flipped:true,theme:'walnut'}); await expect(mark('b4','danger')).toBeVisible();
+  await expect(arrow('move','d2','b4')).toHaveAttribute('data-explanation-kind','danger');
+  await expect(arrow('move','f6','e4')).toHaveAttribute('data-explanation-kind','good');
+  await show(1,{theme:'sage'}); await expect(mark('f3','key')).toBeVisible();
+  await expect(arrow('line','g4','d1')).toBeVisible();await expect(host.locator('[data-coach-arrow]')).toHaveCount(1);
+  await expect(host.locator('.coach-grow')).toHaveCSS('animation-duration','0.25s');
+  await show(10,{animation:false,theme:'slate'}); await expect(mark('f3','active')).toHaveCSS('animation-name','none');
+  await expect(host.locator('[data-coach-shape="dot"]')).toHaveCount(2);
+  await expect(host.locator('[data-coach-arrow]')).toHaveCount(0);
+  await show(1,{animation:false});await expect(host.locator('.coach-grow')).toHaveCSS('animation-name','none');
+});
+
+test('board fixture: capture timing, neutral reply labels, mated king and separated recommendations',async ({page})=>{
+  await page.goto('/sample');
+  const show=index=>page.evaluate(async n=>{
+    const {present}=await import('/tests/fixtures/coach-board.jsx');present(n,{animation:false});
+  },index);
+  const host=page.locator('#diagram-test');
+  const square=s=>host.locator(`[data-square="${s}"]`);
+  const arrow=(from,to)=>host.locator(`[data-coach-arrow="move"][data-arrow-from="${from}"][data-arrow-to="${to}"]`);
+  await show(12);
+  await expect(arrow('e5','d3')).toHaveAttribute('data-explanation-kind','good');
+  await expect(square('e5')).toHaveAttribute('aria-label',/empty.*last move.*coach: better move/);
+  await expect(square('d3').locator('.explanation-square')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  await show(13); await expect(arrow('d1','d5')).toHaveAttribute('data-explanation-kind','danger');
+  await expect(square('d5')).toHaveAttribute('aria-label',/coach: can be taken/);
+  await show(14); await expect(arrow('e6','e1')).toHaveCount(1); await expect(arrow('e1','e6')).toHaveCount(1);
+  // Compare the perpendicular coordinates of the shafts in the SVG viewBox.
+  const lanes=await host.locator('[data-coach-arrow]').evaluateAll(arrows=>arrows.map(a=>a.transform.baseVal.consolidate().matrix.e));
+  expect(Math.abs(lanes[0]-lanes[1])).toBeCloseTo(18);
+  await show(15); await expect(square('e6')).toHaveAttribute('aria-label',/coach: can follow/);
+  await expect(arrow('e6','g4').locator('title')).toHaveText('can follow');
+  await show(16); await expect(square('b7')).toHaveAttribute('aria-label',/coach: will be taken/);
+  await expect(host.locator('[data-coach-arrow][data-explanation-kind="danger"]')).toHaveCount(0);
+  await show(17); await expect(square('h6').locator('[data-tone="danger"]')).toBeVisible();
+  await show(18); await expect(square('f2')).toHaveAttribute('aria-label',/coach: will be taken/);
+});
+
+test('board fixture: pointing, leaving and Tab select only the linked man or idea without moving the board',async ({page})=>{
+  await page.goto('/sample');
+  const show=index=>page.evaluate(async n=>{const {present}=await import('/tests/fixtures/coach-board.jsx');present(n);},index);
+  await show(1);
+  const host=page.locator('#diagram-test'), prose=host.locator('.gr-text'), board=host.locator('.chessboard');
+  const buttonFor=name=>prose.getByRole('button',{name,exact:true}).first();
+  const knight=buttonFor('knight'),pin=buttonFor('pins');
+  await expect(knight).toBeVisible();
+  const snapshot=()=>host.evaluate(el=>{
+    const rect=s=>{const {left,top,width,height}=el.querySelector(s).getBoundingClientRect();return [left,top,width,height];};
+    return {board:rect('.chessboard'),comment:rect('.gr-text'),text:el.querySelector('.gr-text').textContent,
+      men:[...el.querySelectorAll('[data-square] img')].map(img=>[img.closest('[data-square]').dataset.square,img.src]),
+      move:[...el.querySelectorAll('.last-move')].map(cell=>cell.dataset.square),href:location.href};
+  });
+  await page.evaluate(()=>document.fonts.ready.then(()=>true));const start=await snapshot();
+  await expect(knight).toHaveCSS('text-decoration-style','dotted');
+  await knight.hover();await expect(knight).toHaveAttribute('aria-pressed','true');
+  await expect(knight).toHaveCSS('text-decoration-style','solid');
+  await expect(board.locator('[data-coach-focus="piece"]')).toHaveAttribute('data-explanation-square','f3');
+  await expect(board.locator('[data-coach-arrow="line"]')).toHaveAttribute('data-coach-focus','faint');
+  await expect(host.getByRole('status')).toHaveText('knight on the board: pinned');
+  expect(await snapshot()).toEqual(start);
+  await pin.hover();await expect(prose.locator('[aria-pressed="true"]')).toHaveCount(1);
+  await expect(board.locator('[data-coach-arrow="line"]')).toHaveAttribute('data-coach-focus','idea');
+  await page.mouse.move(1,1);await expect(board.locator('[data-coach-focus]')).toHaveCount(0);
+  await pin.focus();await page.keyboard.press('Tab');await expect(knight).toBeFocused();
+  await expect(knight).toHaveAttribute('aria-pressed','true');await expect(knight).toHaveCSS('outline-style','solid');
+  await page.keyboard.press('Escape');await expect(knight).toHaveAttribute('aria-pressed','false');
+  await expect(board.locator('[data-coach-focus]')).toHaveCount(0);expect(await snapshot()).toEqual(start);
+  await show(6);await buttonFor('castle').hover();
+  await expect(board.locator('[data-explanation-square="f8"]')).toHaveCount(1);
+  await expect(board.locator('[data-explanation-square="g7"]')).toHaveCount(0);
+  await page.mouse.move(1,1);await expect(board.locator('[data-explanation-square="g7"]')).toHaveCount(1);
+  await show(3);await buttonFor('would have avoided this').hover();
+  await expect(board.locator('[data-coach-focus="idea"][data-coach-arrow="move"]')).toHaveCount(2);
+  await expect(board.locator('.manual-arrow')).toHaveCount(1);
+});
+
+test('Left and Right still navigate while a coach word has focus',async ({page})=>{
+  await guided(page,matePgn);await button(page,'Go to 2. g4, Blunder').click();await button(page,'Show solution').click();
+  const first=words(page).locator('button.coach-word').first();await expect(first).toBeVisible();
+  await first.focus();await page.keyboard.press('Tab');await expect(words(page).locator('button:focus')).toHaveAttribute('aria-pressed','true');
+  await page.keyboard.press('ArrowRight'); await expect(counter(page)).toHaveText('4');
+  await expect(heading(page)).toHaveText('Qh4# is the best move');await expect(page.locator('[data-coach-focus]')).toHaveCount(0);
+  await first.focus();await page.keyboard.press('Tab');await expect(words(page).locator('button:focus')).toHaveAttribute('aria-pressed','true');
+  await page.keyboard.press('ArrowLeft');await expect(counter(page)).toHaveText('3');await expect(heading(page)).toHaveText('g4 is a blunder');
+});
+
+test('board fixture: pending deeper lines and an identical replacement preserve the selected idea',async ({page})=>{
+  await page.goto('/sample');
+  const show=(index,refresh=false)=>page.evaluate(async ([index,refresh])=>{
+    const {present}=await import('/tests/fixtures/coach-board.jsx');present(index,{refresh,animation:false});
+  },[index,refresh]);
+  await show(9);
+  const host=page.locator('#diagram-test'),card=host.locator('.board-coach');
+  const action=card.getByRole('button',{name:'Attacking',exact:true});
+  await action.hover();await expect(action).toHaveAttribute('aria-pressed','true');
+  const compare=card.getByRole('button',{name:'was much better',exact:true});
+  await expect(host.locator('[data-arrow-from="d2"][data-coach-focus="faint"]')).toHaveCount(1);
+  await expect(host.locator('[data-explanation-square="d2"][data-coach-focus="idea"]')).toHaveCount(1);
+  await compare.hover();
+  for(const pending of [true,false]) {
+    await show(9,pending);await expect(card).toHaveAttribute('aria-busy',String(pending));
+    await expect(compare).toHaveAttribute('aria-pressed','true');
+    await expect(host.locator('[data-arrow-from="d2"][data-arrow-to="b4"][data-coach-focus="idea"]')).toHaveCount(1);
+    await expect(host.locator('[data-arrow-from="f6"][data-arrow-to="e4"][data-coach-focus="idea"]')).toHaveCount(1);
+  }
+  await show(0);const take=card.getByRole('button',{name:'takes',exact:true});await take.hover();
+  await expect(host.locator('[data-explanation-square="g7"][data-tone="active"]')).toHaveCount(1);
+  await expect(host.locator('[data-arrow-from="g7"]')).toHaveAttribute('data-coach-focus','faint');
+  await expect(card.getByRole('button',{name:'for free'})).toHaveCount(0);
+});
+
+test('board fixture: a deeper result cannot blink away a shown capture or its focused word',async ({page})=>{
+  await page.goto('/sample');
+  const show=(index,refresh=false)=>page.evaluate(async ([index,refresh])=>{
+    const {present}=await import('/tests/fixtures/coach-board.jsx');present(index,{animation:false,refresh});
+  },[index,refresh]);
+  const host=page.locator('#diagram-test'),card=host.locator('.board-coach');
+  const take=card.getByRole('button',{name:'take',exact:true});
+  const takes=card.getByRole('button',{name:'takes',exact:true});
+  // Find a point inside both words. The pointer must not travel through
+  // another element when the old card is replaced under it.
+  await show(0);await expect(takes).toBeVisible();
+  await page.evaluate(()=>document.fonts.ready.then(()=>true));
+  const b=await takes.boundingBox();
+  await show(13);await expect(take).toBeVisible();
+  const a=await take.boundingBox();
+  const left=Math.max(a.x,b.x),right=Math.min(a.x+a.width,b.x+b.width);
+  const top=Math.max(a.y,b.y),bottom=Math.min(a.y+a.height,b.y+b.height);
+  expect(right-left).toBeGreaterThan(4);expect(bottom-top).toBeGreaterThan(4);
+  const x=Math.round((left+right)/2),y=Math.round((top+bottom)/2);
+  await page.mouse.move(x,y);await expect(take).toHaveAttribute('aria-pressed','true');
+  const prior=await take.elementHandle();
+  for (const pending of [true,false]) {
+    await show(13,pending);await expect(card).toHaveAttribute('aria-busy',String(pending));
+    await expect(take).toHaveAttribute('aria-pressed','true');
+    expect(await prior.evaluate(node=>node.isConnected)).toBe(true);
+    await expect(host.locator('[data-coach-focus="idea"][data-arrow-from="d1"][data-arrow-to="d5"]')).toHaveCount(1);
+  }
+  await show(0);await expect(takes).toBeVisible();
+  const resting=async()=>{
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))));
+    await expect(takes).toHaveAttribute('aria-pressed','false');
+    await expect(host.locator('.coach-word[aria-pressed="true"], [data-coach-focus]')).toHaveCount(0);
+    await expect(host.locator('[data-explanation-square="h8"][data-tone="danger"]')).toHaveCount(1);
+  };
+  await resting();
+  expect(await takes.evaluate((node,[x,y])=>document.elementFromPoint(x,y)===node,[x,y])).toBe(true);
+  await page.mouse.move(x+1,y);
+  await expect(takes).toHaveAttribute('aria-pressed','true');
+  await expect(host.locator('[data-explanation-square="g7"][data-coach-focus="idea"]')).toHaveCount(1);
+  await expect(host.locator('[data-arrow-from="g7"][data-coach-focus="faint"]')).toHaveCount(1);
+  await expect(card.getByRole('button',{name:'for free'})).toHaveCount(0);
+  await page.keyboard.press('Escape');await resting();
+  await page.mouse.move(x,y);await resting();
+  await page.mouse.move(5,5);await page.mouse.move(x,y);
+  await expect(takes).toHaveAttribute('aria-pressed','true');
+  await expect(host.locator('[data-explanation-square="g7"][data-coach-focus="idea"]')).toHaveCount(1);
 });

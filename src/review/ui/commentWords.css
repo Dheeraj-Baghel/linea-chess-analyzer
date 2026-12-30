@@ -1,0 +1,50 @@
+/* Match the board hues, with ink shades that work on both card surfaces.
+   The letters always use the original sentence colour. */
+:root {
+  --word-danger: #b02034;
+  --word-good: #086739;
+  --word-active: #165ca7;
+  --word-key: #895700;
+  --word-gift: #773496;
+}
+:root[data-theme='dark'] {
+  --word-danger: #ff909c;
+  --word-good: #78dda6;
+  --word-active: #8bc8ff;
+  --word-key: #ffd269;
+  --word-gift: #d7a8ff;
+}
+.coach-word[data-word-tone='danger'] { --word-ink: var(--word-danger); }
+.coach-word[data-word-tone='good'] { --word-ink: var(--word-good); }
+.coach-word[data-word-tone='active'] { --word-ink: var(--word-active); }
+.coach-word[data-word-tone='key'] { --word-ink: var(--word-key); }
+.coach-word[data-word-tone='gift'] { --word-ink: var(--word-gift); }
+
+/* Share the line box with the surrounding prose. The hit area extends into
+   the leading without adding advance width or making adjacent lines jump. */
+.gr-text .coach-word {
+  appearance: none; display: inline-block; vertical-align: baseline;
+  font: inherit; line-height: inherit; letter-spacing: inherit; color: inherit; text-align: inherit;
+  min-height: 24px; max-width: 100%; padding: max(0px, 12px - .5lh) 1px;
+  margin: min(0px, .5lh - 12px) -1px; border: 0; background: none; border-radius: 3px;
+  text-decoration: underline dotted var(--word-ink) 1.4px; text-underline-offset: .2em;
+  text-decoration-skip-ink: none; touch-action: manipulation;
+}
+.gr-text .coach-word[aria-pressed='true'] {
+  text-decoration-style: solid;
+  background: color-mix(in srgb, var(--word-ink) 10%, transparent);
+}
+.gr-text .coach-word:focus-visible { outline: 2px solid var(--word-ink); outline-offset: 1px; }
+@media (forced-colors: active) {
+  .gr-text .coach-word { text-decoration-color: ButtonText; }
+  .gr-text .coach-word[aria-pressed='true'] { outline: 1px solid Highlight; }
+}
+
+/* Present from the first render of a checked comment. No placeholder or
+   definition fetch is needed to decide which question belongs here. */
+.word-questions { display: grid; justify-items: start; min-width: 0; }
+.word-questions > button {
+  min-height: 36px; padding: 0; color: var(--accent-text); font-size: 12px;
+  line-height: 1.25; text-align: left; font-weight: 500; text-underline-offset: 3px;
+}
+.word-questions > button:is(:hover,:focus-visible) { text-decoration: underline; }

@@ -15,6 +15,7 @@ import { createReportBatch } from './review/reports/batch.js';
 import BoardReview from './review/ui/BoardReview';
 import ReviewPanel from './review/ui/ReviewPanel';
 import { useReviewLayout } from './review/ui/useReviewLayout';
+import CoachFocus from './review/ui/CoachFocus.jsx';
 import { useReviewScreen } from './review/ui/useReviewScreen';
 import { readDisplaySettings, saveDisplaySettings } from './displaySettings';
 import { createSample, DEFAULT_POSITION, gameFromFen, materialInfo, moveLabel, parseGame, positionChess, toUci, uciMove, PIECE_NAMES } from './chess';
@@ -150,7 +151,7 @@ export default function App() {
   const analysis = useReviewScreen({ game, ply, variation, variationPly, local, coordinator, active: screen === 'board' && !drill, engineEnabled, guided, restored });
   const practice = usePractice(game, analysis, ply, variation);
   const view = useReviewLayout({ review: analysis, game, guided, phone: layout.phone, tab: mobileTab, setTab: setMobileTab, setPlaying });
-  const review = practice.preview && !view.explain ? {
+  const review = practice.preview ? {
     ...analysis, preview: practice.preview, reveal: practice.reveal, marks: { marks: [], arrows: [] },
   } : analysis;
   const [batch] = useState(() => createReportBatch({ library: local.library, coordinator }));
@@ -218,7 +219,7 @@ export default function App() {
   // marks of the comment, or in the overview the best move from here.
   const lineNext = line?.lines[line.mode][line.step], lineArrow = lineNext && { from: lineNext.from, to: lineNext.to, illustrative: true, explanationKind: !line.step ? (line.mode === 'better' ? 'alternative' : 'played') : lineNext.color === line.lines.played[0].color ? 'continuation' : 'reply', label: lineNext.san };
   const coaching = guided || Boolean(variation), bestNext = !line && !coaching && !engineEnabled && bestArrow && !practice.hideArrow ? validArrow(review.next?.pv[0]) : null;
-  const engineArrows = line ? [lineArrow].filter(Boolean) : liveArrows.length ? liveArrows : coaching ? review.marks.arrows : bestNext ? [{ ...bestNext, best: true, recommendation: true, label: 'The best move from here' }] : [];
+  const engineArrows = line ? [lineArrow].filter(Boolean) : liveArrows.length ? liveArrows : bestNext ? [{ ...bestNext, best: true, recommendation: true, label: 'The best move from here' }] : [];
   const boardRecord = line ? line.mode === 'played' && line.step === 1 ? line.record : null : review.record;
   const boardEvaluation = line ? line.step === 0 ? line.record.before : line.mode === 'played' && line.step === 1 ? line.record.after : null : variation ? review.branch.evaluation || (engineEnabled ? firstLine : null) : firstLine || review.evaluationAt(ply);
   const notify = useCallback((message, type = 'success') => {
@@ -476,10 +477,14 @@ export default function App() {
       </div>
       {(local.error || local.notice) && <div className={`local-save-notice ${local.error ? 'inline-error' : ''}`} role={local.error ? 'alert' : 'status'}>{local.error || local.notice}{local.error && <button className="text-button" onClick={() => local.retry()}>Retry saving</button>}</div>}
       <nav className="mobile-tabs" aria-label="Analysis workspace views">{[['board', Grid3X3, 'Board'], ['review', Sparkles, 'Review']].map(([key, Icon, label]) => <button key={key} className={mobileTab === key ? 'selected' : ''} aria-pressed={mobileTab === key} onClick={() => view.showTab(key)}><Icon size={16} />{label}</button>)}</nav>
+      <CoachFocus comment={review.comment} diagram={review.marks} played={review.lines.played[0]} boardOnly={layout.phone}
+        position={`${game.id}/${ply}/${variation ? variationPly : 'game'}/${review.record?.type}/${review.lines.played[0]?.before}/${review.lines.played[0]?.uci}`}
+        hiddenBoard={layout.phone && mobileTab!=='board'} onShowBoard={()=>view.showTab('board')}
+        enabled={coaching && !modal && !promotion && !review.preview && !line && !liveArrows.length}>
       <div className={`analysis-layout ${!focusMode && !game.isSample && game.moves.length ? 'full-review' : ''} ${variation ? 'has-variation' : ''}`}>
         <section id="analysis-board" tabIndex={-1} hidden={layout.phone && mobileTab !== 'board'} className="board-column" aria-label="Interactive analysis board">
           <div className="player-align"><PlayerRow color={topColor} game={game} chess={chess} history={history} mainPly={mainPly} settings={settings} material={material} /></div>
-          <div className={`board-and-eval ${enteredGame !== game.id ? 'board-enter' : ''}`}><EvaluationBar line={boardEvaluation} flipped={flipped} thinking={!line && (engine.status === 'thinking' || Boolean(variation) && review.branch.status === 'thinking')} /><Board chess={chess} flipped={flipped} settings={settings} lastMove={lastMove} annotations={annotations} feedback={boardRecord} explanationMarks={line || !coaching ? [] : review.marks.marks} onAnnotate={annotate} mode={mode} tool={annotationTool} ink={ink} engineArrows={engineArrows} onMove={movePiece} announce={setAnnouncement} resetKey={boardReset} onInteraction={() => setPlaying(false)} /></div>
+          <div className={`board-and-eval ${enteredGame !== game.id ? 'board-enter' : ''}`}><EvaluationBar line={boardEvaluation} flipped={flipped} thinking={!line && (engine.status === 'thinking' || Boolean(variation) && review.branch.status === 'thinking')} /><Board chess={chess} flipped={flipped} settings={settings} lastMove={lastMove} annotations={annotations} feedback={boardRecord} explanationMarks={line || !coaching ? [] : review.marks.marks} explanationArrows={line || !coaching || liveArrows.length ? [] : review.marks.arrows} onAnnotate={annotate} mode={mode} tool={annotationTool} ink={ink} engineArrows={engineArrows} onMove={movePiece} announce={setAnnouncement} resetKey={boardReset} onInteraction={() => setPlaying(false)} /></div>
           <div className="player-align"><PlayerRow color={bottomColor} game={game} chess={chess} history={history} mainPly={mainPly} settings={settings} material={material} /></div>
           {mode !== 'move' && <div className="annotation-notice"><PencilLine size={14} /><span><strong>{mode === 'erase' ? 'Eraser mode.' : 'Annotation mode.'}</strong> {mode === 'erase' ? 'Tap a square to erase its marks.' : annotationTool === 'arrow' ? 'Tap a start, then a destination.' : 'Tap to highlight. Drag to draw.'} Moves are locked.</span><IconButton icon={X} label="Exit annotation mode" onClick={() => setMode('move')} /></div>}
           <span className="sr-only move-counter" aria-live="polite">Move <strong>{currentIndex}</strong> of {maxIndex}</span>
@@ -494,6 +499,7 @@ export default function App() {
             onShowLine={view.showLine} onCloseLine={view.closeLine} lineAtBoard={layout.phone} compactLine={!layout.desktop || layout.short} explain={view.explain} onExplain={explainMove} onKeyMoment={goKeyMoment} />
         </div>}
       </div>
+      </CoachFocus>
     </main>}
     </div>
     <div className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</div>

@@ -59,7 +59,7 @@ test('L02 responsive theme has no overflow and preserves visible mobile import/s
     await expect(page.getByRole('button', { name: /^← Back/ })).toBeVisible();
     if (viewport.width === 390) {
       const controls = await page.locator('.workspace-topbar button, .mobile-tabs button, .review-back-bar button').evaluateAll(nodes => nodes.filter(node => node.getClientRects().length).map(node => ({ label: node.getAttribute('aria-label') || node.textContent, width: node.getBoundingClientRect().width, height: node.getBoundingClientRect().height })));
-      expect(controls.length).toBeGreaterThanOrEqual(12); // Phase 9 restores Practice in the toolbar.
+      expect(controls.map(control => control.label)).toEqual(['← Back', 'Practice', 'Analysis tools', 'More actions', 'Board', 'Review']);
       expect(controls.every(control => control.width >= 44 && control.height >= 44), JSON.stringify(controls)).toBe(true);
       await page.screenshot({ path: `${screenshots}/mobile-390.png`, fullPage: true });
     }

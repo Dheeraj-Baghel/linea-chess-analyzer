@@ -7,7 +7,8 @@ export default defineConfig({
     environment: 'node',
     include: ['tests/unit/**/*.test.js'],
     restoreMocks: true,
-    testTimeout: 12000,
+    // The slowest tests take 5 to 8 seconds on a laptop. The cloud build also runs them, on a slower machine.
+    testTimeout: 60000,
     reporters: ['default', 'json'],
     outputFile: { json: 'artifacts/testing/unit-results.json' },
   },

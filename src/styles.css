@@ -72,6 +72,12 @@
   --chart-fill: #c452261c;
   --chart-grid: #d9c9bc;
   --chart-cursor: var(--text-primary);
+  /* Explanation colours, independent of the move grades. */
+  --coach-danger: #c11e35;
+  --coach-good: #007643;
+  --coach-active: #065cba;
+  --coach-key: #ffce35;
+  --coach-gift: #8533b5;
   --coach-path: #128450;
   --coach-target: #c6323c;
   --annotation-fern: #36765c;

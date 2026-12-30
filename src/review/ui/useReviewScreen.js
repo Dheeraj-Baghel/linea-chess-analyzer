@@ -17,7 +17,7 @@ export function useReviewScreen({ game, ply, variation, variationPly, local, coo
     waits: !game.moves.length || Boolean(restored) && variation === restored });
   const records = useMemo(() => moveRecords(review.view), [review.view]);
   const record = variation ? branch.record : records[ply] ?? null, evidence = variation ? branch.evidence : review.evidence(ply), lines = useMemo(() => reviewLines(evidence), [evidence]);
-  const { comment, waiting } = useCoach({ data: variation ? branch.coachData : review.coachData, ply: variation ? branch.coachPly : ply, user: reader, enabled: active && (guided || Boolean(variation)) && Boolean(record) });
+  const { comment, input, waiting } = useCoach({ data: variation ? branch.coachData : review.coachData, ply: variation ? branch.coachPly : ply, user: reader, enabled: active && (guided || Boolean(variation)) && Boolean(record) });
 
   // An imported game is reviewed at once, when it has its place in the library, so a saved review of the
   // same game is found first. A position, a saved game that is opened and the sample start nothing.
@@ -27,7 +27,7 @@ export function useReviewScreen({ game, ply, variation, variationPly, local, coo
   useEffect(() => { if (openings || !Object.keys(records).length) return undefined; let live = true; loadOpeningIndex().then(index => { if (live) setOpenings(index); }, () => {}); return () => { live = false; }; }, [openings, records]);
 
   const phases = useMemo(() => review.status === 'complete' ? phaseSummary(review.view) : null, [review.status, review.view]);
-  const marks = useMemo(() => boardMarks({ record, comment, lines }), [record, comment, lines]);
+  const marks = useMemo(() => boardMarks({ record, comment, input, lines, waiting }), [record, comment, input, lines, waiting]);
   const show = mode => { const moves = lines[mode === 'better' && lines.better.length ? 'better' : 'played']; if (moves.length) setLine({ game, ply, variation, variationPly, mode: mode === 'better' && lines.better.length ? 'better' : 'played', step: mode === 'better' ? 0 : 1, lines, record, comment }); return moves.length > 0; };
   return {
     review, records, record, comment, waiting, lines, guided, reviewOnImport, branch, marks, phases,

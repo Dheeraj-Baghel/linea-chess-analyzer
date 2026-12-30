@@ -4,7 +4,7 @@ import MoveIcon, { FEEDBACK } from './labels.jsx';
 
 const GLYPHS = { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞' };
 // The text stays the letters of the move ("Nf3"), as in the name of its button; CSS shows the figurine.
-function Notation({ san }) { return GLYPHS[san[0]] ? <><span className="notation-piece" data-glyph={GLYPHS[san[0]]}>{san[0]}</span>{san.slice(1)}</> : san; }
+function Notation({ san }) { return GLYPHS[san[0]] ? <><span className="notation-piece" data-glyph={GLYPHS[san[0]]} aria-hidden="true" /><span className="notation-san">{san}</span></> : san; }
 
 function keepInView(target, view) {
   if (!target || !view?.clientHeight) return; const a = target.getBoundingClientRect(), b = view.getBoundingClientRect();
@@ -30,8 +30,18 @@ export default function MoveTable({ game, records, evaluationAt, ply, onNavigate
   // cannot scroll, so this is made up for when it is shown.
   useEffect(() => { keepInView(active.current, box.current); }, [ply, base, variationPly, line?.moves.length]);
   useEffect(() => {
-    const view = box.current; if (!view || typeof ResizeObserver === 'undefined') return undefined; let shown = view.clientHeight > 0;
-    const observer = new ResizeObserver(() => { const now = view.clientHeight > 0; if (now && !shown) keepInView(active.current, view); shown = now; });
+    const view = box.current;
+    if (!view || typeof ResizeObserver === 'undefined') return undefined;
+    let height = view.clientHeight;
+    const observer = new ResizeObserver(() => {
+      const before = height, row = active.current;
+      height = view.clientHeight;
+      if (!row || !height || (before > 0 && height >= before)) return;
+      // A late comment can shrink the list. Follow a row that was visible
+      // below the sticky header, but leave a reader browsing elsewhere alone.
+      const bounds = row.getBoundingClientRect(), top = view.getBoundingClientRect().top;
+      if (!before || (bounds.bottom > top + 28 && bounds.top < top + before)) keepInView(row, view);
+    });
     observer.observe(view); return () => observer.disconnect();
   }, []);
   const cell = move => {
@@ -47,7 +57,7 @@ export default function MoveTable({ game, records, evaluationAt, ply, onNavigate
       if (row.branch) return <div key="branch" role="row" className="inline-line"><div role="cell" aria-colspan="4" className="variation-moves" aria-label="Exploration moves">
         <button ref={variation && !variationPly ? active : null} aria-label="Branch starting position" aria-current={variation && !variationPly ? 'step' : undefined} disabled={!variation} onClick={() => onVariationNavigate(0)}>↳</button>
         {line.moves.map((move, index) => { const type = (variation ? branchRecords : lastLine.records)[index + 1]?.type, here = variation && variationPly === index + 1; return <button key={index} ref={here ? active : null} aria-current={here ? 'step' : undefined} aria-label={`Explore ${moveLabel(move)}${type ? `, ${FEEDBACK[type].label}` : ''}`} style={type ? { '--tone': FEEDBACK[type].color } : undefined} onClick={() => (variation ? onVariationNavigate : onReopenLine)(index + 1)}>
-          {(move.color === 'w' || !index) && <small>{move.number}{move.color === 'w' ? '.' : '…'}</small>}<span><Notation san={move.san} /></span></button>; })}
+          {(move.color === 'w' || !index) && <small>{move.number}{move.color === 'w' ? '.' : '…'}{' '}</small>}<span><Notation san={move.san} /></span></button>; })}
       </div></div>;
       const last = row.b || row.w, value = last && evaluationAt(last.ply), here = !variation && [row.w?.ply, row.b?.ply].includes(ply), type = here && records[ply]?.type;
       return <div className={`gr-row ${here ? 'current-row' : ''}`} role="row" key={row.first} ref={here ? active : null} style={type ? { '--row-tone': FEEDBACK[type].color } : undefined}><span className="gr-num" role="cell">{row.number}</span>{cell(row.w)}{cell(row.b)}<span className="gr-eval" role="cell">{value ? scoreText(value) : ''}</span></div>;

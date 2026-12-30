@@ -22,7 +22,7 @@ test('production saved game reloads fully offline with pinned cached app and eng
   await page.getByRole('button', { name: 'Close dialog', exact: true }).click();
   await expect.poll(() => page.evaluate(async () => { const request = indexedDB.open('linea-library'); return new Promise(resolve => { request.onsuccess = () => { const db = request.result, tx = db.transaction('reviews'); const rows = tx.objectStore('reviews').getAll(); tx.oncomplete = () => { resolve(rows.result.some(row => row.format === 'linea-review-record-1' && row.status === 'complete')); db.close(); }; }; }); })).toBe(true);
   await context.setOffline(true); await page.reload();
-  await openMoves(page); await expect.poll(() => moveNames(page)).toEqual(labels); await expect(page.locator('.gr-card .gr-text')).toHaveText('Checkmate.', { timeout: 20000 });
+  await openMoves(page); await expect.poll(() => moveNames(page)).toEqual(labels); await expect(page.locator('.gr-card .gr-text')).toHaveText(/^Checkmate:[\s\S]*This is called Fool’s mate\.$/, { timeout: 20000 });
   await expect(counter(page)).toHaveText('4'); await expect(page.getByRole('table', { name: 'Recorded game moves' })).toBeVisible();
   expect(await page.evaluate(() => window.__offlineWorkers)).toBe(0);
   // Explicit live search also starts offline from the exact cached worker/WASM.

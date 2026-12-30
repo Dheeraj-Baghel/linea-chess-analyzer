@@ -1,8 +1,6 @@
 # Game review
 
-The new game review, built in the phases of `BUILD_PLAN.md` (one level above this repository).
-`coach/` writes a comment for every move and has its own `README.md`, the definition of every
-sentence it may say. `ui/` is the review screen; see "Screen" below.
+The review evaluates a game locally. See [the coach guide](coach/README.md) for how a saved result becomes a checked explanation, board illustration and word links. The glossary lives in `glossary/` and at `/learn/words`.
 
 ## Data flow
 
@@ -12,13 +10,14 @@ parsed game (src/chess.js)
   -> grading/   raw results -> winning chances, labels, accuracy
   -> special/   labels + board -> Forced, Book, Brilliant, Great, Miss
   -> facts/     raw results + board -> verified facts about each move
-  -> coach/     label + facts + engine lines -> comment
+  -> coach/     grade + facts + saved lines -> plain lesson, exact note, pictures and word links
+  -> glossary/  checked words + board context -> questions and teaching examples
   -> ui/        the overview, board feedback, coaching and line playback
   -> practice/  drills, attempts and the local schedule
   -> reports/   a user-selected group of games with per-player results
 ```
 
-Data moves one way. A folder may read from those above it, never from those below it.
+The explanation reads the grade and saved results. No text, drawing or glossary choice feeds back into analysis, scoring or storage.
 
 ## Rules
 
@@ -33,9 +32,9 @@ Data moves one way. A folder may read from those above it, never from those belo
    user: a position without a game, the sample, a saved game that is opened, a tried line that comes
    back with it. A review, a tried move and live analysis never search at the same time.
 7. Old records in the `reviews` store are never read as new ones, overwritten or deleted.
-8. Do not restore the old review wholesale. Read it with `git show fa968bc:<path>`.
+8. Lessons and diagrams are transient. They are recomputed from saved evidence rather than stored as game data.
 
-## Practice and player reports (Phase 9)
+## Practice and player reports
 
 Practice is separate from a game's saved workspace. A settled Inaccuracy, Mistake,
 Blunder or Miss with a legal, distinct engine move and more than three percentage
@@ -73,7 +72,7 @@ game's saved checks. Older records are left alone and the original export remain
 available. After the first online production load and successful cache installation,
 saved data and the bundled analysis assets work without the provider APIs.
 
-## Engine (Phase 1)
+## Engine
 
 | File | Does |
 |---|---|
@@ -110,13 +109,13 @@ browser-wide lock, and `src/library.js` reads and writes the records.
   The time follows the nodes, not the length. The same search took from 3.0 to 7.7 microseconds a
   node on this machine, so compare versions only in alternating runs. The times reported for
   Phase 1 (mean 3.2, 4.0 and 6.0 s with 4, 2 and 1 workers) were for the engine session without
-  the screen. No phone has been measured.
+  the screen. These figures are for this laptop, not a phone.
 - **Drawing:** `ui/progress.js` shows new results at most five times a second. Drawing the app for
   every position kept the main thread busy, and the workers wait for it between searches.
 - **Changing** the depth, the limit or anything else that affects a result needs a new
   `REVIEW_SETTINGS.version`. Reviews made with the old settings then stay saved beside new ones.
 
-### Deep check (Phase 4)
+### Deep check
 
 `deep/rules.js` decides which moves of a finished quick scan are searched again, and which label they
 get; `deep/record.js` is the saved form; `engine/session.js` runs the searches. It starts by itself
@@ -144,7 +143,7 @@ after the scan, before the threat searches. The labels are usable all the time.
   so a later change of the rules searches only what is missing. A change of a depth or a node limit
   needs a new `DEEP_SETTINGS.version`. Two tabs add to one record. The scan's record never changes.
 - **Skipped or paused:** the panel says "Quick labels" and how many moves were checked. "Deep check" goes
-  on where it stopped, also after a reload. A review from before Phase 4 gets the same button.
+  on where it stopped, also after a reload. An older review missing deep results gets the same button.
 - Threat searches have the depth of the quick scan and are compared with its results only.
 
 **Measured on 25 December 2026.** Tuned on the 32 development games against official Stockfish 19 with
@@ -187,7 +186,7 @@ offered material, threats, a change of the better side or a reply to an error (n
 `searchmoves` for the played move was no closer to the reference than two separate searches (60 errors:
 3.17 points away against 3.02).
 
-### Threat searches (Phase 3)
+### Threat searches
 
 `engine/threats.js` searches each position again with the other side to move: what that player would
 do with two moves in a row. It starts by itself after the deep check, on the same workers. Limits: depth 12, 200,000 nodes, one line, no history.
@@ -213,14 +212,11 @@ do with two moves in a row. It starts by itself after the deep check, on the sam
   from before it, the median difference is +3% (middle half -9% to +7%), with the same searches and
   nodes. Both builds were slower on this occasion than in the Phase 2 table.
 
-### Facts (Phase 3)
+### Facts
 
-`facts/` turns the saved results into proven facts about each move and the reasons for errors. Its
-README has every definition and all measurements. It never starts the engine and runs in a worker; one
-move takes 28 ms at the median and up to 1.6 s. In this phase only the development panel uses it, and
-the built site contains neither.
+`facts/` turns saved results and board positions into checked facts without launching an engine. The coach worker uses these in production. The optional development panel is a separate way to inspect the underlying facts. See [the facts guide](facts/README.md).
 
-## Grading (Phase 2)
+## Grading
 
 `grading/config.js` holds the winning-chance curve, the limits and the mate and draw values.
 `grading/grade.js` turns saved positions into labels. Labels are worked out when shown and are
@@ -272,12 +268,12 @@ of 1,369, because a label near the new limit counts as unsettled.
 
 We find fewer serious errors. The removed review called more than 7 points a Mistake; with that
 limit we would find 35, so about half of the gap is the wider limit and half the shallower search.
-Phase 4 adds a deeper second pass. The held-out games are for measuring only: never tune to them.
+The deep check adds a second pass. The held-out games are for measuring only: never tune to them.
 
 A deeper search of the 22 moves labelled for allowing a mate changed 7 labels. In 4 the mate was
 already there before the move, unseen at depth 12.
 
-## Accuracy and estimated rating (Phase 5)
+## Accuracy and estimated rating
 
 `grading/score.js` works out both numbers from the grades; the constants are in `scoreConfig.js`
 (`linea-scores-1`). They are never saved. They are Linea's estimates, not Chess.com's numbers.
@@ -300,10 +296,6 @@ The rating range is 350 points each way, measured on 38 values from 19 games wit
 rated 807 to 1305 and at most 38 points from the opponent. Outside 800 to 1300, with more than 200
 points between the players, or with an unknown opponent it is 550. That width, and the 200 and 400
 points, are careful choices and were not measured. `measured` in the result says which case it is.
-
-On a narrow phone held sideways (about 667 to 760 pixels wide) the range, or the reason for no rating,
-is only read out by screen readers: there is no room for it beside the moves. For the redesign in
-Phase 8.
 
 **Data.** 100 public games of 200 different players, 21 November 2026 or later, for the slope; the
 screen values of the 19 recorded games were not used for it. Older public values are not usable:
@@ -330,7 +322,7 @@ under 700 3.3, 700 to 1000 4.8, 1000 to 1300 2.5, 1300 to 1600 2.9, 1600 to 1900
 The estimated rating has no held-out test, because public data does not contain Chess.com's game
 ratings.
 
-### Parts of the game (Phase 8)
+### Parts of the game
 
 `grading/phases.js` (`linea-phases-1`) gives each player an icon for the opening, the middlegame and the
 endgame. **These icons are Linea's own summary. They were not compared with Chess.com.**
@@ -347,7 +339,7 @@ On the 100 tuning games (200 players): with the limits of the live app (90, 80, 
 rule, 27 of 106 parts with a deciding Blunder got Good or better. Now 2 do; there the deeper search
 does not call that move decisive. Half of all parts lie between 65 and 90.
 
-## Special labels (Phase 6)
+## Special labels
 
 `special/rules.js` decides Forced, Book, Brilliant, Great and Miss from saved results and the board;
 the numbers are in `special/config.js` (`linea-special-1`). A special label stands above the ordinary
@@ -420,9 +412,9 @@ Dheeraj decided on 27 December 2026 that they stay Blunders, so the Book rule is
 | 54 half-moves | 3.8 | 28.8 | 1.6 | 1.7 |
 | 82 half-moves | 4.8 | 43.3 | 1.9 | 3.0 |
 
-## Screen (Phase 8)
+## Screen
 
-The look comes from the live app (`fa968bc`), the data only from this folder.
+The same lesson is shared by guided review, the phone board and the card for a tried move.
 
 | File in `ui/` | Does |
 |---|---|
@@ -430,6 +422,8 @@ The look comes from the live app (`fa968bc`), the data only from this folder.
 | `useReview.js`, `reviewView.js` | The session of the game; labels worked out from its results |
 | `useBranchReview.js` | A second session for moves the reader tries. It gets what is known already and is never saved |
 | `useCoach.js`, `coachWorker.js` | Comments, in a worker: the move on the board first, then its neighbours |
+| `CoachFocus.jsx`, `Comment.jsx`, `wordFocus.js` | Pointer, keyboard and tap focus; glossary links and restoration of the default picture |
+| `arrowLayout.js`, `coachPicture.css`, `commentWords.css` | Separate coach drawing layer, label-independent colours and reduced motion |
 | `screenData.js` | The adapter: turns records into labels, counts, lines, marks on the board |
 | `ReviewPanel.jsx` | Overview, guided review, the card of a tried move, the key moment button |
 | `BoardReview.jsx` | What stays with the board on a phone and in the focus view: label and comment, a tried move, the played line |
@@ -442,11 +436,12 @@ The look comes from the live app (`fa968bc`), the data only from this folder.
 - **A tried move** goes before the review of the game, which waits and then goes on by itself. In a
   finished review the tried move is judged in the whole game; before that its line stands alone. A move
   without a finished search has no label, and a comment only appears when the coach's checker accepts it.
-- **Explain** shows the two saved lines and the evaluations before and after. It claims nothing else.
+- **Explain** puts the original checked technical note above the saved lines and evaluations.
+  The game, a tried move and the Board tab share the same short, plain lesson. Before a Practice
+  reveal, a prompt about the played reply replaces the lesson and no explanation marks are shown.
 - **Dots on the chart** have the colour of the label picture (`--icon-*` in `styles.css`), the same in both
   themes. Words keep the `--feedback-*` colours, which are darker or lighter so that they can be read.
-- **Colours of the board:** red squares and the red arrow are the squares of the comment and the reply it
-  names; green dashed is where the better move goes.
+- **Board and words.** The displayed card’s own input supplies all marks. Red means danger, green an improvement, blue activity, yellow a key piece or square, purple an offer. The reader can focus a word, clear focus, or open a linked definition. Player ink remains separate. Playback replaces the resting illustration; no future board is shown automatically.
 - **Next key moment** (button, or K) goes to the next Brilliant, Great, Mistake, Miss or Blunder of either
   side. An Inaccuracy is not one. It also works from the overview.
 - **Book comes last.** While the deeper check runs, only ordinary labels and Forced are shown, so a tried

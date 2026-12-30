@@ -1,233 +1,243 @@
-# Coach
+# The review coach
 
-A comment for every move, written from saved data: label, facts, engine lines. No language model, no
-engine, no guess about what a player was thinking. `check.js` tests every finished comment. It shares
-nothing with the rest of this folder except this file, and it knows only the sentences listed here:
-**a sentence that is not in this list is a failure**, so a vague phrase cannot slip through.
+The coach explains a grade. It cannot award a label, change a score, search a position, or save a review. All computation is local. For a first trace, follow `better-attack` through `lesson.js`, `checkLesson.js`, `picture.js` and `wordLinks.js`.
 
-## The comment
+## From saved result to card
 
-```js
-{ sentences: ['...', '...'], level: 'A' | 'B' | 'C' | 'fact' | 'book' | 'forced',
-  facts: ['develops', ...],          // what it was made from
-  squares: ['e5'], arrows: [['g1', 'f3']],
-  punishment: ['d8d1', ...],         // UCI from the position after the move, may be empty
-  better: ['f1b5', ...],             // UCI from the position before the move, may be empty
-  dull: false }                      // only dull facts, or none, were left
-```
+1. `../ui/reviewView.js` combines quick, deeper and special results. `input.js` selects the board before and after the move, label, user side, history, saved lines and available alternatives. The first line move before play is the recommendation; after play it is the opponent’s reply.
+2. `../ui/useCoach.js` requests the visible move first, then neighbours. The worker calls `lesson(input)`. Keep the same input with the visible answer: new lines are not evidence for an old card. The cache distinguishes different histories reaching the same board.
+3. `../facts/` supplies legal moves, exchanges and threats. `comment.js` writes the technical note; `check.js` checks it. The result stays in `exact` for Explain. The default lesson is assembled from facts, not by stripping notation from this note.
+4. `outcomeLesson` in `lesson.js` selects the material, mate, reply, alternative or quiet result. `causes.js` adds a proved cause except in Book. `ideas.js` tests quieter improvements, `finish.js` checks the finish and `endings.js` handles endings. `purpose.js` supports meaningful alternatives.
+5. `points.js` preserves and orders important facts. `contrastExample` removes misleading Great examples. `wording.js` checks lasting attacks and simplifies prose. `teach` in `teaching.js` adds context or a principle when there is room; `clarifySafety` can replace a bare comparison.
+6. `reading.js` makes the final card readable across clauses. It can introduce a verified capture, remove activity by a piece taken at once, drop a redundant owner and distinguish two pieces by their actual locations.
+7. `checkDraft` is for selection; `checkProse` checks the underlying claims. `checkLesson` is the public reader. `checkReading.js` verifies the new wording on chess.js boards, then checks the capture and original clauses separately with the full reader. Do not display drafts or accept a sentence based on string matching alone.
 
-One to three sentences, normally under 40 words. No numbers of an evaluation, no depth, engine,
-centipawn or percent.
+## Evidence and display
 
-- **A, cause:** the reason is proven (`error.complete`), or the line or the board shows the loss or the missed gain itself. Only here: "loses", "because". It may also hold the
-  level B sentences about what {Y} can play next.
-- **B, what changed:** what the opponent can play next and what that move does, or a difference between
-  the two lines. "After this", "now", "the other move". Never "because", "so", "that is why".
-- **C, better move only:** names it, and says what it does if it does something.
+- A `linea-lesson-1` card has `level`, `exact`, parallel `parts` and `sentences`. A part has `kind`, `from` (`before` or `after`), UCI `moves` and `words`. Concatenate literals and linked `{text, squares}` tokens exactly. No more than three sentences or 40 words.
+- Optional proof fields are not new kinds. `captureLead` introduces the played capture; `afterCapture` joins the same actor. `shortOwner` needs the same side at the end of the preceding sentence. `articles` records a word index and the old article so the checker can reconstruct the exact prior grammar. A change never licenses a different piece or move.
+- Links locate the **physical piece after the game move**. Track its origin across the two lines. Never substitute another piece of that type or point at a captured piece. Empty links can name historical pieces. Never infer a move from prose.
+- `../ui/screenData.js` rejects stale input. `picture.js` maps each kind to one layer. Show the main idea and relevant correction, not every candidate arrow. Green recommends, red warns, blue shows activity, yellow singles something out, purple marks an offer. `../../Board.jsx` keeps these separate from player drawings.
+- `wordLinks.js` measures exact text ranges. `ideaFocus.js` selects the marks that belong to each idea. `../ui/CoachFocus.jsx`, `Comment.jsx` and `wordFocus.js` handle pointer, tap and keyboard focus. Leaving or clearing focus restores the resting picture.
+- `../glossary/prompts.js` matches the proved kind and wording to entries. Not every linked term needs a visible question. `WordPanel.jsx` shows the game evidence if available; `words.js` and `boards.js` supply the separate teaching example and Learn dictionary.
+- Explain opens the technical note and saved lines. A preview or playback must be requested. Do not show a recommendation or its links in an unsolved Practice exercise.
 
-## Input of the checker
+## Boundaries
 
-```js
-checkComment(comment, {
-  user: 'w' | 'b' | null,            // the side of the reader
-  previous: { fen, played } | null,  // the opponent's last move
-  before: { fen, played, line, mate, winner, cp },  // cp from White's side, or null with a mate
-   // line: best line from here, UCI, starts with the best move
-  after: { fen, line, mate, winner, cp },        // line: best reply and what follows
-  levels: { 16: { before: line, after: line }, 20: { ... } } | null,   // the same lines at both deep levels
-  others: line | null,               // best line when the played move is forbidden, starts with that other move
-  threatBefore: line | null,         // what the opponent could play in `before` if it were the opponent's turn
-  threatAfter: line | null,          // what the mover could play in `after` if it were the mover's turn again
-  offer: { square, piece, take } | null,         // Brilliant: the offered piece and the capture that takes it, UCI
-  opening: { name, variation } | null, legalMoves: 38, label: 'blunder', special: 'miss' | null,
-  loss: 12.3,                        // points of winning chance the move lost
-  history: [fen] })                  // positions of the game before `before`
-// -> { ok, claims: 5, problems: [{ sentence, reason }] }
-```
+Treat the arrays returned by `reach()` and `rays()` as read-only: jump destinations and rays are shared across games. Sort a copy. `coach-order.test.js` freezes these tables and compares a card before and after an unrelated fork.
 
-All squares are names, all moves UCI, `mate` in moves from the side to move's search as saved (sign is
-not used, `winner` is 'w' or 'b'). A test that cannot be finished within its limit is a problem, not a
-pass.
+No notation in the plain lesson. Never infer intent from the engine’s choice. A legal attack alone does not prove a win, fork, trap or future plan. Recount recaptures and promotions; an even trade is not a loss. A line illustrates a possibility unless forcing play has been proved.
+A good capture is stated before a secondary idea unless an outcome already accounts for it or takes priority. Do not describe a guard, line or control that disappears when the saved reply recaptures the mover. Keep verified checks, threats and consequences for other pieces. “The other” needs two friendly pieces of that type; a matching name alone never proves identity.
+Compare the game move too. If both moves newly attack or guard the same target with the same type, distinguish the other square or the other piece. Compare both checks, home-bishop mobility and open files likewise. A Great capture warning requires a positive exchange gain strictly greater than the gain on the same victim now. For other replies compare legality, targets, gain and risk to the replying piece. Omit an uncertain example.
 
-## Words
+## Adding a kind
 
-**B** is the position before the move, **P** after it, **X** the player who moved, **Y** the other.
+1. Add a candidate in the relevant writer and an independent proof in the reader. Specify the mover, evidence start, legal line, current links, comparison and failure conditions. Do not replace a more important correction with optional context.
+2. Add exactly one row below, a `PICTURE_TYPES` entry, an `IDEA_WORDS` entry (explicitly empty if appropriate), and any focus or glossary rule. Do not rely on a generic UI fallback.
+3. Test a real positive and a close negative. Mutate the destination, owner, piece and reply separately. Check both orientations, loss of focus and Practice concealment. A kind missing in a game sample can still be legal.
+4. From the checkout with Node 24 and installed dependencies: `node_modules/.bin/vitest run --maxWorkers=1 tests/unit/coach-*.test.js tests/unit/glossary*.test.js tests/unit/review-*.test.js` and `node_modules/.bin/eslint src/review`. The lesson, picture and word tests read this list. Replay recorded games and compare the score and evidence exports before release.
 
-- A side is "you" when it is `user`, otherwise "White" or "Black". Never two names for one side in one
-  comment. "You attack", "White attacks". Possessive: "your", "White's".
-- Pieces: pawn, knight, bishop, rook, queen, king. A piece with a square ("the knight on e5") stands
-  there in the position the clause speaks of. "your knight on e5" also has that colour.
-- A move is written in standard notation with its + or #, legal in the position the clause speaks of.
-- `[a|b]` is a choice, `(...)` may be left out, `{...}` is a slot.
-- Any sentence may begin with a capital letter for that reason alone. Sentences end with a full stop.
+### Closed sentence list
 
-## What a move does (`{does}`)
+These are evidence contracts, not literal templates. X and Y are the mover and opponent; A and D the attacker and defender; P, Q and R stand for linked pieces. The reader defines the permitted wording and exact thresholds.
 
-Used for the played move (from B to P), a reply (from P), the better move (from B) and the other
-move. "The mover" is the side that plays that move, "the other side" its opponent. The first form
-follows "it"/"which"/"White" (attacks), the second "you" (attack).
-
-| Clause | True when |
+| Kind | What must be true |
 |---|---|
-| takes the {piece} on {sq} (for free) | it is a capture of that piece on that square. "for free": the other side has no legal capture on that square afterwards |
-| takes back (on {sq}) | a capture on the square where the other side has just captured |
-| takes a {piece} / takes the queen | a capture of that piece. Without a square, as "takes back", only when the move is named in the same sentence |
-| trades {pieces} / trades the {piece} for the {piece} | a capture, and a legal capture back on the square; the first form when both pieces are of one kind (plural), the second names own piece first |
-| wins {amount} | a capture or promotion; against every reply and with the captures that follow played out, the mover keeps at least this. For amounts see below |
-| forces mate | it is not mate yet, and after every legal reply the mover has a mate in one |
-| gives check | the position after it is check |
-| attacks the {piece} on {sq} (, which nothing protects) | the moved piece could legally capture it if it were the mover's turn again, and did not attack it before from its old square. "which nothing protects": no piece of the other side reaches that square, not even a pinned one or a king that could not take there. The same for "which nothing protected". "attacks the unprotected {piece} on {sq}" says the same |
-| attacks the {piece} on {sq} and the {piece} on {sq} (at the same time) | both, as above |
-| forks the {piece} on {sq} and the {piece} on {sq} | the moved piece attacks both (a king by check), and whatever the other side plays, the mover wins at least 1 by taking one of them |
-| pins the {piece} on {sq} to the {piece} on {sq} | the moved or an uncovered line piece attacks along a line; the first piece stands in front, the second behind; the second is a king, or worth more than the first |
-| lets the {piece} on {sq} attack the {piece} on {sq} | the moved piece stood between them, and the first piece now attacks the second |
-| traps the {piece} on {sq} | that piece is attacked or can be, and whatever the other side plays, the mover then wins at least 1 by taking that same piece |
-| protects the {piece} on {sq} | an own piece that did not move and was attacked in the position before, or that nothing protected there; after the move an own piece could take back on that square, and could not before, or the count of protectors grew |
-| moves the {piece} away from the attack by the {piece} on {sq} | the moved piece was attacked by that piece before the move and is not lost where it goes |
-| brings the {piece} out | a knight or bishop leaves its first square on the first rank |
-| castles | it is castling |
-| lets {x} castle next | after it, only one more move of the other side stands before a legal castling, which was not legal before because of the piece that moved |
-| puts a pawn in the centre | a pawn arrives on d4, e4, d5 or e5 |
-| puts the {piece} in the centre | a knight, bishop or queen arrives on one of these squares from another square than these, and cannot be won there |
-| keeps the pawn on {sq} from going to {sq} safely | a pawn of the other side; that push was legal before (it to move) and did not lose the pawn; now it is illegal or loses it |
-| keeps the {piece} on {sq} out of {sq} | a piece of the other side; it could go there safely before, and would now be lost there |
-| makes a passed pawn on {sq} / pushes the passed pawn to {sq} | no pawn of the other side ahead on this or a neighbouring file |
-| puts the rook on the open {f}-file | a rook arrives (also by castling), no pawns on the file |
-| puts the rook behind the passed pawn on {sq} | own passed pawn on that file, nothing between |
-| blocks the passed pawn on {sq} | the moved piece stands directly in front of it |
-| clears the way for the passed pawn on {sq} | the moved piece stood directly in front of an own passed pawn and has left |
-| frees the {piece} on {sq} from the pin | an own piece that was pinned to its king before and is not now |
-| gives the king a way out on {sq} | that square was no legal king move before and would be one if it were the mover's turn again |
-| supports the passed pawn on {sq} | an own passed pawn that did not move; the moved piece now reaches its square or the square in front of it, and did not reach that same square before the move (pins aside) |
-| blocks the attack on the {piece} on {sq} | an own piece that did not move; a bishop, rook or queen of the other side could take it before along a line, the moved piece now stands on that line between them, and that piece no longer reaches it |
-| makes room for the bishop on {sq} | a pawn move; an own bishop on its first square can now legally go to {sq} if it were the mover's turn again, and could not before because the pawn stood there |
-| connects the rooks | both own rooks stand on their first rank with nothing between them, and did not before |
-| doubles the rooks on the {f}-file | two own rooks stand on that file with nothing between them, and did not before |
-| puts the rook on the half-open {f}-file | a rook arrives (also by castling) from another file; no own pawn on the file, at least one of the other side |
-| lines up with the {piece} on {sq} | the moved bishop, rook or queen stands on a line along which it moves with an enemy queen or king, exactly one piece between them, and did not before |
-| opens a path for the {piece} on {sq} | an own bishop, rook or queen that did not move has at least 3 more squares it can go to than before (both counted with the mover to move) |
-| brings the king closer to the passed pawn on {sq} | the king moves; a passed pawn of either side; the distance in king steps is smaller |
-| brings the king closer to the centre | the king moves, distance to the nearest of d4, e4, d5, e5 (in king steps) is smaller |
-| offers to trade {pieces} | the moved piece and one of the other side of the same kind (plural) can take each other, or the moved piece can be taken by one of the same value |
-| blocks the check / takes the {piece} that gave check / steps out of check | it was check before; how it was answered (the last: the king moves and takes no piece that gave check) |
-| turns the pawn into a {piece} | a promotion to that piece |
-| goes to {sq} | the moved piece arrives there |
-
-"makes a passed pawn" and "pushes the passed pawn" may stand without the square when the move is named already.
-
-**Eight rules that hold for every sentence.** They exist because a sentence can be true and still mislead.
-1. *No loss is understated.* When a sentence says that {Rp} (or a threat that is the same move as {Rp}) "wins {amount}", and
-   `after.line` within its first 6 half-moves puts Y ahead by at least 2 more than that compared with B, lasting to the end
-   of the line or for 6 more half-moves, the sentence is refused.
-2. *Safe means safe.* "keeps it safe", "moves it to safety" and "protects it": the piece is not taken at all in the first 6
-   half-moves of `before.line`, not even in a trade, and right after {Bt} taking it wins nothing on its square.
-3. *A loss is net.* A piece is "lost", "can be taken" or "can be won" only when the captures on its square, played out from
-   the moment it is taken with the cheapest pieces, bring Y at least its value less 1 (a pawn: 1).
-4. *No side is named twice* in one sentence as the one who acts and the one who is helped: not "White lets White castle next",
-   nor "White protects the pawn, letting White castle next". With the move or the piece as subject it is right.
-5. *A number of moves to mate* is told for 1 to 3 only.
-6. *A better move is better for a reason of its own.* After an error, a clause about {Bt} is refused when it is true of the
-   played move as well ("it steps out of check" when both kings do). "Supports the {piece}" is no clause at all: a piece that is
-   attacked or that nothing protected is "protected", and for the others there is nothing to say. Only a passed pawn is supported.
-7. *A price is really paid.* "A piece for a pawn" and "the exchange": the pawn, or the knight or bishop, is what the other side
-   gets on that square: the piece that takes and can be taken back, or what the taken piece had just taken there. With "This
-   loses" it is counted in the moves that are shown.
-8. *A loss is told net.* With "This loses" and "This gives ... away": a piece of at least 3 points that is won back in the moves
-   that are shown (or at once on the last square) has to be named, unless it was exchanged for its equal. What is said to be
-   lost may be at most 2 points more than what is really lost during the next 6 half-moves, and, when it is worth 3 or more,
-   at the end of the saved line.
-
-**Joining two clauses A and B**, always with the meaning of "A, and it B": `A, and it B` · `A, {B-ing}` ("attacking the knight on e5",
-"protecting ...", "giving check", "letting White castle next", the first verb of B with -ing) · `A, which also B` · `A with check` (B is "gives check").
-The same after `: it A` and `which A`, where also `A, and B` and `A and B` are allowed. `{X} [brings|bring] the {piece} out and can castle next.` joins "brings the {piece} out" and "lets {x} castle next" without
-naming the side twice. `It also {does}.` is a sentence of its own
-directly after a sentence about the played move.
-
-**Amounts:** a pawn (1), two pawns (2), a knight or a bishop (3, exactly that piece), a piece (3, or 2 when a pawn was given for it: "a piece for a
-pawn"), the exchange (2: a rook for a knight or bishop), a rook (5), the queen (8 or 9), and pairs such as "the queen for a knight" or "a rook for a pawn" (the difference of their values: the first is lost, the second is won, in the moves that are shown or by the capture that follows them at once on the same square). With "wins", "would have won" and "You can win" one capture does it: the first is taken, the second is the piece that takes it and can be taken back there, and the difference stays. Pawn 1, knight
-and bishop 3, rook 5, queen 9.
-
-## Sentences
-
-`{Mv}` the played move, `{Bt}` the first move of `before.line`, `{Rp}` the first move of `after.line`,
-`{Ot}` the first move of `others`. A line of moves is separated by spaces, without move numbers.
-
-**The played move**
-- `{X} {does}(, and it {does}).` · `The {piece} {does}(, and it {does}).` · `This {does}(, and it {does}).` · `From {sq} the {piece} {does}.` · `{Mv} {does}(, and it {does}).`
-- `The {piece} on {sq} is protected by a pawn, and no pawn can attack it.` in P, the moved piece; no enemy pawn on a neighbouring file can ever reach a square that attacks it.
-- `The king now stands behind the pawns on {sq}, {sq} and {sq}.` (two or three) after castling, own pawns on the two ranks in front of the king and on its own or a neighbouring file.
-- `Checkmate.` P is checkmate.
-- `The passed pawn is now [one step|two steps|three steps] from becoming a queen.` the moved piece is a pawn of X, passed in P, that many squares before its last rank.
-- `{X} can force mate(, in {n} moves at most).` `after.winner` is X and `after.line` ends in mate; n is the number of X's moves in it, told only when it is 2 or 3.
-- `Next, {X} can play {move}, which {does}( and {does}).` the second half-move of `after.line`, and legal in P already if it were X's turn, where it is tested. For Best, Excellent and Good.
-- `{X} [move|moves] the {piece} to safety.` the piece that moved would have been lost in B if it were Y's turn, and is safe where it stands now.
-- `If {Y} [play|plays] {Rp}, {X} can play {move}, which {does}( and {does}).` the first two half-moves of `after.line`. For Best, Excellent and Good.
-- `The threat is {move}(, which {does}).` Without "which" only when {move} is mate.
-  The rule: legal in P if it were X's turn, the first move of `threatAfter`, and it mates or wins at least 1.
-- `{Y} [was|were] threatening {move}(, which {does}), and this stops it.` the first move of `threatBefore`, legal in B if it were Y's turn; in P it is illegal or no longer mates or wins 2.
-- `This ending is [won for {x|y}|a draw] with best play.` by a five-man table or, without one, not testable and so a problem. (King and pawn against king may be tested exactly.)
-
-**Sound, but not the best**
-- `This still wins, but {Bt} was quicker(: the pawn becomes a queen in [two|three] moves).` both before and after are won for X: a mate line, or a lead of at least 5 in material and no mate against X. The pawn: {Bt} moves it, and in `before.line` it becomes a queen with X's second or third move.
-- `{Bt} was [just as good|a little better](, and {does}).` only for Best, Excellent and Good.
-
-- `This still wins, but {Bt} was checkmate.` both are won as above, and {Bt} mates at once.
-
-**Errors, level A**
-- `This loses {amount}(: {Y} can play {Rp}).` in the played line, at some moment within 6 half-moves (also counting captures played out) X is behind by at least this compared with B, and stays so to the end of the line or for 6 more half-moves; or the reply wins it by itself.
-- `This loses the {piece} on {sq}.` X's piece, there in P, is taken within 6 half-moves, and the material of the line shows the loss.
-- `{Y} can take the {piece} on {sq} with {move}(, or the {piece} on {sq} with {move}).` · `{Rp} attacks the {piece} on {sq}, and then {Y} can take the {piece} on {sq}.` legal, in P or along `after.line`.
-- `{X} missed {Bt}, taking the {piece}(, which nothing protected).` · `{Bt} would have won {amount}.` · `The {piece} on {sq} was free: {X} could play {Bt}.` "free", "nothing protected": no legal capture back.
-- `Now it can no longer be taken.` · `Now {Y} can go on with {Rp}.`
-- `This allows {move}.` a mate in one in P. · `This allows mate in {n}: {line}.` `after.winner` is Y; the line is `after.line` from its start and ends in mate.
-- `{X} had mate in {n}: {line}.` · `{X} missed {move}.` (a mate in one) the same for `before.line`.
-- `Now {Rp} starts a forced mate.` `after.winner` is Y and `after.line` ends in mate. · `{X} missed a forced mate, starting with {Bt}.` the same for X and `before.line`.
-- `This lets {Y} draw by repeating moves.` · `{X} could have drawn by repeating moves.` the line comes back to a position of `history` or of itself. · `This is stalemate, a draw.` · `This leaves too little material to win, a draw.`
-
-**Errors, levels A and B** (labels Inaccuracy, Mistake, Blunder, and Miss)
-- `This gives {xs} {piece} away: {Rp} takes it(, and nothing takes back).` the piece that moved, not a pawn or king; {Rp} captures it, and Y comes out ahead by at least its value less 1, counting what the played move took. "nothing takes back": no legal capture on that square after it.
-- `This leaves {xs} {piece} on {sq} where the {piece} can take it.` a piece of X, not a pawn, that did not move. That piece of Y can legally take it in P and wins at least 2 by it, and could already take it in B if it were Y's turn. · `Now the {piece} can take {xs} {piece} on {sq}.` the same, but it could not take it in B.
-- `{Bt} moves it to safety.` `{Bt} protects it.` "it" is the piece of X named last. {Bt} moves it, and it is not lost where it goes; or {Bt} is another move, and the piece that makes it could then take back there, and it is not lost.
-- `This loses {items}( for {items}): {line}.` for losses without a name of their own: "the queen and a rook for a knight". Items are one or two kinds of pieces with their number ("a rook", "two pawns", "the queen"), at least one side has two kinds or a plural. They are exactly what each side loses in the moves that are shown, with the captures that follow at once on the last square; equal pieces that went on both sides, and a knight against a bishop, are not counted. · `This loses material: {line}.` when no name fits: at least 2 points are lost for good, and the last move shown is a capture. The moves shown may be six when the sixth wins something back.
-- `This loses {amount}: {line}.` · `This loses the {piece} on {sq}: {line}.` two to five half-moves from the start of `after.line`. At the end of them X is behind by the amount compared with B, and stays so as above; or their last move takes that piece, which stood there in P, and the material shows the loss.
-- `You can win the {piece} on {sq} now: {Rp}.` · `You can win {amount} now: {Rp}.` only when Y is "you". {Rp} takes that piece and wins at least its value less 1 (a pawn: 1), or the amount.
-- `You can checkmate now: {Rp}.` · `You have mate in {n} now: {line}.` only when Y is "you": as "This allows ...".
-- `{Y} [was|were] threatening {move}(, which {does}), and this does not stop it.` as "and this stops it", but in P the move is still legal and still mates or wins at least 2.
-- `Nothing is lost at once, but {Bt} was the stronger move.` level C, also B, and only for an Inaccuracy: a Mistake or a Blunder must not argue against its own label. In P no move of Y mates and no capture of Y wins 1 or more.
-
-**What the label itself proves** (levels A, B and C, only for a Mistake or a Blunder, when no concrete cause is told)
-W is X's winning chance before the move and V after it, 0 to 100, worked out from `cp` with the curve of the labels
-(100 / (1 + exp(-0.00368208 * cp)), cp cut at 1000; a mate is 100 or 0). No number is ever told.
-
-| Sentence | Limits |
-|---|---|
-| This turns a winning game into a losing one for {x}. | W at least 75, V at most 35 |
-| This turns a winning game into an even one for {x}. | W at least 75, V 40 to 60 |
-| This throws away most of {xs} advantage. | W at least 60, V at least 40, at most a third of what W had above 50 is left |
-| This gives back a large part of {xs} advantage. | W at least 65, more than a third and at most two thirds of it is left |
-| This turns a good game into a difficult one for {x}. | W 60 to 75, V below 40 |
-| This turns an even game into a difficult one for {x}. | W 40 to 60, V at most 35 |
-| This makes a difficult game much harder for {x}. | W below 40, V at least 10 lower |
-| Now you are clearly better. | only when Y is "you"; V at most 35 |
-| This lets you back into the game. | only when Y is "you"; W at least 60, V 40 to 60 |
-| {Xs} position gets much worse after this. | V at least 10 lower |
-
-**Errors, level B**
-- `[After this,|Now] {Y} can play {Rp}, which {does}( and {does}).` · `[After this,|Now] {Rp} {does}( and {does}).` · `Now {Y} can give {two|three} checks in a row: {move}, {move} and {move}.` along `after.line`.
-- `[After this,|Now] {xs} king has fewer pawns in front of it than after {Bt}.` · `... there are more open files next to {xs} king than after {Bt}.` · `... {xs} pieces have fewer safe squares than after {Bt}.` true at the last three half-moves that both lines have. Pawns: files of the king and its neighbours with an own pawn one or two ranks ahead. Open files: those three files without an own pawn. Safe squares: legal-looking moves of X's knights, bishops, rooks and queen to squares that no cheaper piece and no pawn of Y attacks; at least 8 fewer.
-- `A few moves later in the best line, a piece is lost.` X is behind by at least 3 compared with B at the end of both `levels[16].after` and `levels[20].after`, and not in the first 6 half-moves.
-
-**The better move**
-- `{Bt} [was a little better|was better|was much better](: it {does}(, and {does})).` in this order for Inaccuracy, Mistake, Blunder.
-- `{Bt} was better: it prevents this( and {does}).` with the three strengths, also `Castling was better: it prevents this.` Only after a sentence about what {Y} can play or win next. After {Bt} that same reply is not legal, or it no longer does the first thing that was said of it.
-- `After {Bt}, {X} could go on with {move}, which {does}( and {does}).` the third half-move of `before.line`. `Castling` stands for {Bt} when it is castling.
-- `Castling [was a little better|was better|was much better].` the same when {Bt} is castling. Also `Castling was [just as good|a little better].` for the sound labels.
-- `{Bt} keeps the {piece} on {sq} safe.` or `... keeps it safe.` X's piece (or the last piece named); in `before.line` it is not taken without being taken back in 6 half-moves.
-- `With {Bt}, {X} would only trade {pieces}: {move} {move}.` the two moves follow {Bt} in `before.line`.
-
-**Special labels**
-- Great: `The only good move.` · `The only move that keeps {X} in the game.` label is Great. · `If {X} [play|plays] {Ot} instead, {Y} can play {move}, which {does}.` the second move of `others`. · `If {X} [play|plays] {Ot} instead, {Y} can take the {piece} on {sq}.`
-- Brilliant: `A brilliant sacrifice.` label is Brilliant. · `{X} offer(s) the {piece} on {sq}.` that piece can legally be taken in P. · `{X} leave(s) the {piece} on {sq} to be taken.` the same, for a piece that is not the one that moved. · `If {Y} [take|takes] it with {move}, {X} can take back with {move}.` the second captures on the same square. · `If {Y} [take|takes] it with {move}, {X} can play {move}, which {does}.` the first is `offer.take`, the second legal after it. · `If not, {does}.` as "the {piece} attacks ...". · `After {Rp}, {X} can go on with {move}(, which {does}).` second move of `after.line`.
-- Miss: any level A sentence, and `After {Mv} the chance is gone.` the gain or the mate of `before.line` is not there in P or `after.line`. · `{X} missed a chance: {Bt} {does}( and {does}).` · `{Y} had just made a mistake, and {X} could have played {Bt}(, which {does}( and {does})).` `special` is Miss.
-- Book: `This is the {opening name}(, {variation}).` exactly as given, "the" left out before a possessive of a person. · `A known opening move.` the label is Book; no opening needs to be given. · `It is a risky one.` `loss` is 5 or more. · then what the move does, or a level B sentence about what {Y} can play next. The level is 'book'. No error words.
-- Forced: `The only legal move.` · `{X} [has|have] no other legal move.` `legalMoves` is 1.
+| `point-attack` | P attacks Q, or a line opens for P to attack Q. |
+| `point-after` | If Y takes P, another piece can attack the same target, possibly by taking back or giving check. |
+| `point-block` | P blocks the check, the attack on Q or the next push of a passed pawn. |
+| `point-pin` | P pins Q to the king or a more valuable piece. |
+| `point-uncover` | If the knight moves, P can take the queen. |
+| `point-trap` | The named target has no safe legal flight; check replies, not just attacked squares. |
+| `point-stop` | A named threat was prevented. For a stopped check, name the checker directly and verify the same move no longer checks. |
+| `point-answer` | A formerly unanswered capture of the named man is now an even trade. |
+| `point-threat` | X threatens to win Q with P, or for a pawn. |
+| `point-parry` | Taking P stops the threat to Q. |
+| `point-repeat` | This lets Y draw by repeating moves, or X could have drawn by repeating moves. |
+| `point-next` | Next, P can attack Q or check. |
+| `better-pin` | The alternative pins a named piece to the king or a more valuable piece, or gives check while retaining a pin by a different attacker. |
+| `better-unpin` | Moving the king would have avoided the pin. |
+| `better-gain` | Trading queens, checking or attacking Q would have won a rook or a piece. |
+| `finish-boxed` | The king’s own pawns or pieces block its way out. |
+| `better-purpose` | Prove the particular purpose of the alternative, such as guarding a target, interposing, connecting rooks, freeing a king or avoiding danger. |
+| `allows-purpose` | Name the capture or recapture first, an even trade or a trade offer if immediately exchanged, or a real attack or a saved sequence of checks. “Now” excludes an identical earlier attack. |
+| `end-king-attack` | The king attacks a new target it could take, or joins an existing attack. |
+| `end-king-guard` | The king protects a newly adjacent, attacked or previously unprotected piece. |
+| `end-king-own-passer` | The king moves closer to its own surviving passed pawn. |
+| `end-king-block` | The king blocks the next push or stands on the clear promotion path of an enemy passed pawn. |
+| `end-king-chase` | The king comes closer and could legally capture the enemy passer after each straight advance. |
+| `end-king-keeps-out` | The king denies the enemy king a previously legal entry beside a pawn; the moving king is the sole new guard. |
+| `end-king-faces` | The kings face each other and Y has to give way. |
+| `end-king-general` | With no queens left the king moves nearer the centre. |
+| `end-king-near` | The king gets closer to a nearest enemy pawn. |
+| `end-king-room` | The king has more room to move now. |
+| `end-passer-guarded` | A pawn protects the passed pawn, so the king cannot take it. |
+| `end-passer-pair` | Two passed pawns can help each other forward. |
+| `end-passer-new` | The pawn has become passed: no enemy pawn ahead on its own or a neighbouring column. |
+| `end-runner` | The pawn cannot be caught and can become a queen in N moves. |
+| `end-rook-own` | The rook now supports its own passed pawn from behind with no obstruction. |
+| `end-rook-enemy` | The rook attacks an enemy passed pawn from behind or stands in its way. |
+| `end-rook-row` | The rook reaches the enemy pawn row and attacks a pawn there, or confines the enemy king to the last row. |
+| `end-rook-cut` | The rook cuts the king off from all pawns. |
+| `end-result` | Best-play win, draw or a thrown result from the king-and-pawn table; also the exact wrong-colour bishop and edge pawn with the defending king in the promotion corner. |
+| `end-pawn-chain` | An ordinary pawn advances under the protection of a different pawn. |
+| `end-pawn-contact` | The moving pawn physically blocks an enemy pawn’s next straight advance. |
+| `end-pawn-exit` | The pawn clears its square for a legal friendly king step. |
+| `end-pawn-pair` | Two ordinary pawns come abreast and cover each other’s forward squares. |
+| `end-pawn-space` | If the enemy pawn moves up one or two squares, the pawn can legally take it. |
+| `end-activity` | A minor piece or rook gains at least two legal non-capturing destinations that are not attacked. |
+| `finish-board` | Checkmate: the actual checking piece gives check, plus one necessary protection, covered escape or own blocker. |
+| `finish-next` | Y can checkmate in one move: the same explanation on the saved first reply, including promotion or discovered check. |
+| `finish-miss` | X missed checkmate in one move: how the saved alternative would have mated. |
+| `finish-how` | P could have given check right next to the king, protected by Q. |
+| `finish-door` | Only after `finish-next`, absent another cause: the same mate already worked, a prior capture or block is gone, an approach or ray opened, the king moved or an escape was filled. |
+| `finish-name` | A matched mating pattern or exact opening sequence names the mate after explaining its geometry. |
+| `finish-line` | X/Y can [still] force checkmate, or this lets Y force checkmate: the played check, first checking piece or first action in the saved line. |
+| `finish-chance` | X missed a chance to force checkmate: the first check or start of the saved line. |
+| `finish-draw` | A legal checking cycle returns to the same position in a saved drawing variation. An alternative draw is not a missed win or an actual repetition claim. |
+| `mate` | Checkmate. |
+| `mate-next` | Y can checkmate [in one move] with the P. |
+| `mate-line` | X/Y can [still] force checkmate [in N moves]. |
+| `missed-mate` | X missed a chance to force checkmate [in N moves]. |
+| `draw` | Stalemate: the king is not in check, but Y has no legal move. |
+| `only-good` | Great introduces the proved explanation, not a general claim about all other moves. |
+| `only` | X had only one legal move [to escape check]. |
+| `line-cost` | State what the saved continuation costs after accounting for material recovered. |
+| `check-then-take` | The checked side has to answer before the actual capture in the saved line. |
+| `reply-take` | Y's P can [now] take X's Q [for free] [with check]. |
+| `near-promotion` | Y can push the pawn to within one/two steps of promotion. |
+| `reply-check` | Y can give check with a P move. |
+| `reply-attack` | Y's P can now attack X's Q [which nothing protects]. |
+| `missed-take` | X missed a chance to take Y's Q with the P. |
+| `better-cover` | New legal support for the threatened piece or a pawn. Distinguish an equivalent guard in the game. |
+| `better-attack` | New legal attack by the saved alternative; if the game mover also attacks that target, distinguish the actor or square. |
+| `better-open` | The pawn vacates a legal diagonal for a home bishop. If both moves free it, specify a different pawn move. |
+| `better` | A distinct legal recommendation with the original degree of improvement. A safety retreat saves at least two points on its original square and loses nothing on arrival. Name only a surviving attacker; otherwise prove loss on the played square or of that same piece with a net loss of at least two in eight reply plies. |
+| `offer` | A Brilliant move leaves the named piece legally capturable. |
+| `continuation` | In the best line, Y’s P moves (or takes the Q) and X’s R gives check, takes back, takes a piece or attacks one. |
+| `offer-follow` | If Y's P takes it, X's Q can [give check (and attack the R)/attack the queen/take the R]. |
+| `block` | X's P steps between the Q and the R attacking it. |
+| `promotion` | The pawn promotes to the linked piece. State a promotion capture and any check; never link the captured man as still present. |
+| `castle` | X castles, bringing the rook towards the centre. |
+| `take` | X's P takes a Q [for free/with check/and protects or attacks R]. |
+| `recapture` | The actual previous move captured on this same square. State the current recapture and any check. |
+| `check` | X gives check with a P move. |
+| `pin` | X's P pins the Q to Y's king. |
+| `attack` | X's P now attacks Y's Q [which nothing protects]. |
+| `answer-check` | X's king steps out of check [from the P]. |
+| `guard` | X's P now protects the Q (another P when the same kind). |
+| `develop` | X brings the P out [onto the long diagonal] [and attacks the Q]. |
+| `open` | X's pawn move opens a path for the bishop only with at least three additional legal squares and no check artefact. |
+| `centre` | X puts a pawn in the centre [and attacks the Q]. |
+| `support` | The pawn can support a second pawn in the centre. |
+| `passed` | X advances a passed pawn. |
+| `file` | X places a rook on an open file with no pawns in the way. |
+| `escape` | X moves the P out of immediate reach. |
+| `back-rank` | X brings the rook back to the first row. |
+| `centralise` | X brings the P closer to the centre. |
+| `move` | X moves the P (you move your P). |
+| `trade-offer` | X [takes back or blocks the check and] offers to trade Ps; or: offering to trade Ps was better. |
+| `possible-gain` | Y can win X’s P with the Q. |
+| `gain` | X wins a P [with check]. |
+| `optional-trade` | X offers to trade Ps. |
+| `promotion-risk` | Y’s pawn can take X’s P and become a Q. |
+| `settled` | This loses a P [for a Q and a R], or two pieces, or two or three pawns. |
+| `net-loss` | Count the remaining loss after an exchange of major pieces. Cancel equal trades first. |
+| `trade` | A proved equal exchange, by the played move, a reply or an alternative. The captured mover cannot also be credited with a lasting guard. |
+| `fork` | X's P forks the Q and R, attacking both at once. |
+| `threat-made` | X threatens to win Y's P [for a Q] with the R. |
+| `threat-remains` | Y's P can still take X's Q, but X's R now attacks one of Y's pawns (or a piece). |
+| `threat-stopped` | X stops a threat: Y's P was threatening to win X's Q. |
+| `advantage` | Describe the change in chances from the mover’s perspective, not its presumed cause. |
+| `better-win` | The stronger P move could win a Q [next]. |
+| `balance` | This loses X [for Y] with a level A proof, otherwise the opponent can take X [for Y]. “In the next few moves” limits a statement to the visible sequence. |
+| `promotion-line` | Y's pawn can become a queen, rook, bishop or knight, immediately or after a few moves. |
+| `fork-escape` | X moves a target out of a P fork, though the check is still possible. |
+| `fork-remains` | Y threatened a P fork of two named pieces and can still give check that way. |
+| `fork-choice` | X missed a P fork, Y can play one, or X threatens one. |
+| `punish` | X could have punished Y's mistake with a P check. |
+| `great-example` | A different legal choice permits a new reply; a capture must yield at least one point after recaptures. “Another” only for the same type of mover. |
+| `sacrifice` | A brilliant sacrifice. |
+| `king-room` | A pawn move gives the king an escape square. |
+| `line-take` | Y can take X's P with the Q. |
+| `kept-in-line` | In the better line, X’s P stays on the board. |
+| `still-wins` | This still wins, but it missed checkmate in one move. |
+| `great-fork` | The alternative permits a profitable fork not equally available in the game; replay both targets and the risk to the forking piece. |
+| `stopped-fork` | X stops a P fork against two named targets. |
+| `cause-existing` | X's P was already under attack [and this move leaves it there]. |
+| `cause-ignored` | An existing threat in the saved evidence is still effective after the game move. |
+| `cause-landing` | X moved the P to a square that Y's Q attacks. |
+| `cause-exchange` | The P was protected by Y's Q. |
+| `cause-only` | The P was the only piece protecting X's Q. |
+| `cause-cutoff` | The P blocks the friendly Q’s line to R. |
+| `cause-opened` | Moving the P opened the line from Y's Q to X's R. |
+| `cause-pinned` | X's P cannot take back because it is pinned to the king. |
+| `cause-king` | X's king cannot take back because the square is attacked. |
+| `cause-count` | X's P is now attacked twice and protected only once. |
+| `cause-lured` | The check or capture forces D's P away from Q. |
+| `cause-between` | A gives check before taking back; or A attacks a queen before taking back. |
+| `cause-fork` | A's P forks D's Q and R. |
+| `cause-pin` | A's P pins D's Q to the king. |
+| `cause-skewer` | A's P skewers the king and Q, forcing the king to move. |
+| `cause-discovered` | A's P moves aside to let Q attack D's R. |
+| `cause-discovered-check` | A's P attacks Q and uncovers a check from A's R. |
+| `cause-trapped` | A's P attacks Q, which has no safe square. |
+| `cause-removed` | A takes the P guarding Q. |
+| `cause-loose` | D's P was unprotected, so A's Q could have taken it. |
+| `cause-missed-pin` | D's P was pinned to the king and could not take back. |
+| `cause-double-check` | Both pieces give check, so only the king can move. |
+| `cause-check-attack` | A's P can give check and attack D's Q at the same time. |
+| `cause-pressure` | A's P can attack D's Q next. |
+| `cause-two` | After A's move D's P and Q are both attacked. |
+| `cause-bishop-offer` | If the castled king takes the bishop, the rook or other victim loses its only protector. |
+| `idea-offer` | X offers a pawn, or leaves one on offer if a different piece moved. |
+| `idea-offer-reply` | Y can take it [for free]. |
+| `idea-develop` | An uncapturing knight or bishop leaves its own original home square for another rank. |
+| `idea-ready` | The mover cleared its own king–rook lane. |
+| `idea-shield` | Only after a verified castle. |
+| `idea-rooks` | Exactly two rooks become connected on a clear rank or file. |
+| `idea-file` | Rook changes files; no friendly pawns anywhere on the new file and no immediate friendly obstruction ahead other than a rook or queen. “No pawns” requires no enemy pawn either. |
+| `idea-diagonal` | Bishop newly on a corner-to-corner diagonal. |
+| `idea-post` | A friendly pawn legally guards the moved knight or bishop on its fourth to sixth rank. |
+| `idea-passer` | The moved piece newly and legally supports an existing friendly passed pawn on its fourth rank or beyond, or the empty square of its next legal advance. |
+| `idea-near-passer` | A non-capturing king move, not castling, reduces the maximum of rank and file distances to an actual passed pawn, to at most three. |
+| `idea-entry` | The opponent previously had a safe non-capture into X's half giving check or threatening a loose or more valuable target. |
+| `idea-unpin` | Removing a specific piece before exposed its king to a new slider attack; removing the same man now does not. |
+| `idea-room` | A bishop, knight or rook has at least three additional distinct legal destinations. |
+| `idea-bishops` | X captured a bishop. |
+| `idea-ahead` | Queen-for-queen or rook-for-rook capture and actual immediate recapture. |
+| `idea-centre-path` | A pawn advances without capture to one of the four central squares. |
+| `idea-path` | A friendly bishop, rook or queen gains at least three legal destinations through the newly vacated square, including that square and one beyond it. |
+| `idea-return` | The actual previous capture and this capture are on the same square. |
+| `idea-aim` | The moved slider now lines up with the opposing king or queen with exactly one intervening piece. |
+| `idea-control` | A non-king, not pinned, increases its count of controlled central squares. |
+| `idea-pair` | The moved piece gains two distinct attacks, two distinct protections, or one of each. |
+| `idea-safe` | The piece could legally be captured before, not now. |
+| `idea-central` | A bishop or knight moves into the four central squares and makes a new legal attack or defence from there. |
+| `idea-alt-room` | Only the better move gives a bishop, knight or rook at least three extra legal destinations. |
+| `idea-alt-path` | Only the alternative adds six or more legal options overall and opens that actual route (at least three extra legal destinations for the slider) beyond the vacated square for the named slider. |
+| `idea-alt-develop` | The better move develops a home bishop or knight and the game move does not. |
+| `idea-home` | Immediately after the development alternative only. |
+| `idea-alt-centre` | Only the alternative puts a pawn on one of the four central squares. |
+| `idea-alt-file` | A rook changes files to one without friendly pawns and with a usable forward line; the actual move did not reach the same kind of file. |
+| `idea-alt-castle` | Actual best move is legal castling. |
+| `idea-gap` | The played pawn move weakens the king’s shelter and the alternative preserves it. |
+| `idea-recapture` | A pawn capture creates a doubled or isolated pawn that the alternative avoids. |
+| `idea-doubled` | Only the played move increases the excess of pawns over occupied files. |
+| `idea-isolated` | Only the played move increases the count of pawns without a friendly pawn on either neighbouring file. |
+| `idea-queen` | The queen leaves its home square early, with three or more home minor pieces and no attack on it beforehand. |
+| `idea-rights` | Castling rights go from some to none without castling. |
+| `idea-retreat` | A non-king piece steps back although not attacked; the alternative does not retreat and leaves the source occupied. |
+| `idea-repeat` | The history proves that the same piece just moved on X's previous turn. |
+| `standing` | Context for a good move, based on verified chance bands or a forced reply. “Stays even” requires the same even band on both sides of the move. |
+| `standing-material` | After a lone recapture with a quiet saved answer: equal counts for every type, or exactly one type differs. |
+| `principle-give-pair` | An even piece trade. |
+| `principle-pair` | A safe, lasting new pair on a good pawn capture, not a piece just won. |
+| `principle-pair-choice` | The same pair on a weak capture; the alternative takes on the same square without creating the pair. |
+| `principle-again` | Actual history of the moved piece, not a square visit. |
+| `principle-queen` | First queen move from home, no capture, at least three minor pieces at home and a developing alternative. |
+| `principle-queen-hit` | A developing enemy knight or bishop can legally attack that queen. |
+| `principle-rights` | An unforced king move forfeits castling rights with both queens still present. |
+| `principle-ahead` | First even exchange while sufficiently ahead. If the trade is already named, explain the benefit without repeating the pieces. |
+| `principle-behind` | An even piece exchange on a weak move while behind by at least three points. |
+| `principle-cover` | An unforced pawn move reduces the two-row shelter in front of a flank king. |

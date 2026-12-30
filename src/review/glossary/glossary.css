@@ -1,0 +1,54 @@
+.word-page { padding: clamp(18px,4vw,46px) 0; color: var(--text-primary); }
+.word-page h1 { font-size: clamp(28px,4vw,42px); letter-spacing: -.035em; margin: 0 0 18px; }
+.word-page h2 { font-size: 18px; letter-spacing: -.015em; }
+.word-page label, .word-page [role='status'] { display: block; margin: 8px 0; font-size: 14px; color: var(--text-secondary); }
+.word-page input[type='search'] { width: min(100%, 32rem); min-height: 46px; font-size: 16px; }
+.word-index { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,205px),1fr)); gap: 28px 16px; margin-top: 28px; }
+.word-index section { border-top: 2px solid var(--accent-text); padding-top: 14px; }
+.word-index ul { margin: 9px 0 0; padding: 0; list-style: none; }
+.word-index li { border-bottom: 1px solid var(--border); }
+.word-page a, .word-all { color: var(--accent-text); text-underline-offset: 3px; text-decoration: none; }
+.word-page a:hover, .word-all:hover { text-decoration: underline; }
+.word-index a { display: flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--text-primary); }
+.word-detail { width: min(100%, 760px); margin: auto; }
+.word-detail > a, .word-related a, .word-all { display: inline-flex; align-items: center; min-height: 44px; }
+.word-detail .eyebrow { margin: 20px 0 6px; color: var(--text-secondary); }
+.word-related { margin-top: 26px; border-top: 1px solid var(--border); padding-top: 16px; display: flex; flex-wrap: wrap; gap: 0 20px; }
+.word-related h2 { flex-basis: 100%; }
+.word-example { display: grid; grid-template-columns: minmax(144px,41%) 1fr; gap: 20px; align-items: start; }
+.word-entry { --copy: 16px; line-height: 1.5; }
+.word-entry p { margin: 0; color: var(--text-primary); font-size: var(--copy); }
+.word-entry .word-meaning { font-size: calc(var(--copy) + 2px); margin: 0 0 18px; }
+.word-entry :is(h2,h3) { font-size: var(--copy); line-height: 1.35; margin: 0 0 4px; color: var(--text-primary); }
+.word-advice :is(h2,h3):not(:first-child) { margin-top: 14px; }
+.word-board { margin: 0; width: min(100%, 300px); }
+.word-board svg { width: 100%; display: block; aspect-ratio: 1; border-radius: 6px; }
+.word-board figcaption { margin: 6px 0 0; font-size: 13px; color: var(--text-secondary); line-height: 1.4; }
+.word-sheet {
+  position: fixed; inset: var(--word-top,12px) auto auto var(--word-left,12px);
+  margin: 0; width: min(498px,calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px);
+  padding: 0; color: var(--text-primary); background: var(--surface); border: 1px solid var(--border-control);
+  border-radius: 16px; box-shadow: var(--shadow-panel); overscroll-behavior: contain;
+}
+.word-sheet::backdrop { background: color-mix(in srgb, var(--scrim) 45%, transparent); }
+.word-sheet-inner { padding: 0 20px 8px; }
+.word-sheet-inner > header { display: flex; position: sticky; top: 0; z-index: 1; background: var(--surface); min-height: 56px; padding-top: 6px; gap: 8px; align-items: center; justify-content: space-between; }
+.word-sheet h2 { font-size: 20px; line-height: 1.2; letter-spacing: -.02em; }
+.word-sheet header button { width: 44px; min-height: 44px; font-size: 26px; flex-shrink: 0; color: var(--text-primary); }
+.word-sheet .word-entry { --copy: 14px; }
+.word-game { margin-top: 16px; padding: 14px 14px 4px; border-radius: 10px; background: var(--surface-raised); }
+.word-game button, .word-all { min-height: 44px; padding: 0; font-size: 14px; }
+.word-game button { color: var(--accent-text); font-weight: 600; }
+@media (max-width: 767px) {
+  .word-sheet { inset: auto 0 0; width: 100%; border-radius: 18px 18px 0 0; max-height: min(var(--word-room,75dvh), max(50dvh, calc(100dvh - 92vw - 60px))); padding-bottom: env(safe-area-inset-bottom); }
+  .word-sheet-inner { padding-inline: 16px; }
+  .word-sheet .word-example { gap: 16px; }
+}
+@media (max-width: 480px) {
+  .word-example { grid-template-columns: 1fr; gap: 16px; }
+  .word-board { width: min(100%, 226px); margin: auto; }
+  .word-sheet .word-board { width: min(54vw, 190px); }
+}
+@media (max-height: 470px) {
+  .word-sheet { max-height: calc(100dvh - 16px); }
+}

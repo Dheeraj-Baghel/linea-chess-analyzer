@@ -3,7 +3,7 @@ import { uciMove } from '../../chess.js';
 import { openingAt, positionKey } from '../../openings.js';
 import { gamePhases } from '../grading/phases.js';
 import { evaluationText, labelDoubt, shownLabel } from './evaluation.js';
-import { ERRORS } from './labels.jsx';
+import { picture } from '../coach/picture.js';
 
 // Turns the records of a review into what the screen shows. Everything on the screen comes from here;
 // nothing is judged here.
@@ -71,12 +71,16 @@ export function reviewLines(evidence) {
   return { played, better: best[0] && best[0] !== before.played ? movesFrom(before.fen, best) : [] };
 }
 
-// What the board marks for a comment: its squares, the reply it speaks of, and where the better move goes.
-export function boardMarks({ record, comment, lines }) {
-  if (!record) return { marks: [], arrows: [] };
-  const bad = ERRORS.includes(record.type), text = comment?.sentences.join(' ') ?? '', played = lines.played[0], reply = lines.played[1], better = lines.better[0], marks = new Map(), arrows = [];
-  for (const square of comment?.squares ?? []) if (square !== played?.to && square !== played?.from) marks.set(square, { square, tone: bad ? 'threat' : 'plan', label: 'In the comment' });
-  if (bad && better) marks.set(better.to, { square: better.to, tone: 'preferred', label: `${better.san} was better` });
-  if (bad && reply && text.includes(reply.san)) arrows.push({ from: reply.from, to: reply.to, explanationKind: 'threat', illustrative: true, label: `${reply.san} can follow` });
-  return { marks: [...marks.values()], arrows };
+// New playback lines may arrive before their comment. Until the pair is
+// ready, only the saved input of the visible card can supply the arrows.
+export function boardMarks({record,comment,input,lines,waiting,preview}) {
+  const [played,reply] = lines.played;
+  if (!record || preview || !comment?.parts?.length || !played || (waiting && !input)) return {marks:[],arrows:[]};
+  if (input && (input.before.played !== played.uci || input.before.fen !== played.before ||
+      (input.special ?? input.label) !== record.type)) return {marks:[],arrows:[]};
+  const result = picture(comment, {fen:played.after, before:played.before, played:played.uci,
+    reply:input ? input.after.result.line?.[0] : reply?.uci,
+    better:input ? input.before.result.line?.[0] : lines.better[0]?.uci, label:record.type});
+  const visible = result.shown.map(i => result.pictures[i]);
+  return {...result, marks:visible.flatMap(layer => layer.marks), arrows:visible.flatMap(layer => layer.arrows)};
 }

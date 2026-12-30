@@ -528,6 +528,8 @@ html:has(.home-screen) { overscroll-behavior-y: none; scroll-padding-top: 64px; 
 .gr-moves .gr-san,.inline-line button { color:var(--tone,var(--text-primary)); font-weight:650; font-size:14px; white-space:nowrap }
 /* The piece letter is the text; the figurine is drawn over it. */
 .notation-piece { font-size:0 }
+.notation-san { display:inline-block }
+.notation-san::first-letter { font-size:0 }
 .notation-piece::before { content:attr(data-glyph); font-family:"Apple Symbols","DejaVu Sans",serif; font-size:18px; vertical-align:-1px; line-height:1 }
 .inline-line { margin:4px 8px 4px 18px; border-left:2px solid var(--accent-text); padding:5px 0 5px 8px }
 .inline-line .variation-moves { display:flex; align-items:center; flex-wrap:wrap; gap:2px 4px }

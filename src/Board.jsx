@@ -1,12 +1,37 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { PIECE_NAMES, scoreText, advantage } from './chess';
 import MoveIcon, { FEEDBACK } from './review/ui/labels';
+import './review/ui/coachPicture.css';
+import { useCoachFocus } from './review/ui/CoachFocus.jsx';
+import { arrowOffsets } from './review/ui/arrowLayout.js';
 
 // Linea renders every board/piece surface with the cburnett SVG set (user request,
 // 22 Oct 2026). The old Unicode "figurine" style was removed; `style` is ignored.
 export function Piece({ piece, className = '' }) {
   if (!piece) return null;
   return <img aria-hidden="true" alt="" draggable="false" className={`piece-image ${className}`} src={`/pieces/cburnett/${piece.color}${piece.type}.svg`} />;
+}
+
+const coachInk = {
+  danger: 'var(--coach-danger)', good: 'var(--coach-good)', active: 'var(--coach-active)',
+  key: 'var(--coach-key)', gift: 'var(--coach-gift)',
+};
+
+// One local X axis per arrow. Reveal the stroke in that direction without
+// stretching the dash pattern. Piece images, badges and player ink sit above.
+function CoachArrow({ from, to, tone, type, label, point, id, offset, focus }) {
+  const a = point(from), b = point(to), dx = b.x - a.x, dy = b.y - a.y;
+  const move = type === 'move', tip = Math.hypot(dx,dy) - (move ? 33 : 19);
+  const path = move ? `M24 0 H${tip} m-15 -13 15 13 -15 13` : `M19 0 H${tip}`;
+  return <g transform={`translate(${a.x} ${a.y}) rotate(${Math.atan2(dy,dx)*180/Math.PI}) translate(0 ${offset})`}
+    data-coach-focus={focus} data-explanation-kind={tone} data-coach-arrow={type} data-arrow-from={from} data-arrow-to={to}>
+    <title>{label}</title>
+    <defs><clipPath id={id}><rect className="coach-grow" x="12" y="-22" width={tip} height="44" /></clipPath></defs>
+    <g clipPath={`url(#${id})`} strokeDasharray={move ? undefined : '10 10'}>
+      <path d={path} strokeWidth={move ? 12 : 8} stroke="white" opacity=".88" />
+      <path d={path} strokeWidth={move ? 8 : 4.5} stroke={coachInk[tone]} />
+    </g>
+  </g>;
 }
 
 function Arrow({ from, to, color, engine, best, illustrative, recommendation, explanationKind, label, index, point, id }) {
@@ -35,7 +60,12 @@ export function EvaluationBar({ line, flipped, thinking }) {
   </div>;
 }
 
-export default function Board({ chess, flipped, settings, lastMove, feedback, annotations, explanationMarks = [], onAnnotate, mode, tool, ink, engineArrows, onMove, announce, resetKey, onInteraction }) {
+export default function Board({ chess, flipped, settings, lastMove, feedback, annotations, explanationMarks = [], explanationArrows = [], onAnnotate, mode, tool, ink, engineArrows, onMove, announce, resetKey, onInteraction }) {
+  const focus = useCoachFocus();
+  if (focus?.overlay) {
+    explanationMarks = focus.overlay.marks;
+    explanationArrows = focus.overlay.arrows;
+  }
   const root = useRef(null), gesture = useRef(null);
   const [selected, setSelected] = useState(null), [drag, setDrag] = useState(null), [preview, setPreview] = useState(null);
   const [arrowStart, setArrowStart] = useState(null), [keyboardSquare, setKeyboardSquare] = useState('e4');
@@ -88,6 +118,7 @@ export default function Board({ chess, flipped, settings, lastMove, feedback, an
     const square = squareAt(event.clientX, event.clientY);
     if (!square) return;
     event.preventDefault();
+    focus?.send('clear');
     onInteraction();
     const piece = chess.get(square);
     const drawing = event.button === 2 || mode !== 'move';
@@ -142,6 +173,7 @@ export default function Board({ chess, flipped, settings, lastMove, feedback, an
     instead: 'var(--coach-path)', played: 'var(--action)', alternative: 'var(--success)', threat: 'var(--annotation-rose)',
     reply: 'var(--annotation-rose)', continuation: 'var(--annotation-amber)', route: 'var(--annotation-blue)',
   };
+  const offsets = arrowOffsets(explanationArrows);
   const allArrows = [...engineArrows.map((arrow, index) => ({ ...arrow, color: coachColors[arrow.explanationKind] || (arrow.best ? 'var(--success)' : engineColors[index]), engine: true, index })), ...annotations.filter(a => a.type === 'arrow').map((a, index) => ({ ...a, index: index + 10 })), ...(preview && preview.from !== preview.to ? [{ ...preview, index: 900 }] : [])];
   // Moved piece glides from its origin square (offset in square widths); badge pops after it lands.
   const slide = settings.animation && lastMove && !drag ? { '--slide-x': `${(files.indexOf(lastMove.from[0]) - files.indexOf(lastMove.to[0])) * 100 / .88}%`, '--slide-y': `${(ranks.indexOf(lastMove.from[1]) - ranks.indexOf(lastMove.to[1])) * 100 / .88}%` } : null;
@@ -152,10 +184,11 @@ export default function Board({ chess, flipped, settings, lastMove, feedback, an
         const capture = destination && /[ce]/.test(destination.flags);
         const isLast = lastMove && (lastMove.from === square || lastMove.to === square);
         const coachMark = explanationMarks.find(mark => mark.square === square);
+        const relations = explanationArrows.filter(a => a.from === square).map(a => `, coach: ${a.label} ${a.from} to ${a.to}`).join('');
         const marks = annotations.filter(a => a.type === 'square' && a.to === square);
-        return <button key={square} type="button" role="gridcell" data-square={square} tabIndex={keyboardSquare === square ? 0 : -1} aria-selected={selected === square} aria-label={`${square}, ${piece ? `${piece.color === 'w' ? 'White' : 'Black'} ${PIECE_NAMES[piece.type]}` : 'empty'}${destination ? capture ? ', legal capture' : ', legal destination' : ''}${square === checkedKing ? ', in check' : ''}${settings.coordinates && col === 0 ? `, rank ${rank}` : ''}${settings.coordinates && row === 7 ? `, file ${file}` : ''}${isLast ? ', last move' : ''}${coachMark?.tone ? ', coach highlight ' + coachMark.tone : ''}${marks.length ? ', manually highlighted' : ''}${settings.moveBadges && feedback && lastMove?.to === square ? `, ${FEEDBACK[feedback.type].label} move` : ''}`} style={isLast && settings.moveBadges && feedback ? { '--move-tint': FEEDBACK[feedback.type].color } : undefined} className={`square ${(file.charCodeAt(0) - 97 + Number(rank)) % 2 === 0 ? 'light' : 'dark'} ${isLast ? 'last-move' : ''} ${isLast && settings.moveBadges && feedback ? 'move-tinted' : ''} ${selected === square ? 'selected' : ''} ${square === checkedKing ? 'in-check' : ''} ${arrowStart === square ? 'arrow-origin' : ''}`} onKeyDown={event => keyboard(event, square)}>
+        return <button key={square} type="button" role="gridcell" data-square={square} tabIndex={keyboardSquare === square ? 0 : -1} aria-selected={selected === square} aria-label={`${square}, ${piece ? `${piece.color === 'w' ? 'White' : 'Black'} ${PIECE_NAMES[piece.type]}` : 'empty'}${destination ? capture ? ', legal capture' : ', legal destination' : ''}${square === checkedKing ? ', in check' : ''}${settings.coordinates && col === 0 ? `, rank ${rank}` : ''}${settings.coordinates && row === 7 ? `, file ${file}` : ''}${isLast ? ', last move' : ''}${coachMark ? ', coach: ' + (coachMark.label || 'highlight') : ''}${relations}${marks.length ? ', manually highlighted' : ''}${settings.moveBadges && feedback && lastMove?.to === square ? `, ${FEEDBACK[feedback.type].label} move` : ''}`} style={isLast && settings.moveBadges && feedback ? { '--move-tint': FEEDBACK[feedback.type].color } : undefined} className={`square ${(file.charCodeAt(0) - 97 + Number(rank)) % 2 === 0 ? 'light' : 'dark'} ${isLast ? 'last-move' : ''} ${isLast && settings.moveBadges && feedback ? 'move-tinted' : ''} ${selected === square ? 'selected' : ''} ${square === checkedKing ? 'in-check' : ''} ${arrowStart === square ? 'arrow-origin' : ''}`} onKeyDown={event => keyboard(event, square)}>
           {marks.map((mark, i) => <span key={i} className="square-mark" style={{ background: mark.color }} />)}
-          {coachMark && <span className="explanation-square" data-explanation-square={square} data-tone={coachMark.tone} title={coachMark.label} aria-hidden="true" />}
+          {coachMark && <span key={`${fen}/${coachMark.tone}/${coachMark.label}`} className="explanation-square" data-coach-focus={coachMark.focus} data-coach-shape={coachMark.tone === 'active' && !piece ? 'dot' : coachMark.tone} data-explanation-square={square} data-tone={coachMark.tone} title={coachMark.label} aria-hidden="true" />}
           {settings.coordinates && col === 0 && <span className="coordinate rank-label" aria-hidden="true" data-label={rank} />}
           {settings.coordinates && row === 7 && <span className="coordinate file-label" aria-hidden="true" data-label={file} />}
           {piece && <span key={lastMove?.to === square ? `moved-${lastMove.from}-${lastMove.to}-${lastMove.san}` : 'piece'} className={`piece-wrap ${drag?.from === square ? 'drag-origin' : ''} ${slide && lastMove?.to === square ? 'piece-slide' : ''}`} style={slide && lastMove?.to === square ? slide : undefined}><Piece piece={piece} style={settings.pieces} /></span>}
@@ -164,6 +197,9 @@ export default function Board({ chess, flipped, settings, lastMove, feedback, an
       })}
     </div>)}
     {settings.moveBadges && feedback && lastMove && (() => { const col = files.indexOf(lastMove.to[0]), row = ranks.indexOf(lastMove.to[1]); return <span key={`badge-${lastMove.from}-${lastMove.to}-${feedback.type}`} aria-hidden="true" className="board-feedback" style={{ left: `min(${(col + 1) * 12.5}%, calc(100% - 9px))`, top: `max(${row * 12.5}%, 9px)` }} title={FEEDBACK[feedback.type].label}><MoveIcon type={feedback.type} size={30} /></span>; })()}
+    {explanationArrows.length > 0 && <svg key={fen} className="coach-arrows" viewBox="0 0 800 800" aria-hidden="true">
+      {explanationArrows.map((arrow,i) => <CoachArrow key={`${arrow.from}/${arrow.to}/${arrow.tone}`} {...arrow} point={point} offset={offsets[i]} id={`coach-${uid}-${i}`} />)}
+    </svg>}
     <svg className="annotation-layer" viewBox="0 0 800 800" aria-hidden="true">
       {allArrows.map(arrow => <Arrow key={`${arrow.engine ? 'e' : 'm'}-${arrow.index}`} {...arrow} point={point} id={uid} />)}
     </svg>

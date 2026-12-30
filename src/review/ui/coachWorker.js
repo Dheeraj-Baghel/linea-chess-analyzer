@@ -1,7 +1,10 @@
-import { coach } from '../coach/comment.js';
+import { lesson } from '../coach/lesson.js';
 
-// A comment takes up to a few seconds, so it is never worked out on the page.
+// One computation for both views. Only the checked, plain card is rendered
+// by default. Explain can display the unmodified technical note on demand.
 self.onmessage = ({ data: { id, input } }) => {
-  let comment = null; try { const { sentences, squares, level } = coach(input); if (sentences.length) comment = { sentences, squares, level }; } catch { /* No comment is better than a wrong one; the label stands. */ }
+  let comment = null;
+  try { comment = lesson(input); }
+  catch { /* An invalid position must not show the previous move's lesson. */ }
   self.postMessage({ id, comment });
 };

@@ -75,7 +75,7 @@ export function doesOf(scene, facts = factsOf(scene), you = null) {
     case 'unpins': if (at(evidence.pinned) !== move.from) add('unpins', `frees ${pieceOn(before, at(evidence.pinned))} from the pin`, { squares: [evidence.pinned] }); break;
     case 'king-escape': add('king-escape', `gives the king a way out on ${evidence.square}`, { squares: [evidence.square], ...(importance < 2 ? { weight: 30 } : {}) }); break;
     case 'king-to-centre': add('king-to-centre', 'brings the king closer to the centre', { alone: true }); break;
-    case 'offers-trade': if (!list.some(item => item.type === 'offers-trade')) { const partner = after.board[at(evidence.with)]; if (typeOf(partner) === move.piece) add('offers-trade', `offers to trade ${plural(move.piece)}`, { alone: true, squares: [square, evidence.with] }); break; }
+    case 'offers-trade': if (!list.some(item => item.type === 'offers-trade')) { const partner = after.board[at(evidence.with)]; if (typeOf(partner) === move.piece) add('offers-trade', `offers to trade ${plural(move.piece)}`, { alone: true, squares: [square, evidence.with] }); } break;
     case 'answers-check': if (evidence.checkers.includes(square)) add('answers-check', `takes the ${PIECES[move.captured]} that gave check`, { dull: false, value: VALUE[move.captured] }); else if (evidence.how === 'blocks') add('blocks-check', 'blocks the check'); else if (evidence.how === 'moves-king') add('answers-check', 'steps out of check'); break;
     default:
   }

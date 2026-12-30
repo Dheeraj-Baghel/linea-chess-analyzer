@@ -24,6 +24,13 @@ describe('Practice from this review, never from a coach sentence', () => {
     expect(previewFor(e, reply)).toBe('Can you find a stronger move?');
     expect(previewFor(e, null)).not.toContain(e.best.san);
   });
+  it('keeps the old prompt choices but discloses no solution or notation', () => {
+    const prompt = (san, captured) => previewFor(getExercise(), {color:'b', san, captured, flags:'',to:'e4'});
+    expect(prompt('Qh4#')).toBe('Black can checkmate on the next move. Can you prevent it?');
+    expect(prompt('Qh4+')).toBe('Black can give check. Can you find a stronger move?');
+    expect(prompt('Nxe4','p')).toBe('Black can take your pawn. Can you find a stronger move?');
+    expect(prompt('Nf6')).toBe('Can you find a stronger move?');
+  });
   it('takes the exact previous board and recorded history from a settled error', () => {
     const e = getExercise();
     expect(e).toMatchObject({ id: 'testgame:3', fen: move.before, history: ['e2e4', 'e7e5'], color: 'w', best: { san: 'Nf3' } });

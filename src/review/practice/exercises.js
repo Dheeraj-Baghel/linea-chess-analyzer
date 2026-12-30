@@ -77,13 +77,13 @@ export function hintsFor({ best }) {
 
 // Only a reply in the actual played line is safe to show before a retry.
 // Never truncate a coach sentence: even its first words can name the answer.
-export function previewFor({ played }, reply) {
+export function previewFor(_exercise, reply) {
   const prompt = 'Can you find a stronger move?';
   if (!reply) return prompt;
   const side = reply.color === 'w' ? 'White' : 'Black';
-  if (reply.san.endsWith('#')) return `${side} can play ${reply.san}. Can you prevent checkmate?`;
-  if (reply.captured && !reply.flags.includes('e')) return `After ${played.san}, ${side} can take the ${PIECE_NAMES[reply.captured]} on ${reply.to}. ${prompt}`;
-  return reply.san.endsWith('+') ? `${side} can give check with ${reply.san}. ${prompt}` : prompt;
+  if (reply.san.endsWith('#')) return `${side} can checkmate on the next move. Can you prevent it?`;
+  if (reply.captured && !reply.flags.includes('e')) return `${side} can take your ${PIECE_NAMES[reply.captured]}. ${prompt}`;
+  return reply.san.endsWith('+') ? `${side} can give check. ${prompt}` : prompt;
 }
 
 // 'checking' isn't a failed attempt. Only a matching, finished position can

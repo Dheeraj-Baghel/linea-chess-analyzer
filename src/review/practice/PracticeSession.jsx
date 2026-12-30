@@ -17,6 +17,14 @@ function Player({ color, players }) {
   </div>;
 }
 
+// No solution data, including accessibility hints, enters the board until
+// this attempt is over. Playback has its own, single next-move arrow.
+export function answerMarks(verdict,step,selected,best) {
+  if (step !== null || !selected || !(verdict?.solved || verdict?.status === 'revealed')) return [];
+  const exact = selected.lan === best.uci;
+  return [{square:selected.to, tone:exact ? 'good' : 'active', label:exact ? 'better square' : 'sound solution'}];
+}
+
 function solution(exercise) {
   const chess = new Chess(exercise.fen), moves = [];
   for (const step of exercise.line ?? [exercise.best.uci]) {
@@ -66,8 +74,8 @@ function Exercise({ item, coordinator, practice, settings, appearance, index, to
     const key = event => {
       if (event.defaultPrevented || promotion) return;
       if (event.key === 'Escape') { event.preventDefault(); exit(); }
-      if (step !== null && !event.altKey && ['ArrowRight', 'ArrowLeft'].includes(event.key)) {
-        event.preventDefault(); setStep(Math.min(line.length, Math.max(0, step + (event.key === 'ArrowRight' ? 1 : -1))));
+      if ((step !== null || verdict?.status === 'revealed') && !event.altKey && ['ArrowRight', 'ArrowLeft'].includes(event.key)) {
+        event.preventDefault(); setStep(Math.min(line.length, Math.max(0, (step ?? 1) + (event.key === 'ArrowRight' ? 1 : -1))));
       }
     };
     window.addEventListener('keydown', key);
@@ -94,7 +102,7 @@ function Exercise({ item, coordinator, practice, settings, appearance, index, to
     }
   };
   const reveal = () => {
-    finish(false, true, tries); setStep(1);
+    finish(false, true, tries); setAttempt(line[0]);
     setVerdict({ status: 'revealed', title: 'The answer', text: `The engine’s move was ${exercise.best.san}.` });
   };
   const selected = step === null ? attempt : line[step - 1];
@@ -115,6 +123,7 @@ function Exercise({ item, coordinator, practice, settings, appearance, index, to
         <Player color={top} players={exercise.players} />
         <div inert={Boolean(verdict)}>
           <Board chess={board} flipped={flipped} settings={settings} lastMove={selected} mode="move" annotations={marks}
+            explanationMarks={answerMarks(verdict,step,selected,exercise.best)}
             onAnnotate={mark => setMarks(old => old.some(m => m.from === mark.from && m.to === mark.to)
               ? old.filter(m => m.from !== mark.from || m.to !== mark.to) : [...old, mark])} ink="var(--annotation-fern)"
             engineArrows={next ? [{ from: next.from, to: next.to, illustrative: true, explanationKind: 'alternative', label: next.san }] : []}
@@ -148,7 +157,7 @@ function Exercise({ item, coordinator, practice, settings, appearance, index, to
         {done && line.length > 0 && <div className="drill-line" role="group" aria-label="Suggested line">
           <p className="subtle-note">The engine’s line · step through the moves</p>
           <button aria-pressed={step === 0} onClick={() => setStep(0)}>Start</button>
-          {line.map((move, i) => <button key={i} aria-pressed={step === i + 1} onClick={() => setStep(i + 1)}>{moveLabel(move)}</button>)}
+          {line.map((move, i) => <button key={i} aria-pressed={step === i + 1 || (step === null && i === 0 && selected?.lan === move.lan)} onClick={() => setStep(i + 1)}>{moveLabel(move)}</button>)}
         </div>}
         {practice.progress.error && <p className="inline-error" role="alert">{practice.progress.error}</p>}
       </section>

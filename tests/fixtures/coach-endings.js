@@ -1,0 +1,30 @@
+// Hand-authored reader tests: the claim is supplied, not taken from lesson().
+// The last column changes the board but keeps the proposed move and wording.
+export const endingCases=[
+  ['king-attack','Kb2 Pa2 kh8 pd3','b2c3',"White's [king:c3] attacks Black's [pawn:d3].",'Kb2 Pa2 kh8 pd3 pe4'],
+  ['king-guard','Kb2 Pd4 kh8 ph7','b2c3',"White's [king:c3] protects White's passed [pawn:d4].",'Kb2 Pd4 Pe3 kh8 ph7'],
+  ['king-own-passer','Ka2 Pd5 kh8 ph7','a2b3',"White's [king:b3] moves closer to White's passed [pawn:d5].",'Ka2 Pd5 kh8 pe7'],
+  ['king-block','Ka3 kh8 pb5 Ph2','a3b4',"White's [king:b4] blocks Black's passed [pawn:b5].",'Ka3 kh8 pb5 Pc2'],
+  ['king-chase','Kb1 kh8 pd4 Pa3','b1c2',"White's [king:c2] can catch Black's passed [pawn:d4] if it pushes straight ahead.",'Kb1 kh8 pd4 Pa3 re3'],
+  ['king-keeps-out','8/p1k3pp/8/1P6/1KP5/7P/1r6/7R w - - 2 37','b4c5',"White's [king:c5] escapes check and keeps Black's [king:c7] away from White's [pawn:b5].",'8/p1k3pp/8/1P6/1KP5/7P/8/7R w - - 2 37'],
+  ['king-faces','Kd4 Pe3 ke6','d4e4',"The [kings:e4,e6] face each other, and Black has to give way.",'Kd4 Pa3 ke6'],
+  ['king-general','Kc2 Pa3 kh8 ph7','c2d3',"With no queens left, the [king:d3] becomes a strong piece: White's king moves closer to the centre.",'Kc2 Pa3 kh8 ph7 Qa1'],
+  ['king-near','Ka2 Ph3 kh8 pd5 pc6','a2b3',"White's [king:b3] gets closer to Black's passed [pawn:d5].",'Ka2 Ph3 kh8 pd5 pc6 pb2'],
+  ['king-room','Ka5 Rh1 kf4 rg6','a5b4',"White's [king:b4] has more room to move now.",'Ka5 Rh1 kf4 rg6 Pc3 Pc4 Pc5 Pb3'],
+  ['passer-guarded','Ka1 Pb5 Pc5 kh8 ph6','b5b6',"Another [pawn:c5] protects White's passed [pawn:b6], so Black's king cannot take it.",'Ka1 Pb5 Pc5 kh8 pa7'],
+  ['passer-pair','Ka1 Pb5 Pc4 kh8 ph6','c4c5',"White's two passed [pawns:c5,b5] can help each other forward.",'Ka1 Pb5 Pc4 kh8 pa7'],
+  ['passer-new','Ka1 Pd3 pc4 kh8 ph7','d3c4',"White's [pawn:c4] is now a passed pawn: no enemy pawn stands in its way or guards its path.",'Ka1 Pd3 pc4 kh8 pb6'],
+  ['runner','Ka7 kc7 Pb4 Pa3','b4b5',"White's [pawn:b5] cannot be caught: it can become a queen in three moves.",'Ka7 kc6 Pb4 Pa3'],
+  ['rook-own','Ka2 Ra1 Pd5 kh8 ph7','a1d1',"White's [rook:d1] stands behind White's passed [pawn:d5] and supports it.",'Ka2 Ra1 Pd5 kh8 ph7 Nd3'],
+  ['rook-enemy','Ka2 Ra8 pd5 kh7 ph6','a8d8',"White's [rook:d8] attacks Black's unprotected passed [pawn:d5] from behind.",'Ka2 Ra8 pd5 kh7 ph6 Nd7'],
+  ['rook-row','Ka2 Rb1 kh8 pd7 pf7','b1b7',"White's [rook:b7] reaches the row of Black's [pawn:d7]s and attacks one that nothing protects.",'Ka2 Rb1 kh8 pd7 pf7 bc7'],
+  ['rook-cut','Kb2 Ra1 kf5 Pb4 pc6','a1e1',"White's [rook:e1] cuts Black's [king:f5] off from all the pawns.",'Kb2 Ra1 kf5 Pb4 pc6 pg5'],
+  ['result','Ke5 Pd5 kc2','d5d6','With best play, White wins this ending.','Ke5 Pd5 kd7'],
+  ['pawn-contact','Ka1 Pc3 kh8 pc5','c3c4',"White's [pawn:c4] now blocks Black's [pawn:c5] from advancing.",'Ka1 Pc3 kh8 pc6'],
+  ['pawn-chain','Ka1 Pc3 Pb3 kh8 pc6','c3c4',"White's [pawn:c4] advances with support from another [pawn:b3].",'Ka1 Pc3 Pb3 kh8 ph7'],
+  ['pawn-pair','Ka1 Pg4 Ph2 kh8 pg7 ph7','h2h4',"White's [pawns:h4,g4] now stand side by side and cover the two squares in front of them.",'Ka1 Pg4 Ph2 kh8 pa7'],
+  ['pawn-exit','Kg2 Pg3 ka8 pg7','g3g4',"White's [pawn:g4] clears a square for White's [king:g2].",'Kg2 Pg3 ka8 pg7 ra3'],
+  ['pawn-space','Ka1 Ph2 ka8 pg6 ph6','h2h4',"If Black's [pawn:g6] moves up now, White's [pawn:h4] can take it.",'Ka1 Ph2 ka8 pg6 ph6 Pf4'],
+  ['activity','Ka1 Nb1 kh8 pa7','b1d2',"White's [knight:d2] is more active here: it can reach more safe squares.",'Ka1 Nb1 kh8 pa7 Pf3 Pf1 Pc4 Pe4'],
+];
+export const extraEndingKinds=['better-purpose','allows-purpose','finish-boxed'];

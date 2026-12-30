@@ -82,10 +82,13 @@ function Overview({ game, screen, ply, onStart, onNavigate }) {
 
 const nameList = moves => moves.map(moveLabel).join(' ');
 // What the saved lines show: the moves that can follow, and the better ones. Nothing else is claimed.
-function Explanation({ lines, record, onPlay }) {
+function Explanation({ lines, record, onPlay, comment }) {
+  const missedMate = comment?.parts?.some(p => ['missed-mate','finish-miss','finish-how','finish-chance'].includes(p.kind)
+    && p.from === 'before' && p.moves[0] === lines.better[0]?.uci);
   return <div className="gr-explain">
+    {comment?.exact?.sentences.length > 0 && <p className="coach-exact"><span>In moves</span>{comment.exact.sentences.join(' ')}</p>}
     {lines.played.length > 1 && <div className="better-continuation"><span>What can follow: <strong>{nameList(lines.played.slice(1, 7))}</strong></span><button className="text-button play-review-line" onClick={() => onPlay('played')}><Play size={14} />Play reviewed line</button></div>}
-    {lines.better.length > 0 && <div className="better-continuation"><span>Better: <strong>{nameList(lines.better.slice(0, 6))}</strong></span><button className="text-button play-review-line" onClick={() => onPlay('better')}><Play size={14} />Play the better line</button></div>}
+    {lines.better.length > 0 && <div className="better-continuation"><span>Better: <strong>{nameList(lines.better.slice(0, 6))}</strong></span><button className="text-button play-review-line" onClick={() => onPlay('better')}><Play size={14} />{missedMate ? 'Show the checkmate' : 'Play the better line'}</button></div>}
     <div className="move-coach-metrics"><span>Evaluation <b>{scoreText(record.before)} → {scoreText(record.after)}</b></span></div>
   </div>;
 }
@@ -101,7 +104,7 @@ function MoveCard({ game, screen, ply, onTry, onRetry, onShowLine, explain }) {
     {screen.preview ? <p className="gr-text">{screen.preview}</p> : record ? <Comment comment={comment} waiting={waiting} /> : <p className="gr-text">{!ply ? 'Press Next to step through the game move by move.' : review.status === 'running' ? 'This move is being reviewed.' : 'This move has not been reviewed yet. Run the game review to see its label.'}</p>}
     {!explain && onRetry && <button className="coach-retry" onClick={onRetry}><RotateCcw size={14} />Try this position again</button>}
     {screen.preview ? <button className="text-button coach-reveal" onClick={screen.reveal}>Show solution</button> : !explain && record && ERRORS.includes(record.type) && better && <button className="coach-alternative" onClick={() => onTry(ply - 1, lines.better.slice(0, 6))}>Try {better.san} instead <ArrowUpRight size={14} /></button>}
-    {explain && record && <Explanation key={ply} lines={lines} record={record} onPlay={onShowLine} />}
+    {explain && !screen.preview && record && <Explanation key={ply} lines={lines} record={record} comment={comment} onPlay={onShowLine} />}
   </section>;
 }
 
@@ -109,7 +112,7 @@ function MoveCard({ game, screen, ply, onTry, onRetry, onShowLine, explain }) {
 function TriedCard({ game, screen, variation, variationPly, onReturn, onShowLine, onSearch }) {
   const { branch, comment, waiting, lines } = screen, { record, status, error } = branch, [explain, setExplain] = useState(false), move = variation.moves[variationPly - 1], feedback = record && FEEDBACK[record.type];
   return <>
-    <section className="gr-card commentary-box variation-review-card" role="region" aria-label="Live variation move review" data-review-status={status} data-branch-ply={variationPly} style={feedback ? { '--tone': feedback.color } : undefined}>
+    <section className="gr-card commentary-box variation-review-card" role="region" aria-label="Live variation move review" data-review-status={status} aria-busy={Boolean(waiting)} data-branch-ply={variationPly} style={feedback ? { '--tone': feedback.color } : undefined}>
       <p className="variation-review-context">LIVE EXPLORATION</p>
       <div className="gr-card-head" aria-live="polite" aria-atomic="true">
         <span className={`gr-card-icon ${record ? '' : 'empty'}`}>{record && <MoveIcon type={record.type} size={24} />}</span>
@@ -118,7 +121,7 @@ function TriedCard({ game, screen, variation, variationPly, onReturn, onShowLine
       </div>
       {record ? <Comment comment={comment} waiting={waiting} /> : error && <p className="gr-text">{error}</p>}
       {record && <button className="text-button variation-explain-toggle" aria-expanded={explain} onClick={() => setExplain(value => !value)}><Lightbulb size={15} />{explain ? 'Hide move explanation' : 'Explain this move'}</button>}
-      {record && explain && <Explanation lines={lines} record={record} onPlay={onShowLine} />}
+      {record && explain && <Explanation lines={lines} record={record} comment={comment} onPlay={onShowLine} />}
       {TRIED_ACTION[status] && variationPly > 0 && <button className="button secondary variation-retry" onClick={() => { onSearch(); branch.retry(); }}><RefreshCw size={15} />{TRIED_ACTION[status]}</button>}
     </section>
     <div className="gr-actions">
@@ -138,16 +141,17 @@ function Guided({ game, screen, ply, playing, onTogglePlay, variation, variation
   const current = variation ? variationPly : ply, limit = variation ? variation.moves.length : total;
   const go = variation ? onVariationNavigate : onNavigate;
   // Where the panel scrolls (a phone held sideways), another move is shown from its label and comment.
+  const expanded = Boolean(explain && screen.record && !screen.preview);
   const body = useRef(null); useEffect(() => { if (body.current) body.current.scrollTop = 0; }, [ply, variation, variationPly]);
   return (
     <>
     <div ref={body} className="gr-body guided-review" role="region" aria-label="Guided game review">
       <div className="coach-stage">
         <img className="coach-portrait" src={`/mascot/coach-${coach}.webp`} alt={`Linea ${coach} coach`} />
-        {variation ? <TriedCard key={variationPly} game={game} screen={screen} variation={variation} variationPly={variationPly} onReturn={() => onNavigate(Math.min(total, variation.basePly + 1))} onShowLine={onShowLine} onSearch={onSearch} /> : <MoveCard game={game} screen={screen} ply={ply} onTry={onTry} onRetry={onRetry} onShowLine={onShowLine} explain={explain} />}
+        {variation ? <TriedCard key={variationPly} game={game} screen={screen} variation={variation} variationPly={variationPly} onReturn={() => onNavigate(Math.min(total, variation.basePly + 1))} onShowLine={onShowLine} onSearch={onSearch} /> : <MoveCard game={game} screen={screen} ply={ply} onTry={onTry} onRetry={onRetry} onShowLine={onShowLine} explain={expanded} />}
       </div>
       {!variation && <div className="gr-actions with-key-moment">
-        <button className="button secondary explain-toggle" aria-expanded={explain && Boolean(screen.record)} disabled={!screen.record} onClick={() => onExplain(!explain)}><Lightbulb size={16} />{explain && screen.record ? 'Hide' : 'Explain'}</button>
+        <button className="button secondary explain-toggle" aria-expanded={expanded} disabled={!screen.record} onClick={() => onExplain(!expanded)}><Lightbulb size={16} />{expanded ? 'Hide' : 'Explain'}</button>
         <button className="button primary" disabled={ply >= total} onClick={() => onNavigate(ply + 1)}><Play size={15} fill="currentColor" />Next</button>
         <KeyMoment next={screen.nextKey} onGo={onKeyMoment} className="button secondary" />
       </div>}

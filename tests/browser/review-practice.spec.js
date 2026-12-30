@@ -38,7 +38,9 @@ test('retry is an independent board: hints, game move, exact solution, reload an
   const { exercise } = await item(page);
   const searches = await page.evaluate(() => window.searches.length);
   await expect(button(page, 'Show solution')).toBeVisible();
+  const concealed = () => expect(page.locator('.coach-word, .coach-announcement, [data-coach-shape], [data-coach-arrow], [data-explanation-kind], [data-explanation-square], [data-square][aria-label*="coach:"]')).toHaveCount(0);
   await expect(page.locator('.coach-alternative, .explanation-square')).toHaveCount(0);
+  await concealed();
   await expect(page.locator('.coach-stage .gr-text')).not.toContainText(exercise.best.san);
   await button(page, 'Try this position again').click();
   const panel = page.locator('.drill-panel');
@@ -47,14 +49,18 @@ test('retry is an independent board: hints, game move, exact solution, reload an
   await expect(page.locator('.engine-arrow, .illustration-arrow, .board-feedback, .explanation-square')).toHaveCount(0);
   await clean(page);
   await button(page, 'Hint').click(); await expect(page.locator('.drill-hints li')).toHaveCount(1);
+  await concealed();
   await play(page, exercise.played.uci); await expect(panel).toContainText('That was the game move');
+  await concealed();
   await button(page, 'Try again').click(); await play(page, exercise.best.uci);
   await expect(panel).toHaveAttribute('data-retry-status', 'solved');
+  await expect(page.locator(`[data-explanation-square="${exercise.best.uci.slice(2,4)}"][data-tone="good"]`)).toHaveCount(1);
   expect(await page.evaluate(() => window.searches.length)).toBe(searches);
   expect((await item(page)).attempts).toMatchObject([{ hints: 1, tries: 2, solved: true, revealed: false }]);
   await button(page, 'Back to the review').first().click();
   await expect(counter(page)).toHaveText('3'); await expect(page.locator('.gr-move.current')).toContainText('g4');
   await expect(page.locator('.coach-alternative')).toContainText(exercise.best.san);
+  await expect(page.locator('[data-coach-arrow="move"][data-arrow-from="d8"][data-arrow-to="h4"]')).toHaveCount(1);
   expect((await originalPgn(page)).trim()).toBe(matePgn);
   await page.reload(); await expect(counter(page)).toHaveText('3');
   await button(page, 'Practice').click(); await expect(page.locator('.practice-item').filter({ hasText: 'g4' })).toContainText('1 attempt');
@@ -91,7 +97,12 @@ test('legacy practice is checked afresh on request, not on load; reveal in a nar
   await button(page, 'Practise 1 due position').click();
   await expect(page.locator('.drill-panel')).toBeVisible({ timeout: 60000 });
   expect(await page.evaluate(() => window.searches.length)).toBe(2);
+  await expect(page.locator('.drill-board [data-explanation-square], .drill-board [data-explanation-kind]')).toHaveCount(0);
   await clean(page); await button(page, 'Show the answer').click();
+  await expect(page.locator('.drill-board [data-explanation-square][data-tone="good"]')).toHaveCount(1);
+  await page.locator('.drill-line').getByRole('button',{name:'Start'}).click();
+  await expect(page.locator('.drill-board [data-explanation-square]')).toHaveCount(0);
+  await expect(page.locator('.drill-board .illustration-arrow')).toHaveCount(1);
   await expect(page.locator('.drill-line')).toBeVisible();
   const saved = await item(page);
   expect(saved.attempts[0]).toMatchObject({ solved: false, revealed: true });
@@ -118,4 +129,37 @@ test('storage full keeps the attempt available in memory; retry saving persists 
   expect(await page.evaluate(key => localStorage.getItem(key), practice)).toBeNull();
   await page.evaluate(() => { window.practiceFull = false; }); await button(page, 'Retry saving').click();
   await expect(page.getByRole('alert')).toHaveCount(0); expect((await item(page)).attempts).toHaveLength(1);
+});
+
+test('an open explanation does not reveal the next retry or make Explain take two clicks',async ({page})=>{
+  await start(page);
+  await page.getByRole('button',{name:/^Go to 1… e5,/}).click();
+  await button(page,'Explain').click();
+  await expect(button(page,'Hide')).toHaveAttribute('aria-expanded','true');
+  await button(page,'Next').click();
+  await expect(button(page,'Show solution')).toBeVisible();
+  await expect(button(page,'Explain')).toHaveAttribute('aria-expanded','false');
+  await expect(page.locator('.gr-explain, [data-coach-arrow], [data-coach-shape], [data-square][aria-label*="coach:"]')).toHaveCount(0);
+  await button(page,'Explain').click();
+  await expect(button(page,'Hide')).toHaveAttribute('aria-expanded','true');
+  await expect(button(page,'Show solution')).toHaveCount(0);
+  await expect(page.locator('.coach-exact')).toContainText('Qh4#');
+  await expect(page.locator('[data-arrow-from="d8"][data-arrow-to="h4"][data-coach-arrow="move"]')).toHaveCount(1);
+});
+
+test('only a revealed review has touchable words, and no words follow it into playback',async ({page})=>{
+  await start(page);
+  const targets=page.locator('.coach-word');await expect(targets).toHaveCount(0);
+  await expect(page.locator('[data-coach-focus],.coach-announcement')).toHaveCount(0);
+  await button(page,'Show solution').click();
+  const piece=page.locator('.gr-text [data-word-kind="piece"]').first();await expect(piece).toBeVisible();
+  const saved=await item(page),url=page.url(),searches=await page.evaluate(()=>window.searches.length);
+  await piece.hover();await expect(piece).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('[data-coach-focus="piece"]').first()).toBeVisible();
+  await page.mouse.move(1,1);await expect(piece).toHaveAttribute('aria-pressed','false');
+  expect(page.url()).toBe(url);expect(await item(page)).toEqual(saved);expect(await page.evaluate(()=>window.searches.length)).toBe(searches);
+  await button(page,'Explain').click();await button(page,'Play reviewed line').click();
+  await expect(page.locator('.explanation-summary').first()).toBeVisible();await expect(targets).toHaveCount(0);
+  await expect(page.locator('[data-coach-focus],.coach-announcement')).toHaveCount(0);
+  await page.keyboard.press('Escape');await expect(piece).toHaveAttribute('aria-pressed','false');
 });

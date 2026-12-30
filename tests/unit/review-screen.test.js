@@ -28,7 +28,24 @@ describe('what the screen reads from a review', () => {
 });
 describe('marks on the board', () => {
   const lines = reviewLines(evidenceOf(view(), {}, 3)), record = { type: 'blunder' };
-  it('draws the reply only when the comment names it', () => { const told = boardMarks({ record, lines, comment: { sentences: ['This allows Qh4#.'], squares: ['g4', 'h4'] } }); expect(told.arrows).toMatchObject([{ from: 'd8', to: 'h4' }]); expect(told.marks).toMatchObject([{ square: 'h4', tone: 'threat' }, { square: 'c3', tone: 'preferred' }]); expect(boardMarks({ record, lines, comment: { sentences: ['Nc3 was better.'], squares: [] } }).arrows).toEqual([]); });
+  it('draws the verified reply without parsing words or the exact note', () => {
+    const words = ['The ', { text: 'queen', squares: ['d8'] }, ' can give checkmate.'];
+    const mark = (from, moves) => boardMarks({record, lines, comment: { parts: [{kind:'mate-next',words,from,moves}], sentences:['The queen can give checkmate.'] }});
+    const told = mark('after',['d8h4']);
+    expect(told.arrows).toMatchObject([{from:'d8',to:'h4'}]);
+    // No red frame on the attacking queen; no green unless a part
+    // actually names the alternative. The red move alone is the danger.
+    expect(told.marks).toEqual([]);
+    expect(told.arrows[0]).toMatchObject({type:'move',tone:'danger'});
+    const both = boardMarks({record,lines,comment:{parts:[{kind:'mate-next',words,from:'after',moves:['d8h4']},
+      {kind:'better',from:'before',moves:['b1c3'],words:[{text:'knight',squares:['b1']}]}]}});
+    expect(both.marks).toMatchObject([{square:'c3',tone:'good'}]);
+    expect(both.arrows[1]).toMatchObject({from:'b1',to:'c3',tone:'good'});
+    expect(mark('before',['g2g4','d8h4']).arrows).toEqual(told.arrows);
+    expect(mark('before',['b1c3','d8h4']).arrows).toEqual([]);
+    expect(mark('after',[]).arrows).toEqual([]);
+    expect(boardMarks({record,lines,comment:{sentences:['Qh4#'], parts:[]}}).arrows).toEqual([]);
+  });
   it('marks no better move after a good one, and nothing without a label', () => { expect(boardMarks({ record: { type: 'excellent' }, lines, comment: null })).toEqual({ marks: [], arrows: [] }); expect(boardMarks({ record: null, lines, comment: null })).toEqual({ marks: [], arrows: [] }); });
 });
 describe('small rules of the screen', () => {

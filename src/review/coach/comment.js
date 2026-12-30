@@ -426,6 +426,8 @@ function threatened(c, fact) {
   const text = san(view, move), mate = text.endsWith('#'), top = mate ? null : concrete(doesOf(sceneOf(view, move), undefined, c.X.name)); if (!mate && !top) return null; return { type: 'threat-after', squares: fact.squares, text: `The threat is ${text}${top ? `, which ${top.plain ?? withAlso(top)}` : ''}.` };
 }
 function stopped(c, fact) {
+  const code = fact.evidence.moves[0];
+  if (code === c.answer[0] || code === c.input.quick?.after?.line?.[0]) return null;
   const view = pass(c.before), move = view && findMove(view, fact.evidence.moves[0]); if (!move) return null;
   return { type: 'threat-before', squares: fact.squares, text: `${c.Y.Name} ${c.Y.were} threatening ${san(view, move)}${purpose(c, view, move)}, and this stops it.` };
 }

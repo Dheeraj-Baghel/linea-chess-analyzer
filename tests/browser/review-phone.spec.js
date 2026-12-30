@@ -20,7 +20,9 @@ const blunder = async page => {
 async function reachable(page, scope) {
   for (const item of await page.locator(scope).locator('button:visible:not(:disabled)').all()) {
     await item.scrollIntoViewIfNeeded(); const box = await item.boundingBox(), name = await item.evaluate(node => node.getAttribute('aria-label') || node.textContent), { width, height } = page.viewportSize();
-    expect(box.x, name).toBeGreaterThanOrEqual(0); expect(box.x + box.width, name).toBeLessThanOrEqual(width); expect(box.y + box.height, name).toBeLessThanOrEqual(height + 1); expect(box.height, name).toBeGreaterThanOrEqual(36);
+    expect(box.x, name).toBeGreaterThanOrEqual(0); expect(box.x + box.width, name).toBeLessThanOrEqual(width); expect(box.y + box.height, name).toBeLessThanOrEqual(height + 1); // Inline sentence targets use their own 24px minimum, not the toolbar size.
+    const inline = await item.evaluate(node=>node.matches('.gr-text button.coach-word'));
+    expect(box.height, name).toBeGreaterThanOrEqual(inline ? 24 : 36);
     await item.click({ trial: true });
   }
 }
@@ -30,9 +32,12 @@ const sideways = page => page.evaluate(() => document.documentElement.scrollWidt
 
 test('on a phone the label and the comment stay with the board, and Full explanation opens them in the review', async ({ page }) => {
   await guided(page, 390, 844); await blunder(page); await expect(card(page)).toBeHidden(); await tab(page, 'Board').click();
-  await expect(card(page).locator('h3')).toHaveText('g4 is a blunder'); await expect(card(page).locator('.gr-text')).toContainText('Qh4#', { timeout: 20000 }); const words = await card(page).locator('.gr-text').innerText(); await expect(card(page).locator('.gr-eval-box')).toHaveText('−M1');
+  await expect(card(page).locator('h3')).toHaveText('g4 is a blunder'); await expect(card(page).locator('.gr-text')).toHaveText("Black can checkmate in one move: the queen checks, and the king's own pieces block its way out. The pawn could have blocked this check before moving. A different pawn move that lets the bishop out was much better.", { timeout: 20000 });
+  await expect(card(page).locator('.gr-text')).not.toHaveText(/[0-9+#=]|O-O/);
+  const words = await card(page).locator('.gr-text').innerText(); await expect(card(page).locator('.gr-eval-box')).toHaveText('−M1');
   await button(page, 'Next move (Right arrow)').click(); await expect(card(page).locator('h3')).toHaveText('Qh4# is the best move'); await button(page, 'Previous move (Left arrow)').click();
   await button(page, 'Full explanation').click(); await expect(tab(page, 'Review')).toHaveAttribute('aria-pressed', 'true'); await expect(page.locator('.gr-card .gr-text')).toHaveText(words); await expect(page.locator('.gr-explain')).toContainText('What can follow: 2… Qh4#');
+  await expect(page.locator('.gr-explain > .coach-exact:first-child')).toContainText('Qh4#');
   await overviewReview(page); await tab(page, 'Board').click(); await expect(card(page)).toHaveCount(0); // The overview has no current move to speak of.
 });
 
@@ -48,7 +53,9 @@ test('a line is played on the board of a phone and leads back to the tab it was 
 
 test('a tried move is judged beside the board of a phone, and the game is one tap away', async ({ page }) => {
   await guided(page, 390, 844); await blunder(page); await tab(page, 'Board').click(); const better = page.locator('.board-coach .coach-alternative'), san = (await better.innerText()).match(/Try (\S+) instead/)[1]; await better.click();
-  await expect(tried(page).locator('h3')).toHaveText(BETTER, { timeout: 30000 }); await expect(tried(page).locator('h3')).toContainText(san); await expect(tried(page).locator('.gr-text')).toHaveText(/\S/, { timeout: 20000 }); await expect(card(page)).toHaveCount(0); await button(page, 'Return to game').click(); await expect(counter(page)).toHaveText('2'); await expect(tried(page)).toHaveCount(0);
+  await expect(tried(page).locator('h3')).toHaveText(BETTER, { timeout: 30000 }); await expect(tried(page).locator('h3')).toContainText(san); await expect(tried(page).locator('.gr-text')).toHaveText(/\S/, { timeout: 20000 }); await expect(card(page)).toHaveCount(0);
+  await expect(tried(page).locator('.coach-word').first()).toBeVisible();
+  await button(page, 'Return to game').click(); await expect(counter(page)).toHaveText('2'); await expect(tried(page)).toHaveCount(0);
   await clickMove(page, 'h2', 'h3'); await expect(tried(page).locator('h3')).toHaveText(/^h3 is /, { timeout: 30000 }); await button(page, 'Details').click(); await expect(page.getByRole('heading', { name: 'Game Review', exact: true })).toBeVisible(); await expect(page.locator('.gr-card h3')).toHaveText(/^h3 is /);
 });
 
@@ -88,7 +95,12 @@ for (const [width, height] of SMALL) test(`the board, a line and a tried move fi
   test.setTimeout(150000); await guided(page, width, height); await blunder(page); const phone = await tab(page, 'Board').isVisible();
   if (phone) { await tab(page, 'Board').click(); await expect(page.locator('.board-coach .gr-text')).toHaveText(/\S/, { timeout: 20000 }); await check(page, 'board', '.board-column .review-back-bar, .board-coach'); } else { await expect(page.locator('.board-coach')).toHaveCount(0); await button(page, 'Explain').click(); }
   await button(page, phone ? 'Play the line' : 'Play reviewed line').click(); await expect(line(page)).toHaveCount(1); await check(page, 'line', '.explanation-playback'); await page.keyboard.press('Escape');
-  await page.locator('.coach-alternative:visible').click(); await expect(page.locator('h3[data-label]:visible').first()).toHaveText(BETTER, { timeout: 30000 }); await check(page, 'tried move', phone ? '.board-coach' : '.review-column .gr-card, .review-column .gr-actions');
+  await page.locator('.coach-alternative:visible').click(); await expect(page.locator('h3[data-label]:visible').first()).toHaveText(BETTER, { timeout: 30000 }); // A provisional label can still become Book, replacing all the word buttons.
+  const triedCard = phone ? tried(page) : page.locator('.variation-review-card');
+  await expect(triedCard).toHaveAttribute('data-review-status','complete',{timeout:30000});
+  await expect(triedCard).toHaveAttribute('aria-busy','false');
+  await expect(triedCard.locator('.coach-word').first()).toBeVisible();
+  await check(page, 'tried move', phone ? '.board-coach' : '.review-column .gr-card, .review-column .gr-actions');
 });
 });
 
@@ -110,4 +122,55 @@ test('a long player name does not reach into the board on a small phone', async 
 test('the focus view keeps the comment with the board', async ({ page }) => {
   await guided(page, 1280, 720); await blunder(page); await expect(card(page)).toHaveCount(0); await button(page, 'Analysis tools').click(); await page.getByRole('dialog').getByRole('button', { name: 'Expand board into focus view', exact: true }).click();
   await expect(card(page).locator('h3')).toHaveText('g4 is a blunder'); await button(page, 'Full explanation').click(); await expect(page.locator('.review-panel')).toBeVisible(); await expect(page.locator('.gr-explain')).toBeVisible(); await expect(card(page)).toHaveCount(0);
+});
+
+test('320px: reduced motion keeps the reply and mate static and never leaves the last diagram behind',async ({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await guided(page,320,700); await blunder(page); await tab(page,'Board').click();
+  await expect(page.locator('[data-coach-arrow="move"][data-arrow-from="d8"][data-arrow-to="h4"]')).toBeVisible();
+  await expect(page.locator('.coach-grow').first()).toHaveCSS('animation-name','none');
+  await expect(page.locator('.explanation-square').first()).toHaveCSS('animation-name','none');
+  await button(page,'Next move (Right arrow)').click();
+  await expect(card(page).locator('h3')).toHaveText('Qh4# is the best move');
+  await expect(page.locator('[data-coach-arrow="move"], [data-explanation-square][data-tone="good"]')).toHaveCount(0);
+  await expect(page.locator('[data-coach-arrow="line"][data-arrow-from="h4"][data-arrow-to="e1"]')).toBeVisible();
+  await expect(page.locator('[data-explanation-square="e1"]')).toHaveCSS('animation-name','none');
+  await expect(page.locator('.chessboard')).toBeInViewport({ratio:1});
+});
+
+test.describe('coach words on a touch screen',()=>{
+  test.use({hasTouch:true,reducedMotion:'reduce'});
+  test('320px: tap, replace, tap again, tap the board and switch to plain review text',async ({page})=>{
+    await guided(page,320,700);await blunder(page);
+    await expect(page.locator('.review-column .gr-text .coach-word')).toHaveCount(0);
+    await tab(page,'Board').tap();const prose=card(page).locator('.gr-text');
+    const first=prose.locator('.coach-word').first(),piece=prose.locator('[data-word-kind="piece"]').first();
+    await expect(first).toBeVisible();await expect(piece).toBeVisible();
+    const url=page.url(),text=await prose.textContent();
+    const heights=await prose.locator('.coach-word').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().height));
+    expect(Math.min(...heights)).toBeGreaterThanOrEqual(24);
+    await first.tap();await expect(first).toHaveAttribute('aria-pressed','true');
+    await piece.tap();await expect(first).toHaveAttribute('aria-pressed','false');
+    await expect(piece).toHaveAttribute('aria-pressed','true');
+    await expect(page.locator('[data-coach-focus="piece"]').first()).toHaveCSS('animation-name','none');
+    await piece.tap();await expect(page.locator('[data-coach-focus]')).toHaveCount(0);
+    await first.tap();await page.locator('[data-square="a4"]').tap();await expect(first).toHaveAttribute('aria-pressed','false');
+    await expect(counter(page)).toHaveText('3');expect(page.url()).toBe(url);expect(await sideways(page)).toBeLessThanOrEqual(1);
+    await first.tap();await tab(page,'Review').tap();await expect(page.locator('.review-column .gr-text')).toHaveText(text);
+    await expect(page.locator('.coach-word, [data-coach-focus]')).toHaveCount(0);
+    await tab(page,'Board').tap();await expect(first).toHaveAttribute('aria-pressed','false');
+  });
+  test('board fixture: scrolling from a word is not a tap',async ({page})=>{
+    await page.setViewportSize({width:320,height:568});await page.goto('/sample');
+    await page.evaluate(async ()=>{const {present}=await import('/tests/fixtures/coach-board.jsx');present(1);});
+    const host=page.locator('#diagram-test'),word=host.locator('.coach-word').first();await expect(word).toBeVisible();
+    // Leave room below the comment to scroll the real dialog with a finger.
+    await host.evaluate(el=>{el.style.height='440px';el.style.overflowY='auto';el.style.touchAction='pan-y';el.appendChild(document.createElement('div')).style.height='640px';});
+    await word.scrollIntoViewIfNeeded();const box=await word.boundingBox(),client=await page.context().newCDPSession(page);
+    const start=await host.evaluate(e=>e.scrollTop);
+    const touch=(type,dy=0)=>client.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:box.x+box.width/2,y:box.y+box.height/2-dy}]});
+    await touch('touchStart');for(const distance of [12,32,58,90]) await touch('touchMove',distance);await touch('touchEnd');
+    await expect.poll(()=>host.evaluate(e=>e.scrollTop)).toBeGreaterThan(start);
+    await expect(host.locator('[aria-pressed="true"], [data-coach-focus]')).toHaveCount(0);await client.detach();
+  });
 });

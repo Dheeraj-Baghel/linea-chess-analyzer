@@ -1,0 +1,50 @@
+/* Separate from move grades, engine lines and the annotation palette. White
+   edging and a dark outer hairline work on both colours of every board. */
+.coach-arrows {
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  z-index: 1; fill: none; stroke-linecap: round; stroke-linejoin: round;
+}
+/* Only while a coach line is present: let the pieces, lettering and the
+   player's drawings stack across squares, above that continuous line. */
+.chessboard:has(> .coach-arrows) .square { isolation: auto; }
+.chessboard .explanation-square:is([data-tone='danger'], [data-tone='key'], [data-tone='active'], [data-tone='gift'], [data-tone='good']) {
+  --rim: clamp(2px, .47cqw, 3px);
+  inset: 5%; z-index: 1; border: var(--rim) solid currentColor; border-radius: 9%;
+  box-shadow: 0 0 0 1px #fff, inset 0 0 0 1px #fffc, 0 1px 3px #1116;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+.chessboard .explanation-square[data-tone='danger'] { color: var(--coach-danger); }
+.chessboard .explanation-square[data-tone='good'] {
+  color: var(--coach-good); border-radius: 0; background: none;
+  clip-path: polygon(0 0, 34% 0, 34% 22%, 66% 22%, 66% 0, 100% 0, 100% 34%, 78% 34%, 78% 66%, 100% 66%, 100% 100%, 66% 100%, 66% 78%, 34% 78%, 34% 100%, 0 100%, 0 66%, 22% 66%, 22% 34%, 0 34%);
+}
+.chessboard .explanation-square[data-tone='active'] { color: var(--coach-active); border-radius: 50%; border-style: dashed; }
+.chessboard .explanation-square[data-coach-shape='dot'] { inset: 41%; border: 0; background: var(--coach-active); }
+.chessboard .explanation-square[data-tone='key'] {
+  color: var(--coach-key); border-radius: 28%;
+  box-shadow: 0 0 0 1px #553705, inset 0 0 0 1px #553705;
+}
+.chessboard .explanation-square[data-tone='gift'] {
+  color: var(--coach-gift); border: clamp(4px, .84cqw, 6px) double; background: #ffffff52; background-clip: border-box;
+}
+.chessboard .square:has(.explanation-square) .square-mark, .chessboard:has(.coach-arrows) .square-mark { z-index: 2; }
+@keyframes coach-reveal { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes coach-appear { from { opacity: 0; } to { opacity: var(--coach-opacity, 1); } }
+@media (prefers-reduced-motion: no-preference) {
+  .animate-pieces .coach-grow { transform-box: fill-box; transform-origin: left center; animation: coach-reveal 250ms ease-out both; }
+  .animate-pieces .explanation-square:is([data-tone='danger'], [data-tone='key'], [data-tone='active'], [data-tone='gift'], [data-tone='good']) { animation: coach-appear 145ms ease-out both; }
+}
+.coach-exact > span { display: block; color: var(--text-secondary); font-size: 12px; font-weight: 600; line-height: 1.35; margin-bottom: 2px; }
+
+/* A word changes only the explanatory ink, not piece opacity, the grade,
+   engine arrows, or the player's own square and arrow annotations. */
+.chessboard [data-coach-focus='faint'] { --coach-opacity: .22; opacity: var(--coach-opacity); }
+.chessboard .explanation-square:is([data-coach-focus='piece'],[data-coach-focus='idea']) {
+  --rim: clamp(2.5px,.68cqw,4px); outline: 1px solid currentColor; outline-offset: 1px;
+}
+.coach-arrows [data-coach-focus='idea'] { filter: drop-shadow(0 0 2px white); }
+.coach-arrows [data-coach-focus='idea'][data-coach-arrow='line'] path:last-child { stroke-width: 6; }
+.coach-arrows [data-coach-focus='idea'][data-coach-arrow='move'] path:last-child { stroke-width: 10; }
+@media (prefers-reduced-motion: no-preference) {
+  .animate-pieces .coach-arrows [data-coach-arrow], .animate-pieces .explanation-square[data-coach-shape] { transition: opacity 140ms ease-out; }
+}

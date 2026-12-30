@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import { ArrowLeft, Check, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Eye, Lightbulb, Moon, RotateCcw, Search, Sun } from 'lucide-react';
 import Board from '../Board';
@@ -13,6 +13,8 @@ import './learn.css';
 // catalogue; LessonPage is a reusable player driven entirely by lesson data, and
 // each lesson (with its engine results) is its own chunk, fetched when opened.
 const BASE = '/learn/gambits';
+const WordsPage = lazy(()=>import('../review/glossary/WordsPage.jsx'));
+const WORDS = '/learn/words';
 const plain = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const noop = () => {};
 const sideName = side => side === 'w' ? 'White' : 'Black';
@@ -41,6 +43,7 @@ function ThemeButton() {
 
 export default function Learn() {
   const [path, go] = usePath();
+  const words = path===WORDS || path.startsWith(`${WORDS}/`);
   const [progress, setProgress] = useState(() => readProgress());
   const update = useCallback((lessonId, change) => setProgress(current => { const next = recordProgress(current, lessonId, change); writeProgress(next); return next; }), []);
   const id = path.startsWith(`${BASE}/`) ? decodeURIComponent(path.slice(BASE.length + 1)) : null;
@@ -55,16 +58,19 @@ export default function Learn() {
     return () => { live = false; };
   }, [lessonId]);
   const ready = loaded?.id === lessonId ? loaded : null, lesson = ready?.lesson || null;
-  useEffect(() => { document.title = entry ? `${entry.name} · Linea Learn` : 'Gambits · Linea Learn'; }, [entry]);
+  useEffect(() => { if(!words) document.title = entry ? `${entry.name} · Linea Learn` : 'Gambits · Linea Learn'; }, [entry,words]);
   return <div className="learn">
     <a className="skip-link" href="#learn-main">Skip to content</a>
     <header className="learn-top">
       <a className="learn-brand" href="/" aria-label="Linea home">linea<span>.</span></a>
-      <nav aria-label="Learn sections"><Link to={BASE} go={go} aria-current={!id ? 'page' : undefined}>Gambits</Link></nav>
+      <nav aria-label="Learn sections"><Link to={BASE} go={go} aria-current={!words && !id ? 'page' : undefined}>Gambits</Link>
+        <Link to={WORDS} go={go} aria-current={words?'page':undefined}>Chess words</Link></nav>
       <ThemeButton />
     </header>
     <main id="learn-main" tabIndex={-1}>
-      {!id ? <Explorer go={go} progress={progress} />
+      {words ? <Suspense fallback={<p role="status">Opening chess words…</p>}>
+        <WordsPage id={path.slice(WORDS.length+1)} go={go} Link={Link} />
+      </Suspense> : !id ? <Explorer go={go} progress={progress} />
         : lesson ? <LessonPage key={lesson.id} lesson={lesson} evaluations={ready.evaluations} go={go} saved={progress.lessons[lesson.id]} percent={lessonProgress(lesson, progress).percent} update={update} />
           : lessonId ? <LessonWait entry={entry} go={go} failed={Boolean(ready?.failed)} />
             : <Planned entry={entry} go={go} />}

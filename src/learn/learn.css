@@ -156,3 +156,8 @@
   .lesson-tabs button { font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { .gambit-card.ready { transition: none; } .gambit-card.ready:hover { transform: none; } }
+@media (max-width: 440px) {
+  .learn .learn-top { gap: 10px; }
+  .learn .learn-brand { font-size: 22px; }
+  .learn .learn-top nav { gap: 10px; font-size: 13px; white-space: nowrap; }
+}

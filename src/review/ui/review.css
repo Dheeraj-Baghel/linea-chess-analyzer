@@ -3,6 +3,7 @@
 .move-coach-metrics { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 12px 0; margin-top: 12px; border-block: 1px solid var(--border-control); }
 .move-coach-metrics > span { display: flex; flex-direction: column; gap: 4px; color: var(--text-secondary); font-size: 12px; }
 .move-coach-metrics b { color: var(--text-primary); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.coach-exact { margin: 0; font-size: 13px; line-height: 1.5; color: var(--text-primary); overflow-wrap: anywhere; }
 .better-continuation { display: flex; align-items: flex-start; flex-direction: column; gap: 4px; margin-top: 8px; }
 .better-continuation > span { color: var(--text-secondary); font-size: 13px; line-height: 1.6; }
 .better-continuation strong { color: var(--text-primary); font-weight: 600; }
