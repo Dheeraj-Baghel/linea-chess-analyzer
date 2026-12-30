@@ -161,3 +161,9 @@
   .learn .learn-brand { font-size: 22px; }
   .learn .learn-top nav { gap: 10px; font-size: 13px; white-space: nowrap; }
 }
+
+@media (max-width: 560px) {
+  .learn .learn-top { flex-wrap: wrap; justify-content: space-between; row-gap: 0; padding-top: 4px; position: static; }
+  .learn .learn-top nav { order: 3; width: 100%; justify-content: space-between; }
+  .learn-tools { top: 0; }
+}

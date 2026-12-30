@@ -14,6 +14,8 @@ import './learn.css';
 // each lesson (with its engine results) is its own chunk, fetched when opened.
 const BASE = '/learn/gambits';
 const WordsPage = lazy(()=>import('../review/glossary/WordsPage.jsx'));
+const Openings = lazy(() => import('./Openings.jsx'));
+const OPENINGS = '/learn/openings';
 const WORDS = '/learn/words';
 const plain = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const noop = () => {};
@@ -43,6 +45,7 @@ function ThemeButton() {
 
 export default function Learn() {
   const [path, go] = usePath();
+  const openings = path === OPENINGS || path.startsWith(`${OPENINGS}/`);
   const words = path===WORDS || path.startsWith(`${WORDS}/`);
   const [progress, setProgress] = useState(() => readProgress());
   const update = useCallback((lessonId, change) => setProgress(current => { const next = recordProgress(current, lessonId, change); writeProgress(next); return next; }), []);
@@ -58,17 +61,20 @@ export default function Learn() {
     return () => { live = false; };
   }, [lessonId]);
   const ready = loaded?.id === lessonId ? loaded : null, lesson = ready?.lesson || null;
-  useEffect(() => { if(!words) document.title = entry ? `${entry.name} · Linea Learn` : 'Gambits · Linea Learn'; }, [entry,words]);
+  useEffect(() => { if(!words && !openings) document.title = entry ? `${entry.name} · Linea Learn` : 'Gambits · Linea Learn'; }, [entry,words,openings]);
   return <div className="learn">
     <a className="skip-link" href="#learn-main">Skip to content</a>
     <header className="learn-top">
       <a className="learn-brand" href="/" aria-label="Linea home">linea<span>.</span></a>
-      <nav aria-label="Learn sections"><Link to={BASE} go={go} aria-current={!words && !id ? 'page' : undefined}>Gambits</Link>
+      <nav aria-label="Learn sections"><Link to={BASE} go={go} aria-current={!words && !openings && !id ? 'page' : undefined}>Gambits</Link>
+        <Link to={OPENINGS} go={go} aria-current={openings ? 'page' : undefined}>Openings</Link>
         <Link to={WORDS} go={go} aria-current={words?'page':undefined}>Chess words</Link></nav>
       <ThemeButton />
     </header>
     <main id="learn-main" tabIndex={-1}>
-      {words ? <Suspense fallback={<p role="status">Opening chess words…</p>}>
+      {openings ? <Suspense fallback={<p role="status">Loading openings…</p>}>
+        <Openings base={OPENINGS} id={path.slice(OPENINGS.length + 1)} go={go} Link={Link} LinePlayer={LinePlayer} />
+      </Suspense> : words ? <Suspense fallback={<p role="status">Opening chess words…</p>}>
         <WordsPage id={path.slice(WORDS.length+1)} go={go} Link={Link} />
       </Suspense> : !id ? <Explorer go={go} progress={progress} />
         : lesson ? <LessonPage key={lesson.id} lesson={lesson} evaluations={ready.evaluations} go={go} saved={progress.lessons[lesson.id]} percent={lessonProgress(lesson, progress).percent} update={update} />
@@ -211,22 +217,16 @@ function Overview({ lesson, evaluations, setTab }) {
 function Lines({ lesson, evaluations, read, onRead }) {
   const [chapterId, setChapterId] = useState(lesson.chapters[0].id);
   const chapter = lesson.chapters.find(item => item.id === chapterId);
-  const sans = useMemo(() => chapterMoves(chapter), [chapter]), positions = useMemo(() => replay(sans), [sans]);
+  const sans = useMemo(() => chapterMoves(chapter), [chapter]);
   const [step, setStep] = useState(lesson.setup.length);
   const last = sans.length, current = Math.min(step, last);
   const choose = id => { setChapterId(id); setStep(lesson.setup.length); };
   const reached = current === last;
   useEffect(() => { if (reached && !read[chapter.id]) onRead(chapter.id); }, [reached, chapter.id, read, onRead]);
-  const key = event => {
-    if (event.target.closest('input, select, textarea, [role="tab"]')) return;
-    const next = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: last }[event.key];
-    if (next === undefined) return;
-    event.preventDefault(); setStep(Math.max(0, Math.min(last, next)));
-  };
   const note = current ? chapterNote(chapter, current - 1) : '';
-  return <div className="lesson-layout interactive" onKeyDown={key}>
-    <LessonBoard fen={positions[current].fen} lastMove={positions[current].move} flipped={lesson.side === 'b'} />
-    <div className="lesson-panel">
+  return <LinePlayer sans={sans} current={current} setStep={setStep} flipped={lesson.side === 'b'}
+    setupLength={lesson.setup.length} note={note}
+    verdict={reached && <div className="lesson-verdict"><p>{chapter.verdict.text}</p><Evaluation evaluations={evaluations} id={chapter.id} /></div>}>
       <div className="lesson-chapters" role="group" aria-label="Lines in this lesson">
         {lesson.chapters.map(item => <button type="button" key={item.id} aria-pressed={item.id === chapterId} onClick={() => choose(item.id)}>
           <span className={`chapter-kind kind-${item.kind}`}>{CHAPTER_KINDS[item.kind]}</span><span>{item.title}</span>{read[item.id] && <Check size={15} aria-label="Studied" />}
@@ -234,13 +234,29 @@ function Lines({ lesson, evaluations, read, onRead }) {
       </div>
       <h2 className="lesson-line-title">{chapter.title}</h2>
       <p className="lesson-summary">{chapter.summary}</p>
+  </LinePlayer>;
+}
+
+function LinePlayer({ sans, current, setStep, flipped, setupLength = 0, note, verdict, children }) {
+  const positions = useMemo(() => replay(sans), [sans]);
+  const last = sans.length, reached = current === last;
+  const key = event => {
+    if (event.target.closest('input, select, textarea, [role="tab"]')) return;
+    const next = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: last }[event.key];
+    if (next === undefined) return;
+    event.preventDefault(); setStep(Math.max(0, Math.min(last, next)));
+  };
+  return <div className="lesson-layout interactive" onKeyDown={key}>
+    <LessonBoard fen={positions[current].fen} lastMove={positions[current].move} flipped={flipped} />
+    <div className="lesson-panel">
+      {children}
       <ol className="lesson-moves" aria-label="Moves of this line">
         {sans.map((san, index) => <li key={index} className={index % 2 ? 'black' : 'white'}>{index % 2 === 0 && <span className="move-number">{index / 2 + 1}.</span>}
-          <button type="button" aria-current={current === index + 1 ? 'step' : undefined} className={index < lesson.setup.length ? 'setup' : ''} onClick={() => setStep(index + 1)}>{san}</button></li>)}
+          <button type="button" aria-current={current === index + 1 ? 'step' : undefined} className={index < setupLength ? 'setup' : ''} onClick={() => setStep(index + 1)}>{san}</button></li>)}
       </ol>
       <div className="lesson-note" aria-live="polite">
         {current === 0 ? <p>The starting position. Step forward to follow the line.</p> : <p><b>{Math.ceil(current / 2)}{current % 2 ? '.' : '...'} {sans[current - 1]}</b>{note ? ` — ${note}` : ''}</p>}
-        {reached && <div className="lesson-verdict"><p>{chapter.verdict.text}</p><Evaluation evaluations={evaluations} id={chapter.id} /></div>}
+        {verdict}
       </div>
       <div className="lesson-transport" role="group" aria-label="Step through the line">
         {/* aria-disabled, not disabled: a disabled button drops focus, and the arrow keys would stop working at either end. */}
