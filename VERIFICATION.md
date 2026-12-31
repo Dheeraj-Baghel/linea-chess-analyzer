@@ -51,7 +51,7 @@ and pawn ending repeats the same verdict on each move, with a different reply.
 
 ## GitHub / Vercel release — 26 October 2026
 
-**[Live Linea](https://linea-chess-analyzer.vercel.app)** is deployed from the
+**[Live Linea](https://lineachess.vercel.app)** is deployed from the
 existing private repository's `redesign` branch. Baseline `main` is untouched.
 Local lint/data/build, **417 units**, **19 targeted production Chromium workflows**,
 and Vercel's Git-triggered Linux clean install/full unit/build gate passed.

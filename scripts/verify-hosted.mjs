@@ -1,6 +1,6 @@
 // Hosted Linea verification: real public HTTPS, native Stockfish, native storage.
 // No engine responses, saved reviews or provider responses are injected.
-// Run LINEA_HOSTED_URL=https://linea-chess-analyzer.vercel.app node scripts/verify-hosted.mjs
+// Run LINEA_HOSTED_URL=https://lineachess.vercel.app node scripts/verify-hosted.mjs
 import { chromium, devices } from 'playwright';
 import { expect } from '@playwright/test';
 import assert from 'node:assert/strict';
@@ -10,7 +10,7 @@ import { createHash } from 'node:crypto';
 import { ENGINE_BUILD } from '../src/engineBuild.js';
 import { matePgn, shortPgn, guidedReview, originalPgn, currentFen, clickMove, square, counter } from '../tests/browser/helpers.js';
 
-const base = process.env.LINEA_HOSTED_URL || 'https://linea-chess-analyzer.vercel.app';
+const base = process.env.LINEA_HOSTED_URL || 'https://lineachess.vercel.app';
 const output = 'artifacts/testing/vercel';
 await fs.mkdir(output, { recursive: true });
 const checks = [], errors = [], failures = [], responses = [], cancelledMedia = [];

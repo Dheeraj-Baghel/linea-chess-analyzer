@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { matePgn, guidedReview, originalPgn } from '../tests/browser/helpers.js';
-const base = process.env.LINEA_HOSTED_URL || 'https://linea-chess-analyzer.vercel.app';
+const base = process.env.LINEA_HOSTED_URL || 'https://lineachess.vercel.app';
 const output = 'artifacts/testing/vercel';
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ headless: true });

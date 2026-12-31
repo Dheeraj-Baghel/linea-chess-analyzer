@@ -19,7 +19,7 @@ Vercel on 26 October 2026. Only Linea is covered; no other project is uploaded.
 
 - Account/team: `softtech10` (existing Vercel Hobby account).
 - Dedicated project: `linea-chess-analyzer`; framework Vite; Node.js **24.x**.
-- Public URL: **https://linea-chess-analyzer.vercel.app**.
+- Public URL: **https://lineachess.vercel.app**.
 - Initial verified deployment: `dpl_2uvyjuv5wYDVzyyU3KUdMyfyJpNR`, source
   commit `1f8ce87` on `redesign`; Git-triggered Linux cloud build is Ready.
 - Repository root is this application folder, not the multi-app workspace.
