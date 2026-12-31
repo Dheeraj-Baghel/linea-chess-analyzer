@@ -32,10 +32,33 @@ if (import.meta.env.DEV && location.pathname === '/demo-record' && new URLSearch
   // Phase 1F: the board shell is its own chunk, so /insights no longer downloads
   // and parses it. The request starts here, before React renders anything.
   const shell = import('./App');
+  // Start parsing the renderer in parallel with the board workspace.
+  if (document.getElementById('linea-hero-preload')) import('./HeroChessScene').catch(() => {});
   const App = React.lazy(() => shell);
   createRoot(document.getElementById('root')).render(<React.Suspense fallback={null}><App /></React.Suspense>);
-  // Offline preparation (which caches the engine) waits until the page has
-  // loaded and the browser is idle, so it never competes with the first screen.
-  const prepare = () => (window.requestIdleCallback ? window.requestIdleCallback(registerOfflineAssets, { timeout: 4000 }) : setTimeout(registerOfflineAssets, 1200));
-  if (document.readyState === 'complete') prepare(); else window.addEventListener('load', prepare, { once: true });
+  if (import.meta.env.PROD) {
+    const prepare = () => window.requestIdleCallback
+      ? window.requestIdleCallback(registerOfflineAssets, { timeout: 4000 })
+      : setTimeout(registerOfflineAssets, 1200);
+    const afterLoad = () => {
+      if (document.readyState === 'complete') prepare();
+      else window.addEventListener('load', prepare, { once: true });
+    };
+    if (location.pathname !== '/' || matchMedia('(prefers-reduced-motion: reduce)').matches) afterLoad();
+    else {
+      // Keep the entire board rise and piece drop free of offline downloads.
+      const events = new AbortController();
+      const release = () => {
+        if (events.signal.aborted) return;
+        events.abort();
+        clearTimeout(deadline);
+        afterLoad();
+      };
+      const deadline = setTimeout(release, 45000);
+      window.addEventListener('linea-hero-skipped', release, { signal: events.signal });
+      window.addEventListener('linea-entrance-complete', () => {
+        requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(release, 250)));
+      }, { once: true, signal: events.signal });
+    }
+  }
 }

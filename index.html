@@ -16,6 +16,23 @@
         }
       } catch { /* Storage may be unavailable. */ }
     </script>
+    <script>
+      // Start these requests with HTML, before the app shell or Three.js parses.
+      if (location.pathname === '/' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        let enabled = true;
+        try { enabled = JSON.parse(localStorage.getItem('linea-display-v3') || localStorage.getItem('linea-display-v2') || '{}').animation !== false; } catch {}
+        if (enabled) {
+          const link = document.createElement('link');
+          link.rel = 'preload';
+          link.href = '/models/staunton/pieces-v1.glb';
+          link.as = 'fetch';
+          link.crossOrigin = 'anonymous';
+          link.fetchPriority = 'high';
+          link.id = 'linea-hero-preload';
+          document.head.appendChild(link);
+        }
+      }
+    </script>
     <title>Linea — Chess analysis studio</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>

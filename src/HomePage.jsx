@@ -3,13 +3,11 @@ import { Chess } from 'chess.js';
 import { SAMPLE_PGN } from './chess';
 
 const loadHeroScene = () => import('./HeroChessScene');
-// Warm the 3D module only when the homepage is the first screen.
-const startsAtHome = () => !/^\/(insights$|sample$|review\/|games\/|player-report\/)/.test(window.location.pathname);
 const motionPreference = '(prefers-reduced-motion: reduce)';
-if (typeof window !== 'undefined' && startsAtHome() && !matchMedia(motionPreference).matches) loadHeroScene();
 const HeroChessScene = lazy(loadHeroScene);
 class SceneBoundary extends Component {
   constructor(props) { super(props); this.state = { failed: false }; }
+  componentDidCatch() { window.dispatchEvent(new Event('linea-hero-skipped')); }
   static getDerivedStateFromError() { return { failed: true }; }
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
@@ -52,6 +50,9 @@ export default function HomePage({ onImport, paused, motionEnabled }) {
       hero.removeEventListener('linea-board-ready', start);
     };
   }, [interactive, reveal]);
+  useEffect(() => {
+    if (!interactive) window.dispatchEvent(new Event('linea-hero-skipped'));
+  }, [interactive]);
   const fallback = <StaticBoard fen={fen} />;
 
   return <main className="homepage" ref={root}>

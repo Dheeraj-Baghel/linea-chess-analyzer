@@ -8,8 +8,8 @@ import { advanceHeroMotion, HERO_ANGLE, heroScrollAngle } from './heroMotion';
 
 // Pieces: Poly Haven "Chess Set" (Riley Queen, CC0) - see public/models/staunton/NOTICE.md.
 // The board is a procedural maple/walnut wooden board (user-selected Staunton + wood direction).
-// Uncompressed source glTF + 1k JPEG textures (user preference: no compression).
-const PIECE_URL = '/models/staunton/chess_pieces_1k.gltf';
+// Original uncompressed geometry. The custom glass shader uses no Poly Haven images.
+const PIECE_URL = '/models/staunton/pieces-v1.glb';
 useLoader.preload(GLTFLoader, PIECE_URL);
 // Entrance: board rises/sweeps in, then pieces drop file-by-file.
 const ENTRANCE = { board: 1.4, pieceDelay: .45, stagger: .028, drop: .55, height: 2.2 };
@@ -18,17 +18,6 @@ const easeOut = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
 const easeBack = t => { t = Math.min(1, Math.max(0, t)); const c = 1.4; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
 const MODEL_SQUARE = 0.0578817; // source grid pitch in metres; scene square = 1 unit
 const TYPE_NAMES = { p: 'pawn', r: 'rook', n: 'knight', b: 'bishop', q: 'queen', k: 'king' };
-// Some glTF exports store normalized int attributes; transforming them in place
-// clamps to [-1, 1] and flattens tall pieces, so expand to float32 first.
-function toFloatGeometry(source) {
-  const geometry = new THREE.BufferGeometry(); geometry.setIndex(source.index ? source.index.clone() : null);
-  for (const [name, attribute] of Object.entries(source.attributes)) {
-    const values = new Float32Array(attribute.count * attribute.itemSize);
-    for (let i = 0; i < attribute.count; i++) for (let c = 0; c < attribute.itemSize; c++) values[i * attribute.itemSize + c] = attribute.getComponent(i, c);
-    geometry.setAttribute(name, new THREE.BufferAttribute(values, attribute.itemSize));
-  }
-  return geometry;
-}
 // On a software rasterizer a second full scene render for transmitted light
 // can block the import controls for seconds. Keep the 3D models, but use a
 // single pass with specular highlights. Never store or send renderer info.
@@ -57,9 +46,9 @@ function extractPieces(gltf, software) {
     if (!match) return;
     const type = Object.keys(TYPE_NAMES).find(key => TYPE_NAMES[key] === match[1]), key = match[2][0] + type;
     if (result[key]) return;
-    // Bake the node's rotation/scale (quantization stores scale on nodes), then centre on its own base.
+    // The packed model stores full precision non-interleaved float attributes.
     node.updateWorldMatrix(true, false);
-    const geometry = toFloatGeometry(node.geometry).applyMatrix4(node.matrixWorld); geometry.computeBoundingBox();
+    const geometry = node.geometry.clone().applyMatrix4(node.matrixWorld); geometry.computeBoundingBox();
     // Centre the foot rather than the silhouette, especially for the knight.
     const floor = geometry.boundingBox.min.y;
     const vertices = geometry.getAttribute('position'), point = new THREE.Vector3(), foot = new THREE.Box3();
@@ -88,7 +77,19 @@ function woodTexture(base, grain, seed, size = 256) {
 }
 function Instances({ geometry, material, positions, entrance }) {
   const ref = useRef(null);
-  const write = (progress) => { const matrix = new THREE.Matrix4(); positions.forEach(([x, y, z, rotation = 0, order = 0], index) => { const t = entrance ? easeBack((progress - ENTRANCE.pieceDelay - order * ENTRANCE.stagger) / ENTRANCE.drop) : 1; const s = Math.max(.001, t); matrix.makeRotationY(rotation); matrix.scale(new THREE.Vector3(s, s, s)); matrix.setPosition(x, y + (1 - Math.min(1, t)) * ENTRANCE.height, z); ref.current.setMatrixAt(index, matrix); }); ref.current.instanceMatrix.needsUpdate = true; ref.current.computeBoundingSphere(); };
+  const matrix = useMemo(() => new THREE.Matrix4(), []);
+  const scale = useMemo(() => new THREE.Vector3(), []);
+  const write = (progress) => {
+    positions.forEach(([x, y, z, rotation = 0, order = 0], index) => {
+      const t = entrance ? easeBack((progress - ENTRANCE.pieceDelay - order * ENTRANCE.stagger) / ENTRANCE.drop) : 1;
+      matrix.makeRotationY(rotation);
+      matrix.scale(scale.setScalar(Math.max(.001, t)));
+      matrix.setPosition(x, y + (1 - Math.min(1, t)) * ENTRANCE.height, z);
+      ref.current.setMatrixAt(index, matrix);
+    });
+    ref.current.instanceMatrix.needsUpdate = true;
+    ref.current.computeBoundingSphere();
+  };
   useLayoutEffect(() => { write(entrance ? entrance.current : 1); }, [positions]); // eslint-disable-line react-hooks/exhaustive-deps
   const previous = useRef(null);
   useFrame(() => { if (entrance && previous.current !== entrance.current) { previous.current = entrance.current; write(entrance.current); } });
@@ -120,7 +121,7 @@ function Scene({ fen, active, host, motion, onFailure }) {
   }, [gl, scene, software]);
   useEffect(() => () => { Object.values(assets.pieces).forEach(({ geometry, material }) => { geometry.dispose(); material.dispose(); }); Object.values(assets.materials).forEach(value => value.dispose()); assets.textures.forEach(value => value.dispose()); [assets.tile, assets.frame, assets.inlay, assets.particleGeometry].forEach(value => value.dispose()); }, [assets]);
   useEffect(() => { assets.particleGeometry.setDrawRange(0, size.width < 600 ? 24 : 80); }, [assets, size.width]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     camera.zoom = size.width < 768 ? .62 * Math.min(1, size.width / Math.max(1, size.height)) : 1;
     camera.updateProjectionMatrix();
     invalidate();
@@ -135,12 +136,18 @@ function Scene({ fen, active, host, motion, onFailure }) {
   }, [fen]);
   useFrame((_, delta) => {
     if (!active) return;
+    // Use each display refresh only while the board is visible and active.
+    if (!host.current?.isConnected) return;
     if (entrance.current < ENTRANCE_END) {
       entrance.current = Math.min(ENTRANCE_END, entrance.current + Math.min(delta, 1 / 20));
       const b = easeOut(entrance.current / ENTRANCE.board);
       stage.current.position.y = (1 - b) * -2.4;
       stage.current.rotation.y = (1 - b) * .22;
       stage.current.scale.setScalar(.82 + .18 * b);
+      if (entrance.current === ENTRANCE_END) {
+        host.current.dataset.entrance = 'complete';
+        window.dispatchEvent(new Event('linea-entrance-complete'));
+      }
     }
     const rotation = motion.current;
     const angle = advanceHeroMotion(rotation, delta);
@@ -155,7 +162,6 @@ function Scene({ fen, active, host, motion, onFailure }) {
       data.angle = String(angle);
       data.scrollAngle = String(rotation.offset);
     }
-    invalidate();
   }, -1);
   return <group dispose={null}>
     <ambientLight intensity={.35} /><directionalLight position={[5, 9, 6]} intensity={2.6} color="#fff1d6" /><directionalLight position={[-6, 5, -7]} intensity={1.6} color="#c9d4ff" /><pointLight position={[0, 4, -6]} intensity={18} color="#C45226" distance={14} />
@@ -206,5 +212,5 @@ export default function HeroChessScene({ fen, container, onFailure, paused }) {
       if (touch && surface.hasPointerCapture(touch.id)) surface.releasePointerCapture(touch.id);
     };
   }, [active, container]);
-  return <div className="hero-scene" ref={host} data-active={active} aria-hidden="true"><Canvas frameloop="demand" dpr={[1, 1.25]} camera={{ position: [4.6, 6.2, 6.4], fov: 46 }} gl={{ antialias: true, alpha: true, powerPreference: 'low-power', toneMapping: THREE.ACESFilmicToneMapping }}><Scene fen={fen} active={active} host={host} motion={motion} onFailure={onFailure} /></Canvas></div>;
+  return <div className="hero-scene" ref={host} data-active={active} aria-hidden="true"><Canvas frameloop={active ? 'always' : 'demand'} dpr={[1, 1.25]} camera={{ position: [4.6, 6.2, 6.4], fov: 46 }} gl={{ antialias: true, alpha: true, powerPreference: 'default', toneMapping: THREE.ACESFilmicToneMapping }}><Scene fen={fen} active={active} host={host} motion={motion} onFailure={onFailure} /></Canvas></div>;
 }
