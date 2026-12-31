@@ -1,5 +1,6 @@
+import SiteHeader, { SiteLogo, ThemeButton } from './SiteHeader';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { Sparkles, Target, Check, CircleHelp, Clipboard, CornerUpRight, Download, Eraser, FileText, Grid3X3, Keyboard, Maximize2, Minimize2, Moon, Sun, Plus, PencilLine, Settings2, ShieldCheck, SlidersHorizontal, Square, Trash2, Upload, X } from 'lucide-react';
+import { Sparkles, Target, Check, CircleHelp, Clipboard, CornerUpRight, Download, Eraser, FileText, Grid3X3, History, ChartNoAxesColumn, ArrowLeft, Maximize2, Minimize2, PencilLine, SlidersHorizontal, Square, Trash2, Upload, X } from 'lucide-react';
 import Board, { EvaluationBar, Piece } from './Board';
 import { EnginePanel } from './Panels';
 import PlaybackSettings from './PlaybackSettings';
@@ -76,9 +77,8 @@ export default function App() {
     document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--canvas').trim();
     try { localStorage.setItem('linea.appearance', appearance); } catch { /* Session only. */ }
   }, [appearance, dark]);
-  const appearanceButton = <IconButton className="appearance-button" icon={dark ? Sun : Moon}
-    label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-    onClick={() => setAppearance(dark ? 'light' : 'dark')} />;
+  const toggleTheme = () => setAppearance(dark ? 'light' : 'dark');
+  const appearanceButton = <ThemeButton dark={dark} toggle={toggleTheme} />;
   const [screen, setScreen] = useState(() => { const route = readWorkspaceRoute(); return route.kind === 'saved' ? 'opening' : route.kind === 'sample' ? 'board' : ['games', 'player-report'].includes(route.kind) ? route.kind : 'home'; });
   const [drill, setDrill] = useState(null);
   const [openError, setOpenError] = useState('');
@@ -150,6 +150,14 @@ export default function App() {
   });
   const analysis = useReviewScreen({ game, ply, variation, variationPly, local, coordinator, active: screen === 'board' && !drill, engineEnabled, guided, restored });
   const practice = usePractice(game, analysis, ply, variation);
+  useEffect(() => {
+    const url = new URL(location.href);
+    if (url.pathname !== '/' || url.searchParams.get('practice') !== '1') return;
+    url.searchParams.delete('practice');
+    window.history.replaceState(window.history.state, '', url);
+    practice.store.load();
+    setModal('practice');
+  }, [practice.store]);
   const view = useReviewLayout({ review: analysis, game, guided, phone: layout.phone, tab: mobileTab, setTab: setMobileTab, setPlaying });
   const review = practice.preview ? {
     ...analysis, preview: practice.preview, reveal: practice.reveal, marks: { marks: [], arrows: [] },
@@ -419,9 +427,12 @@ export default function App() {
   const explainMove = open => { if (open) practice.reveal(); view.setExplain(open); };
   const showReview = explain => { setFocusMode(false); setMobileTab('review'); explainMove(explain); };
   const retry = practice.exercise ? () => startPractice([practice.exercise], true) : null;
-  const practiceButton = <button className="text-button practice-trigger" onClick={() => { setPlaying(false); practice.store.load(); setModal('practice'); }} aria-label="Practice" title="Practice">
-    <Target size={16} aria-hidden="true"/><span>Practice</span>
-  </button>;
+  const openPractice = () => { setPlaying(false); practice.store.load(); setModal('practice'); };
+  // Automatic engine analysis can run before the player enters guided review.
+  const reviewing = game.moves.length > 0 && Boolean(guided || variation || line);
+  const showExport = !reviewing && !layout.condensed;
+  const openExport = () => setModal('export');
+  const backLabel = game.source?.returnReportId ? '← Back to player report' : '← Back';
   if (drill) return <Suspense fallback={<p role="status">Opening practice…</p>}>
     <PracticeSession queue={drill.queue} coordinator={coordinator} practice={practice} settings={settings} appearance={appearanceButton}
       back={drill.fromReview ? 'Back to the review' : 'Back to practice'}
@@ -429,52 +440,56 @@ export default function App() {
   </Suspense>;
   return <div className={`app workspace-new ${screen === 'home' ? 'home-screen' : screen === 'games' ? 'history-screen' : ''} ${focusMode ? 'focus-view' : ''} ${screen === 'board' && layout.short ? 'layout-short' : ''} ${settings.animation ? '' : 'motion-off'}`}>
     <a className="skip-link" href={screen === 'board' ? '#analysis-board' : '#product-main'}>{screen === 'board' ? 'Skip to chessboard' : 'Skip to content'}</a>
-    {screen !== 'board' && <header className="app-header">
-      <div className="header-inner">
-        <a href="/" className="brand" aria-label="Linea chess analysis" onClick={event => { event.preventDefault(); goHome(); }}><img alt="" src="/favicon.svg" /><span>linea<span className="brand-dot">.</span></span></a>
-        <span className="header-divider" /><span className="brand-caption">Analysis studio</span>
-        <nav className="header-actions" aria-label="Workspace controls">
-          <span className="privacy-label"><ShieldCheck size={15} />Local analysis</span>
-          {practiceButton}
-          <a className="text-button learn-link" href="/learn/gambits">Learn</a>
-          <button className="text-button recent-games-button" aria-label={screen === 'games' ? 'Recent games' : 'Recent local games'} onClick={() => local.show()}>Recent<span>{screen === 'games' ? ' games' : ' local games'}</span></button>
-          {screen !== 'games' && <IconButton icon={Keyboard} label="Keyboard shortcuts and help (?)" onClick={() => setModal('help')} />}
-          {appearanceButton}
-          <IconButton icon={Settings2} label="Display settings" onClick={() => setModal('settings')} />
-          <button className="button primary import-button" aria-label={screen === 'home' ? 'Review my game' : 'Import game'} onClick={() => { setPlaying(false); setModal('import'); }}>
-            {screen === 'games' ? <Plus size={17} /> : <Upload size={16} />}<span>{screen === 'home' ? <>Review<span className="import-word"> my game</span></> : <>Import<span className="import-word"> game</span></>}</span>
-          </button>
-        </nav>
-      </div>
-    </header>}
+    {screen !== 'board' && <SiteHeader dark={dark} toggle={toggleTheme} onHome={goHome}
+      onPractice={openPractice} tools={{
+        onRecent: screen === 'home' ? () => local.show() : null,
+        onSettings: () => setModal('settings'), onHelp: () => setModal('help'),
+      }}>
+      {(screen === 'games' || screen === 'player-report') && <>
+        {screen === 'games'
+          ? <button aria-label="Import game" title="Import a game or switch account" onClick={() => setModal('import')}><Upload size={17} />Import</button>
+          : <button aria-label="← Back to games" onClick={() => { batch.pause(); goGames(); }}><ArrowLeft size={17} />Games</button>}
+        <button aria-label={screen === 'games' ? 'Recent games' : 'Recent local games'} onClick={() => local.show()}><History size={17} />Recent</button>
+        <button aria-label="Recent player reports" onClick={() => setModal('reports')}><ChartNoAxesColumn size={17} />Reports</button>
+      </>}
+    </SiteHeader>}
     <div id="product-main" tabIndex={-1}>
     {screen === 'opening' && <p role="status">Opening saved game…</p>}
     {screen === 'home' && <HomePage paused={Boolean(modal)} motionEnabled={settings.animation} onImport={() => setModal('import')} />}
-    {screen === 'games' && <GamesPage practiceButton={practiceButton} onRecent={() => local.show()} onHelp={() => setModal('help')} state={browseState} browser={browser} onImport={() => setModal('import')} onAnalyze={analyze} onReports={() => setModal('reports')} onOpen={row => importGame('pgn', row.pgn, { provider: row.provider, id: row.id, url: row.url, username: row.username || browseState.username, color: row.color })} />}
+    {screen === 'games' && <GamesPage state={browseState} browser={browser} onAnalyze={analyze} onOpen={row => importGame('pgn', row.pgn, { provider: row.provider, id: row.id, url: row.url, username: row.username || browseState.username, color: row.color })} />}
     {screen === 'player-report' && <Suspense fallback={<p role="status">Opening player report…</p>}>
-      <PlayerReportPage state={batchState} batch={batch} onBack={goGames} onOpen={openMoment}
+      <PlayerReportPage state={batchState} batch={batch} onOpen={openMoment}
         onPractise={positions => { practice.store.add(positions, true); setModal('practice'); }} />
     </Suspense>}
     {screen === 'board' && <main className="workspace">
       <h1 className="sr-only">{game.isSample ? 'Ruy Lopez · an open-ended study' : game.headers.Event && game.headers.Event !== '?' ? game.headers.Event : 'Your game'} · {resultLabel}</h1>
-      <div className="workspace-actions workspace-topbar">
-        <a href="/" className="workspace-brand" aria-label="Linea chess analysis" onClick={event => { event.preventDefault(); goHome(); }}><img alt="" src="/favicon.svg" /><strong>linea<span>.</span></strong></a>
-        <button className="text-button workspace-back" onClick={game.source?.returnReportId ? () => openReport(game.source.returnReportId) : goGames}>{game.source?.returnReportId ? '← Back to player report' : '← Back'}</button>
-        <span className="workspace-game"><span className="sample-badge">{game.isSample ? 'SAMPLE GAME' : game.source?.provider === 'chess.com' ? 'CHESS.COM' : game.source?.provider === 'lichess' ? 'LICHESS' : !game.moves.length ? 'POSITION' : 'IMPORTED PGN'}</span><OpeningInfo opening={opening} /></span>
-        <span className="workspace-actions-spacer" />
-        {!layout.condensed && appearanceButton}
-        {practiceButton}
-        <button className="text-button workspace-tools" aria-label="Analysis tools" title="Analysis tools" onClick={() => setModal('tools')}><SlidersHorizontal size={14} aria-hidden="true" /><span>Analysis tools</span></button>
-        {/* Narrow screens keep Practice and Analysis tools; the rest moves into More. */}
-        {layout.condensed ? <OverflowMenu label="More actions" items={[
-          { key: 'export', icon: Download, label: 'Export', onSelect: () => setModal('export') },
+      <nav className="workspace-actions workspace-topbar" aria-label="Game controls" data-stage={reviewing ? 'review' : 'overview'}>
+        <SiteLogo className="workspace-brand" onHome={goHome} />
+        <button className="text-button workspace-back" title={backLabel} aria-label={backLabel}
+          onClick={game.source?.returnReportId ? () => openReport(game.source.returnReportId) : goGames}>
+          <ArrowLeft size={17} aria-hidden="true" /><span>{game.source?.returnReportId ? 'Back to report' : 'Back'}</span>
+        </button>
+        <div className="workspace-game">
+          <span className="sample-badge sr-only">{game.isSample ? 'SAMPLE GAME' : game.source?.provider === 'chess.com' ? 'CHESS.COM' : game.source?.provider === 'lichess' ? 'LICHESS' : !game.moves.length ? 'POSITION' : 'IMPORTED PGN'}</span>
+          <div className={reviewing || !game.moves.length ? 'sr-only' : 'game-opening'}><OpeningInfo opening={opening} /></div>
+          {!game.moves.length && <strong>Position analysis</strong>}
+          {reviewing && <div className="game-progress">
+            <span><b>Review</b> {mainPly} / {game.moves.length}</span>
+            <progress aria-label="Review progress" value={mainPly} max={game.moves.length} />
+          </div>}
+        </div>
+        {reviewing && <button className="text-button practice-trigger" onClick={openPractice} aria-label="Practice" title="Practice">
+          <Target size={17} aria-hidden="true"/><span>Practice</span>
+        </button>}
+        <button className="text-button workspace-tools" aria-label="Analysis tools" title="Analysis tools" onClick={() => setModal('tools')}><SlidersHorizontal size={17} aria-hidden="true" /><span>Analysis tools</span></button>
+        {showExport && <button className="text-button workspace-export" onClick={openExport}><Download size={17} />Export</button>}
+        <OverflowMenu label="More actions" items={[
+          ...(!showExport ? [{ key: 'export', icon: Download, label: 'Export', onSelect: openExport }] : []),
           { key: 'new', icon: FileText, label: 'New analysis', onSelect: requestNewAnalysis },
-          { key: 'appearance', icon: dark ? Sun : Moon, label: dark ? 'Switch to light mode' : 'Switch to dark mode', onSelect: () => setAppearance(dark ? 'light' : 'dark') },
-        ]} /> : <>
-          <button className="text-button workspace-export" onClick={() => setModal('export')}><Download size={14} />Export</button>
-          <button className="button primary workspace-new-analysis" title="Start again on an empty board. To open a different game, choose Import another game." onClick={requestNewAnalysis}>New analysis</button>
-        </>}
-      </div>
+          ...(!reviewing ? [{ key: 'practice', icon: Target, label: 'Practice', onSelect: openPractice }] : []),
+        ]} />
+        {appearanceButton}
+      </nav>
       {(local.error || local.notice) && <div className={`local-save-notice ${local.error ? 'inline-error' : ''}`} role={local.error ? 'alert' : 'status'}>{local.error || local.notice}{local.error && <button className="text-button" onClick={() => local.retry()}>Retry saving</button>}</div>}
       <nav className="mobile-tabs" aria-label="Analysis workspace views">{[['board', Grid3X3, 'Board'], ['review', Sparkles, 'Review']].map(([key, Icon, label]) => <button key={key} className={mobileTab === key ? 'selected' : ''} aria-pressed={mobileTab === key} onClick={() => view.showTab(key)}><Icon size={16} />{label}</button>)}</nav>
       <CoachFocus comment={review.comment} diagram={review.marks} played={review.lines.played[0]} boardOnly={layout.phone}

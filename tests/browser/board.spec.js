@@ -1,3 +1,4 @@
+import { openExport } from './helpers.js';
 import { test, expect } from './fixtures.js';
 import { Chess } from 'chess.js';
 import fs from 'node:fs/promises';
@@ -234,7 +235,7 @@ test('FEN/PGN clipboard and download preserve exact source, including original c
   await (await tool(page, 'Copy FEN')).click();
   const copiedFen = await page.evaluate(() => navigator.clipboard.readText()); expect(new Chess(copiedFen).get('d4')?.type).toBe('p');
   await (await tool(page, 'Copy PGN')).click(); expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(shortPgn);
-  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await openExport(page);
   const download = page.waitForEvent('download'); await page.getByRole('button', { name: 'Download PGN', exact: true }).click();
   const file = await download; expect(await fs.readFile(await file.path(), 'utf8')).toBe(shortPgn);
 });

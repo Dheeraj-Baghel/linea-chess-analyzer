@@ -156,28 +156,28 @@ test('audit 07: 1024 × 768 keeps the header on one row and the board on the fir
   expect(measured.board.width).toBe(548);
   expect(measured.boardColumn.bottom).toBeLessThanOrEqual(768);
   expect(measured.pageHeight).toBeLessThanOrEqual(768);
-  for (const name of ['Practice', 'Analysis tools', 'Export', 'New analysis']) await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
+  for (const name of ['Analysis tools', 'Export', 'More actions']) await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
   // The large desktop layout is unchanged.
   await page.setViewportSize({ width: 1440, height: 900 }); await frame(page);
   expect((await geometry(page)).board.width).toBe(680);
 });
 
-test('the condensed header keeps Practice and Analysis tools and moves the rest into one menu', async ({ page }) => {
+test('the condensed header keeps Analysis tools and moves secondary actions into one menu', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); await sample(page);
   expect((await geometry(page)).header.height).toBeLessThanOrEqual(60);
-  for (const name of ['Practice', 'Analysis tools', 'More actions']) {
+  for (const name of ['Analysis tools', 'More actions', 'Switch to dark mode']) {
     const box = await page.getByRole('button', { name, exact: true }).boundingBox();
     expect(Math.min(box.width, box.height), `${name} touch target`).toBeGreaterThanOrEqual(44);
   }
   const more = page.getByRole('button', { name: 'More actions', exact: true });
   await more.click(); await expect(more).toHaveAttribute('aria-expanded', 'true');
   const menu = page.getByRole('menu', { name: 'More actions' });
-  await expect(menu.getByRole('menuitem')).toHaveText(['Export', 'New analysis', 'Switch to dark mode']);
+  await expect(menu.getByRole('menuitem')).toHaveText(['Export', 'New analysis', 'Practice']);
   const box = await menu.boundingBox(); expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(390);
   await expect(menu.getByRole('menuitem').first()).toBeFocused();
   await page.keyboard.press('ArrowDown'); await expect(menu.getByRole('menuitem', { name: 'New analysis' })).toBeFocused();
   await page.keyboard.press('Escape'); await expect(menu).toHaveCount(0); await expect(more).toBeFocused();
-  await more.click(); await page.getByRole('menuitem', { name: 'Switch to dark mode' }).click();
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await more.click(); await page.getByRole('menuitem', { name: 'Export' }).click();
   await expect(page.getByRole('dialog', { name: 'Take your analysis with you.' })).toBeVisible();

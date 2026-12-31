@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Sun, Moon, UsersRound } from 'lucide-react';
+import { StandaloneHeader } from './SiteHeader';
+import { BookOpenText, UsersRound } from 'lucide-react';
 import { normalizeUsername } from './chesscom.js';
 import { isCompleteReport, saveCompleteReport } from './careerCache.js';
 import { activeArchiveCooldown, archiveCooldownKey, readArchiveCooldown, rememberArchiveCooldown } from './careerRetry.js';
@@ -21,44 +22,6 @@ const reportPreview = [
   ['Your openings', 'Find the lines you keep coming back to.'],
 ];
 
-function Appearance() {
-  const root = document.documentElement;
-  const [dark, setDark] = useState(() => root.dataset.theme === 'dark');
-  function apply(next) {
-    const root = document.documentElement;
-    root.dataset.theme = next ? 'dark' : 'light';
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', getComputedStyle(root).getPropertyValue('--canvas').trim());
-    setDark(next);
-  }
-  useEffect(() => {
-    const media = window.matchMedia('(prefers-color-scheme: dark)');
-    const sync = () => {
-      if (document.documentElement.dataset.appearance === 'system') apply(media.matches);
-    };
-    media.addEventListener('change', sync);
-    return () => media.removeEventListener('change', sync);
-  }, []);
-  return (
-    <button
-      type="button"
-      className="career-theme"
-      aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-      onClick={() => {
-        root.dataset.appearance = dark ? 'light' : 'dark';
-        try {
-          localStorage.setItem('linea.appearance', root.dataset.appearance);
-        } catch {
-          /* Session only */
-        }
-        apply(!dark);
-      }}
-    >
-      {dark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
-    </button>
-  );
-}
 function lastView() {
   try {
     const view = JSON.parse(sessionStorage.getItem('linea-insights-view'));
@@ -254,18 +217,18 @@ export default function Career() {
     </div>
   );
   return (
-    <main ref={dashboard} className={showEntry ? 'life' : 'life studio'}>
-      <nav className="career-top" aria-label="Insights controls">
-        <a href="/" className="life-brand" aria-label="Linea Home">
-          linea<span>.</span> <small><ArrowLeft size={15} aria-hidden="true" /> Home</small>
-        </a>
-        {report && <button className="change-player" disabled={state.busy || blocked} onClick={() => {
-          setUser('');
-          setInvalid('');
-          changePlayer(true);
-        }}><UsersRound size={16} aria-hidden="true" /> Change player</button>}
-        <Appearance />
-      </nav>
+    <div ref={dashboard} className="insights-shell" data-report={Boolean(report)}>
+      <StandaloneHeader label="Insights controls">
+        {report && <>
+          <button type="button" title="Change player" disabled={state.busy || blocked} onClick={() => {
+            setUser('');
+            setInvalid('');
+            changePlayer(true);
+          }}><UsersRound size={17} aria-hidden="true" />Change player</button>
+          <a href="/learn/words" aria-label="Glossary" title="Glossary"><BookOpenText size={17} aria-hidden="true" />Glossary</a>
+        </>}
+      </StandaloneHeader>
+      <main className={showEntry ? 'life' : 'life studio'}>
       {changing && <CareerDialog title="Change player" close={() => changePlayer(false)}>
         <label className="career-field-label" htmlFor="career-username">Chess.com username</label>
         {lookup}
@@ -324,6 +287,7 @@ export default function Career() {
           refreshDisabled={state.busy || blocked} />
       </Suspense>}
       <footer>Linea is independent and is not affiliated with Chess.com.</footer>
-    </main>
+      </main>
+    </div>
   );
 }

@@ -59,7 +59,7 @@ test('L02 responsive theme has no overflow and preserves visible mobile import/s
     await expect(page.getByRole('button', { name: /^← Back/ })).toBeVisible();
     if (viewport.width === 390) {
       const controls = await page.locator('.workspace-topbar button, .mobile-tabs button, .review-back-bar button').evaluateAll(nodes => nodes.filter(node => node.getClientRects().length).map(node => ({ label: node.getAttribute('aria-label') || node.textContent, width: node.getBoundingClientRect().width, height: node.getBoundingClientRect().height })));
-      expect(controls.map(control => control.label)).toEqual(['← Back', 'Practice', 'Analysis tools', 'More actions', 'Board', 'Review']);
+      expect(controls.map(control => control.label)).toEqual(['← Back', 'Analysis tools', 'More actions', 'Switch to dark mode', 'Board', 'Review']);
       expect(controls.every(control => control.width >= 44 && control.height >= 44), JSON.stringify(controls)).toBe(true);
       await page.screenshot({ path: `${screenshots}/mobile-390.png`, fullPage: true });
     }
@@ -115,14 +115,15 @@ test('L02 saved palettes migrate without changing board state, annotations, orig
 });
 
 test('L02 short-height keyboard dialogs preserve focus and reduced motion', async ({ page }) => {
-  // These three dialogs are opened from the site header (home and games pages); the review
+  // These dialogs are opened from the home screen. The review
   // screen reaches them through Analysis tools, which the product suite covers.
   await page.setViewportSize({ width: 1024, height: 500 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/'); await expect(page.getByRole('heading', { name: /Turn your mistakes/ })).toBeVisible();
   for (const label of ['Display settings', 'Keyboard shortcuts and help (?)', 'Review my game']) {
-    const invoker = page.getByRole('banner').getByRole('button', { name: label, exact: true });
+    const invoker = page.getByRole('button', { name: label === 'Review my game' ? label : 'More options', exact: true });
     await invoker.click();
+    if (label !== 'Review my game') await page.getByRole('button', { name: label, exact: true }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
     const box = await dialog.boundingBox();

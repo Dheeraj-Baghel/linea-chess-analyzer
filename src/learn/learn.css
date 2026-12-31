@@ -3,13 +3,6 @@
    square size from both width and height, and a short landscape screen puts the
    lesson beside the board instead of under it. */
 .learn { width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding-bottom: 56px; }
-.learn-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 20px; min-height: 60px; border-bottom: 1px solid var(--border); background: var(--canvas); }
-.learn-brand { color: var(--text-primary); font-size: 26px; font-weight: 700; letter-spacing: -1px; text-decoration: none; }
-.learn-brand span { color: var(--accent-text); }
-.learn-top nav { display: flex; gap: 16px; margin-right: auto; }
-.learn-top nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-secondary); font-weight: 600; text-decoration: none; }
-.learn-top nav a[aria-current='page'], .learn-top nav a:hover { color: var(--accent-text); }
-.learn-theme { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--border); border-radius: 50%; background: var(--surface); color: var(--accent-text); }
 .learn main { outline: none; }
 .learn-eyebrow { color: var(--accent-text); font-size: 12px; font-weight: 700; letter-spacing: .14em; }
 
@@ -20,7 +13,7 @@
 .learn-hero p { max-width: 62ch; margin: 0; color: var(--text-secondary); font-size: clamp(15px, 1.5vw, 18px); line-height: 1.55; }
 .learn-hero .learn-count { margin-top: 12px; font-size: 14px; }
 .learn-count strong { color: var(--text-primary); font-size: 18px; }
-.learn-tools { position: sticky; top: 60px; z-index: 15; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 0; background: var(--canvas); }
+.learn-tools { position: sticky; top: 64px; z-index: 15; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 0; background: var(--canvas); }
 .learn-search { display: flex; flex: 1 1 280px; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; border: 1px solid var(--border-control); border-radius: 10px; background: var(--surface); color: var(--text-secondary); }
 .learn-search:focus-within { border-color: var(--action); box-shadow: 0 0 0 3px color-mix(in srgb, var(--action) 20%, transparent); }
 .learn-search input { flex: 1; min-width: 0; height: 46px; border: 0; outline: 0; background: transparent; color: var(--text-primary); font-size: 16px; }
@@ -55,7 +48,7 @@
 .lesson-head p { max-width: 60ch; margin: 0; color: var(--text-secondary); }
 .lesson-progress { display: grid; gap: 4px; min-width: 160px; color: var(--text-secondary); font-size: 12px; }
 .lesson-progress progress { width: 100%; height: 8px; accent-color: var(--action); }
-.lesson-tabs { position: sticky; top: 60px; z-index: 12; display: flex; gap: 4px; margin: 14px 0; padding: 4px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.lesson-tabs { position: sticky; top: 64px; z-index: 12; display: flex; gap: 4px; margin: 14px 0; padding: 4px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
 .lesson-tabs button { flex: 1; min-height: 44px; border-radius: 8px; color: var(--text-secondary); font-size: 14px; font-weight: 600; }
 .lesson-tabs button[aria-selected='true'] { background: var(--action); color: var(--on-action); }
 .lesson-layout { --learn-board: min(560px, calc(100vw - 32px), calc(100dvh - 96px)); display: grid; gap: 18px; justify-items: center; outline: none; }
@@ -122,7 +115,7 @@
 /* Phones held upright: while stepping or practising, the board stays in view and
    the controls sit directly under it; the list of lines moves below them. */
 @media (max-width: 899px) and (orientation: portrait) {
-  .learn-top, .lesson-tabs { position: static; }
+  .lesson-tabs { position: static; }
   .lesson-layout.interactive { --learn-board: min(560px, calc(100vw - 32px), 54dvh); gap: 10px; }
   .lesson-layout.interactive .learn-board { position: sticky; top: 0; z-index: 10; padding: 6px 0; background: var(--canvas); }
   .lesson-layout.interactive .lesson-panel { display: flex; flex-direction: column; }
@@ -141,8 +134,8 @@
   /* The sticky board stops at the end of its grid. Leave the same 8px below
      that grid as above the board, even at the end of the Hint controls. */
   .learn:has(.lesson-layout.interactive) { padding-bottom: 8px; }
-  .learn-top, .lesson-tabs, .learn-tools { position: static; }
-  .learn-top { min-height: 48px; }
+  .lesson-tabs, .learn-tools { position: static; }
+
   .lesson-head { align-items: center; }
   .lesson-head h1 { font-size: 26px; }
   .lesson-head p { display: none; }
@@ -156,18 +149,9 @@
   .lesson-tabs button { font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { .gambit-card.ready { transition: none; } .gambit-card.ready:hover { transform: none; } }
-@media (max-width: 440px) {
-  .learn .learn-top { gap: 10px; }
-  .learn .learn-brand { font-size: 22px; }
-  .learn .learn-top nav { gap: 10px; font-size: 13px; white-space: nowrap; }
-}
-
-@media (max-width: 560px) {
-  .learn .learn-top { flex-wrap: wrap; justify-content: space-between; row-gap: 0; padding-top: 4px; position: static; }
-  .learn .learn-top nav { order: 3; width: 100%; justify-content: space-between; }
+@media (max-width: 800px) {
   .learn-tools { top: 0; }
 }
-
 .opening-branches { margin: 12px 0; border-top: 1px solid var(--border); }
 .opening-branches h3 { margin: 12px 0 4px; font-size: 15px; }
 .opening-branches a { display: block; padding: 9px 0; color: var(--text-secondary); font-size: 14px; }

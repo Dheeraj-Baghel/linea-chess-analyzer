@@ -124,13 +124,12 @@ function Observations({ report, onPractise }) {
   </>;
 }
 
-export default function PlayerReportPage({ state, batch, onOpen, onBack, onPractise }) {
+export default function PlayerReportPage({ state, batch, onOpen, onPractise }) {
   const { manifest, report, error } = state;
-  const back = <button className="text-button" onClick={() => { batch.pause(); onBack(); }}>← Back to games</button>;
-  if (!manifest || !report) return <main className="product-page">{back}<div className="product-empty"><h1>Player report</h1><p role="status">{error || 'Reading local games…'}</p></div></main>;
+  if (!manifest || !report) return <main className="product-page"><div className="product-empty"><h1>Player report</h1><p role="status">{error || 'Reading local games…'}</p></div></main>;
   const open = (key, ply = null) => { batch.pause(); onOpen(key, ply, manifest.key); };
   const dates = manifest.selectedGames.map(game => game.date).filter(Boolean).sort();
-  return <main className="product-page player-report-page">{back}
+  return <main className="product-page player-report-page">
     <div className="page-intro"><div><span className="eyebrow">IN THESE GAMES</span><h1>{manifest.username}’s review</h1>
       <p>{manifest.provider === 'lichess' ? 'Lichess' : 'Chess.com'} · {manifest.filter} · {dates.length ? `${date(dates[0])} – ${date(dates.at(-1))}` : 'Dates unavailable'}</p>
       <p className="subtle-note">Fixed selection · local analysis, not a lifetime profile.</p></div>

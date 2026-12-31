@@ -12,7 +12,7 @@ const games = Array.from({ length: 7 }, (_, index) => ({
   rules: 'chess', time_control: '600+5', time_class: 'rapid',
 }));
 
-const navbar = page => page.getByRole('navigation', { name: 'Insights controls' });
+const navbar = page => page.getByRole('banner');
 const scroll = page => page.evaluate(() => scrollY);
 const wheel = page => navbar(page).evaluate(node => {
   const event = new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaMode: 1, deltaY: 12 });

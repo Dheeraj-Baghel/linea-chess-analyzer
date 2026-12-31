@@ -23,7 +23,7 @@ export const counter = page => page.locator('.move-counter strong');
 export async function start(page, { pause = true } = {}) {
   await page.goto('/sample'); // Board-only tests enter the explicit illustrative study.
   await expect(page).toHaveTitle(/^Linea/);
-  await expect(page.getByRole('link', { name: 'Linea chess analysis', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Linea home', exact: true })).toBeVisible();
   await expect(page.getByRole('gridcell')).toHaveCount(64);
   if (pause) await pauseEngine(page);
   else await resumeEngine(page); // Product rollout: live searches are deliberate.

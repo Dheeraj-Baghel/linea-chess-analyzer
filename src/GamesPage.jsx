@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ChartNoAxesColumn, Clock3, Ellipsis, ListFilter, Search, Sparkles, Timer, Zap } from 'lucide-react';
+import { Clock3, RefreshCw, ListFilter, Search, Sparkles, Timer, Zap } from 'lucide-react';
 import { MAX_ANALYSIS_GAMES, MAX_BROWSE_GAMES } from './gameBrowser';
 import { getPublicAvatar } from './chesscom';
 import { parseGame } from './chess';
@@ -77,7 +77,7 @@ function HistoryRow({ row, checked, onSelect, onOpen }) {
   </div>;
 }
 
-export default function GamesPage({ state, browser, onOpen, onImport, onAnalyze, onReports, onHelp, onRecent, practiceButton }) {
+export default function GamesPage({ state, browser, onOpen, onAnalyze }) {
   const [launching, setLaunching] = useState(false), [error, setError] = useState('');
   const analyze = async () => {
     setLaunching(true); setError('');
@@ -101,9 +101,6 @@ export default function GamesPage({ state, browser, onOpen, onImport, onAnalyze,
   const analyzeLabel = launching ? 'Preparing…' : selected ? `Analyze selected ${selected}`
     : count > MAX_ANALYSIS_GAMES ? 'Analyze latest 10' : `Analyze all ${count}`;
   const restored = state.notice?.startsWith('Saved browse state restored.');
-  const reports = <button className="history-reports" aria-label="Recent player reports" onClick={onReports}>
-    <ChartNoAxesColumn size={18} />Player reports
-  </button>;
   return <main className={'product-page games-page' + (selecting ? ' selecting' : '')}>
     <header className="history-title">
       <HistoryAvatar key={state.provider + ':' + state.username} provider={state.provider}
@@ -112,27 +109,10 @@ export default function GamesPage({ state, browser, onOpen, onImport, onAnalyze,
         <h1>{state.username || 'Bring your games.'}</h1>
         <span><img src={'/icons/sources/' + state.provider + '.png'} alt="" />{provider}</span>
       </div>
-      <button className="switch-account" onClick={onImport} title="Import another account">Switch account</button>
-      <details className="history-menu" onBlur={event => {
-        if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
-      }} onKeyDown={event => {
-        if (event.key === 'Escape') {
-          event.currentTarget.open = false;
-          event.currentTarget.querySelector('summary').focus();
-        }
-      }}>
-        <summary aria-label="More options"><Ellipsis size={24}/></summary>
-        <div onClick={event => { event.currentTarget.parentElement.open = false; }}>
-          <button className="history-mobile" onClick={onImport}>Switch account</button>
-          <button className="refresh-games" title={state.fetchedAt ? 'Last updated ' + new Date(state.fetchedAt).toLocaleString() : 'Refresh history'} disabled={state.busy || !state.username} onClick={() => browser.refresh()}>Refresh history</button>
-          {restored && <p>{state.notice}</p>}
-          <div className="history-mobile">{practiceButton}
-            <a href="/learn/gambits">Learn</a>
-            <button onClick={onRecent}>Recent local games</button>
-          </div>
-          <button onClick={onHelp}>Keyboard shortcuts and help (?)</button>
-        </div>
-      </details>
+      <button className="refresh-games" title={state.fetchedAt ? 'Last updated ' + new Date(state.fetchedAt).toLocaleString() : 'Refresh history'}
+        aria-label="Refresh history" disabled={state.busy || !state.username} onClick={() => browser.refresh()}>
+        <RefreshCw size={17} aria-hidden="true" /><span>Refresh history</span>
+      </button>
     </header>
     {count > 0 && <section className="record" aria-label="Results for displayed games">
       <div className="history-stats">
@@ -148,7 +128,6 @@ export default function GamesPage({ state, browser, onOpen, onImport, onAnalyze,
     </section>}
     <div className="history-tools">
       <h2>Game history <span>{count}</span></h2>
-      {reports}
       <button className="button primary" disabled={state.busy || launching || !count} onClick={analyze}>
         <Sparkles size={17} />{analyzeLabel}
       </button>
@@ -163,7 +142,6 @@ export default function GamesPage({ state, browser, onOpen, onImport, onAnalyze,
       })}</div>
       <div className="history-order">
         <button onClick={() => setOldest(!oldest)}><ListFilter size={17}/>{oldest ? 'Oldest first' : 'Newest first'}</button>
-        {reports}
         <button className="history-mobile" aria-pressed={selecting} onClick={() => setSelecting(!selecting)}>{selecting ? 'Done' : 'Select'}</button>
       </div>
     </div>

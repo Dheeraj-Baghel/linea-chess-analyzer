@@ -50,6 +50,8 @@ test('retry is an independent board: hints, game move, exact solution, reload an
   await clean(page);
   await button(page, 'Hint').click(); await expect(page.locator('.drill-hints li')).toHaveCount(1);
   await concealed();
+  await button(page, 'Restart exercise').click();
+  await expect(page.locator('.drill-hints li')).toHaveCount(0);
   await play(page, exercise.played.uci); await expect(panel).toContainText('That was the game move');
   await concealed();
   await button(page, 'Try again').click(); await play(page, exercise.best.uci);

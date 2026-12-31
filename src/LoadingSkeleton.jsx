@@ -1,3 +1,4 @@
+import { StandaloneHeader } from './SiteHeader';
 import './loading.css';
 
 function Bar({ width = '100%', height = 12 }) {
@@ -28,9 +29,10 @@ export function ReportSkeleton({ kind = 'insights' }) {
 
 
 export function InsightsEntryLoading() {
-  return <main className="insights-entry-skeleton" aria-busy="true" data-loading-surface="insights-entry">
+  return <div className="insights-shell">
+    <StandaloneHeader label="Insights controls" />
+    <main className="insights-entry-skeleton" aria-busy="true" data-loading-surface="insights-entry">
     <p className="sr-only" role="status">Loading career insights…</p>
-    <div className="skeleton-entry-nav" aria-hidden="true"><Bar width={102} height={24} /><Bar width={44} height={44} /></div>
     <div className="skeleton-entry-content" aria-hidden="true">
       <div className="skeleton-entry-copy">
         <Bar width="38%" /><Bar width="85%" height={50} /><Bar width="74%" height={50} />
@@ -38,7 +40,8 @@ export function InsightsEntryLoading() {
       </div>
       <div className="skeleton-bar skeleton-entry-art" />
     </div>
-  </main>;
+    </main>
+  </div>;
 }
 
 export function HistorySkeleton() {

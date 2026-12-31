@@ -78,9 +78,9 @@ test('history keeps review, selection and navigation usable across themes and si
     for (const width of [1440, 1024, 768, 390, 320]) {
       await page.setViewportSize({ width, height: 844 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      await expect(page.locator('.brand > span')).toBeVisible();
+      await expect(page.locator('.site-logo strong')).toBeVisible();
       await expect(history.locator('.open-game').first()).toBeVisible();
-      await expect(action('Recent player reports')).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Recent player reports' })).toBeVisible();
       if (width < 760) {
         await expect(checks.first()).toBeHidden();
         await action('Select').click();
@@ -91,11 +91,10 @@ test('history keeps review, selection and navigation usable across themes and si
       }
     }
   }
-  await history.locator('summary').click();
   await expect(action('Refresh history')).toBeEnabled();
-  await expect(action('Switch account')).toBeVisible();
+  await page.getByRole('button', { name: 'Import game', exact: true }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(action('Refresh history')).toBeHidden();
   await action('Blitz').click();
   await expect(history.locator('.pace small')).toHaveText(Array(10).fill('blitz'));
 });

@@ -64,7 +64,7 @@ test('a real reviewed mate opens the right entry without changing the game, labe
 
 test('Learn has five word groups, alternative spellings, direct links, keyboard navigation and Back',async ({page})=>{
   await page.setViewportSize({width:320,height:740});await page.goto('/learn/gambits');
-  await page.getByRole('link',{name:'Chess words'}).click();await expect(page).toHaveURL(/\/learn\/words$/);
+  await page.getByRole('link',{name:'Glossary'}).click();await expect(page).toHaveURL(/\/learn\/words$/);
   for(const group of ['Tactics','Checkmates','Position','Endings','Basics'])await expect(page.getByRole('heading',{name:group,exact:true})).toBeVisible();
   const search=page.getByRole('searchbox');await search.fill('pinned');const pin=page.getByRole('link',{name:'Pin',exact:true});
   await pin.focus();await page.keyboard.press('Enter');await expect(page).toHaveURL(/\/learn\/words\/pin$/);
@@ -73,6 +73,6 @@ test('Learn has five word groups, alternative spellings, direct links, keyboard 
   await page.goBack();await expect(page.getByRole('heading',{name:'Pin',exact:true})).toBeVisible();
   await page.goBack();await expect(search).toHaveValue('pinned');await page.goto('/learn/words/pin');
   await expect(page.getByRole('heading',{name:'Pin',exact:true})).toBeVisible();await expect(page.locator('.word-board svg image')).toHaveCount(4);
-  await byButton(page,'Switch to dark mode').click();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
 });

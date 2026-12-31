@@ -1,3 +1,4 @@
+import { SiteLogo } from '../../SiteHeader.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import { ArrowLeft, ArrowLeftRight, ChevronRight, Eye, Lightbulb, RotateCcw } from 'lucide-react';
@@ -43,6 +44,7 @@ function Exercise({ item, coordinator, practice, settings, appearance, index, to
   const [verdict, setVerdict] = useState(null), [attempt, setAttempt] = useState(null), [step, setStep] = useState(null);
   const [announcement, announce] = useState(''), [promotion, setPromotion] = useState(null);
   const [flipped, setFlipped] = useState(item.color === 'b');
+  const priorHints = useRef(0);
   const [hints, setHints] = useState(0), [tries, setTries] = useState(0);
   const title = useRef(null), pending = useRef(null), finished = useRef(false);
   const line = useMemo(() => exercise ? solution(exercise) : [], [exercise]);
@@ -64,7 +66,14 @@ function Exercise({ item, coordinator, practice, settings, appearance, index, to
   const finish = (solved, revealed, count) => {
     if (finished.current) return;
     finished.current = true;
-    practice.store.record(exercise, { solved, revealed, hints, tries: count });
+    practice.store.record(exercise, { solved, revealed, hints: Math.max(hints, priorHints.current), tries: count });
+  };
+  const restart = () => {
+    setAttempt(null); setVerdict(null); setStep(null); setPromotion(null);
+    // Reset the display without forgetting help already used in this attempt.
+    priorHints.current = Math.max(priorHints.current, hints);
+    setHints(0); setMarks([]); announce('Exercise restarted.');
+    title.current?.focus();
   };
   const exit = () => {
     if (exercise && tries && verdict?.status === 'again') finish(false, false, tries);
@@ -111,8 +120,12 @@ function Exercise({ item, coordinator, practice, settings, appearance, index, to
   const [marks, setMarks] = useState([]);
   return <main className="drill-page">
     <header className="drill-header">
-      <button className="text-button" onClick={exit}><ArrowLeft size={16} />{back}</button>
-      <span className="eyebrow">PRACTICE · {index + 1} / {total}</span>{appearance}
+      <SiteLogo />
+      <button className="text-button" aria-label={back} onClick={exit}><ArrowLeft size={16} /><span>{back}</span></button>
+      <span className="eyebrow">PRACTICE · {index + 1} / {total}</span>
+      <button type="button" className="text-button drill-restart" aria-label="Restart exercise" title="Restart exercise"
+        disabled={!exercise || verdict?.status === 'checking'} onClick={restart}><RotateCcw size={17}/><span>Restart</span></button>
+      {appearance}
     </header>
     <h1 tabIndex={-1} className="sr-only" ref={title}>Try this position again · {item.moveLabel}</h1>
     {!exercise ? <div className="product-empty"><p role="status">{error || 'Checking the saved position…'}</p>

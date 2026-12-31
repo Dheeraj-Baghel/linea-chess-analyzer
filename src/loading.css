@@ -21,8 +21,6 @@
 .skeleton-chart { display: flex; gap: 5px; align-items: end; height: 132px; border-bottom: 1px solid var(--border); }
 .skeleton-chart > span { flex: 1; min-width: 0; border-radius: 3px 3px 0 0; }
 .insights-entry-skeleton { width: min(1350px, 92%); margin: auto; padding: 18px 0 16px; }
-.skeleton-entry-nav { display: flex; justify-content: space-between; align-items: center; }
-.skeleton-entry-nav > span:last-child { border-radius: 50%; }
 .skeleton-entry-content { display: grid; grid-template-columns: 1fr 1.16fr; align-items: center; gap: 30px; min-height: 70svh; }
 .skeleton-entry-copy { display: grid; gap: 14px; }
 .skeleton-entry-art { aspect-ratio: 1.4; border-radius: 24px; }

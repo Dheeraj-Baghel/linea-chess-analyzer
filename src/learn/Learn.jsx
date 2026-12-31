@@ -1,6 +1,7 @@
+import { StandaloneHeader } from '../SiteHeader';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
-import { ArrowLeft, Check, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Eye, Lightbulb, Moon, RotateCcw, Search, Sun } from 'lucide-react';
+import { ArrowLeft, Check, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Eye, Lightbulb, RotateCcw, Search } from 'lucide-react';
 import Board from '../Board';
 import { readDisplaySettings } from '../displaySettings';
 import { PIECE_NAMES } from '../chess';
@@ -32,17 +33,6 @@ function usePath() {
 function Link({ to, go, children, ...props }) {
   return <a href={to} onClick={event => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return; event.preventDefault(); go(to); }} {...props}>{children}</a>;
 }
-function ThemeButton() {
-  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'dark');
-  return <button type="button" className="learn-theme" aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} onClick={() => {
-    const root = document.documentElement, next = !dark;
-    root.dataset.appearance = next ? 'dark' : 'light'; root.dataset.theme = root.dataset.appearance;
-    try { localStorage.setItem('linea.appearance', root.dataset.appearance); } catch { /* Session only. */ }
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(root).getPropertyValue('--canvas').trim());
-    setDark(next);
-  }}>{dark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}</button>;
-}
-
 export default function Learn() {
   const [path, go] = usePath();
   const openings = path === OPENINGS || path.startsWith(`${OPENINGS}/`);
@@ -62,15 +52,10 @@ export default function Learn() {
   }, [lessonId]);
   const ready = loaded?.id === lessonId ? loaded : null, lesson = ready?.lesson || null;
   useEffect(() => { if(!words && !openings) document.title = entry ? `${entry.name} · Linea Learn` : 'Gambits · Linea Learn'; }, [entry,words,openings]);
-  return <div className="learn">
+  return <>
     <a className="skip-link" href="#learn-main">Skip to content</a>
-    <header className="learn-top">
-      <a className="learn-brand" href="/" aria-label="Linea home">linea<span>.</span></a>
-      <nav aria-label="Learn sections"><Link to={BASE} go={go} aria-current={!words && !openings && !id ? 'page' : undefined}>Gambits</Link>
-        <Link to={OPENINGS} go={go} aria-current={openings ? 'page' : undefined}>Openings</Link>
-        <Link to={WORDS} go={go} aria-current={words?'page':undefined}>Chess words</Link></nav>
-      <ThemeButton />
-    </header>
+    <StandaloneHeader path={path} go={go} />
+    <div className="learn">
     <main id="learn-main" tabIndex={-1}>
       {openings ? <Suspense fallback={<p role="status">Loading openings…</p>}>
         <Openings base={OPENINGS} id={path.slice(OPENINGS.length + 1)} go={go} Link={Link} LessonPage={LessonPage} progress={progress} update={update} />
@@ -81,7 +66,8 @@ export default function Learn() {
           : lessonId ? <LessonWait entry={entry} go={go} failed={Boolean(ready?.failed)} />
             : <Planned entry={entry} go={go} />}
     </main>
-  </div>;
+    </div>
+  </>;
 }
 
 function Explorer({ go, progress }) {

@@ -1,3 +1,4 @@
+import { openExport } from './helpers.js';
 import { test, expect } from './fixtures.js';
 import { lichessRecord } from '../fixtures/lichess-games.js';
 
@@ -16,10 +17,9 @@ async function setup(page) {
     };
   });
   await page.goto('/');
-  await expect(page.getByRole('link', { name: /^Learn/ }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Openings$/ }).first()).toBeVisible();
   await expect(button(page, 'Analyze my chess life')).toBeVisible();
-  // The two ways to open a game (header and main action) carry the name of the live app; no other review entry is here.
-  await expect(page.getByRole('button', { name: /review|openings? lab/i })).toHaveCount(2); await expect(page.getByRole('button', { name: 'Review my game', exact: true })).toHaveCount(2);
+  await expect(button(page, 'Review my game')).toHaveCount(1);
   await page.locator('.hero-actions button').first().click();
   return async () => {
     await expect(page.locator('#analysis-board')).toBeVisible();
@@ -44,7 +44,7 @@ test('a PGN file: replay, variation, original export and reload; the review star
   await page.keyboard.press('Home');
   await square(page, 'd2').click(); await square(page, 'd4').click();
   await expect(page.locator('.inline-line')).toContainText('d4');
-  await button(page, 'Export').click();
+  await openExport(page);
   await button(page, 'Current FEN').click(); await expect(page.locator('#export-text')).toHaveValue(/3P4/);
   const [file] = await Promise.all([page.waitForEvent('download'), button(page, 'Download PGN').click()]);
   expect((await (await file.createReadStream()).toArray()).join('').trim()).toBe(pgn);

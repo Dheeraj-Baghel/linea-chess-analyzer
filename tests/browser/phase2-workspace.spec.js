@@ -58,8 +58,8 @@ test('Go to start and confirmed New analysis preserve saved games and clear only
   await page.keyboard.press('Home'); await expect(counter(page)).toHaveText('0'); await expect(page.getByRole('button', { name: 'Return to game', exact: true })).toHaveCount(0);
   const kept = page.getByRole('button', { name: /^Explore 1\. d4/ }); await expect(kept).toBeVisible(); await kept.click();
   await expect(counter(page)).toHaveText('1'); await expect(page.getByRole('button', { name: 'Return to game', exact: true })).toBeVisible(); await expect(square(page, 'e4').locator('.square-mark')).toHaveCount(1);
-  await page.getByRole('button', { name: 'New analysis', exact: true }).click(); await page.getByRole('button', { name: 'Keep current analysis', exact: true }).click(); await expect(counter(page)).toHaveText('1');
-  await page.getByRole('button', { name: 'New analysis', exact: true }).click(); await page.getByRole('button', { name: 'Create new analysis', exact: true }).click(); await expect(counter(page)).toHaveText('0'); await expect(page.locator('.move-entry, .inline-line, .square-mark')).toHaveCount(0); await expect(page.locator('.review-column')).toContainText('Position analysis');
+  await page.getByRole('button', {name: 'More actions'}).click(); await page.getByRole('menuitem', {name: 'New analysis'}).click(); await page.getByRole('button', { name: 'Keep current analysis', exact: true }).click(); await expect(counter(page)).toHaveText('1');
+  await page.getByRole('button', {name: 'More actions'}).click(); await page.getByRole('menuitem', {name: 'New analysis'}).click(); await page.getByRole('button', { name: 'Create new analysis', exact: true }).click(); await expect(counter(page)).toHaveText('0'); await expect(page.locator('.move-entry, .inline-line, .square-mark')).toHaveCount(0); await expect(page.locator('.review-column')).toContainText('Position analysis');
   await (await tool(page, 'Recent local games')).click(); await expect(page.getByRole('dialog')).toContainText('Alice');
 });
 

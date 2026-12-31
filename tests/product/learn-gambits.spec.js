@@ -52,12 +52,12 @@ test('the explorer lists 200 gambits and searches by name, code, opening and mov
 test('Learn is loaded on demand and does not start the engine', async ({ page }) => {
   const requests = []; page.on('request', request => requests.push(new URL(request.url()).pathname));
   await page.goto('/');
-  await expect(page.getByRole('link', { name: 'Learn', exact: true })).toHaveAttribute('href', '/learn/gambits');
-  await expect(page.getByRole('link', { name: 'Learn gambits' })).toBeHidden();
+  await expect(page.getByRole('link', { name: 'Gambits', exact: true })).toHaveAttribute('href', '/learn/gambits');
+  await expect(page.getByRole('link', { name: 'Openings' })).toBeVisible();
   await page.waitForLoadState('load');
   expect(requests.filter(path => /learn/i.test(path))).toEqual([]);
   requests.length = 0;
-  await page.getByRole('link', { name: 'Learn', exact: true }).click();
+  await page.getByRole('link', { name: 'Gambits', exact: true }).click();
   await expect(page.locator('.gambit-card')).toHaveCount(200);
   expect(requests.some(path => /learn/i.test(path))).toBe(true);
   expect(requests.filter(path => /stockfish|\/engine\//.test(path))).toEqual([]);
@@ -86,7 +86,7 @@ test('Learn is loaded on demand and does not start the engine', async ({ page })
 for (const [width, height] of [[320, 568], [390, 844]]) test(`Learn can be reached from the home screen on a ${width}px phone`, async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: true }), page = await context.newPage();
   await page.goto('/');
-  const link = page.getByRole('link', { name: 'Learn gambits' });
+  const link = page.getByRole('link', { name: 'Gambits', exact: true });
   await expect(link).toBeVisible();
   const box = await link.boundingBox();
   expect(Math.round(box.height)).toBeGreaterThanOrEqual(44);
@@ -94,7 +94,7 @@ for (const [width, height] of [[320, 568], [390, 844]]) test(`Learn can be reach
   // Above the fold, and not covering the two main actions.
   expect(box.y + box.height).toBeLessThanOrEqual(height);
   const actions = await page.locator('.hero-actions').boundingBox();
-  expect(box.y).toBeGreaterThanOrEqual(actions.y + actions.height - 0.5);
+  expect(box.y + box.height).toBeLessThanOrEqual(actions.y);
   expect(await overflow(page)).toBe(0);
   await link.tap();
   await expect(page).toHaveURL(/\/learn\/gambits$/);
@@ -102,7 +102,7 @@ for (const [width, height] of [[320, 568], [390, 844]]) test(`Learn can be reach
   await page.locator('.gambit-card.ready').first().tap();
   await expect(page.locator('.learn-board .chessboard')).toBeVisible();
   await page.getByRole('link', { name: 'Linea home' }).tap();
-  await expect(page.getByRole('link', { name: 'Learn gambits' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Gambits', exact: true })).toBeVisible();
   await context.close();
 });
 
