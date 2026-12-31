@@ -41,7 +41,7 @@ export default function WordPanel({term,part,played,opener,diagram,words,onClose
           {picture&&<button className="text-button" type="button" onClick={()=>onClose(picture)}>Show it on the board</button>}
         </div>
       </Entry>
-      <a className="word-all" href="/learn/words">All chess words</a>
+      <a className="word-all" href="/glossary">Back to glossary</a>
     </div>
   </dialog>,document.body);
 }

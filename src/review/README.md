@@ -1,6 +1,6 @@
 # Game review
 
-The review evaluates a game locally. See [the coach guide](coach/README.md) for how a saved result becomes a checked explanation, board illustration and word links. The glossary lives in `glossary/` and at `/learn/words`.
+The review evaluates a game locally. See [the coach guide](coach/README.md) for how a saved result becomes a checked explanation, board illustration and word links. The glossary lives in `glossary/` and at `/glossary`.
 
 ## Data flow
 

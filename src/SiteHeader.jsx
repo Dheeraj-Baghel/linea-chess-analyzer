@@ -5,7 +5,7 @@ import './siteHeader.css';
 const sections = [
   ['Openings', '/learn/openings', Waypoints],
   ['Gambits', '/learn/gambits', Swords],
-  ['Glossary', '/learn/words', BookOpenText],
+  ['Glossary', '/glossary', BookOpenText],
 ];
 
 function Tools({ onRecent, onHelp, onSettings }) {

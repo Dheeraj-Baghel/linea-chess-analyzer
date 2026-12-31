@@ -225,7 +225,7 @@ export default function Career() {
             setInvalid('');
             changePlayer(true);
           }}><UsersRound size={17} aria-hidden="true" />Change player</button>
-          <a href="/learn/words" aria-label="Glossary" title="Glossary"><BookOpenText size={17} aria-hidden="true" />Glossary</a>
+          <a href="/glossary" aria-label="Glossary" title="Glossary"><BookOpenText size={17} aria-hidden="true" />Glossary</a>
         </>}
       </StandaloneHeader>
       <main className={showEntry ? 'life' : 'life studio'}>

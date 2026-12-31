@@ -11,14 +11,14 @@ import { loadLesson } from './gambits/registry.js';
 import { CHAPTER_KINDS, chapterMoves, chapterNote, evaluationText, judgeMove, learnerPlies, lessonProgress, moveText, readProgress, recordProgress, replay, writeProgress } from './lessonModel.js';
 import './learn.css';
 
-// Learn > Gambits. Loaded only on /learn routes. The explorer lists the whole
+// Learn > Gambits. Shared with the glossary. The explorer lists the whole
 // catalogue; LessonPage is a reusable player driven entirely by lesson data, and
 // each lesson (with its engine results) is its own chunk, fetched when opened.
 const BASE = '/learn/gambits';
 const WordsPage = lazy(()=>import('../review/glossary/WordsPage.jsx'));
 const Openings = lazy(() => import('./Openings.jsx'));
 const OPENINGS = '/learn/openings';
-const WORDS = '/learn/words';
+const WORDS = '/glossary';
 const plain = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const noop = () => {};
 const sideName = side => side === 'w' ? 'White' : 'Black';
