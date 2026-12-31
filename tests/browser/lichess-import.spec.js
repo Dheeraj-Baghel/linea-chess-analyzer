@@ -6,7 +6,7 @@ import { counter, originalPgn, start, openImport, expectExistingGame } from './h
 
 async function open(page, mode = 'username') {
   await openImport(page); const dialog = page.getByRole('dialog');
-  await dialog.getByRole('button', { name: 'Game link / FEN', exact: true }).click();
+  await dialog.getByRole('button', { name: 'PGN game', exact: true }).first().click();
   await dialog.locator('.segmented').getByRole('button', { name: 'Lichess', exact: true }).click();
   if (mode === 'url') await dialog.getByRole('button', { name: 'By game link', exact: true }).click();
   return dialog;

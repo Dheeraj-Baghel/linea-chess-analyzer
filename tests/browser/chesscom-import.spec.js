@@ -19,7 +19,7 @@ async function fixtures(page, { archiveStatus = 200, delay = 0, metadata = null 
   });
   if (metadata) await page.route('**/api/chesscom/resolve?**', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify(metadata) }));
 }
-async function openImport(page) { await openImportDialog(page); const dialog = page.getByRole('dialog'); await dialog.getByRole('button', { name: 'Game link / FEN', exact: true }).click(); return dialog; }
+async function openImport(page) { await openImportDialog(page); const dialog = page.getByRole('dialog'); await dialog.getByRole('button', { name: 'PGN game', exact: true }).first().click(); await dialog.locator('.segmented').getByText('Chess.com').click(); return dialog; }
 async function chooseExact(dialog, id = '123456') {
   await expect(dialog.locator('.archive-game')).toHaveCount(1);
   await expect(dialog.locator('.archive-game')).toHaveAttribute('data-game-id', id);
@@ -67,7 +67,7 @@ test('URL-only fallback asks for a player without deleting the existing game', a
   await fixtures(page, { metadata: { usernames: [], month: null } }); await start(page);
   const dialog = await openImport(page); await dialog.getByRole('button', { name: 'By game link', exact: true }).click();
   await dialog.locator('#chesscom-url').fill('https://www.chess.com/game/live/123456');
-  await dialog.getByRole('button', { name: 'Find game', exact: true }).click(); await expect(dialog.getByRole('alert')).toHaveText(/Add either player’s username/);
+  await dialog.getByRole('button', { name: 'Find game', exact: true }).click(); await expect(dialog.getByRole('alert')).toHaveText(/searching by player name/);
   await expectExistingGame(page);
   await dialog.locator('#chesscom-user').fill('fixture-player'); await dialog.getByRole('button', { name: 'Find game', exact: true }).click(); await chooseExact(dialog);
 });

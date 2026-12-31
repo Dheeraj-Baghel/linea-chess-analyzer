@@ -24,7 +24,7 @@ function geometry(page) {
 async function importPosition(page, fen) {
   await page.goto('/'); await page.getByRole('button', { name: 'Review my game', exact: true }).first().click();
   const dialog = page.getByRole('dialog');
-  await dialog.getByRole('button', { name: 'Game link / FEN', exact: true }).click();
+  await dialog.getByRole('button', { name: 'PGN game', exact: true }).first().click();
   await dialog.getByRole('button', { name: 'FEN position', exact: true }).click();
   await dialog.locator('#import-text').fill(fen); await dialog.getByRole('button', { name: 'Load position', exact: true }).click();
   await expect(dialog).toHaveCount(0); await expect(page.getByRole('gridcell')).toHaveCount(64);

@@ -1,3 +1,4 @@
+import { moveKeyTarget } from '../../moveKeys.js';
 import { useState } from 'react';
 import { moveLabel, scoreText } from '../../chess.js';
 import { FEEDBACK } from './labels.jsx';
@@ -16,8 +17,11 @@ export default function ReviewChart({ game, evaluationAt, records, ply, onNaviga
   const x = point => point.ply / total * 600, runs = chartRuns(points).map(run => ({ key: run[0].ply, line: run.map(point => `${x(point)},${height(point)}`).join(' '), from: x(run[0]), to: x(run.at(-1)) }));
   const nearest = event => { const box = event.currentTarget.getBoundingClientRect(); return known(Math.round((event.clientX - box.left) / box.width * total))?.ply ?? null; };
   const onKeyDown = event => {
-    const target = { Home: 0, End: last, ArrowLeft: ply - 1, ArrowDown: ply - 1, ArrowRight: ply + 1, ArrowUp: ply + 1 }[event.key]; if (!Number.isInteger(target)) return;
-    event.preventDefault(); event.stopPropagation(); const at = Math.min(last, Math.max(0, target)); if (known(at)) { setHovered(at); onNavigate(at); }
+    const target = moveKeyTarget(event, ply, game.moves.length);
+    if (target === null) return;
+    event.preventDefault(); event.stopPropagation();
+    setHovered(known(target) ? target : null);
+    onNavigate(target);
   };
   return <div className="review-chart interactive-review-chart" role={last ? 'slider' : 'group'} tabIndex={last ? 0 : undefined} aria-valuemin={last ? 0 : undefined} aria-valuemax={last || undefined} aria-valuenow={last ? Math.min(ply, last) : undefined}
     aria-valuetext={last && selected ? `${ply ? moveLabel(game.moves[ply - 1]) : 'Starting position'}, ${scoreText(selected)}` : undefined} aria-label="Game evaluation chart. Positive scores favor White."

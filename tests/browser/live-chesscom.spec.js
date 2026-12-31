@@ -78,7 +78,7 @@ test('live URL-only resolver either imports verified archive game or shows the d
     await expect(page.locator('.sample-badge')).toHaveText('CHESS.COM');
     expect(await originalPgn(page)).toBe(selectedGame.pgn);
   } else {
-    expect(text).toMatch(/Add either player\u2019s username|not found/);
+    expect(text).toMatch(/searching by player name|not found/);
     await expect(page.locator('.sample-badge')).toHaveText('SAMPLE GAME');
   }
   await fs.writeFile('artifacts/testing/live-url-only.json', JSON.stringify({

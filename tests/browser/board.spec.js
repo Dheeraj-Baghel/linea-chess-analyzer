@@ -32,6 +32,8 @@ test('all navigation controls, keyboard shortcuts and clicked move highlight sta
   await expect(page.locator('.move-entry[aria-current="step"]')).toHaveText(/e4/);
   await page.keyboard.press('ArrowRight'); await expect(counter(page)).toHaveText('2');
   await page.keyboard.press('ArrowLeft'); await expect(counter(page)).toHaveText('1');
+  await page.keyboard.press('ArrowDown'); await expect(counter(page)).toHaveText('8');
+  await page.keyboard.press('ArrowUp'); await expect(counter(page)).toHaveText('0');
   await page.keyboard.press('End'); await expect(counter(page)).toHaveText('8');
   await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
   await page.keyboard.press('Home'); await expect(counter(page)).toHaveText('0');
@@ -242,7 +244,7 @@ test('FEN/PGN clipboard and download preserve exact source, including original c
 
 test('invalid import shows feedback without deleting the current game; PGN file upload works', async ({ page }) => {
   await start(page); await openImport(page);
-  const dialog = page.getByRole('dialog'); await dialog.getByRole('button', { name: 'Game link / FEN', exact: true }).click(); await dialog.getByRole('button', { name: 'FEN position', exact: true }).click();
+  const dialog = page.getByRole('dialog'); await dialog.getByRole('button', { name: 'PGN game', exact: true }).first().click(); await dialog.getByRole('button', { name: 'FEN position', exact: true }).click();
   await dialog.locator('#import-text').fill('garbage'); await dialog.getByRole('button', { name: 'Load position', exact: true }).click();
   await expect(dialog.getByRole('alert')).toBeVisible();
   await page.keyboard.press('Escape'); await page.goBack();

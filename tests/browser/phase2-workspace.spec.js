@@ -42,7 +42,7 @@ test('PGN/FEN/provider drafts and one pending request survive closing and resizi
   let release; const held = new Promise(resolve => { release = resolve; }); const calls = [];
   await page.route('https://api.chess.com/pub/player/draft-player/games/**', async route => { const url = route.request().url(); calls.push(url); if (url.endsWith('/archives')) await held; await route.fulfill({ json: url.endsWith('/archives') ? { archives: ['https://api.chess.com/pub/player/draft-player/games/2026/10'] } : { games: [{ url: 'https://www.chess.com/game/live/778899', rules: 'chess', pgn: shortPgn, white: { username: 'Alice' }, black: { username: 'draft-player' }, time_class: 'rapid' }] } }); });
   await start(page); await openImport(page);
-  let dialog = page.getByRole('dialog'); await dialog.getByRole('button', { name: 'Game link / FEN', exact: true }).click();
+  let dialog = page.getByRole('dialog'); await dialog.getByRole('button', { name: 'PGN game', exact: true }).first().click();
   await dialog.locator('.segmented').getByRole('button', { name: 'PGN game', exact: true }).click(); await dialog.locator('#import-text').fill(shortPgn);
   await dialog.getByRole('button', { name: 'FEN position', exact: true }).click(); await dialog.locator('#import-text').fill('7k/P7/8/8/8/8/8/6K1 w - - 0 1');
   await dialog.locator('.segmented').getByRole('button', { name: 'Chess.com', exact: true }).click(); await dialog.locator('#chesscom-user').fill('draft-player'); await dialog.getByRole('button', { name: 'Find games', exact: true }).click(); await expect.poll(() => calls.length).toBe(1);

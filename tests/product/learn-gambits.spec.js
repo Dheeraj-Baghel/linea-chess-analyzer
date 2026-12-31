@@ -162,6 +162,8 @@ test('tabs and line stepping work from the keyboard', async ({ page }) => {
   await expect(page.locator('.lesson-note')).toContainText('2... exf4');
   await expect(page.locator('.lesson-note')).toContainText('Black accepts');
   await page.keyboard.press('ArrowLeft'); await expect(counter).toHaveText('3 / 14');
+  await page.keyboard.press('ArrowDown'); await expect(counter).toHaveText('14 / 14');
+  await page.keyboard.press('ArrowUp'); await expect(counter).toHaveText('0 / 14');
   await page.keyboard.press('End'); await expect(counter).toHaveText('14 / 14');
   await expect(page.locator('.lesson-verdict')).toBeVisible();
   await page.keyboard.press('Home'); await expect(counter).toHaveText('0 / 14');

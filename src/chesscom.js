@@ -119,11 +119,30 @@ async function resolveMetadata(target, signal) {
 export async function findGameByUrl({ url, username, month, signal, onProgress }) {
   const target = parseChessComUrl(url);
   onProgress?.('Reading the public game link…');
-  const meta = username?.trim() ? null : await resolveMetadata(target, signal);
   const supplied = username?.trim();
-  const candidates = [...new Set([supplied, ...(Array.isArray(meta?.usernames) ? meta.usernames : [])].filter(value => typeof value === 'string' && value.trim()))].slice(0, 3);
+  const hint = new URL(url.trim()).searchParams.get('username');
+  const linkedPlayer = !supplied && /^[a-zA-Z0-9_-]{2,30}$/.test(hint || '') ? normalizeUsername(hint) : null;
+  // Shared links often identify a player. Verify the exact game in their latest
+  // archive before relying on optional page metadata for older games.
+  let checkedPath;
+  if (linkedPlayer && !month) {
+    let account;
+    try { account = await getArchives(linkedPlayer, signal); }
+    catch (error) {
+      if (error.status !== 404 && !error.message.startsWith('No completed public games')) throw error;
+    }
+    if (account) {
+      const latest = account.archives[0];
+      const games = await getMonthGames(latest, signal);
+      const match = games.find(game => matchesGame(game, target));
+      if (match) return { ...match, importUsername: account.username };
+      checkedPath = latest.path;
+    }
+  }
+  const meta = supplied ? null : await resolveMetadata(target, signal);
+  const candidates = [...new Set([supplied, linkedPlayer, ...(Array.isArray(meta?.usernames) ? meta.usernames : [])].filter(value => typeof value === 'string' && value.trim()))].slice(0, 3);
   const preferred = month || meta?.month;
-  let foundAccount = false, remaining = 18;
+  let foundAccount = false, remaining = checkedPath ? 17 : 18;
   // Keep a typo from triggering an unbounded account-history crawl. Older games
   // remain reachable by selecting the known month or a username archive. Reserve
   // search budget for all public-page candidates: an unrelated member link must
@@ -138,7 +157,7 @@ export async function findGameByUrl({ url, username, month, signal, onProgress }
       continue;
     }
     foundAccount = true;
-    const ordered = [...account.archives].sort((a, b) => (a.month === b.month ? 0 : preferred && a.month === preferred ? -1 : preferred && b.month === preferred ? 1 : b.month.localeCompare(a.month)));
+    const ordered = account.archives.filter(archive => archive.path !== checkedPath).sort((a, b) => (a.month === b.month ? 0 : preferred && a.month === preferred ? -1 : preferred && b.month === preferred ? 1 : b.month.localeCompare(a.month)));
     const allocation = Math.ceil(remaining / (candidates.length - candidateIndex));
     const limit = month ? ordered.filter(archive => archive.month === month) : ordered.slice(0, allocation);
     if (!limit.length && supplied) throw new Error('This player has no public archive for the selected month. Choose a different month.');
@@ -151,8 +170,8 @@ export async function findGameByUrl({ url, username, month, signal, onProgress }
       if (match) return { ...match, importUsername: account.username };
     }
   }
-  if (!foundAccount) throw new Error('Chess.com did not expose the players on this link. Add either player’s username below, then search again. No login is needed.');
-  throw new Error('This game was not found in the searched public archives. Check the player, choose the game’s month for an older game, or download its PGN. Ongoing, private and variant games are not available.');
+  if (!foundAccount) throw new Error('Chess.com did not expose the players on this link. Try searching by player name or importing the PGN.');
+  throw new Error('This game was not found in the searched public archives. Try searching by player name or importing the PGN. Ongoing, private and variant games are not available.');
 }
 
 export function careerStats(name) {

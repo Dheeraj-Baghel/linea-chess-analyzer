@@ -26,5 +26,14 @@ export function useImports(onImport) {
       store.markLoaded(row.key);
     } catch (error) { store.patchProvider(provider, { error: `This game could not be loaded: ${error.message}` }); }
   };
-  return { state, store, submitText, selectGame };
+  const openLink = async (url, signal) => {
+    const host = /^https:\/\/(?:www\.)?(chess\.com|lichess\.org)\//i.exec(url)?.[1].toLowerCase();
+    if (!host) throw new Error('Paste a full Chess.com or Lichess game link starting with https://.');
+    const adapter = host === 'chess.com' ? chessComAdapter : lichessAdapter;
+    const { games: [row] } = await adapter.search({ mode: 'url', url }, { signal, progress: () => {} });
+    if (signal.aborted) return;
+    onImport('pgn', row.pgn, { provider: row.provider, id: row.id, url: row.url, username: null, color: null });
+    store.markLoaded(row.key);
+  };
+  return { state, store, submitText, selectGame, openLink };
 }

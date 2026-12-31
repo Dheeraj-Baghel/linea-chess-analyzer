@@ -1,3 +1,4 @@
+import { moveKeyTarget } from './moveKeys.js';
 import SiteHeader, { SiteLogo, ThemeButton } from './SiteHeader';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Sparkles, Target, Check, CircleHelp, Clipboard, CornerUpRight, Download, Eraser, FileText, Grid3X3, History, ChartNoAxesColumn, ArrowLeft, Maximize2, Minimize2, PencilLine, SlidersHorizontal, Square, Trash2, Upload, X } from 'lucide-react';
@@ -405,10 +406,8 @@ export default function App() {
       const tag = event.target.tagName;
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) || event.target.isContentEditable) return;
       const key = event.key.toLowerCase();
-      if (key === 'arrowleft') { event.preventDefault(); navigate(currentIndex - 1); }
-      else if (key === 'arrowright') { event.preventDefault(); navigate(currentIndex + 1); }
-      else if (key === 'home') { event.preventDefault(); navigate(0); }
-      else if (key === 'end') { event.preventDefault(); navigate(maxIndex); }
+      const target = moveKeyTarget(event, currentIndex, maxIndex);
+      if (target !== null) { event.preventDefault(); navigate(target); }
       else if (key === 'f') { event.preventDefault(); if (!event.repeat) setFlipped(value => !value); }
       else if (key === 'k') { event.preventDefault(); goKeyMoment(); }
       else if (key === 'a') { event.preventDefault(); toggleAnnotate(); }

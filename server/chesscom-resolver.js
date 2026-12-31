@@ -87,10 +87,10 @@ export function handleChessComResolve(req, res) {
 }
 
 export function chessComResolver() {
+  const register = server => { server.middlewares.use('/api/chesscom/resolve', handleChessComResolve); };
   return {
     name: 'linea-public-chesscom-link-resolver',
-    configureServer(server) {
-      server.middlewares.use('/api/chesscom/resolve', handleChessComResolve);
-    },
+    configureServer: register,
+    configurePreviewServer: register,
   };
 }

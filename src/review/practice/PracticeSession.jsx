@@ -1,3 +1,4 @@
+import { moveKeyTarget } from '../../moveKeys.js';
 import { SiteLogo } from '../../SiteHeader.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
@@ -83,9 +84,9 @@ function Exercise({ item, coordinator, practice, settings, appearance, index, to
     const key = event => {
       if (event.defaultPrevented || promotion) return;
       if (event.key === 'Escape') { event.preventDefault(); exit(); }
-      if ((step !== null || verdict?.status === 'revealed') && !event.altKey && ['ArrowRight', 'ArrowLeft'].includes(event.key)) {
-        event.preventDefault(); setStep(Math.min(line.length, Math.max(0, (step ?? 1) + (event.key === 'ArrowRight' ? 1 : -1))));
-      }
+      if (!done || !line.length) return;
+      const target = moveKeyTarget(event, step ?? 1, line.length);
+      if (target !== null) { event.preventDefault(); setStep(target); }
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);

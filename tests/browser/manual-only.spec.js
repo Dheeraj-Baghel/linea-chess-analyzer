@@ -71,7 +71,7 @@ for (const [name, fen, from, to, piece] of [
   ['promotion', '4k3/P7/8/8/8/8/8/4K3 w - - 0 1', 'a7', 'a8', 'knight'],
 ]) test(`FEN ${name} remains manual`, async ({ page }) => {
   const idle = await setup(page);
-  await button(page, 'Game link / FEN').click(); await button(page, 'FEN position').click();
+  await button(page, 'PGN game').first().click(); await button(page, 'FEN position').click();
   await page.fill('#import-text', fen); await button(page, 'Load position').click();
   await square(page, from).focus(); await expect(square(page, from)).toBeFocused();
   if (name === 'castling') await square(page, from).dragTo(square(page, to));
@@ -97,7 +97,7 @@ for (const provider of ['Chess.com', 'Lichess', 'game link']) test(`${provider} 
   await page.route('https://lichess.org/api/games/user/**', route => route.fulfill({ contentType: 'application/x-ndjson', body: JSON.stringify(lichessRecord()) + '\n' }));
   await page.route('https://lichess.org/game/export/**', route => route.fulfill({ json: lichessRecord() }));
   if (provider === 'game link') {
-    await button(page, 'Game link / FEN').click(); await page.locator('.segmented').getByText('Lichess').click();
+    await button(page, 'PGN game').first().click(); await page.locator('.segmented').getByText('Lichess').click();
     await button(page, 'By game link').click(); await page.fill('#lichess-url', 'https://lichess.org/Abcd1234/black#5');
     await button(page, 'Find game').click(); await page.locator('.archive-game').click();
   } else {

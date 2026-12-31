@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { FileText, Search, Swords, Lock, ShieldCheck, Zap } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { FileText, Search, Link2, Lock, ShieldCheck, Zap } from 'lucide-react';
 import { Modal } from './UI';
 import ImportContent from './ImportContent';
 import { normalizeUsername } from './chesscom';
@@ -12,14 +12,72 @@ import { normalizeLichessUsername } from './lichess';
 const SOURCES = [
   ['chesscom', 'Chess.com', 'Public games', 'chesscom'],
   ['lichess', 'Lichess', 'Public games', 'lichess'],
-  ['pgn', 'PGN game', 'Paste or upload', 'pgn'],
-  ['secondary', 'Game link / FEN', 'Single game or position', 'link'],
+  ['pgn', 'PGN game', 'Paste, upload or FEN', 'pgn'],
+  ['link', 'Game link', 'Chess.com or Lichess', 'link'],
 ];
 function SourceIcon({ kind }) {
   if (kind === 'chesscom') return <span className="src-icon chesscom" aria-hidden="true"><img src="/icons/sources/chesscom.png" alt="" width="20" height="30" decoding="async" /></span>;
   if (kind === 'lichess') return <span className="src-icon lichess" aria-hidden="true"><img src="/icons/sources/lichess.png" alt="" width="38" height="38" decoding="async" /></span>;
   if (kind === 'pgn') return <span className="src-icon" aria-hidden="true"><FileText size={20} /></span>;
-  return <span className="src-icon" aria-hidden="true"><Swords size={20} /></span>;
+  return <span className="src-icon" aria-hidden="true"><Link2 size={20} /></span>;
+}
+
+function GameLinkForm({ imports }) {
+  const [value, setValue] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const pending = useRef(null);
+  const input = useRef(null);
+  useEffect(() => {
+    input.current.focus();
+    return () => pending.current?.abort();
+  }, []);
+
+  function edit(text) {
+    pending.current?.abort();
+    pending.current = null;
+    setBusy(false);
+    setValue(text);
+    setError('');
+  }
+
+  async function open(text) {
+    if (pending.current) return;
+    const request = new AbortController();
+    pending.current = request;
+    setBusy(true);
+    setError('');
+    try {
+      await imports.openLink(text.trim(), request.signal);
+    } catch (reason) {
+      if (!request.signal.aborted) setError(reason.message);
+    } finally {
+      if (pending.current === request) {
+        pending.current = null;
+        setBusy(false);
+      }
+    }
+  }
+
+  return <form className="import-username-form" noValidate onSubmit={event => { event.preventDefault(); open(value); }}>
+    <label className="field-label" htmlFor="game-link">Game link</label>
+    <div className="prefixed-input">
+      <Link2 size={18} aria-hidden="true" />
+      <input ref={input} id="game-link" type="url" enterKeyHint="go" autoComplete="off" autoCapitalize="none" spellCheck={false}
+        placeholder="Paste a Chess.com or Lichess link" value={value} aria-describedby="link-status" aria-invalid={!!error}
+        onChange={event => edit(event.target.value)}
+        onPaste={event => {
+          const text = event.clipboardData.getData('text/plain').trim();
+          if (!text) return;
+          event.preventDefault();
+          edit(text);
+          open(text);
+        }} />
+    </div>
+    <p id="link-status" role="status" className={error ? 'form-error' : 'subtle-note'}>
+      {error || (busy ? 'Opening game review…' : 'Paste a completed public game link or type it and press Enter.')}
+    </p>
+  </form>;
 }
 
 export default function ProductImportDialog({ imports, onBrowse, onClose }) {
@@ -35,7 +93,7 @@ export default function ProductImportDialog({ imports, onBrowse, onClose }) {
       <p className="subtle-note">Find up to 10 recent Rapid, Blitz or Bullet games.</p>
       {error && <p role="alert" className="form-error">{error}</p>}
       <button className="button primary import-submit" type="submit"><span>Find recent games</span></button>
-    </form> : <ImportContent imports={imports} />}
+    </form> : source === 'link' ? <GameLinkForm imports={imports} /> : <ImportContent imports={imports} />}
     <ul className="import-trust" aria-label="Privacy">
       <li><Lock size={16} aria-hidden="true" /><span><strong>No login</strong><small>You stay in control</small></span></li>
       <li><ShieldCheck size={16} aria-hidden="true" /><span><strong>Private</strong><small>Your data stays in this browser</small></span></li>

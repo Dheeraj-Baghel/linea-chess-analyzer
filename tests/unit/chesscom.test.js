@@ -103,6 +103,14 @@ describe('exact-ID game link lookup', () => {
     expect(result.url).toBe(game().url); expect(result.importUsername).toBe('alice');
     expect(fetch.mock.calls.every(([url]) => url.startsWith('https://api.chess.com/pub/'))).toBe(true);
   });
+  it('uses the shared username without page metadata and verifies type and ID', async () => {
+    const fetch = vi.fn(async url => url.endsWith('/archives') ? json({ archives: [archive('alice')] }) : json({ games: [game('98765', 'daily'), game('98765'), game('198765')] }));
+    vi.stubGlobal('fetch', fetch);
+    const result = await api.findGameByUrl({ url: game().url + '?username=Alice&move=0' });
+    expect(result).toMatchObject({ url: game().url, importUsername: 'alice' });
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(fetch.mock.calls[0][0]).toBe('https://api.chess.com/pub/player/alice/games/archives');
+  });
   it('resolves automatic username metadata then checks the exact game archive ID', async () => {
     vi.stubGlobal('fetch', vi.fn(async url => url.startsWith('/api/') ? json({ usernames: ['alice'], month: '2026-10' }) : url.endsWith('/archives') ? json({ archives: [archive('alice')] }) : json({ games: [game()] })));
     const result = await api.findGameByUrl({ url: game().url });
@@ -118,7 +126,7 @@ describe('exact-ID game link lookup', () => {
   });
   it('explains the username fallback when public metadata is unavailable', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => json({ usernames: [], month: null })));
-    await expect(api.findGameByUrl({ url: game().url })).rejects.toThrow(/Add either player’s username/);
+    await expect(api.findGameByUrl({ url: game().url })).rejects.toThrow(/searching by player name/);
   });
   it('does not confuse a daily game with a live game having the same numeric ID', async () => {
     vi.stubGlobal('fetch', vi.fn(async url => url.endsWith('/archives') ? json({ archives: [archive('alice')] }) : json({ games: [game('98765', 'daily')] })));

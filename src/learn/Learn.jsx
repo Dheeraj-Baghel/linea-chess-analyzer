@@ -1,3 +1,4 @@
+import { moveKeyTarget } from '../moveKeys.js';
 import { StandaloneHeader } from '../SiteHeader';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
@@ -246,10 +247,9 @@ function LinePlayer({ sans, current, setStep, flipped, setupLength = 0, note, ve
   const positions = useMemo(() => replay(sans), [sans]);
   const last = sans.length, reached = current === last;
   const key = event => {
-    if (event.target.closest('input, select, textarea, [role="tab"]')) return;
-    const next = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: last }[event.key];
-    if (next === undefined) return;
-    event.preventDefault(); setStep(Math.max(0, Math.min(last, next)));
+    const next = moveKeyTarget(event, current, last);
+    if (next === null) return;
+    event.preventDefault(); setStep(next);
   };
   return <div className="lesson-layout interactive" onKeyDown={key}>
     <LessonBoard fen={positions[current].fen} lastMove={positions[current].move} flipped={flipped} />
@@ -271,7 +271,7 @@ function LinePlayer({ sans, current, setStep, flipped, setupLength = 0, note, ve
         <button type="button" aria-label="Next move" aria-disabled={reached} onClick={() => setStep(Math.min(last, current + 1))}><ChevronRight size={20} /></button>
         <button type="button" aria-label="Last position" aria-disabled={reached} onClick={() => setStep(last)}><ChevronLast size={20} /></button>
       </div>
-      <p className="lesson-keys">Arrow keys step through the moves; Home and End jump to either end.</p>
+      <p className="lesson-keys">← / → step through moves. ↑ / ↓ or Home / End jump to the start or end.</p>
     </div>
   </div>;
 }

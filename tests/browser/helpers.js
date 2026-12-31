@@ -83,7 +83,7 @@ export async function expectExistingGame(page, { ply = '28', badge = null } = {}
 export async function importText(page, text, type = 'PGN game') {
   await openImport(page);
   const dialog = page.getByRole('dialog');
-  if (type === 'FEN position') { await dialog.getByRole('button', { name: 'Game link / FEN', exact: true }).click(); }
+  if (type === 'FEN position') { await dialog.getByRole('button', { name: 'PGN game', exact: true }).first().click(); }
   await dialog.getByRole('button', { name: type, exact: true }).first().click();
   await dialog.locator('#import-text').fill(text);
   if (type !== 'FEN position') await dialog.getByRole('combobox', { name: 'PGN player to focus on' }).selectOption('w');
