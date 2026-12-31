@@ -1,3 +1,4 @@
+import BoardArrow, { arrowTones } from './BoardArrow.jsx';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { PIECE_NAMES, scoreText, advantage } from './chess';
 import MoveIcon, { FEEDBACK } from './review/ui/labels';
@@ -12,41 +13,26 @@ export function Piece({ piece, className = '' }) {
   return <img aria-hidden="true" alt="" draggable="false" className={`piece-image ${className}`} src={`/pieces/cburnett/${piece.color}${piece.type}.svg`} />;
 }
 
-const coachInk = {
-  danger: 'var(--coach-danger)', good: 'var(--coach-good)', active: 'var(--coach-active)',
-  key: 'var(--coach-key)', gift: 'var(--coach-gift)',
-};
-
-// One local X axis per arrow. Reveal the stroke in that direction without
-// stretching the dash pattern. Piece images, badges and player ink sit above.
 function CoachArrow({ from, to, tone, type, label, point, id, offset, focus }) {
   const a = point(from), b = point(to), dx = b.x - a.x, dy = b.y - a.y;
-  const move = type === 'move', tip = Math.hypot(dx,dy) - (move ? 33 : 19);
-  const path = move ? `M24 0 H${tip} m-15 -13 15 13 -15 13` : `M19 0 H${tip}`;
+  const distance = Math.hypot(dx,dy);
   return <g transform={`translate(${a.x} ${a.y}) rotate(${Math.atan2(dy,dx)*180/Math.PI}) translate(0 ${offset})`}
     data-coach-focus={focus} data-explanation-kind={tone} data-coach-arrow={type} data-arrow-from={from} data-arrow-to={to}>
     <title>{label}</title>
-    <defs><clipPath id={id}><rect className="coach-grow" x="12" y="-22" width={tip} height="44" /></clipPath></defs>
-    <g clipPath={`url(#${id})`} strokeDasharray={move ? undefined : '10 10'}>
-      <path d={path} strokeWidth={move ? 12 : 8} stroke="white" opacity=".88" />
-      <path d={path} strokeWidth={move ? 8 : 4.5} stroke={coachInk[tone]} />
+    <defs><clipPath id={id}><rect className="coach-grow" x="0" y="-28" width={distance} height="56" /></clipPath></defs>
+    <g clipPath={`url(#${id})`}>
+      <BoardArrow distance={distance} color={arrowTones[tone]} move={type==="move"}/>
     </g>
   </g>;
 }
 
-function Arrow({ from, to, color, engine, best, illustrative, recommendation, explanationKind, label, index, point, id }) {
+function Arrow({ from, to, color, engine, best, illustrative, recommendation, explanationKind, label, index, point }) {
   const a = point(from), b = point(to);
   if (!a || !b || from === to) return null;
   const length = Math.hypot(b.x - a.x, b.y - a.y);
-  const dx = (b.x - a.x) / length, dy = (b.y - a.y) / length;
-  const markerSize = best ? 4.5 : engine ? 5.5 : 4.8;
-  const marker = `${id}-${index}`;
   return <g data-explanation-kind={explanationKind} data-next-move-recommendation={recommendation || undefined} data-arrow-from={from} data-arrow-to={to} className={illustrative ? 'illustration-arrow' : engine ? `engine-arrow ${best ? 'best-move-arrow' : ''}` : 'manual-arrow'}>
     {(illustrative || recommendation) && <title>{label || 'Next move in the illustrative engine line'}</title>}
-    <defs><marker id={marker} markerWidth={markerSize} markerHeight={markerSize} refX="9" refY="5" orient="auto" markerUnits="strokeWidth" viewBox="0 0 12 10">
-      {engine ? <path d="M1 1 L8 5 L1 9" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /> : <path d="M0 0 L10 5 L0 10 Z" fill={color} />}
-    </marker></defs>
-    <line x1={a.x + dx * 14} y1={a.y + dy * 14} x2={b.x - dx * (engine ? 21 : 27)} y2={b.y - dy * (engine ? 21 : 27)} stroke={color} strokeWidth={best ? 11 : engine ? 7 : 12} strokeLinecap="round" strokeDasharray={engine ? '15 12' : undefined} markerEnd={`url(#${marker})`} opacity={engine ? .93 : .76} />
+    <g transform={`translate(${a.x} ${a.y}) rotate(${Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI})`}><BoardArrow distance={length} color={color} move/></g>
     {engine && !best && !illustrative && <g transform={`translate(${a.x + (b.x - a.x) * .48},${a.y + (b.y - a.y) * .48})`}><circle r="16" fill={color} stroke="var(--engine-arrow-label)" strokeWidth="2" /><text textAnchor="middle" dominantBaseline="central" fill="var(--engine-arrow-label)" fontSize="19" fontWeight="700">{index + 1}</text></g>}
   </g>;
 }
@@ -188,7 +174,7 @@ export default function Board({ chess, flipped, settings, lastMove, feedback, an
         const marks = annotations.filter(a => a.type === 'square' && a.to === square);
         return <button key={square} type="button" role="gridcell" data-square={square} tabIndex={keyboardSquare === square ? 0 : -1} aria-selected={selected === square} aria-label={`${square}, ${piece ? `${piece.color === 'w' ? 'White' : 'Black'} ${PIECE_NAMES[piece.type]}` : 'empty'}${destination ? capture ? ', legal capture' : ', legal destination' : ''}${square === checkedKing ? ', in check' : ''}${settings.coordinates && col === 0 ? `, rank ${rank}` : ''}${settings.coordinates && row === 7 ? `, file ${file}` : ''}${isLast ? ', last move' : ''}${coachMark ? ', coach: ' + (coachMark.label || 'highlight') : ''}${relations}${marks.length ? ', manually highlighted' : ''}${settings.moveBadges && feedback && lastMove?.to === square ? `, ${FEEDBACK[feedback.type].label} move` : ''}`} style={isLast && settings.moveBadges && feedback ? { '--move-tint': FEEDBACK[feedback.type].color } : undefined} className={`square ${(file.charCodeAt(0) - 97 + Number(rank)) % 2 === 0 ? 'light' : 'dark'} ${isLast ? 'last-move' : ''} ${isLast && settings.moveBadges && feedback ? 'move-tinted' : ''} ${selected === square ? 'selected' : ''} ${square === checkedKing ? 'in-check' : ''} ${arrowStart === square ? 'arrow-origin' : ''}`} onKeyDown={event => keyboard(event, square)}>
           {marks.map((mark, i) => <span key={i} className="square-mark" style={{ background: mark.color }} />)}
-          {coachMark && <span key={`${fen}/${coachMark.tone}/${coachMark.label}`} className="explanation-square" data-coach-focus={coachMark.focus} data-coach-shape={coachMark.tone === 'active' && !piece ? 'dot' : coachMark.tone} data-explanation-square={square} data-tone={coachMark.tone} title={coachMark.label} aria-hidden="true" />}
+          {coachMark && <span key={`${fen}/${coachMark.tone}/${coachMark.label}`} className="explanation-square" style={{color:arrowTones[coachMark.tone]}} data-coach-focus={coachMark.focus} data-coach-shape={coachMark.tone === 'active' && !piece ? 'dot' : coachMark.tone} data-explanation-square={square} data-tone={coachMark.tone} title={coachMark.label} aria-hidden="true" />}
           {settings.coordinates && col === 0 && <span className="coordinate rank-label" aria-hidden="true" data-label={rank} />}
           {settings.coordinates && row === 7 && <span className="coordinate file-label" aria-hidden="true" data-label={file} />}
           {piece && <span key={lastMove?.to === square ? `moved-${lastMove.from}-${lastMove.to}-${lastMove.san}` : 'piece'} className={`piece-wrap ${drag?.from === square ? 'drag-origin' : ''} ${slide && lastMove?.to === square ? 'piece-slide' : ''}`} style={slide && lastMove?.to === square ? slide : undefined}><Piece piece={piece} style={settings.pieces} /></span>}
@@ -201,7 +187,7 @@ export default function Board({ chess, flipped, settings, lastMove, feedback, an
       {explanationArrows.map((arrow,i) => <CoachArrow key={`${arrow.from}/${arrow.to}/${arrow.tone}`} {...arrow} point={point} offset={offsets[i]} id={`coach-${uid}-${i}`} />)}
     </svg>}
     <svg className="annotation-layer" viewBox="0 0 800 800" aria-hidden="true">
-      {allArrows.map(arrow => <Arrow key={`${arrow.engine ? 'e' : 'm'}-${arrow.index}`} {...arrow} point={point} id={uid} />)}
+      {allArrows.map(arrow => <Arrow key={`${arrow.engine ? 'e' : 'm'}-${arrow.index}`} {...arrow} point={point} />)}
     </svg>
     {drag && <div className="drag-piece" style={{ left: drag.x, top: drag.y, width: drag.size, height: drag.size }}><Piece piece={drag.piece} style={settings.pieces} /></div>}
   </div>;

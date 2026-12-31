@@ -387,11 +387,7 @@ html:has(.home-screen) { overscroll-behavior-y: none; scroll-padding-top: 64px; 
 .illustration-controls .button, .illustration-controls .text-button { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; }
 .illustration-disclaimer { font-size: 11.5px; line-height: 1.5; }
 .board-column > .explanation-playback { margin: 8px 0 8px 32px; }
-.illustration-arrow[data-explanation-kind="instead"] line { stroke-dasharray: none; stroke-width: 9; }
-.explanation-square[data-tone="threat"] { border: 3px solid var(--coach-target); background: color-mix(in srgb, var(--coach-target) 25%, transparent); }
-.explanation-square[data-tone="preferred"] { border: 3px dashed var(--coach-path); background: color-mix(in srgb, var(--coach-path) 26%, transparent); }
-.explanation-square[data-tone="defense"] { border: 3px double var(--annotation-blue); background: color-mix(in srgb, var(--annotation-blue) 20%, transparent); }
-.explanation-square { position: absolute; inset: 5px; border: 2px dashed var(--annotation-blue); border-radius: 4px; pointer-events: none; z-index: 2; }
+
 .illustration-comparison { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
 .illustration-comparison button { min-height: 36px; padding: 6px 10px; border: 1px solid var(--border-control); border-radius: 6px; background: var(--surface); color: var(--text-secondary); font-size: 12px; }
 .illustration-comparison button[aria-pressed="true"] { border-color: var(--annotation-blue); color: var(--text-primary); }
@@ -552,10 +548,7 @@ html:has(.home-screen) { overscroll-behavior-y: none; scroll-padding-top: 64px; 
 .coach-opening svg { flex:none; }
 .coach-opening span { white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
 .coach-opening strong { flex:none; padding-left:6px; border-left:1px solid var(--border); color:var(--text-primary); }
-.explanation-square[data-tone="plan"] {
-  border:2px dashed var(--annotation-blue);
-  background:color-mix(in srgb, var(--annotation-blue) 18%, transparent);
-}
+
 .coach-stage .coach-alternative {
   display:inline-flex; align-items:center; gap:5px; margin-top:8px; padding:5px 9px;
   font-size:13px; font-weight:700; border-radius:7px; border:1px solid currentColor;
