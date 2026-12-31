@@ -19,7 +19,7 @@ test('board fixture: a mouse click opens the word, Enter still highlights, and c
   await pins.click();const pin=dialog(page,'Pin');await expect(pin).toBeVisible();
   await expect(pin.locator('.word-game p')).toHaveText("Black brings the bishop out and pins your knight.");
   await expect(pin.getByRole('img')).toBeVisible();await expect(pin.getByRole('heading',{name:'Why it matters'})).toBeVisible();
-  await expect(pin.getByRole('link',{name:'All chess words'})).toHaveAttribute('href','/learn/words');
+  await expect(pin.getByRole('link',{name:'Back to glossary'})).toHaveAttribute('href','/glossary');
   await page.keyboard.press('Escape');await expect(pin).toHaveCount(0);await expect(pins).toBeFocused();
   await question.click();await byButton(pin,'Close chess word').click();await expect(question).toBeFocused();
   await question.click();await expect(pin).toBeVisible();await page.mouse.click(3,3);await expect(pin).toHaveCount(0);
@@ -64,14 +64,14 @@ test('a real reviewed mate opens the right entry without changing the game, labe
 
 test('Learn has five word groups, alternative spellings, direct links, keyboard navigation and Back',async ({page})=>{
   await page.setViewportSize({width:320,height:740});await page.goto('/learn/gambits');
-  await page.getByRole('link',{name:'Glossary'}).click();await expect(page).toHaveURL(/\/learn\/words$/);
-  for(const group of ['Tactics','Checkmates','Position','Endings','Basics'])await expect(page.getByRole('heading',{name:group,exact:true})).toBeVisible();
+  await page.getByRole('link',{name:'Glossary'}).click();await expect(page).toHaveURL(/\/glossary$/);
+  for(const group of ['Tactics','Checkmates','Position','Endgames','Basics'])await expect(page.getByRole('heading',{name:group,exact:true})).toBeVisible();
   const search=page.getByRole('searchbox');await search.fill('pinned');const pin=page.getByRole('link',{name:'Pin',exact:true});
-  await pin.focus();await page.keyboard.press('Enter');await expect(page).toHaveURL(/\/learn\/words\/pin$/);
+  await pin.focus();await page.keyboard.press('Enter');await expect(page).toHaveURL(/\/glossary\/pin$/);
   await expect(page.getByRole('heading',{name:'Pin',exact:true})).toBeFocused();
-  await page.getByRole('link',{name:'Relative pin',exact:true}).click();await expect(page).toHaveURL(/\/learn\/words\/relative-pin$/);
+  await page.getByRole('link',{name:'Relative pin',exact:true}).click();await expect(page).toHaveURL(/\/glossary\/relative-pin$/);
   await page.goBack();await expect(page.getByRole('heading',{name:'Pin',exact:true})).toBeVisible();
-  await page.goBack();await expect(search).toHaveValue('pinned');await page.goto('/learn/words/pin');
+  await page.goBack();await expect(search).toHaveValue('pinned');await page.goto('/learn/words/pin');await expect(page).toHaveURL(/\/glossary\/pin$/);
   await expect(page.getByRole('heading',{name:'Pin',exact:true})).toBeVisible();await expect(page.locator('.word-board svg image')).toHaveCount(4);
   await page.getByRole('button', { name: 'Switch to dark mode' }).click();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);

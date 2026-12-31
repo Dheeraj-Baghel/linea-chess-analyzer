@@ -45,7 +45,7 @@ function Feature({Link,go}) {
 }
 function MiniBoard({word}) {
   const holder=useRef(null);
-  const [ready,setReady]=useState(()=>!window.IntersectionObserver);
+  const [ready,setReady]=useState(()=>typeof IntersectionObserver==='undefined');
   useEffect(()=>{
     if (ready) return;
     const observer=new IntersectionObserver(([entry])=>{
@@ -64,7 +64,7 @@ function Shelf({group,items,Link,go,show}) {
     el.scrollLeft=dir>0&&el.scrollLeft>=max-2?0:dir<0&&el.scrollLeft<=2?max:el.scrollLeft+dir*(el.clientWidth+16);
   }
   return <section className="gl-shelf">
-    <div className="gl-row"><h2>{groupLabel(group)} <small>{items.length}</small></h2>
+    <div className="gl-row"><h2>{groupLabel(group)} <small aria-hidden="true">{items.length}</small></h2>
       <button className="gl-all" onClick={show}>View all <ArrowRight size={15}/></button>
       {[-1,1].map(dir=><button className="gl-arrow" key={dir} aria-label={(dir<0?'Previous ':'Next ')+groupLabel(group)} onClick={()=>slide(dir)}>{dir<0?<ChevronLeft size={17}/>:<ChevronRight size={17}/>}</button>)}
     </div>

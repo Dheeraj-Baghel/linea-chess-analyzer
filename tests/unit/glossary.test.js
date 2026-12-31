@@ -47,9 +47,9 @@ describe('a short, searchable reference with a real board for each word',()=>{
     expect(findWords(query).map(w=>w.id)).toContain(id);
   });
   it('offers all five groups, related links, an empty search and a missing entry route',()=>{
-    const list=render(h(WordsPage,{Link}));for(const g of GROUPS)expect(list).toContain(`>${g}</h2>`);
-    expect(list).toContain('/learn/words/pin');expect(findWords('zzzzzz')).toEqual([]);
-    expect(render(h(WordsPage,{id:'pin',Link}))).toContain('/learn/words/absolute-pin');
+    const list=render(h(WordsPage,{Link}));for(const g of GROUPS)expect(list).toContain(`<h2>${g==='Endings'?'Endgames':g} <small`);
+    expect(list).toContain('/glossary/pin');expect(findWords('zzzzzz')).toEqual([]);
+    expect(render(h(WordsPage,{id:'pin',Link}))).toContain('/glossary/absolute-pin');
     expect(render(h(WordsPage,{id:'unknown',Link}))).toContain('Word not found');
   });
 });
