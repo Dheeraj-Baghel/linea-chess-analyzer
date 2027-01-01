@@ -87,7 +87,18 @@ export function createLichessClient({ fetchImpl = (...args) => fetch(...args), n
       signal?.addEventListener('abort', abort, { once: true });
       const timer = setTimeout(abort, timeoutMs);
       try {
-        const response = await fetchImpl(`${ORIGIN}${path}`, { signal: controller.signal, credentials: 'omit', headers: { Accept: accept } });
+        const options = { signal: controller.signal, credentials: 'omit', headers: { Accept: accept } };
+        let response;
+        try {
+          response = await fetchImpl(`${ORIGIN}${path}`, options);
+        } catch (error) {
+          if (!import.meta.env.PROD || controller.signal.aborted || !(error instanceof TypeError)) throw error;
+          response = await fetch(`/api/public-games?provider=lichess&path=${encodeURIComponent(path)}`, options);
+        }
+        if (response.status === 404 && import.meta.env.PROD) {
+          const proxied = await fetch(`/api/public-games?provider=lichess&path=${encodeURIComponent(path)}`, options);
+          if (proxied.ok || proxied.status === 429) response = proxied;
+        }
         if (response.status === 429) {
           const header = response.headers.get('retry-after');
           const seconds = header && /^\d+$/.test(header) ? Number(header) : Math.max(0, (Date.parse(header || '') - now()) / 1000) || 60;

@@ -44,7 +44,14 @@ async function publicJson(path, signal, career = false) {
     const abort = () => controller.abort(); signal?.addEventListener('abort', abort, { once: true });
     const timer = setTimeout(() => controller.abort(), 20000);
     try {
-      const response = await fetch(`${API}${path}`, { signal: controller.signal, credentials: 'omit', headers: { Accept: 'application/json' } });
+      const options = { signal: controller.signal, credentials: 'omit', headers: { Accept: 'application/json' } };
+        let response;
+        try {
+          response = await fetch(`${API}${path}`, options);
+        } catch (error) {
+          if (!import.meta.env.PROD || controller.signal.aborted || !(error instanceof TypeError)) throw error;
+          response = await fetch(`/api/public-games?provider=chesscom&path=${encodeURIComponent(path)}`, options);
+        }
       if (response.status === 404) throw Object.assign(new Error('That public player or archive was not found. Check the username or month.'), { status: 404 });
       if (response.status === 429) {
         const now = Date.now();
