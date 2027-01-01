@@ -148,7 +148,7 @@ export const reviewStatus = page => page.locator('.review-status button');
 export const chart = page => page.getByRole('slider', { name: /^Game evaluation chart/ });
 export const moveNames = page => page.locator('.gr-move.move-entry').evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-label')));
 export const scanned = page => expect(reviewPanel(page)).toHaveAttribute('data-review', 'complete', { timeout: 45000 });
-export const reviewed = page => expect(reviewStatus(page)).toHaveText('Reviewed', { timeout: 60000 });
+export const reviewed = page => expect(page.locator('.review-panel')).toHaveAttribute('data-reviewed', 'true', { timeout: 60000 });
 export const openMoves = async page => { const begin = page.getByRole('button', { name: 'Start Game Review', exact: true }); if (await begin.isVisible()) await begin.click(); await expect(page.locator('.gr-moves')).toBeVisible(); };
 // On a phone the review is on a tab of its own. After a reload the page is there before its tabs, so wait for the board screen first.
 export const showReview = async page => { await expect(page.locator('.workspace-topbar')).toBeVisible(); const tab = page.getByRole('navigation', { name: 'Analysis workspace views' }).getByRole('button', { name: 'Review', exact: true }); if (await tab.isVisible()) await tab.click(); };

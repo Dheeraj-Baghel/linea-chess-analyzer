@@ -1,7 +1,7 @@
 import { moveKeyTarget } from './moveKeys.js';
 import SiteHeader, { SiteLogo, ThemeButton } from './SiteHeader';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { Sparkles, Target, Check, CircleHelp, Clipboard, CornerUpRight, Download, Eraser, FileText, Grid3X3, History, ChartNoAxesColumn, ArrowLeft, Maximize2, Minimize2, PencilLine, SlidersHorizontal, Square, Trash2, Upload, X } from 'lucide-react';
+import { Target, Check, CircleHelp, Clipboard, CornerUpRight, Download, Eraser, FileText, Grid3X3, History, ChartNoAxesColumn, ArrowLeft, Maximize2, Minimize2, PencilLine, SlidersHorizontal, Square, Trash2, Upload, X } from 'lucide-react';
 import Board, { EvaluationBar, Piece } from './Board';
 import { EnginePanel } from './Panels';
 import PlaybackSettings from './PlaybackSettings';
@@ -96,7 +96,6 @@ export default function App() {
   const [bestArrow, setBestArrow] = useState(true), [multiArrows, setMultiArrows] = useState(false);
   const [playing, setPlaying] = useState(false), [speed, setSpeed] = useState(1);
   const [enteredGame, setEnteredGame] = useState(null);
-  const [mobileTab, setMobileTab] = useState('board');
   const layout = useWorkspaceLayout();
   const [focusMode, setFocusMode] = useState(false), [modal, setModal] = useState(null), [promotion, setPromotion] = useState(null);
   const [toast, setToast] = useState(null), [announcement, setAnnouncement] = useState('');
@@ -127,7 +126,7 @@ export default function App() {
       setEngineEnabled(false); setFocusMode(false); setGame(next); setPly(saved.ply); setVariation(saved.variation); setVariationPly(saved.variationPly); setGuided(saved.guided); setRestored(saved.variation);
       setFlipped(value.flipped ?? (next.source?.color === 'b'));
       setAnnotationMap(Object.fromEntries(Object.entries(saved.annotations).map(([fen, marks]) => [`${next.id}|${fen}`, marks])));
-      setPlaying(false); setModal(null); setMobileTab('board'); setPromotion(null); setMode('move'); setScreen('board');
+      setPlaying(false); setModal(null); setPromotion(null); setMode('move'); setScreen('board');
     },
     onRoute(route, { initial = false } = {}) {
       setDrill(null);
@@ -151,7 +150,7 @@ export default function App() {
         setGame(sample); setPly(Math.min(sample.moves.length, route.ply ?? 28));
         setAnnotationMap({}); setFlipped(false); setGuided(false);
       } else if (route.ply !== null) setPly(Math.min(game.moves.length, route.ply));
-      setScreen('board'); setVariation(null); setVariationPly(0); setMobileTab('board');
+      setScreen('board'); setVariation(null); setVariationPly(0);
     },
     onLibrary() { batch.pause(); setPlaying(false); setEngineEnabled(false); setModal('library'); },
   });
@@ -162,7 +161,7 @@ export default function App() {
     practice.store.load();
     setModal('practice');
   }, [practice.store]);
-  const view = useReviewLayout({ review: analysis, game, guided, phone: layout.phone, tab: mobileTab, setTab: setMobileTab, setPlaying });
+  const view = useReviewLayout({ review: analysis, game, guided, setPlaying });
   const review = practice.preview ? {
     ...analysis, preview: practice.preview, reveal: practice.reveal, marks: { marks: [], arrows: [] },
   } : analysis;
@@ -355,7 +354,7 @@ export default function App() {
   };
   // "Try Bd5 instead": the better line from the position before the move, at its first move.
   const tryLine = (basePly, moves) => {
-    setPlaying(false); setMode('move'); setEngineEnabled(false); setPly(basePly); setVariation({ basePly, moves }); setVariationPly(1); setMobileTab('board');
+    setPlaying(false); setMode('move'); setEngineEnabled(false); setPly(basePly); setVariation({ basePly, moves }); setVariationPly(1);
     setAnnouncement('Exploring the better move. The original game is unchanged.');
   };
   const keptLine = !variation && lastLine?.game === game && lastLine.line.basePly === ply ? lastLine : null;
@@ -365,8 +364,8 @@ export default function App() {
     const next = { ...(type === 'fen' ? gameFromFen(source) : parseGame(source)), source: metadata };
     setFlipped(metadata?.color === 'b');
     setFocusMode(false); setEngineEnabled(false); setScreen('board');
-    if (type !== 'fen') review.reviewOnImport(next.id); setGuided(false); closeLine(); setGame(next); setPly(next.moves.length); setVariation(null); setVariationPly(0); setPlaying(false); setAnnotationMap({});
-    setMode('move'); setPromotion(null); setModal(null); setMobileTab('board');
+    setGuided(false); closeLine(); setGame(next); setPly(next.moves.length); setVariation(null); setVariationPly(0); setPlaying(false); setAnnotationMap({});
+    setMode('move'); setPromotion(null); setModal(null);
     notify(type === 'fen' ? 'Position loaded. Start exploring.' : 'Game loaded. The review starts by itself.');
   };
   const imports = useImports(importGame);
@@ -424,10 +423,10 @@ export default function App() {
   const resultLabel = game.headers.Result === '1-0' ? 'White wins · 1–0' : game.headers.Result === '0-1' ? 'Black wins · 0–1' : game.headers.Result === '1/2-1/2' ? 'Draw · ½–½' : 'Unfinished game';
   const statusText = chess.isCheckmate() ? `Checkmate · ${chess.turn() === 'w' ? 'Black' : 'White'} wins` : chess.isStalemate() ? 'Draw · stalemate' : chess.isThreefoldRepetition() ? 'Draw by repetition (claimable)' : chess.isDrawByFiftyMoves() ? 'Draw by fifty-move rule (claimable)' : chess.isInsufficientMaterial() ? 'Draw · insufficient material' : `${chess.turn() === 'w' ? 'White' : 'Black'} to move${chess.isCheck() ? ' · in check' : ''}`;
   const filename = `${game.headers.White || 'White'}-vs-${game.headers.Black || 'Black'}`.replace(/[^a-z0-9-]/gi, '-');
-  const engineElement = <EnginePanel engine={engine} fen={fen} enabled={engineEnabled} setEnabled={setEngineEnabled} count={candidateCount} setCount={setCandidateCount} depth={depth} setDepth={setDepth} bestArrow={bestArrow} setBestArrow={setBestArrow} multiArrows={multiArrows} setMultiArrows={setMultiArrows} onExplore={uciMoves => { explore(uciMoves); setMobileTab('board'); setModal(null); }} />;
+  const engineElement = <EnginePanel engine={engine} fen={fen} enabled={engineEnabled} setEnabled={setEngineEnabled} count={candidateCount} setCount={setCandidateCount} depth={depth} setDepth={setDepth} bestArrow={bestArrow} setBestArrow={setBestArrow} multiArrows={multiArrows} setMultiArrows={setMultiArrows} onExplore={uciMoves => { explore(uciMoves); setModal(null); }} />;
   const stopEngine = () => setEngineEnabled(false);
   const explainMove = open => { if (open) practice.reveal(); view.setExplain(open); };
-  const showReview = explain => { setFocusMode(false); setMobileTab('review'); explainMove(explain); };
+  const showReview = explain => { setFocusMode(false); explainMove(explain); };
   const retry = practice.exercise ? () => startPractice([practice.exercise], true) : null;
   const openPractice = () => {
     // In-game practice is an overlay. Keep the active review and its exact move.
@@ -444,6 +443,8 @@ export default function App() {
     setModal(next);
   };
   // Automatic engine analysis can run before the player enters guided review.
+  const phoneReview = layout.width < 600 && layout.height >= layout.width;
+  const [coachSlot, setCoachSlot] = useState(null);
   const reviewing = game.moves.length > 0 && Boolean(guided || variation || line);
   const showExport = !reviewing && !layout.condensed;
   const openExport = () => setModal('export');
@@ -511,27 +512,26 @@ export default function App() {
         {appearanceButton}
       </nav>
       {(local.error || local.notice) && <div className={`local-save-notice ${local.error ? 'inline-error' : ''}`} role={local.error ? 'alert' : 'status'}>{local.error || local.notice}{local.error && <button className="text-button" onClick={() => local.retry()}>Retry saving</button>}</div>}
-      <nav className="mobile-tabs" aria-label="Analysis workspace views">{[['board', Grid3X3, 'Board'], ['review', Sparkles, 'Review']].map(([key, Icon, label]) => <button key={key} className={mobileTab === key ? 'selected' : ''} aria-pressed={mobileTab === key} onClick={() => view.showTab(key)}><Icon size={16} />{label}</button>)}</nav>
-      <CoachFocus comment={review.comment} diagram={review.marks} played={review.lines.played[0]} boardOnly={layout.phone}
+      <CoachFocus comment={review.comment} diagram={review.marks} played={review.lines.played[0]}
         position={`${game.id}/${ply}/${variation ? variationPly : 'game'}/${review.record?.type}/${review.lines.played[0]?.before}/${review.lines.played[0]?.uci}`}
-        hiddenBoard={layout.phone && mobileTab!=='board'} onShowBoard={()=>view.showTab('board')}
         enabled={coaching && !modal && !promotion && !review.preview && !line && !liveArrows.length}>
-      <div className={`analysis-layout ${!focusMode && !game.isSample && game.moves.length ? 'full-review' : ''} ${variation ? 'has-variation' : ''}`}>
-        <section id="analysis-board" tabIndex={-1} hidden={layout.phone && mobileTab !== 'board'} className="board-column" aria-label="Interactive analysis board">
+      <div className={`analysis-layout ${phoneReview && !focusMode ? 'phone-review' : ''} ${!focusMode && !game.isSample && game.moves.length ? 'full-review' : ''} ${variation ? 'has-variation' : ''}`}>
+        {phoneReview && !focusMode && !line && <div className="phone-coach" ref={setCoachSlot} />}
+        <section id="analysis-board" tabIndex={-1} className="board-column" aria-label="Interactive analysis board">
           <div className="player-align"><PlayerRow color={topColor} game={game} chess={chess} history={history} mainPly={mainPly} settings={settings} material={material} /></div>
           <div className={`board-and-eval ${enteredGame !== game.id ? 'board-enter' : ''}`}><EvaluationBar line={boardEvaluation} flipped={flipped} thinking={!line && (engine.status === 'thinking' || Boolean(variation) && review.branch.status === 'thinking')} /><Board chess={chess} flipped={flipped} settings={settings} lastMove={lastMove} annotations={annotations} feedback={boardRecord} explanationMarks={line || !coaching ? [] : review.marks.marks} explanationArrows={line || !coaching || liveArrows.length ? [] : review.marks.arrows} onAnnotate={annotate} mode={mode} tool={annotationTool} ink={ink} engineArrows={engineArrows} onMove={movePiece} announce={setAnnouncement} resetKey={boardReset} onInteraction={() => setPlaying(false)} /></div>
           <div className="player-align"><PlayerRow color={bottomColor} game={game} chess={chess} history={history} mainPly={mainPly} settings={settings} material={material} /></div>
           {mode !== 'move' && <div className="annotation-notice"><PencilLine size={14} /><span><strong>{mode === 'erase' ? 'Eraser mode.' : 'Annotation mode.'}</strong> {mode === 'erase' ? 'Tap a square to erase its marks.' : annotationTool === 'arrow' ? 'Tap a start, then a destination.' : 'Tap to highlight. Drag to draw.'} Moves are locked.</span><IconButton icon={X} label="Exit annotation mode" onClick={() => setMode('move')} /></div>}
           <span className="sr-only move-counter" aria-live="polite">Move <strong>{currentIndex}</strong> of {maxIndex}</span>
-          {(layout.phone || focusMode) && <BoardReview onNavigate={navigateGame} onRetry={retry} game={game} screen={review} ply={ply} variation={variation} variationPly={variationPly} playing={playing} onTogglePlay={togglePlayback} onReplay={replayLine}
+          {(phoneReview && line || focusMode) && <BoardReview onNavigate={navigateGame} onRetry={retry} game={game} screen={review} ply={ply} variation={variation} variationPly={variationPly} playing={playing} onTogglePlay={togglePlayback} onReplay={replayLine}
             onShowLine={view.showLine} onCloseLine={view.closeLine} onTry={tryLine} onDetails={showReview} onReturn={returnToGame} onSearch={stopEngine} />}
           {focusMode && <button className="text-button exit-focus" onClick={() => setFocusMode(false)}><Minimize2 size={14} />Exit focus view</button>}
           <span className="sr-only">{statusText}. {material.label}</span>
         </section>
-        {!focusMode && <div className="review-column" hidden={layout.phone && mobileTab === 'board'}>
-          <ReviewPanel onRetry={retry} game={game} screen={review} ply={ply} variation={variation} variationPly={variationPly} lastLine={keptLine} playing={playing} onTogglePlay={togglePlayback}
-            onStart={() => { setPlaying(false); setGuided(true); }} onOverview={() => { setPlaying(false); setGuided(false); view.setExplain(false); }} onNavigate={navigateGame} onVariationNavigate={navigate} onReturn={returnToGame} onReopenLine={reopenLine} onTry={tryLine} onReplay={replayLine} onSearch={stopEngine}
-            onShowLine={view.showLine} onCloseLine={view.closeLine} lineAtBoard={layout.phone} compactLine={!layout.desktop || layout.short} explain={view.explain} onExplain={explainMove} onKeyMoment={goKeyMoment} />
+        {!focusMode && <div className="review-column" hidden={phoneReview && Boolean(line)}>
+          <ReviewPanel coachSlot={phoneReview && !line ? coachSlot : null} onRetry={retry} game={game} screen={review} ply={ply} variation={variation} variationPly={variationPly} lastLine={keptLine} playing={playing} onTogglePlay={togglePlayback}
+            onStart={() => { if (phoneReview) window.scrollTo(0, 0); setPlaying(false); setGuided(true); }} onOverview={() => { setPlaying(false); setGuided(false); view.setExplain(false); }} onNavigate={navigateGame} onVariationNavigate={navigate} onReturn={returnToGame} onReopenLine={reopenLine} onTry={tryLine} onReplay={replayLine} onSearch={stopEngine}
+            onShowLine={view.showLine} onCloseLine={view.closeLine} lineAtBoard={phoneReview} horizontalMoves={phoneReview} compactLine={!layout.desktop || layout.short} explain={view.explain} onExplain={explainMove} onKeyMoment={goKeyMoment} />
         </div>}
       </div>
       </CoachFocus>
@@ -546,7 +546,7 @@ export default function App() {
       onReports={() => { local.close(); setModal('reports'); }} clearPractice={practice.store.clear}
       onClose={() => { local.close(); setOpenError(''); setModal(null); }} />}
     {modal === 'tools' && <Modal title="Analysis tools" subtitle="Position engine and board marks. Closing this does not stop or restart analysis." onClose={() => setModal(null)} className="tools-drawer">
-      <div className="tools-section"><h3>Board</h3><div className="board-toolbar"><button className={`tool-label ${mode === 'annotate' ? 'active' : ''}`} aria-pressed={mode === 'annotate'} onClick={() => { toggleAnnotate(); setModal(null); }}><PencilLine size={16} /><span>Annotate</span><kbd>A</kbd></button><div className="annotation-colors" aria-label="Annotation colors">{COLORS.map(color => <button key={color.name} aria-label={`${color.name} annotation color`} aria-pressed={ink === color.value} className={ink === color.value ? 'chosen' : ''} style={{ '--ink': color.value }} onClick={() => { setInk(color.value); setMode('annotate'); setPlaying(false); setModal(null); }} />)}</div><span className="toolbar-divider" /><IconButton icon={CornerUpRight} label="Two-tap arrow tool: choose the start, then the destination" active={mode === 'annotate' && annotationTool === 'arrow'} onClick={() => { setAnnotationTool(annotationTool === 'arrow' ? 'free' : 'arrow'); setMode('annotate'); setPlaying(false); setModal(null); }} /><IconButton icon={Square} label="Square highlight tool" active={mode === 'annotate' && annotationTool === 'square'} onClick={() => { setAnnotationTool(annotationTool === 'square' ? 'free' : 'square'); setMode('annotate'); setPlaying(false); setModal(null); }} /><IconButton icon={Eraser} label="Eraser: remove annotations touching a square" active={mode === 'erase'} onClick={() => { setMode(mode === 'erase' ? 'move' : 'erase'); setPlaying(false); setModal(null); }} /><IconButton icon={Trash2} label="Clear annotations for this position" onClick={clearAnnotations} disabled={!annotations.length} /><IconButton icon={Grid3X3} label="Toggle board coordinates (C)" active={settings.coordinates} onClick={() => updateSetting('coordinates', !settings.coordinates)} /><IconButton icon={focusMode ? Minimize2 : Maximize2} label={focusMode ? 'Exit expanded board view' : 'Expand board into focus view'} active={focusMode} onClick={() => { setFocusMode(!focusMode); setMobileTab('board'); setModal(null); }} /></div>
+      <div className="tools-section"><h3>Board</h3><div className="board-toolbar"><button className={`tool-label ${mode === 'annotate' ? 'active' : ''}`} aria-pressed={mode === 'annotate'} onClick={() => { toggleAnnotate(); setModal(null); }}><PencilLine size={16} /><span>Annotate</span><kbd>A</kbd></button><div className="annotation-colors" aria-label="Annotation colors">{COLORS.map(color => <button key={color.name} aria-label={`${color.name} annotation color`} aria-pressed={ink === color.value} className={ink === color.value ? 'chosen' : ''} style={{ '--ink': color.value }} onClick={() => { setInk(color.value); setMode('annotate'); setPlaying(false); setModal(null); }} />)}</div><span className="toolbar-divider" /><IconButton icon={CornerUpRight} label="Two-tap arrow tool: choose the start, then the destination" active={mode === 'annotate' && annotationTool === 'arrow'} onClick={() => { setAnnotationTool(annotationTool === 'arrow' ? 'free' : 'arrow'); setMode('annotate'); setPlaying(false); setModal(null); }} /><IconButton icon={Square} label="Square highlight tool" active={mode === 'annotate' && annotationTool === 'square'} onClick={() => { setAnnotationTool(annotationTool === 'square' ? 'free' : 'square'); setMode('annotate'); setPlaying(false); setModal(null); }} /><IconButton icon={Eraser} label="Eraser: remove annotations touching a square" active={mode === 'erase'} onClick={() => { setMode(mode === 'erase' ? 'move' : 'erase'); setPlaying(false); setModal(null); }} /><IconButton icon={Trash2} label="Clear annotations for this position" onClick={clearAnnotations} disabled={!annotations.length} /><IconButton icon={Grid3X3} label="Toggle board coordinates (C)" active={settings.coordinates} onClick={() => updateSetting('coordinates', !settings.coordinates)} /><IconButton icon={focusMode ? Minimize2 : Maximize2} label={focusMode ? 'Exit expanded board view' : 'Expand board into focus view'} active={focusMode} onClick={() => { setFocusMode(!focusMode); setModal(null); }} /></div>
         <div className="tools-copy">
           <button className="text-button" aria-label="Flip board (F)" aria-pressed={flipped} onClick={() => { setFlipped(value => !value); setModal(null); }}>Flip board <kbd>F</kbd></button>
           {maxIndex > 0 && <PlaybackSettings speed={speed} setSpeed={setSpeed} playing={playing} current={currentIndex} total={maxIndex}

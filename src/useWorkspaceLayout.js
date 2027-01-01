@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 // Keep the existing breakpoint contract. On short landscape screens notation
-// shares the board row; phones get Board / Moves tabs and a compact overflow menu.
+// shares the board row; portrait phones stack the review below the board.
 export const SHORT_MAX_HEIGHT = 600, SHORT_MIN_WIDTH = 480, CONDENSED_MAX_WIDTH = 719;
 export function workspaceLayout(width, height = Infinity) {
   const content = Math.min(width, 1440) - 48;

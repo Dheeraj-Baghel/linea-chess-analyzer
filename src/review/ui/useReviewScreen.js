@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { loadOpeningIndex } from '../../openings.js';
 import { boardMarks, decidedEarly, evaluation, labelPlies, moveRecords, nextKeyMoment, openingLine, phaseSummary, reviewLines } from './screenData.js';
 import { useBranchReview } from './useBranchReview.js';
@@ -8,7 +8,7 @@ import { useReview } from './useReview.js';
 // Everything the review screen knows, so the board and its page only show it: the review of the game, the
 // tried line, the comment, the line that is played through, and what the board marks.
 export function useReviewScreen({ game, ply, variation, variationPly, local, coordinator, active, engineEnabled, guided, restored = null }) {
-  const review = useReview({ game, local, coordinator, active, exploring: Boolean(variation) }), [line, setLine] = useState(null), [openings, setOpenings] = useState(null), wanted = useRef(null);
+  const review = useReview({ game, local, coordinator, active, exploring: Boolean(variation) }), [line, setLine] = useState(null), [openings, setOpenings] = useState(null), started = useRef(null);
   const reader = game.source?.color === 'w' || game.source?.color === 'b' ? game.source.color : null;
   // A line belongs to one move of one game.
   const playing = line && line.game === game && line.ply === ply && line.variation === variation && (!variation || line.variationPly === variationPly) ? line : null;
@@ -19,18 +19,24 @@ export function useReviewScreen({ game, ply, variation, variationPly, local, coo
   const record = variation ? branch.record : records[ply] ?? null, evidence = variation ? branch.evidence : review.evidence(ply), lines = useMemo(() => reviewLines(evidence), [evidence]);
   const { comment, input, waiting } = useCoach({ data: variation ? branch.coachData : review.coachData, ply: variation ? branch.coachPly : ply, user: reader, enabled: active && (guided || Boolean(variation)) && Boolean(record) });
 
-  // An imported game is reviewed at once, when it has its place in the library, so a saved review of the
-  // same game is found first. A position, a saved game that is opened and the sample start nothing.
-  const { start } = review, saved = local.currentGameId === game.id && Boolean(local.currentKey), failed = local.status === 'error';
-  const reviewOnImport = useCallback(id => { wanted.current = id; }, []);
-  useEffect(() => { if (wanted.current !== game.id || !active || !game.moves.length || !saved && !failed) return; wanted.current = null; start(); }, [game, active, saved, failed, start]);
+  // Start once per visit, after storage can supply any cached analysis.
+  // Leave manual pauses and the live engine alone.
+  const { start, startChecks, status } = review;
+  const ready = game.isSample || (local.currentGameId === game.id && Boolean(local.currentKey)) || local.status === 'error';
+  useEffect(() => {
+    if (!active) { started.current = null; return; }
+    if (!ready || !game.moves.length || engineEnabled || variation || started.current === game.id) return;
+    started.current = game.id;
+    if (status === 'complete') startChecks();
+    else start();
+  }, [active, ready, game, engineEnabled, variation, status, start, startChecks]);
   useEffect(() => { if (openings || !Object.keys(records).length) return undefined; let live = true; loadOpeningIndex().then(index => { if (live) setOpenings(index); }, () => {}); return () => { live = false; }; }, [openings, records]);
 
   const phases = useMemo(() => review.status === 'complete' ? phaseSummary(review.view) : null, [review.status, review.view]);
   const marks = useMemo(() => boardMarks({ record, comment, input, lines, waiting }), [record, comment, input, lines, waiting]);
   const show = mode => { const moves = lines[mode === 'better' && lines.better.length ? 'better' : 'played']; if (moves.length) setLine({ game, ply, variation, variationPly, mode: mode === 'better' && lines.better.length ? 'better' : 'played', step: mode === 'better' ? 0 : 1, lines, record, comment }); return moves.length > 0; };
   return {
-    review, records, record, comment, waiting, lines, guided, reviewOnImport, branch, marks, phases,
+    review, records, record, comment, waiting, lines, guided, branch, marks, phases,
     plies: useMemo(() => labelPlies(game, records), [game, records]),
     nextKey: useMemo(() => nextKeyMoment(game, records, ply), [game, records, ply]),
     opening: useMemo(() => variation ? null : openingLine(openings, review.positions, records, ply), [variation, openings, review.positions, records, ply]),

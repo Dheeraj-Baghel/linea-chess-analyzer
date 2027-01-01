@@ -132,7 +132,8 @@ test.describe('rotation', () => {
     await page.setViewportSize({ width: 390, height: 844 }); await frame(page);
     expect(await state()).toEqual(branch);
     await expect(square(page, 'a3')).toHaveAttribute('aria-label', /White pawn/);
-    await expect(page.getByRole('navigation', { name: 'Analysis workspace views' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Analysis workspace views' })).toBeHidden();
+    await expect(page.locator('.review-panel')).toBeVisible();
     expect((await geometry(page)).board.width).toBe(314);
   });
 
@@ -212,6 +213,7 @@ for (const width of [320, 344, 360, 375]) {
     await sources.nth(2).click(); await dialog.locator('#import-text').fill('not a game'); await dialog.getByRole('button', { name: 'Load game', exact: true }).click();
     await expect(dialog.getByRole('alert')).toBeVisible(); await contained('PGN validation');
     await sources.nth(3).click(); await contained('game link');
+    await sources.nth(2).click(); // FEN is an option inside PGN game.
     await dialog.getByRole('button', { name: 'FEN position', exact: true }).click(); await dialog.locator('#import-text').fill('8/8/8 w - -');
     await dialog.getByRole('button', { name: 'Load position', exact: true }).click(); await expect(dialog.getByRole('alert')).toBeVisible(); await contained('FEN validation');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
@@ -272,5 +274,20 @@ test('a resize never scrolls the page sideways, even in the frame before the lay
     await page.setViewportSize({ width, height });
     // Deliberately no wait: measure whatever the browser has laid out right now.
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${width}x${height}`).toBeLessThanOrEqual(0);
+  }
+});
+
+test('lesson boards stay clear of the header after scrolling on tablets', async ({ page }) => {
+  for (const path of ['/openings/B20-e4-c5', '/gambits/kings-gambit']) {
+    await page.goto(path);
+    await page.getByRole('tab', { name: 'Lines' }).click();
+    for (const height of [600, 1024]) {
+      await page.setViewportSize({ width: 820, height });
+      await page.evaluate(() => window.scrollTo({ top: 500, behavior: 'instant' }));
+      const board = await page.locator('.learn-board').boundingBox();
+      const header = await page.locator('.site-header').boundingBox();
+      expect(board.y).toBeGreaterThanOrEqual(Math.max(0, header.y + header.height));
+      expect(board.y + board.height).toBeLessThanOrEqual(height + 1);
+    }
   }
 });

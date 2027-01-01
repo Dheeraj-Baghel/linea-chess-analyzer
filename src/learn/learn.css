@@ -163,3 +163,9 @@
 .opening-guide p { margin: 6px 0 10px; line-height: 1.55; font-size: 14px; }
 .opening-guide small { color: var(--text-secondary); line-height: 1.45; }
 .opening-theme { margin: 8px 0 14px; font-size: 14px; line-height: 1.6; }
+
+/* These lesson boards stick to the viewport edge and need the full height. */
+@media (max-width: 899px) and (orientation: portrait),
+       (orientation: landscape) and (max-height: 600px) and (min-width: 560px) {
+  .site-header:has(~ .learn .lesson-layout) { position: relative; }
+}

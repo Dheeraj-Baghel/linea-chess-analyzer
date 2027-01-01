@@ -134,10 +134,14 @@
   .import-modal-v2 .src-text small { font-size: 11px; line-height: 1.25; }
   .import-modal-v2 .src-check { top: 6px; right: 6px; width: 16px; height: 16px; font-size: 10px; }
 }
+@media (max-width: 340px) {
+  .hero-copy .hero-actions .button { letter-spacing: -.25px; }
+}
 /* Very narrow: the sublabel repeats what the form says, so the label keeps the room. */
 @media (max-width: 380px) {
   .import-modal-v2 { padding-inline: 14px; }
-  .import-modal-v2 .import-source-cards button { min-height: 52px; padding: 8px 22px 8px 8px; gap: 8px; }
+  .import-modal-v2 .import-source-cards button { min-height: 52px; padding: 8px 6px; gap: 6px; }
+  .import-modal-v2 .src-check { top: -5px; right: -4px; }
   .import-modal-v2 .src-icon { width: 28px; height: 28px; }
   .import-modal-v2 .src-icon.lichess img { width: 28px; height: 28px; }
   .import-modal-v2 .src-icon.chesscom img { width: 15px; height: 22px; }
@@ -255,3 +259,111 @@
     --board-size:min(calc(100vw - 68px), calc(100dvh - 230px));
   }
 }
+
+/* Portrait review shares a single page with the live board. */
+.workspace-new .analysis-layout.phone-review { gap: 8px; }
+.phone-review .review-panel .gr-body { padding: 0 12px 10px; overflow: visible; }
+.phone-review .review-panel .review-panel-heading { padding: 4px 12px; }
+.phone-review .review-panel .ov-metrics { margin: 0; padding: 2px 0; }
+.phone-review .ov-metric-row, .phone-review .ov-phase-row { grid-template-columns: 1fr 112px 1fr; min-height: 30px; }
+.phone-review .ov-side-head { padding-block: 6px; }
+.phone-review .ov-overview-chart { padding-top: 6px; }
+.phone-review .ov-overview-chart .review-chart { height: clamp(66px, 10dvh, 108px); }
+.phone-review .gr-footer { padding: 8px 0; border: none; }
+.phone-review .phone-quality { margin: 10px 0 6px; text-align: center; font-size: 14px; }
+.phone-review .review-panel .guided-review { display: flex; flex-direction: column; gap: 8px; }
+
+.phone-review .review-move-arrows button { height: 46px; }
+.review-panel .guided-review .gr-moves.move-strip {
+  display: flex; order: -1; align-items: center; min-height: 48px; flex: none;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; margin: 0 -8px;
+}
+.guided-review .gr-moves.move-strip :is(.gr-moves-head,.gr-eval,.empty), .phone-review .guided-review .gr-chart { display: none; }
+.guided-review .gr-moves.move-strip :is(.gr-row,.inline-line,.variation-moves) { display: flex; align-items: center; flex: none; width: auto; flex-wrap: nowrap; background: none; }
+.guided-review .gr-moves.move-strip .gr-num { padding: 0 5px; }
+.guided-review .gr-moves.move-strip .gr-move:not(.empty) { display: flex; gap: 4px; min-height: 44px; padding: 0 8px; width: auto; white-space: nowrap; border-radius: 8px; }
+.move-strip .gr-move-icon:empty { display: none; }
+.guided-review .gr-moves.move-strip .gr-move.current { background: var(--surface-hover); color: var(--text-primary); box-shadow: inset 0 -3px var(--action); }
+.workspace-new .guided-review:has(.move-strip) > .gr-actions.with-key-moment { grid-template-columns: 1fr 1fr; }
+.phone-review .review-panel.mode-guided { display: grid; grid-template-columns: 46px minmax(0,1fr); }
+.phone-review .mode-guided .review-back-bar { grid-area: 2 / 1; padding: 0; display: flex; }
+.phone-review .mode-guided .review-back-bar h2 { display: none; }
+.phone-review .mode-guided .review-move-arrows { grid-area: 2 / 2; border-left: 1px solid var(--border); }
+.phone-review .mode-guided .guided-review { grid-area: 1 / 1 / 2 / -1; min-width: 0; }
+.phone-review .ov-side-head { grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); }
+.phone-review .ov-side-head span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.phone-review .ov-metric-row .ov-range { display: block; }
+.phone-review .ov-side-head span:first-child, .phone-review .ov-side-head span:last-child { text-align: center; }
+
+
+
+.phone-coach:empty { display: none; }
+.phone-coach {
+  width: min(100%, 672px);
+  height: clamp(104px, 16dvh, 156px);
+  display: flex; flex-direction: column;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.phone-coach .coach-stage { flex: none; margin: auto 0; align-items: start; }
+.phone-review .mode-guided .review-back-bar { border-top: 1px solid var(--border); border-bottom: 0; }
+.phone-review .mode-guided .review-back-bar button { height: 46px; }
+.phone-review .mode-guided .guided-review { padding-block: 2px 6px; gap: 4px; }
+@media (max-height: 740px) {
+  .workspace-new:not(.layout-short) .analysis-layout.phone-review:has(.mode-guided) {
+    gap: 3px;
+    --board-size: min(calc(100vw - 68px), max(208px, calc(100dvh - 362px)));
+  }
+  .workspace-new .phone-review:has(.mode-guided) .player-row { height:38px; min-height:38px; }
+  .phone-review .mode-guided .guided-review { display: contents; }
+  .phone-review .mode-guided .gr-moves.move-strip { grid-area: 1 / 1 / 2 / -1; margin: 0; }
+  .phone-review .mode-guided .guided-review > .gr-actions { grid-area: 3 / 1 / 4 / -1; padding: 5px; }
+}
+
+/* Mid-size boards share the row with a separately scrollable review.
+   Short landscape already has a dedicated two-pane layout. */
+@media (min-width:600px) and (max-width:999px) {
+  .workspace-new:not(.layout-short):not(.focus-view) .analysis-layout {
+    --side-width: clamp(286px, 40vw, 368px);
+    --board-size: min(calc(100vw - var(--side-width) - 92px), calc(100dvh - 180px));
+    display: grid;
+    grid-template-columns: calc(var(--board-size) + 44px) var(--side-width);
+    align-items: start;
+    gap: 12px;
+  }
+  .workspace-new:not(.layout-short) .analysis-layout .review-column {
+    width: 100%;
+    height: min(850px, calc(100dvh - 90px));
+    min-width: 0;
+    container-type: size;
+  }
+  .workspace-new:not(.layout-short) .review-column > .review-panel { height: 100%; }
+  .workspace-new:not(.layout-short) .review-panel .gr-body { min-height: 0; overflow: auto; padding-inline: 10px; }
+  .workspace-new .review-panel .ov-side-head { grid-template-columns: 1fr auto 1fr; }
+  .workspace-new .ov-side-head span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .workspace-new .review-panel-heading { padding-inline: 10px; }
+  .workspace-new .review-panel-heading h2 { font-size: 17px; }
+  .workspace-new:not(.layout-short) .board-column { align-self: center; }
+  .workspace-new:not(.layout-short) .guided-review .gr-moves { max-height: none; }
+  .workspace-new:not(.layout-short) .gr-actions .key-moment span { display: none; }
+  .workspace-new:not(.layout-short) .gr-actions .key-moment { width:44px; padding:0; }
+  .workspace-new:not(.layout-short) .ov-row { min-height:30px; }
+}
+
+.workspace-new .review-panel-heading > h2 { text-align:center; margin:0; width:100%; line-height:1.2; }
+.workspace-new .review-panel-heading .gr-head-main { width:100%; gap:12px; }
+.review-progress { flex:1; min-width:0; }
+.review-progress > div { display:flex; align-items:center; justify-content:space-between; gap:3px; font-size:12px; font-weight:650; color:var(--text-secondary); font-variant-numeric:tabular-nums; }
+.review-progress progress {
+  display:block; appearance:none; width:100%; height:6px; margin-top:6px;
+  border:0; border-radius:6px; overflow:hidden; background:var(--border); accent-color:var(--action);
+}
+.review-progress progress::-webkit-progress-bar { background:var(--border); }
+.review-progress progress::-webkit-progress-value { background:var(--action); border-radius:6px; }
+.review-progress progress::-moz-progress-bar { background:var(--action); border-radius:6px; }
+.ov-body .review-status { text-align:center; margin-block:8px; }
+.workspace-new .review-panel :is(.review-panel-heading,.review-back-bar) > h2 {
+  font-size:clamp(17px, 2vw, 21px); font-weight:700; letter-spacing:-.03em; line-height:1.2; text-align:center;
+}
+.workspace-new .review-panel > .review-back-bar { min-height:48px; }
+.workspace-new .review-panel > .review-back-bar .gr-back { height:44px; }

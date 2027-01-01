@@ -1,6 +1,7 @@
+import { createPortal } from 'react-dom';
 import ReviewBackBar from './ReviewBackBar.jsx';
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, BookOpen, Check, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Lightbulb, Pause, Play, RefreshCw, RotateCcw, SkipForward, Sparkles, Star } from 'lucide-react';
+import { ArrowUpRight, BookOpen, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Lightbulb, Pause, Play, RefreshCw, RotateCcw, SkipForward, Star } from 'lucide-react';
 import { moveLabel, scoreText } from '../../chess.js';
 import { PHASES } from '../grading/phases.js';
 import { accuracyText, phaseText, ratingText } from './evaluation.js';
@@ -21,15 +22,39 @@ const wantsFacts = () => { try { return Boolean(FactsPanel) && localStorage.getI
 const nameOf = (game, color) => game.headers[color === 'w' ? 'White' : 'Black'] || (color === 'w' ? 'White' : 'Black');
 const STAGES = ['deep', 'special', 'threats'];
 
-// Where the review stands, as one button: it starts, pauses and goes on. `onSearch` stops live analysis,
-// because only one of them has the engine.
-export function ReviewStatus({ review, moves, holding = false, onSearch, archived = false }) {
-  const { status, done, pause } = review, start = () => { onSearch(); review.start(); }, startChecks = () => { onSearch(); review.startChecks(); }, stage = STAGES.find(name => review[name].status === 'running'), open = STAGES.some(name => review[name].status !== 'complete');
-  if (holding) return <button className="text-button" disabled><Pause size={14} />Waits for your move</button>;
-  if (status === 'running') return <button className="text-button review-running" onClick={() => pause()} title="First look at every move"><Pause size={14} />{Math.min(done, moves)}/{moves} · Pause</button>;
-  if (status === 'complete' && stage) return <button className="text-button review-running" onClick={() => pause()} title="The labels are there. Important moves are looked at again, deeper."><Pause size={14} />{stage === 'deep' && review.deep.total ? `Checking ${review.deep.done}/${review.deep.total}` : 'Checking'} · Pause</button>;
-  if (status === 'complete') return open ? <button className="text-button" onClick={startChecks} title="Look at the important moves again, deeper"><Play size={14} />Finish review</button> : <button className="text-button" disabled><Check size={14} />Reviewed</button>;
-  return <button className="text-button" onClick={start} disabled={!moves}><Sparkles size={14} />{status === 'paused' ? 'Resume review' : archived ? 'Fresh review' : 'Review game'}</button>;
+function ReviewControl({ review, onSearch }) {
+  const state = review.status === 'complete'
+    ? STAGES.map(key => review[key]).find(item => item.status !== 'complete')
+    : review;
+  if (!state || state.status === 'idle') return null;
+  const running = state.status === 'running';
+  const resume = () => {
+    onSearch();
+    if (review.status === 'complete') review.startChecks();
+    else review.start();
+  };
+  return <div className="review-status">
+    <button className="text-button" onClick={running ? review.pause : resume}>
+      {running ? <Pause size={14} /> : <Play size={14} />}
+      {running ? 'Pause analysis' : state.status === 'failed' ? 'Retry analysis' : 'Resume analysis'}
+    </button>
+  </div>;
+}
+
+function ReviewProgress({ review }) {
+  const instant = review.status !== 'complete';
+  const stage = instant ? null : STAGES.find(key => review[key].status === 'running')
+    ?? STAGES.find(key => review[key].status !== 'complete');
+  const finished = !instant && !stage;
+  const { done, total } = stage ? review[stage] : review;
+  const label = instant ? 'Instant Check' : stage === 'special' ? 'Special Check'
+    : stage === 'threats' ? 'Threat Check' : 'Deep Check';
+  const percent = finished ? 100 : total ? Math.min(100, Math.floor(done * 100 / total)) : 0;
+  const unknown = !total && !finished && review.status !== 'idle';
+  return <div className="review-progress">
+    <div><span>{label}</span><span>{unknown ? '…' : percent + '%'}</span></div>
+    <progress aria-label={label} max={100} value={unknown ? undefined : percent} />
+  </div>;
 }
 
 // A body that overflows must be reachable by keyboard; when everything fits it is no tab stop.
@@ -52,31 +77,41 @@ function Phase({ phase, side, summary }) {
   return <span role="cell"><span className="ov-phase-icon" tabIndex={summary?.label ? 0 : undefined} role="img" aria-label={`${side}, ${phase}: ${summary?.label ? `${FEEDBACK[summary.label].label}, ` : ''}${text}`} data-phase-label={summary?.label ?? 'none'}>{summary?.label ? <MoveIcon type={summary.label} size={18} /> : '—'}<span className="ov-phase-tip" aria-hidden="true">{text}</span></span></span>;
 }
 
-function Overview({ game, screen, ply, onStart, onNavigate }) {
+function Overview({ game, screen, ply, onStart, onNavigate, horizontalMoves: phone, onSearch }) {
   const { review, plies, phases, decided } = screen, { scores } = review, body = useScrollFocus(), shown = ply;
   const jump = list => { if (!list.length) return; onStart(); onNavigate(list.find(at => at > shown) || list[0]); };
   const note = review.message || STAGES.map(name => review[name].message).find(Boolean), numbers = scores && ['w', 'b'].some(color => scores.accuracy[color].value !== null);
+  const chart = <div className="ov-overview-chart"><ReviewChart game={game} evaluationAt={screen.evaluationAt} records={screen.records} ply={ply} onNavigate={onNavigate} /></div>;
+  const counts = <div className="ov-table" role="table" aria-label="Move classifications by player">
+        {ROWS.map(type => { const { label, color, description } = FEEDBACK[type], count = (side, name) => <span role="cell"><button className="ov-count" disabled={!plies[type][side].length} onClick={() => jump(plies[type][side])} aria-label={`${name} ${label}: ${plies[type][side].length}`}>{plies[type][side].length}</button></span>; return <div className="ov-row" role="row" key={type} data-label={type} style={{ '--tone': color }}>{count('w', 'White')}<span className="ov-type" role="cell" title={description}><MoveIcon type={type} size={18} /><span>{label}</span></span>{count('b', 'Black')}</div>; })}
+      </div>;
+  const start = <footer className="gr-footer"><button className="button primary full-width start-review" onClick={() => { onStart(); if (game.moves.length && (phone || !ply || ply === game.moves.length)) onNavigate(1); }}><Play size={18} fill="currentColor" />Start Game Review</button></footer>;
   return <>
     <div ref={body} className="gr-body ov-body" role="region" aria-label="Game review overview" data-status={review.status}>
-      {game.archivedReview && review.status === 'idle' && <p className="ov-note" role="status">Start a fresh review here. Your earlier review stays available to download in Recent local games.</p>}
-      <div className="ov-side-head" aria-hidden="true"><span>{nameOf(game, 'w')}</span><span>Move quality</span><span>{nameOf(game, 'b')}</span></div>
-      <div className="ov-table" role="table" aria-label="Move classifications by player">
-        {ROWS.map(type => { const { label, color, description } = FEEDBACK[type], count = (side, name) => <span role="cell"><button className="ov-count" disabled={!plies[type][side].length} onClick={() => jump(plies[type][side])} aria-label={`${name} ${label}: ${plies[type][side].length}`}>{plies[type][side].length}</button></span>; return <div className="ov-row" role="row" key={type} data-label={type} style={{ '--tone': color }}>{count('w', 'White')}<span className="ov-type" role="cell" title={description}><MoveIcon type={type} size={18} /><span>{label}</span></span>{count('b', 'Black')}</div>; })}
-      </div>
+      {game.archivedReview && review.status === 'idle' && <p className="ov-note" role="status">Your earlier review stays available to download in Recent local games.</p>}
+      <div className="ov-side-head" aria-hidden="true"><span>{nameOf(game, 'w')}</span><span>{phone ? 'Game summary' : 'Move quality'}</span><span>{nameOf(game, 'b')}</span></div>
+      {!phone && counts}
       <div className="ov-metrics" role="group" aria-label="Accuracy and estimated game rating" data-checking={Boolean(scores?.accuracy.w.checking)}>
         <div className="ov-metric-row">{['w', 'b'].map(color => { const { text, reason } = accuracyText(scores?.accuracy[color]); return <span key={color} style={{ order: color === 'w' ? 0 : 2 }} title={reason || undefined}>{text}{reason && <span className="sr-only"> {reason}</span>}</span>; })}<strong style={{ order: 1 }}>Accuracy</strong></div>
         <div className="ov-metric-row"><Rating rating={scores?.rating.w} /><strong>Estimated rating</strong><Rating rating={scores?.rating.b} /></div>
         {decided && <p className="ov-note">This game was decided early, so the accuracy may be too high.</p>}
         {numbers && scores.accuracy.w.checking && <p className="ov-note">First numbers. They change once, when the important moves have been checked.</p>}
       </div>
+      {phone && <>
+        {chart}
+        {start}
+        <h3 className="phone-quality">Move quality</h3>
+        {counts}
+      </>}
       <div className="ov-phase-quality" role="table" aria-label="Opening, middlegame and endgame quality">
         {PHASES.map(phase => <div className="ov-phase-row" role="row" key={phase}><Phase phase={phase} side="White" summary={phases?.[phase].w} /><strong role="rowheader">{phase[0].toUpperCase() + phase.slice(1)}</strong><Phase phase={phase} side="Black" summary={phases?.[phase].b} /></div>)}
       </div>
-      <div className="ov-overview-chart"><ReviewChart game={game} evaluationAt={screen.evaluationAt} records={screen.records} ply={ply} onNavigate={onNavigate} /></div>
+      {!phone && chart}
+      <ReviewControl review={review} onSearch={onSearch} />
       {note && <p role="status" className="ov-note">{note}</p>}
       {review.error && <p role="alert" className="inline-error">{review.error}</p>}
     </div>
-    <footer className="gr-footer"><button className="button primary full-width start-review" onClick={() => { onStart(); if (game.moves.length && (!ply || ply === game.moves.length)) onNavigate(1); }}><Play size={18} fill="currentColor" />Start Game Review</button></footer>
+    {!phone && start}
   </>;
 }
 
@@ -136,27 +171,32 @@ export function KeyMoment({ next, onGo, className }) {
   return <button className={`${className} key-moment`} aria-label="Next key moment (K)" title="Next key moment (K)" disabled={!next} onClick={onGo}><SkipForward size={16} aria-hidden="true" /><span>Key moment</span></button>;
 }
 
-function Guided({ game, screen, ply, playing, onTogglePlay, variation, variationPly, lastLine, onNavigate, onVariationNavigate, onReopenLine, onTry, onRetry, onSearch, onShowLine, onKeyMoment, explain, onExplain }) {
+function Guided({ coachSlot, game, screen, ply, horizontalMoves, playing, onTogglePlay, variation, variationPly, lastLine, onNavigate, onVariationNavigate, onReopenLine, onTry, onRetry, onSearch, onShowLine, onKeyMoment, explain, onExplain }) {
   const coach = useMemo(() => gameCoach(game), [game]), total = game.moves.length;
   const current = variation ? variationPly : ply, limit = variation ? variation.moves.length : total;
   const go = variation ? onVariationNavigate : onNavigate;
   // Where the panel scrolls (a phone held sideways), another move is shown from its label and comment.
   const expanded = Boolean(explain && screen.record && !screen.preview);
-  const body = useRef(null); useEffect(() => { if (body.current) body.current.scrollTop = 0; }, [ply, variation, variationPly]);
+  const body = useRef(null);
+  useEffect(() => {
+    if (body.current) body.current.scrollTop = 0;
+    if (coachSlot) coachSlot.scrollTop = 0;
+  }, [ply, variation, variationPly, coachSlot, expanded]);
+  const stage = <div className="coach-stage">
+        <img className="coach-portrait" src={`/mascot/coach-${coach}.webp`} alt={`Linea ${coach} coach`} />
+        {variation ? <TriedCard key={variationPly} game={game} screen={screen} variation={variation} variationPly={variationPly} onReturn={() => onNavigate(Math.min(total, variation.basePly + 1))} onShowLine={onShowLine} onSearch={onSearch} /> : <MoveCard game={game} screen={screen} ply={ply} onTry={onTry} onRetry={onRetry} onShowLine={onShowLine} explain={expanded} />}
+      </div>;
   return (
     <>
     <div ref={body} className="gr-body guided-review" role="region" aria-label="Guided game review">
-      <div className="coach-stage">
-        <img className="coach-portrait" src={`/mascot/coach-${coach}.webp`} alt={`Linea ${coach} coach`} />
-        {variation ? <TriedCard key={variationPly} game={game} screen={screen} variation={variation} variationPly={variationPly} onReturn={() => onNavigate(Math.min(total, variation.basePly + 1))} onShowLine={onShowLine} onSearch={onSearch} /> : <MoveCard game={game} screen={screen} ply={ply} onTry={onTry} onRetry={onRetry} onShowLine={onShowLine} explain={expanded} />}
-      </div>
+      {coachSlot ? createPortal(stage, coachSlot) : stage}
       {!variation && <div className="gr-actions with-key-moment">
         <button className="button secondary explain-toggle" aria-expanded={expanded} disabled={!screen.record} onClick={() => onExplain(!expanded)}><Lightbulb size={16} />{expanded ? 'Hide' : 'Explain'}</button>
-        <button className="button primary" disabled={ply >= total} onClick={() => onNavigate(ply + 1)}><Play size={15} fill="currentColor" />Next</button>
+        {!horizontalMoves && <button className="button primary" disabled={ply >= total} onClick={() => onNavigate(ply + 1)}><Play size={15} fill="currentColor" />Next</button>}
         <KeyMoment next={screen.nextKey} onGo={onKeyMoment} className="button secondary" />
       </div>}
       {!variation && wantsFacts() && <Suspense fallback={null}><FactsPanel evidence={screen.review.evidence} positions={screen.review.positions} grades={screen.review.grades} threatPositions={screen.review.threatPositions} ply={ply} onExport={screen.review.exportRecord} /></Suspense>}
-      {(total > 0 || variation) && <><MoveTable game={game} records={screen.records} evaluationAt={screen.evaluationAt} ply={variation ? variation.basePly : ply} onNavigate={onNavigate} variation={variation} variationPly={variationPly} branchRecords={screen.branch.records} onVariationNavigate={onVariationNavigate} lastLine={lastLine} onReopenLine={onReopenLine} />
+      {(total > 0 || variation) && <><MoveTable horizontal={horizontalMoves} game={game} records={screen.records} evaluationAt={screen.evaluationAt} ply={variation ? variation.basePly : ply} onNavigate={onNavigate} variation={variation} variationPly={variationPly} branchRecords={screen.branch.records} onVariationNavigate={onVariationNavigate} lastLine={lastLine} onReopenLine={onReopenLine} />
         {total > 0 && <div className="gr-chart"><ReviewChart game={game} evaluationAt={screen.evaluationAt} records={screen.records} ply={variation ? variation.basePly : ply} onNavigate={onNavigate} /></div>}</>}
     </div>
     {limit > 0 && <nav className="review-move-arrows" aria-label="Review navigation">
@@ -176,19 +216,20 @@ function Guided({ game, screen, ply, playing, onTogglePlay, variation, variation
 // through. All of them only read the review; changing between them searches nothing. On a phone the line is
 // with the board (`lineAtBoard`), see BoardReview.jsx.
 export default function ReviewPanel(props) {
-  const { game, screen, ply, variation, playing, onTogglePlay, onStart, onNavigate, onOverview, onReturn, onReplay, onCloseLine, lineAtBoard, compactLine } = props, { review, branch } = screen, line = lineAtBoard ? null : screen.line;
+  const { game, screen, ply, variation, playing, onTogglePlay, onStart, onNavigate, onOverview, onReturn, onReplay, onCloseLine, lineAtBoard, compactLine } = props, { review } = screen, line = lineAtBoard ? null : screen.line;
   const total = game.moves.length, guided = Boolean(line || variation || screen.guided);
-  return <aside className={`review-panel ${guided ? 'mode-guided' : 'mode-overview'}`} aria-label="Game review panel" data-review={review.status}>
+  return <aside className={`review-panel ${guided ? 'mode-guided' : 'mode-overview'}`} aria-label="Game review panel" data-review={review.status} data-reviewed={review.status === 'complete' && STAGES.every(key => review[key].status === 'complete')}>
     {guided ? <ReviewBackBar key={line ? 'line' : variation ? 'variation' : 'overview'}
       label={line ? 'Back to review' : variation ? 'Return to game' : 'Back to Overview'}
       onBack={line ? onCloseLine : variation ? onReturn : onOverview} />
       : <header className="review-panel-heading">
-        <div className="gr-head-main"><div><span className="eyebrow">LINEA REVIEW</span><h2>Game Review</h2></div>
-          {total > 0 && <span className="review-status"><ReviewStatus review={review} moves={total} holding={branch.holding} onSearch={props.onSearch} archived={game.archivedReview} /></span>}
-        </div>
+        <h2>Game Review</h2>
+        {total > 0 && <div className="gr-head-main">
+          <ReviewProgress review={review} />
+        </div>}
       </header>}
     {line ? <div className="gr-body guided-review"><LinePlayer compact={compactLine} line={line} playing={playing} onStep={screen.setStep} onMode={screen.setMode} onToggle={onTogglePlay} onReplay={onReplay} /></div>
       : !total && !variation ? <div className="gr-body"><section className="product-empty"><h3>Position analysis</h3><p>This FEN has no recorded game to review. Make legal moves on the board, or open Analysis tools for the engine.</p></section></div>
-        : guided ? <Guided {...props} /> : <Overview game={game} screen={screen} ply={ply} onStart={onStart} onNavigate={onNavigate} />}
+        : guided ? <Guided {...props} /> : <Overview {...props} />}
   </aside>;
 }

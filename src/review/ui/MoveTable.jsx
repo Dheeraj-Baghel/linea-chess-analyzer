@@ -13,7 +13,7 @@ function keepInView(target, view) {
 
 // The moves of the game with their pictures and evaluations. A tried line stands inside, after the move
 // it starts from; `lastLine` is one that was left and can be opened again.
-export default function MoveTable({ game, records, evaluationAt, ply, onNavigate, variation, variationPly, branchRecords, onVariationNavigate, lastLine, onReopenLine }) {
+export default function MoveTable({ horizontal, game, records, evaluationAt, ply, onNavigate, variation, variationPly, branchRecords, onVariationNavigate, lastLine, onReopenLine }) {
   const active = useRef(null), box = useRef(null), line = variation || lastLine?.line, base = line?.basePly;
   const rows = useMemo(() => {
     const found = [];
@@ -26,12 +26,11 @@ export default function MoveTable({ game, records, evaluationAt, ply, onNavigate
     }
     return found;
   }, [game, base]);
-  // The current move stays in view. On a phone the list may be on the hidden tab, where it has no size and
-  // cannot scroll, so this is made up for when it is shown.
-  useEffect(() => { keepInView(active.current, box.current); }, [ply, base, variationPly, line?.moves.length]);
+  // Follow vertical rows on desktop and center the active move in the phone strip.
+  useEffect(() => { if (!horizontal) keepInView(active.current, box.current); }, [horizontal, ply, base, variationPly, line?.moves.length]);
   useEffect(() => {
     const view = box.current;
-    if (!view || typeof ResizeObserver === 'undefined') return undefined;
+    if (horizontal || !view || typeof ResizeObserver === 'undefined') return undefined;
     let height = view.clientHeight;
     const observer = new ResizeObserver(() => {
       const before = height, row = active.current;
@@ -43,7 +42,14 @@ export default function MoveTable({ game, records, evaluationAt, ply, onNavigate
       if (!before || (bounds.bottom > top + 28 && bounds.top < top + before)) keepInView(row, view);
     });
     observer.observe(view); return () => observer.disconnect();
-  }, []);
+  }, [horizontal]);
+  useEffect(() => {
+    if (!horizontal) return;
+    const view = box.current, target = view.querySelector('[aria-current="step"]');
+    if (!target) { view.scrollLeft = 0; return; }
+    view.scrollLeft += target.getBoundingClientRect().left - view.getBoundingClientRect().left
+      - (view.clientWidth - target.offsetWidth) / 2;
+  }, [horizontal, ply, variationPly, line]);
   const cell = move => {
     if (!move) return <span className="gr-move empty" role="cell">{line && '…'}</span>;
     const type = records[move.ply]?.type, here = !variation && move.ply === ply;
@@ -51,7 +57,7 @@ export default function MoveTable({ game, records, evaluationAt, ply, onNavigate
       <span className="gr-move-icon">{type && <MoveIcon type={type} size={16} />}</span><span className="gr-san"><Notation san={move.san} /></span>
     </button></span>;
   };
-  return <div className="gr-moves" ref={box} role="table" aria-label="Recorded game moves">
+  return <div className={horizontal ? 'gr-moves move-strip' : 'gr-moves'} ref={box} role="table" aria-label="Recorded game moves">
     <div className="gr-moves-head" role="row"><span role="columnheader">#</span><span role="columnheader">White</span><span role="columnheader">Black</span><span role="columnheader">Eval</span></div>
     {rows.map(row => {
       if (row.branch) return <div key="branch" role="row" className="inline-line"><div role="cell" aria-colspan="4" className="variation-moves" aria-label="Exploration moves">
