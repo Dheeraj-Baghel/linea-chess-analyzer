@@ -15,6 +15,8 @@ test('phone keeps the board, summary, move strip and coach in one workspace', as
   await expect(page.locator('.move-entry.current')).toContainText('f3');
   const board = await page.locator('.chessboard').boundingBox();
   const coach = await page.locator('.phone-coach').boundingBox();
+  await expect(page.locator('.mode-guided .gr-back')).toHaveCount(0);
+  await expect(page.locator('.review-move-arrows button')).toHaveCount(5);
   const controls = await page.locator('.review-move-arrows').boundingBox();
   expect(coach.y + coach.height).toBeLessThanOrEqual(board.y);
   expect(controls.y).toBeGreaterThanOrEqual(board.y + board.height);
@@ -64,5 +66,6 @@ test('automatic analysis shows progress without a header button', async ({ page 
   await expect(header.locator('progress')).toHaveAttribute('aria-label','Deep Check');
   await expect(header.locator('button')).toHaveCount(0);
   await reviewed(page);
-  await expect(header.locator('progress')).toHaveAttribute('value','100');
+  await expect(header.locator('progress')).toHaveCount(0);
+  await expect(header).not.toContainText('100%');
 });

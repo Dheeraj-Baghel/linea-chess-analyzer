@@ -459,7 +459,12 @@ html:has(.home-screen) { overscroll-behavior-y: none; scroll-padding-top: 64px; 
   .workspace-new .ov-row { min-height:clamp(24px,3.2dvh,35px) }
   .workspace-new .ov-metric-row,.workspace-new .ov-phase-row { min-height:clamp(26px,3.7dvh,38px) }
   .workspace-new .ov-phase-quality,.workspace-new .ov-metrics { padding-block:3px }
-  .workspace-new .ov-overview-chart { flex:1 0 92px; display:flex; padding-top:7px }
+  /* Keep the graph stable as analysis notes appear and disappear. */
+  .workspace-new .ov-body > .ov-table { flex-grow:10; grid-auto-rows:1fr }
+  .workspace-new .ov-body > .ov-metrics { flex-grow:2; display:flex; flex-direction:column }
+  .workspace-new .ov-body > .ov-phase-quality { flex-grow:3; display:flex; flex-direction:column }
+  .workspace-new .ov-body :is(.ov-metric-row,.ov-phase-row) { flex-grow:1 }
+  .workspace-new .ov-overview-chart { flex:0 0 clamp(72px,10dvh,112px); display:flex; padding-top:9px }
   .workspace-new .ov-overview-chart .review-chart { height:auto; width:100% }
   .workspace-new .gr-footer { padding:8px 12px }
 }
@@ -475,7 +480,7 @@ html:has(.home-screen) { overscroll-behavior-y: none; scroll-padding-top: 64px; 
     .workspace-new .ov-row { min-height:24px }
     .workspace-new .ov-phase-row,.workspace-new .ov-metric-row { min-height:25px }
     .workspace-new .ov-phase-row > span { min-height:23px }
-    .workspace-new .ov-overview-chart { flex-basis:65px; padding-top:4px }
+    .workspace-new .ov-overview-chart { padding-top:4px }
     .workspace-new .gr-footer { padding-block:5px }
   }
 }

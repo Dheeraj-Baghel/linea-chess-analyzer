@@ -295,11 +295,15 @@
 .guided-review .gr-moves.move-strip .gr-move:not(.empty) { display: flex; gap: 4px; min-height: 44px; padding: 0 8px; width: auto; white-space: nowrap; border-radius: 8px; }
 .move-strip .gr-move-icon:empty { display: none; }
 .guided-review .gr-moves.move-strip .gr-move.current { background: var(--surface-hover); color: var(--text-primary); box-shadow: inset 0 -3px var(--action); }
-.workspace-new .guided-review:has(.move-strip) > .gr-actions.with-key-moment { grid-template-columns: 1fr 1fr; }
-.phone-review .review-panel.mode-guided { display: grid; grid-template-columns: 46px minmax(0,1fr); }
-.phone-review .mode-guided .review-back-bar { grid-area: 2 / 1; padding: 0; display: flex; }
-.phone-review .mode-guided .review-back-bar h2 { display: none; }
-.phone-review .mode-guided .review-move-arrows { grid-area: 2 / 2; border-left: 1px solid var(--border); }
+.workspace-new .phone-review .guided-review > .gr-actions.with-key-moment {
+  grid-template-columns: 1fr 1fr 1.25fr; gap: 5px;
+}
+.phone-review .guided-review > .gr-actions.with-key-moment .button { min-width:0; padding-inline:3px; gap:4px; font-size:13px }
+@media (max-width:365px) {
+  .phone-review .guided-review > .gr-actions.with-key-moment svg {display:none}
+}
+.phone-review .review-panel.mode-guided { display:grid; grid-template-columns:minmax(0,1fr) }
+.phone-review .mode-guided .review-move-arrows { grid-area:2 / 1; }
 .phone-review .mode-guided .guided-review { grid-area: 1 / 1 / 2 / -1; min-width: 0; }
 .phone-review .ov-side-head { grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); }
 .phone-review .ov-side-head span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -317,8 +321,6 @@
   scrollbar-width: thin;
 }
 .phone-coach .coach-stage { flex: none; margin: auto 0; align-items: start; }
-.phone-review .mode-guided .review-back-bar { border-top: 1px solid var(--border); border-bottom: 0; }
-.phone-review .mode-guided .review-back-bar button { height: 46px; }
 .phone-review .mode-guided .guided-review { padding-block: 2px 6px; gap: 4px; }
 @media (max-height: 740px) {
   .workspace-new:not(.layout-short) .analysis-layout.phone-review:has(.mode-guided) {
@@ -378,3 +380,5 @@
 }
 .workspace-new .review-panel > .review-back-bar { min-height:48px; }
 .workspace-new .review-panel > .review-back-bar .gr-back { height:44px; }
+
+.workspace-new .review-panel-heading .gr-head-main:empty { display:none }

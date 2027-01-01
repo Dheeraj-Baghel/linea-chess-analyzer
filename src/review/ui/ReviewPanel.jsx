@@ -44,12 +44,13 @@ function ReviewProgress({ review }) {
   const instant = review.status !== 'complete';
   const stage = instant ? null : STAGES.find(key => review[key].status === 'running')
     ?? STAGES.find(key => review[key].status !== 'complete');
-  const finished = !instant && !stage;
+  if (!instant && !stage) return null;
   const { done, total } = stage ? review[stage] : review;
   const label = instant ? 'Instant Check' : stage === 'special' ? 'Special Check'
     : stage === 'threats' ? 'Threat Check' : 'Deep Check';
-  const percent = finished ? 100 : total ? Math.min(100, Math.floor(done * 100 / total)) : 0;
-  const unknown = !total && !finished && review.status !== 'idle';
+  const percent = total ? Math.min(100, Math.floor(done * 100 / total)) : 0;
+  const unknown = !total && review.status !== 'idle';
+  if (percent === 100) return null;
   return <div className="review-progress">
     <div><span>{label}</span><span>{unknown ? '…' : percent + '%'}</span></div>
     <progress aria-label={label} max={100} value={unknown ? undefined : percent} />
@@ -170,7 +171,7 @@ export function KeyMoment({ next, onGo, className }) {
   return <button className={`${className} key-moment`} aria-label="Next key moment (K)" title="Next key moment (K)" disabled={!next} onClick={onGo}><SkipForward size={16} aria-hidden="true" /><span>Key moment</span></button>;
 }
 
-function Guided({ coachSlot, game, screen, ply, horizontalMoves, playing, onTogglePlay, variation, variationPly, lastLine, onNavigate, onVariationNavigate, onReopenLine, onTry, onRetry, onSearch, onShowLine, onKeyMoment, explain, onExplain }) {
+function Guided({ onOverview, onReturn, coachSlot, game, screen, ply, horizontalMoves, playing, onTogglePlay, variation, variationPly, lastLine, onNavigate, onVariationNavigate, onReopenLine, onTry, onRetry, onSearch, onShowLine, onKeyMoment, explain, onExplain }) {
   const coach = useMemo(() => gameCoach(game), [game]), total = game.moves.length;
   const current = variation ? variationPly : ply, limit = variation ? variation.moves.length : total;
   const go = variation ? onVariationNavigate : onNavigate;
@@ -189,7 +190,9 @@ function Guided({ coachSlot, game, screen, ply, horizontalMoves, playing, onTogg
     <>
     <div ref={body} className="gr-body guided-review" role="region" aria-label="Guided game review">
       {coachSlot ? createPortal(stage, coachSlot) : stage}
+      {horizontalMoves && variation && <button className="text-button" onClick={onReturn}>Return to game</button>}
       {!variation && <div className="gr-actions with-key-moment">
+        {horizontalMoves && <button className="button secondary" aria-label="Back to Overview" onClick={onOverview}>Overview</button>}
         <button className="button secondary explain-toggle" aria-expanded={expanded} disabled={!screen.record} onClick={() => onExplain(!expanded)}><Lightbulb size={16} />{expanded ? 'Hide' : 'Explain'}</button>
         {!horizontalMoves && <button className="button primary" disabled={ply >= total} onClick={() => onNavigate(ply + 1)}><Play size={15} fill="currentColor" />Next</button>}
         <KeyMoment next={screen.nextKey} onGo={onKeyMoment} className="button secondary" />
@@ -218,7 +221,7 @@ export default function ReviewPanel(props) {
   const { game, screen, ply, variation, playing, onTogglePlay, onStart, onNavigate, onOverview, onReturn, onReplay, onCloseLine, lineAtBoard, compactLine } = props, { review } = screen, line = lineAtBoard ? null : screen.line;
   const total = game.moves.length, guided = Boolean(line || variation || screen.guided);
   return <aside className={`review-panel ${guided ? 'mode-guided' : 'mode-overview'}`} aria-label="Game review panel" data-review={review.status} data-reviewed={review.status === 'complete' && STAGES.every(key => review[key]?.status === 'complete')}>
-    {guided ? <ReviewBackBar key={line ? 'line' : variation ? 'variation' : 'overview'}
+    {guided ? !props.horizontalMoves && <ReviewBackBar key={line ? 'line' : variation ? 'variation' : 'overview'}
       label={line ? 'Back to review' : variation ? 'Return to game' : 'Back to Overview'}
       onBack={line ? onCloseLine : variation ? onReturn : onOverview} />
       : <header className="review-panel-heading">
