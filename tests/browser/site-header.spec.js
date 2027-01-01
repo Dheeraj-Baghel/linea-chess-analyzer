@@ -130,7 +130,7 @@ test('Back restores the gambit search and side filter', async ({ page }) => {
   await search.fill('Queen');
   const white = page.getByRole('button', {name:'White', exact:true});
   await white.click();
-  await page.locator('.gambit-card.ready').first().click();
+  await page.locator('.gambit-card.op-row').first().click();
   await expect(page.getByRole('tab', {name:'Practice'})).toBeVisible();
   await page.goBack();
   await expect(search).toHaveValue('Queen');

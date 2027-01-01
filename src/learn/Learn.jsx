@@ -1,8 +1,9 @@
+import LibraryTitle from './LibraryTitle';
 import { moveKeyTarget } from '../moveKeys.js';
 import { StandaloneHeader } from '../SiteHeader';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
-import { ArrowLeft, Check, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Eye, Lightbulb, RotateCcw, Search } from 'lucide-react';
+import { ArrowLeft, Check, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Eye, Lightbulb, RotateCcw, LayoutGrid, List, Search, X } from 'lucide-react';
 import Board from '../Board';
 import { readDisplaySettings } from '../displaySettings';
 import { PIECE_NAMES } from '../chess';
@@ -10,6 +11,7 @@ import catalogue from './gambits/catalogue.json';
 import { loadLesson } from './gambits/registry.js';
 import { CHAPTER_KINDS, chapterMoves, chapterNote, evaluationText, judgeMove, learnerPlies, lessonProgress, moveText, readProgress, recordProgress, replay, writeProgress } from './lessonModel.js';
 import './learn.css';
+import { Diagram, Spotlight } from './Spotlight';
 
 // Learn > Gambits. Shared with the glossary. The explorer lists the whole
 // catalogue; LessonPage is a reusable player driven entirely by lesson data, and
@@ -19,7 +21,7 @@ const WordsPage = lazy(()=>import('../review/glossary/WordsPage.jsx'));
 const Openings = lazy(() => import('./Openings.jsx'));
 const OPENINGS = '/openings';
 const WORDS = '/glossary';
-const plain = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const plain = text => text.toLowerCase().replace(/['’]/g, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const noop = () => {};
 const sideName = side => side === 'w' ? 'White' : 'Black';
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -46,7 +48,7 @@ export default function Learn() {
   const words = path===WORDS || path.startsWith(`${WORDS}/`);
   const [progress, setProgress] = useState(() => readProgress());
   const update = useCallback((lessonId, change) => setProgress(current => { const next = recordProgress(current, lessonId, change); writeProgress(next); return next; }), []);
-  const [filters, setFilters] = useState({ query: '', side: 'all', ready: false });
+  const [filters, setFilters] = useState({ query: '', side: 'explore', limit: 20 });
   const id = path.startsWith(BASE + '/') ? lessonIdFromPath(path, BASE) : null;
   const entry = id ? catalogue.entries.find(item => item.id === id) : null;
   // { id, lesson, evaluations } once loaded; { id, failed } if the download failed.
@@ -78,56 +80,110 @@ export default function Learn() {
   </>;
 }
 
+const gambits = new Map(catalogue.entries.map(entry => [entry.id, entry]));
+const features = [
+  ['kings-gambit', 'e5', [
+    'White occupies the center and clears a diagonal for the bishop on f1.',
+    'Black controls d4 with the e5 pawn. White can attack that pawn immediately.',
+    'White offers the f-pawn to pull Black away from the center. After exf4, Nf3 stops a queen check on h4.',
+  ]],
+  ['budapest-gambit', 'd4', [
+    'White takes space on d4 and controls e5.',
+    'Black develops a knight and makes it harder for White to play e4.',
+    'White controls d5 with a second pawn, but the c-pawn no longer has the option of supporting d4 from c3.',
+    'Black offers the e-pawn to break up White’s center. After dxe5, Ng4 attacks the pawn immediately.',
+  ]],
+  ['danish-gambit', 'd4', [
+    'White opens lines for the queen and the light-squared bishop.',
+    'Black meets White in the center and puts d4 under attack.',
+    'White pushes d4 anyway, inviting Black to open the center.',
+    'Black takes on d4. Recapturing with the queen would let Black develop with Nc6 and attack her.',
+    'White offers another pawn. After dxc3, White can regain a pawn with Nxc3 or offer one more with Bc4.',
+  ]],
+].map(([id, target, notes]) => ({ item: gambits.get(id), target, notes }));
+
+const picks = [
+  ['evans-gambit', 'Lure the bishop to b4, then play c3 to chase it and prepare d4.'],
+  ['budapest-gambit', 'Give up the e-pawn to draw White’s d-pawn away from the center.'],
+  ['danish-gambit', 'Trade pawns for open diagonals and fast development.'],
+  ['kings-gambit', 'Challenge e5 with the f-pawn at the cost of king safety.'],
+  ['benko-gambit', 'Open the a- and b-files for long-term pressure on the queenside.'],
+  ['queens-gambit', 'Tempt Black to give up a central pawn for a flank pawn.'],
+  ['smith-morra-gambit', 'After cxd4, offer c3 to open files for the rooks.'],
+  ['stafford-gambit', 'Invite a knight trade on c6 to free both bishops and target f2.'],
+  ['scotch-gambit', 'Develop the bishop toward f7 before taking back the pawn on d4.'],
+].map(([id, idea]) => ({ item: gambits.get(id), idea }));
+
 function Explorer({ go, progress, filters, setFilters }) {
-  const { query, side, ready } = filters;
-  const setQuery = query => setFilters({ ...filters, query });
-  const setSide = side => setFilters({ ...filters, side });
-  const setReady = ready => setFilters({ ...filters, ready });
-  const total = catalogue.entries.length, available = catalogue.entries.filter(entry => entry.lesson).length;
+  const { query, side, limit } = filters;
+  const exploring = side === 'explore' && !query.trim();
+  const active = side === 'explore' && !exploring ? 'all' : side;
+  const total = catalogue.entries.length;
   const shown = useMemo(() => {
     const words = plain(query).split(/\s+/).filter(Boolean);
     return catalogue.entries.filter(entry => {
-      if (side !== 'all' && entry.side !== side) return false;
-      if (ready && !entry.lesson) return false;
+      if (active !== 'all' && active !== 'explore' && entry.side !== active) return false;
       const text = plain(`${entry.name} ${entry.eco} ${entry.parent || ''} ${entry.moves.join(' ')} ${moveText(entry.moves)}`);
       return words.every(word => text.includes(word));
     });
-  }, [query, side, ready]);
-  return <>
-    <section className="learn-hero">
-      <span className="learn-eyebrow">LEARN / GAMBITS</span>
-      <h1>Give something up. <em>Get something back.</em></h1>
-      <p>Interactive lessons on chess gambits: what you get for the pawn, what can go wrong, the lines to know for both sides, and traps to play through on the board.</p>
-      {available === total
-        ? <p className="learn-count"><strong>{total}</strong> lessons, all ready to play through.</p>
-        : <p className="learn-count"><strong>{available}</strong> of {total} lessons ready. The rest are listed with their moves and will follow.</p>}
-    </section>
-    <section className="learn-tools" aria-label="Find a gambit">
-      <label className="learn-search"><Search size={18} aria-hidden="true" /><span className="sr-only">Search gambits by name, opening, code or moves</span>
-        <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search by name, opening, ECO code or moves" autoComplete="off" spellCheck={false} /></label>
-      <div className="learn-filter" role="group" aria-label="Side that offers the gambit">
-        {[['all', 'All'], ['w', 'White'], ['b', 'Black']].map(([key, label]) => <button type="button" key={key} aria-pressed={side === key} onClick={() => setSide(key)}>{label}</button>)}
+  }, [query, active]);
+  function status(item) {
+    const done = lessonProgress(item.summary, progress, item.id).percent;
+    return done ? `${done}% done` : 'Lesson ready';
+  }
+  return <div className="gl-home op-library gambit-library">
+    <LibraryTitle section="Gambits" count={total + ' lessons'} lead="Chess" emphasis="gambits"
+      randomLabel="Random gambit" onRandom={() => go(BASE + '/' + catalogue.entries[Math.floor(Math.random() * total)].id)} />
+    <div className="gl-tools">
+      <div className="gl-tabs" role="group" aria-label="Side that offers the gambit">
+        {[['explore', 'Explore'], ['all', 'All'], ['w', 'White'], ['b', 'Black']].map(([key, label]) =>
+          <button type="button" key={key} aria-pressed={active === key}
+            onClick={() => setFilters({ side: key, query: key === 'explore' ? '' : query, limit: 20 })}>
+            {key === 'explore' && <LayoutGrid size={16} />}
+            {key === 'all' && <List size={17} />}
+            {label}
+          </button>)}
       </div>
-      {available < total && <label className="learn-ready"><input type="checkbox" checked={ready} onChange={event => setReady(event.target.checked)} /> Ready lessons only</label>}
-    </section>
-    <p className="learn-result" role="status">{shown.length === total ? `All ${total} gambits` : `${shown.length} of ${total} gambits`}</p>
-    {shown.length ? <ul className="gambit-grid">
-      {shown.map(entry => {
-        const lesson = Boolean(entry.lesson), done = lesson ? lessonProgress(entry.summary, progress, entry.id).percent : 0;
-        const body = <>
-          <span className="gambit-meta"><b>{entry.eco}</b>{entry.parent && <span>{entry.parent}</span>}</span>
-          <h2>{entry.name}</h2>
-          <span className="gambit-moves">{moveText(entry.moves)}</span>
-          <span className="gambit-foot"><span className={`gambit-side side-${entry.side}`}>{sideName(entry.side)} gambit</span>
-            <span className="gambit-status">{lesson ? done ? `${done}% done` : 'Lesson ready' : 'Planned'}</span></span>
-        </>;
-        return <li key={entry.id}>{lesson
-          ? <Link className="gambit-card ready" to={`${BASE}/${entry.id}`} go={go}>{body}</Link>
-          : <div className="gambit-card planned">{body}</div>}</li>;
-      })}
-    </ul> : <p className="learn-empty">No gambit matches that search. Try a name such as “Evans”, a code such as “C21”, or moves such as “e4 e5 f4”.</p>}
-    <p className="learn-credit">Gambit names and move orders come from the public-domain lichess-org/chess-openings dataset already bundled with Linea. Lesson text is written for Linea.</p>
-  </>;
+      <div className="gl-search">
+        <Search size={18} aria-hidden="true" />
+        <input type="search" aria-label="Search gambits by name, opening, code or moves"
+          placeholder="Name, ECO code or moves" value={query} autoComplete="off" spellCheck={false}
+          onChange={event => setFilters({ ...filters, query: event.target.value, limit: 20 })} />
+        {query && <button aria-label="Clear search" onClick={() => setFilters({ ...filters, query: '', limit: 20 })}><X size={16} /></button>}
+      </div>
+    </div>
+    {exploring && <Spotlight subject="gambit" features={features} Link={Link} go={go} base={BASE} />}
+    <div className={exploring ? 'sr-only' : 'op-count'}><span className="learn-result" role="status">{shown.length === total ? `${total} gambits in the library` : `${shown.length} of ${total} gambits`}</span></div>
+    {exploring ? <ul className="op-picks">
+      {picks.map(({ item, idea }) => <li key={item.id}>
+        <Link to={BASE + '/' + item.id} go={go}>
+          <Diagram item={item} />
+          <div>
+            <small>{item.eco} · {sideName(item.side)}</small>
+            <h2>{item.name}</h2>
+            <p>{idea}</p>
+            {progress.lessons[item.id] && <small>{status(item)}</small>}
+          </div>
+        </Link>
+      </li>)}
+    </ul> : shown.length ? <ul className="op-lines">
+      {shown.slice(0, limit).map(item => <li key={item.id}>
+        <Link className="gambit-card op-row" to={BASE + '/' + item.id} go={go}>
+          <small>{item.eco}</small>
+          <div>
+            <h2>{item.name}</h2>
+            <div className="gambit-moves">{moveText(item.moves)}</div>
+            <small>{sideName(item.side)} · {item.parent && item.parent + ' · '}{status(item)}</small>
+          </div>
+          <ChevronRight size={18} />
+        </Link>
+      </li>)}
+    </ul> : <p className="learn-empty">No matches. Try another side, a name like Evans or moves like e4 e5 f4.</p>}
+    {!exploring && limit < shown.length && <div className="lesson-actions">
+      <button type="button" className="button secondary" onClick={() => setFilters({ ...filters, limit: limit + 20 })}>Show more gambits</button>
+    </div>}
+    <p className="learn-credit">Gambit names and moves from the public-domain Lichess chess openings collection.</p>
+  </div>;
 }
 
 // Shown for the moment a lesson chunk takes to arrive, or if it cannot be fetched.

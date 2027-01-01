@@ -17,12 +17,12 @@ const READY = Object.keys(LESSONS).length;
 test('the explorer lists 200 gambits and searches by name, code, opening and moves', async ({ page }) => {
   await page.goto('/learn');
   await expect(page).toHaveURL(/\/gambits$/);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Give something up');
-  await expect(page.locator('.gambit-card')).toHaveCount(200);
-  await expect(page.locator('.gambit-card.ready')).toHaveCount(READY);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Chess gambits');
+  await expect(page.locator('.op-picks a')).toHaveCount(9);
+  await expect(page.locator('.op-diagram')).toHaveCount(10);
   // Every catalogue entry has a lesson, so nothing is shown as planned and the ready-only filter is gone.
   expect(READY).toBe(200);
-  await expect(page.locator('.learn-count')).toContainText('200 lessons, all ready');
+  await expect(page.locator('.learn-result')).toContainText('200 gambits in the library');
   await expect(page.locator('.gambit-card.planned')).toHaveCount(0);
   await expect(page.locator('.gambit-status', { hasText: 'Planned' })).toHaveCount(0);
   await expect(page.getByLabel('Ready lessons only')).toHaveCount(0);
@@ -38,15 +38,19 @@ test('the explorer lists 200 gambits and searches by name, code, opening and mov
   await expect(page.locator('.learn-empty')).toBeVisible();
   await search.fill('');
   await page.getByRole('button', { name: 'Black', exact: true }).click();
-  await expect(page.locator('.gambit-side.side-w')).toHaveCount(0);
+  await expect(page.locator('.op-row small', { hasText: /^White ·/ })).toHaveCount(0);
   await expect(page.locator('.gambit-card h2', { hasText: /^Budapest Gambit$/ })).toBeVisible();
   await page.getByRole('button', { name: 'All', exact: true }).click();
-  await expect(page.locator('.gambit-card')).toHaveCount(READY);
+  await expect(page.locator('.op-row')).toHaveCount(20);
+  for (let count = 20; count < READY; count += 20) {
+    await page.getByRole('button', { name: 'Show more gambits' }).click();
+  }
+  await expect(page.locator('.op-row')).toHaveCount(READY);
   await page.getByRole('link', { name: /Queen's Gambit/ }).click();
   await expect(page).toHaveURL(/\/gambits\/queens-gambit$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText("Queen's Gambit");
   await page.goBack();
-  await expect(page.locator('.gambit-grid')).toBeVisible();
+  await expect(page.locator('.op-lines')).toBeVisible();
 });
 
 test('Learn is loaded on demand and does not start the engine', async ({ page }) => {
@@ -58,7 +62,7 @@ test('Learn is loaded on demand and does not start the engine', async ({ page })
   expect(requests.filter(path => /learn/i.test(path))).toEqual([]);
   requests.length = 0;
   await page.getByRole('link', { name: 'Gambits', exact: true }).click();
-  await expect(page.locator('.gambit-card')).toHaveCount(200);
+  await expect(page.locator('.op-picks a')).toHaveCount(9);
   expect(requests.some(path => /learn/i.test(path))).toBe(true);
   expect(requests.filter(path => /stockfish|\/engine\//.test(path))).toEqual([]);
   // The explorer lists every lesson but downloads none of them.
@@ -98,8 +102,8 @@ for (const [width, height] of [[320, 568], [390, 844]]) test(`Learn can be reach
   expect(await overflow(page)).toBe(0);
   await link.tap();
   await expect(page).toHaveURL(/\/gambits$/);
-  await expect(page.locator('.gambit-card.ready')).toHaveCount(READY);
-  await page.locator('.gambit-card.ready').first().tap();
+  await expect(page.locator('.op-diagram')).toHaveCount(10);
+  await page.locator('.op-picks a').first().tap();
   await expect(page.locator('.learn-board .chessboard')).toBeVisible();
   await page.getByRole('link', { name: 'Linea home' }).tap();
   await expect(page.getByRole('link', { name: 'Gambits', exact: true })).toBeVisible();
@@ -254,6 +258,7 @@ test('the quiz explains answers and progress survives a reload', async ({ page }
   // Damaged storage is treated as no progress, not an error.
   await page.evaluate(() => localStorage.setItem('linea-learn-v1', '{oops'));
   await page.reload();
+  await page.getByRole('searchbox').fill('Danish');
   await expect(page.getByRole('link', { name: /Danish Gambit/ })).toContainText('Lesson ready');
 });
 
@@ -261,7 +266,7 @@ for (const [label, viewport] of [['phone 390x844', { width: 390, height: 844 }],
   test(`${label}: no sideways scroll, board fits and stays in view while practising`, async ({ browser }) => {
     const context = await browser.newContext({ viewport, hasTouch: true }), page = await context.newPage();
     await page.goto('/gambits');
-    await expect(page.locator('.gambit-card')).toHaveCount(200);
+    await expect(page.locator('.op-picks a')).toHaveCount(9);
     expect(await overflow(page)).toBe(0);
     for (const id of ['evans-gambit', 'budapest-gambit']) {
       await page.goto(`/gambits/${id}`);
@@ -294,7 +299,7 @@ for (const theme of ['light', 'dark']) test(`no accessibility violations in ${th
   };
   await page.goto('/gambits');
   expect(await page.evaluate(() => document.documentElement.dataset.theme === 'dark')).toBe(theme === 'dark');
-  await expect(page.locator('.gambit-card')).toHaveCount(200);
+  await expect(page.locator('.op-picks a')).toHaveCount(9);
   await check('explorer');
   await page.goto('/gambits/kings-gambit'); await check('overview');
   await page.getByRole('tab', { name: 'Lines' }).click(); await page.getByRole('button', { name: 'Last position' }).click(); await check('lines');

@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, ArrowUpRight, Bookmark, Check, ChevronLeft, ChevronRight, LayoutGrid, List, Search, Sparkles, Play, X, Shuffle } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Bookmark, Check, ChevronLeft, ChevronRight, LayoutGrid, List, Search, Sparkles, Play, X } from 'lucide-react';
 import { registerOfflineAssets } from '../../offline.js';
 import Entry, { Diagram } from './Entry.jsx';
 import { byId, GROUPS } from './model.js';
 import { WORDS } from './words.js';
 import { dailyWord, groupLabel, level, searchConcepts } from './browse.js';
 import Practice from './Practice.jsx';
-import './browse.css';
+import LibraryTitle from '../../learn/LibraryTitle';
 
 let prepared=false;
 function prepareOnce() {
@@ -148,15 +148,8 @@ export default function WordsPage({id,go,Link}) {
     setView(next);filter(category);window.scrollTo(0,0);
   }
   return <section className="word-page gl-home" aria-label="Chess glossary">
-    <header className="gl-title">
-      <div>
-        <div className="gl-edition">Glossary <span>{WORDS.length} concepts</span></div>
-        <h1 ref={heading} tabIndex={-1}>The language of <em>chess<svg viewBox="0 0 150 15" aria-hidden="true" preserveAspectRatio="none">
-          <path fill="currentColor" d="M2 11Q58 -4 145 4Q152 6 146 7Q81 4 21 13Q-3 17 2 11Z"/>
-        </svg></em>.</h1>
-      </div>
-      <button aria-label="Random concept" onClick={()=>go(path(WORDS[Math.floor(Math.random()*WORDS.length)]))}><Shuffle size={16}/>Random concept</button>
-    </header>
+    <LibraryTitle section="Glossary" count={WORDS.length + ' concepts'} lead="The language of" emphasis="chess"
+      heading={heading} randomLabel="Random concept" onRandom={()=>go(path(WORDS[Math.floor(Math.random()*WORDS.length)]))} />
     <div className="gl-tools">
       <div className="gl-tabs" role="group" aria-label="Glossary view">
         {['Explore','All concepts','A–Z'].map((name,i)=><button key={name} aria-pressed={view===name} onClick={()=>change(name)}>{[<LayoutGrid key="grid" size={16}/>,<List key="list" size={17}/>][i]}{name}</button>)}
