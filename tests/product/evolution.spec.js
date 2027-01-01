@@ -200,7 +200,7 @@ test('the overview and guided review fill the same height without a board contro
       await page.mouse.move(1, 1);
       await page.mouse.up();
       const title = page.locator('.review-back-bar h2');
-      await expect(title).toHaveText('Game Review');
+      await expect(title).toHaveText('Linea Review');
       const heading = await title.boundingBox();
       expect(Math.abs(heading.x + heading.width / 2 - bar.x - bar.width / 2)).toBeLessThan(1);
       const portrait = await page.locator('.coach-portrait').boundingBox();

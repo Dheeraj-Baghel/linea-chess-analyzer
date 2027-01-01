@@ -102,7 +102,7 @@ test('the card, the board and the comment speak of the same move', async ({ page
 
 test('Explain shows both lines and plays them on the board; Escape and Back return to the move', async ({ page }) => {
   await guided(page, matePgn); await button(page, 'Go to 2. g4, Blunder').click(); await button(page, 'Explain').click(); await expect(card(page)).toContainText('What can follow: 2… Qh4#'); await expect(card(page)).toContainText('Better: 2. '); await expect(card(page)).not.toContainText(/Observable|How sure|Provisional|Coach level/);
-  await button(page, 'Play reviewed line').click(); const line = page.getByRole('region', { name: 'Engine line' }); await expect(page.getByRole('heading', { name: 'Game Review', exact: true })).toBeVisible(); await expect(line).toHaveAttribute('data-line-step', '1'); await expect(counter(page)).toHaveText('1'); await expect(page.locator('.illustration-arrow')).toHaveCount(1);
+  await button(page, 'Play reviewed line').click(); const line = page.getByRole('region', { name: 'Engine line' }); await expect(page.getByRole('heading', { name: 'Linea Review', exact: true })).toBeVisible(); await expect(line).toHaveAttribute('data-line-step', '1'); await expect(counter(page)).toHaveText('1'); await expect(page.locator('.illustration-arrow')).toHaveCount(1);
   await expect(page.locator('[data-coach-arrow],[data-coach-shape],.coach-word')).toHaveCount(0);
   await page.keyboard.press('ArrowRight'); await expect(line).toHaveAttribute('data-line-step', '2'); await expect(page.locator('[data-square="h4"]')).toHaveAttribute('aria-label', /Black queen/); await button(page, 'Preferred alternative').click(); await expect(line).toHaveAttribute('data-line-step', '0'); await expect(page.locator('[data-square="g2"]')).toHaveAttribute('aria-label', /White pawn/);
   await button(page, 'Play the line').click(); await expect.poll(async () => Number(await line.getAttribute('data-line-step')), { timeout: 8000 }).toBeGreaterThanOrEqual(2); await button(page, 'Back to review').click(); await expect(heading(page)).toHaveText('g4 is a blunder'); await expect(counter(page)).toHaveText('3');
@@ -113,8 +113,8 @@ test('Try the better move, and a move of my own: each gets its label, and the ga
   await guided(page, matePgn); const before = await moveNames(page); await button(page, 'Go to 2. g4, Blunder').click(); await button(page, 'Show solution').click();
   const better = page.locator('.coach-alternative'), san = (await better.innerText()).match(/Try (\S+) instead/)[1]; await better.click();
   await expect(page.locator('.navigation-bar, .gr-stepper, .gr-transport, .review-panel-heading')).toHaveCount(0);
-  await expect(page.locator('.review-back-bar h2')).toHaveText('Game Review');
-  await expect(page.getByRole('heading', { name: 'Game Review', exact: true })).toBeVisible(); await expect(heading(page)).toHaveText(`${san} is the best move`, { timeout: 30000 }); await expect(words(page)).toHaveText(/\S/, { timeout: 20000 }); await expect(page.locator('.inline-line')).toContainText('2.');
+  await expect(page.locator('.review-back-bar h2')).toHaveText('Linea Review');
+  await expect(page.getByRole('heading', { name: 'Linea Review', exact: true })).toBeVisible(); await expect(heading(page)).toHaveText(`${san} is the best move`, { timeout: 30000 }); await expect(words(page)).toHaveText(/\S/, { timeout: 20000 }); await expect(page.locator('.inline-line')).toContainText('2.');
   await expect(words(page)).not.toHaveText(/[0-9+#=]|O-O/);
   await button(page, 'Explain this move').click();
   await expect(card(page).locator('.gr-explain > .coach-exact:first-child')).not.toBeEmpty();

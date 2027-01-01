@@ -515,7 +515,7 @@ export default function App() {
       <CoachFocus comment={review.comment} diagram={review.marks} played={review.lines.played[0]}
         position={`${game.id}/${ply}/${variation ? variationPly : 'game'}/${review.record?.type}/${review.lines.played[0]?.before}/${review.lines.played[0]?.uci}`}
         enabled={coaching && !modal && !promotion && !review.preview && !line && !liveArrows.length}>
-      <div className={`analysis-layout ${phoneReview && !focusMode ? 'phone-review' : ''} ${!focusMode && !game.isSample && game.moves.length ? 'full-review' : ''} ${variation ? 'has-variation' : ''}`}>
+      <div className={`analysis-layout ${phoneReview && !focusMode ? 'phone-review' : ''} ${!focusMode && game.moves.length ? 'full-review' : ''} ${variation ? 'has-variation' : ''}`}>
         {phoneReview && !focusMode && !line && <div className="phone-coach" ref={setCoachSlot} />}
         <section id="analysis-board" tabIndex={-1} className="board-column" aria-label="Interactive analysis board">
           <div className="player-align"><PlayerRow color={topColor} game={game} chess={chess} history={history} mainPly={mainPly} settings={settings} material={material} /></div>

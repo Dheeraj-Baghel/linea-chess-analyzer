@@ -57,7 +57,7 @@ for (const [width, height] of LANDSCAPE) {
     expect(measured.panel.right).toBeLessThanOrEqual(width);
     expect(measured.panel.width).toBeGreaterThanOrEqual(280);
     expect(measured.transport).toBeNull();
-    await expect(page.locator('.review-back-bar h2')).toHaveText('Game Review');
+    await expect(page.locator('.review-back-bar h2')).toHaveText('Linea Review');
     // Both surfaces are visible, so the phone Board/Moves tabs are not shown.
     await expect(page.getByRole('navigation', { name: 'Analysis workspace views' })).toBeHidden();
     await expect(page.locator('.move-entry.current')).toBeVisible();

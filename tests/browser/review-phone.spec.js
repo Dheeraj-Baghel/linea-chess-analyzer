@@ -56,7 +56,7 @@ test('a tried move is judged beside the board of a phone, and the game is one ta
   await expect(tried(page).locator('h3')).toHaveText(BETTER, { timeout: 30000 }); await expect(tried(page).locator('h3')).toContainText(san); await expect(tried(page).locator('.gr-text')).toHaveText(/\S/, { timeout: 20000 }); await expect(card(page)).toHaveCount(0);
   await expect(tried(page).locator('.coach-word').first()).toBeVisible();
   await button(page, 'Return to game').click(); await expect(counter(page)).toHaveText('2'); await expect(tried(page)).toHaveCount(0);
-  await clickMove(page, 'h2', 'h3'); await expect(tried(page).locator('h3')).toHaveText(/^h3 is /, { timeout: 30000 }); await button(page, 'Details').click(); await expect(page.getByRole('heading', { name: 'Game Review', exact: true })).toBeVisible(); await expect(page.locator('.gr-card h3')).toHaveText(/^h3 is /);
+  await clickMove(page, 'h2', 'h3'); await expect(tried(page).locator('h3')).toHaveText(/^h3 is /, { timeout: 30000 }); await button(page, 'Details').click(); await expect(page.getByRole('heading', { name: 'Linea Review', exact: true })).toBeVisible(); await expect(page.locator('.gr-card h3')).toHaveText(/^h3 is /);
 });
 
 test('the move list shows the current move when its tab is opened, also after moves were made on the board tab', async ({ page }) => {

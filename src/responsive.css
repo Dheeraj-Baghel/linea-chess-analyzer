@@ -242,12 +242,13 @@
 .workspace-new.layout-short .full-review .review-column { margin-bottom:0 }
 @media (min-width:1000px) {
   .workspace-new:not(.layout-short) .analysis-layout.full-review {
-    /* Header and outer spacing (77px), two 44px player rows. */
-    --board-size:min(calc(100dvh - 165px - var(--notice-height,0px)), calc(100vw - 420px));
+    /* 64px above the board, two 44px player rows and an 8px bottom inset. */
+    --board-size:min(calc(100dvh - 160px - var(--notice-height,0px)), calc(100vw - 420px));
     grid-template-columns:calc(var(--board-size) + 44px) minmax(332px,420px);
     gap:20px;
   }
-  .workspace-new .full-review .review-column { min-height:0 }
+  .workspace-new .full-review .review-column { min-height:calc(100dvh - 72px - var(--notice-height,0px)) }
+  .workspace-new .full-review .board-column { align-self:center; }
 }
 @media (max-width:999px) {
   .workspace-new:not(.layout-short) .analysis-layout.full-review {
@@ -324,7 +325,7 @@
    Short landscape already has a dedicated two-pane layout. */
 @media (min-width:600px) and (max-width:999px) {
   .workspace-new:not(.layout-short):not(.focus-view) .analysis-layout {
-    --side-width: clamp(286px, 40vw, 368px);
+    --side-width: clamp(286px, 37vw, 340px);
     --board-size: min(calc(100vw - var(--side-width) - 92px), calc(100dvh - 180px));
     display: grid;
     grid-template-columns: calc(var(--board-size) + 44px) var(--side-width);
@@ -333,7 +334,7 @@
   }
   .workspace-new:not(.layout-short) .analysis-layout .review-column {
     width: 100%;
-    height: min(850px, calc(100dvh - 90px));
+    height: calc(100dvh - 80px - var(--notice-height, 0px));
     min-width: 0;
     container-type: size;
   }

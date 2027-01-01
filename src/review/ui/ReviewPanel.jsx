@@ -26,17 +26,16 @@ function ReviewControl({ review, onSearch }) {
   const state = review.status === 'complete'
     ? STAGES.map(key => review[key]).find(item => item.status !== 'complete')
     : review;
-  if (!state || state.status === 'idle') return null;
-  const running = state.status === 'running';
+  if (!state || state.status === 'idle' || state.status === 'running') return null;
   const resume = () => {
     onSearch();
     if (review.status === 'complete') review.startChecks();
     else review.start();
   };
   return <div className="review-status">
-    <button className="text-button" onClick={running ? review.pause : resume}>
-      {running ? <Pause size={14} /> : <Play size={14} />}
-      {running ? 'Pause analysis' : state.status === 'failed' ? 'Retry analysis' : 'Resume analysis'}
+    <button className="text-button" onClick={resume}>
+      <Play size={14} />
+      {state.status === 'failed' ? 'Retry analysis' : 'Resume analysis'}
     </button>
   </div>;
 }
@@ -223,7 +222,7 @@ export default function ReviewPanel(props) {
       label={line ? 'Back to review' : variation ? 'Return to game' : 'Back to Overview'}
       onBack={line ? onCloseLine : variation ? onReturn : onOverview} />
       : <header className="review-panel-heading">
-        <h2>Game Review</h2>
+        <h2>Linea Review</h2>
         {total > 0 && <div className="gr-head-main">
           <ReviewProgress review={review} />
         </div>}
