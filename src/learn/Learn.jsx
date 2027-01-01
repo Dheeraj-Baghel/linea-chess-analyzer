@@ -1,27 +1,27 @@
-import LibraryTitle from './LibraryTitle';
-import { moveKeyTarget } from '../moveKeys.js';
+
+
 import { StandaloneHeader } from '../SiteHeader';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
-import { ArrowLeft, Check, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Eye, Lightbulb, RotateCcw, LayoutGrid, List, Search, X } from 'lucide-react';
+import { ArrowLeft, Check, Eye, Lightbulb, RotateCcw } from 'lucide-react';
 import Board from '../Board';
 import { readDisplaySettings } from '../displaySettings';
 import { PIECE_NAMES } from '../chess';
 import catalogue from './gambits/catalogue.json';
 import { loadLesson } from './gambits/registry.js';
-import { CHAPTER_KINDS, chapterMoves, chapterNote, evaluationText, judgeMove, learnerPlies, lessonProgress, moveText, readProgress, recordProgress, replay, writeProgress } from './lessonModel.js';
+import { judgeMove, learnerPlies, lessonProgress, moveText, readProgress, recordProgress, replay, writeProgress } from './lessonModel.js';
 import './learn.css';
-import { Diagram, Spotlight } from './Spotlight';
+const Explorer = lazy(() => import('./GambitLibrary.jsx'));
 
 // Learn > Gambits. Shared with the glossary. The explorer lists the whole
 // catalogue; LessonPage is a reusable player driven entirely by lesson data, and
 // each lesson (with its engine results) is its own chunk, fetched when opened.
 const BASE = '/gambits';
+const GambitStudio = lazy(() => import('./GambitStudio.jsx'));
 const WordsPage = lazy(()=>import('../review/glossary/WordsPage.jsx'));
 const Openings = lazy(() => import('./Openings.jsx'));
 const OPENINGS = '/openings';
 const WORDS = '/glossary';
-const plain = text => text.toLowerCase().replace(/['’]/g, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const noop = () => {};
 const sideName = side => side === 'w' ? 'White' : 'Black';
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -71,119 +71,13 @@ export default function Learn() {
         <Openings base={OPENINGS} id={lessonIdFromPath(path, OPENINGS)} go={go} Link={Link} progress={progress} update={update} />
       </Suspense> : words ? <Suspense fallback={<p role="status">Opening chess words…</p>}>
         <WordsPage id={lessonIdFromPath(path, WORDS)} go={go} Link={Link} />
-      </Suspense> : !id ? <Explorer go={go} progress={progress} filters={filters} setFilters={setFilters} />
-        : lesson ? <LessonPage key={lesson.id} lesson={lesson} evaluations={ready.evaluations} go={go} saved={progress.lessons[lesson.id]} percent={lessonProgress(lesson, progress).percent} update={update} />
+      </Suspense> : !id ? <Suspense fallback={<p role="status">Loading gambits…</p>}><Explorer Link={Link} go={go} progress={progress} filters={filters} setFilters={setFilters} /></Suspense>
+        : lesson ? <Suspense fallback={<p role="status">Loading the lesson…</p>}><GambitStudio Link={Link} parent={entry.parent} key={lesson.id} lesson={lesson} evaluations={ready.evaluations} go={go} saved={progress.lessons[lesson.id]} percent={lessonProgress(lesson, progress).percent} update={update} /></Suspense>
           : lessonId ? <LessonWait entry={entry} go={go} failed={Boolean(ready?.failed)} />
             : <Planned entry={entry} go={go} />}
     </main>
     </div>
   </>;
-}
-
-const gambits = new Map(catalogue.entries.map(entry => [entry.id, entry]));
-const features = [
-  ['kings-gambit', 'e5', [
-    'White occupies the center and clears a diagonal for the bishop on f1.',
-    'Black controls d4 with the e5 pawn. White can attack that pawn immediately.',
-    'White offers the f-pawn to pull Black away from the center. After exf4, Nf3 stops a queen check on h4.',
-  ]],
-  ['budapest-gambit', 'd4', [
-    'White takes space on d4 and controls e5.',
-    'Black develops a knight and makes it harder for White to play e4.',
-    'White controls d5 with a second pawn, but the c-pawn no longer has the option of supporting d4 from c3.',
-    'Black offers the e-pawn to break up White’s center. After dxe5, Ng4 attacks the pawn immediately.',
-  ]],
-  ['danish-gambit', 'd4', [
-    'White opens lines for the queen and the light-squared bishop.',
-    'Black meets White in the center and puts d4 under attack.',
-    'White pushes d4 anyway, inviting Black to open the center.',
-    'Black takes on d4. Recapturing with the queen would let Black develop with Nc6 and attack her.',
-    'White offers another pawn. After dxc3, White can regain a pawn with Nxc3 or offer one more with Bc4.',
-  ]],
-].map(([id, target, notes]) => ({ item: gambits.get(id), target, notes }));
-
-const picks = [
-  ['evans-gambit', 'Lure the bishop to b4, then play c3 to chase it and prepare d4.'],
-  ['budapest-gambit', 'Give up the e-pawn to draw White’s d-pawn away from the center.'],
-  ['danish-gambit', 'Trade pawns for open diagonals and fast development.'],
-  ['kings-gambit', 'Challenge e5 with the f-pawn at the cost of king safety.'],
-  ['benko-gambit', 'Open the a- and b-files for long-term pressure on the queenside.'],
-  ['queens-gambit', 'Tempt Black to give up a central pawn for a flank pawn.'],
-  ['smith-morra-gambit', 'After cxd4, offer c3 to open files for the rooks.'],
-  ['stafford-gambit', 'Invite a knight trade on c6 to free both bishops and target f2.'],
-  ['scotch-gambit', 'Develop the bishop toward f7 before taking back the pawn on d4.'],
-].map(([id, idea]) => ({ item: gambits.get(id), idea }));
-
-function Explorer({ go, progress, filters, setFilters }) {
-  const { query, side, limit } = filters;
-  const exploring = side === 'explore' && !query.trim();
-  const active = side === 'explore' && !exploring ? 'all' : side;
-  const total = catalogue.entries.length;
-  const shown = useMemo(() => {
-    const words = plain(query).split(/\s+/).filter(Boolean);
-    return catalogue.entries.filter(entry => {
-      if (active !== 'all' && active !== 'explore' && entry.side !== active) return false;
-      const text = plain(`${entry.name} ${entry.eco} ${entry.parent || ''} ${entry.moves.join(' ')} ${moveText(entry.moves)}`);
-      return words.every(word => text.includes(word));
-    });
-  }, [query, active]);
-  function status(item) {
-    const done = lessonProgress(item.summary, progress, item.id).percent;
-    return done ? `${done}% done` : 'Lesson ready';
-  }
-  return <div className="gl-home op-library gambit-library">
-    <LibraryTitle section="Gambits" count={total + ' lessons'} lead="Chess" emphasis="gambits"
-      randomLabel="Random gambit" onRandom={() => go(BASE + '/' + catalogue.entries[Math.floor(Math.random() * total)].id)} />
-    <div className="gl-tools">
-      <div className="gl-tabs" role="group" aria-label="Side that offers the gambit">
-        {[['explore', 'Explore'], ['all', 'All'], ['w', 'White'], ['b', 'Black']].map(([key, label]) =>
-          <button type="button" key={key} aria-pressed={active === key}
-            onClick={() => setFilters({ side: key, query: key === 'explore' ? '' : query, limit: 20 })}>
-            {key === 'explore' && <LayoutGrid size={16} />}
-            {key === 'all' && <List size={17} />}
-            {label}
-          </button>)}
-      </div>
-      <div className="gl-search">
-        <Search size={18} aria-hidden="true" />
-        <input type="search" aria-label="Search gambits by name, opening, code or moves"
-          placeholder="Name, ECO code or moves" value={query} autoComplete="off" spellCheck={false}
-          onChange={event => setFilters({ ...filters, query: event.target.value, limit: 20 })} />
-        {query && <button aria-label="Clear search" onClick={() => setFilters({ ...filters, query: '', limit: 20 })}><X size={16} /></button>}
-      </div>
-    </div>
-    {exploring && <Spotlight subject="gambit" features={features} Link={Link} go={go} base={BASE} />}
-    <div className={exploring ? 'sr-only' : 'op-count'}><span className="learn-result" role="status">{shown.length === total ? `${total} gambits in the library` : `${shown.length} of ${total} gambits`}</span></div>
-    {exploring ? <ul className="op-picks">
-      {picks.map(({ item, idea }) => <li key={item.id}>
-        <Link to={BASE + '/' + item.id} go={go}>
-          <Diagram item={item} />
-          <div>
-            <small>{item.eco} · {sideName(item.side)}</small>
-            <h2>{item.name}</h2>
-            <p>{idea}</p>
-            {progress.lessons[item.id] && <small>{status(item)}</small>}
-          </div>
-        </Link>
-      </li>)}
-    </ul> : shown.length ? <ul className="op-lines">
-      {shown.slice(0, limit).map(item => <li key={item.id}>
-        <Link className="gambit-card op-row" to={BASE + '/' + item.id} go={go}>
-          <small>{item.eco}</small>
-          <div>
-            <h2>{item.name}</h2>
-            <div className="gambit-moves">{moveText(item.moves)}</div>
-            <small>{sideName(item.side)} · {item.parent && item.parent + ' · '}{status(item)}</small>
-          </div>
-          <ChevronRight size={18} />
-        </Link>
-      </li>)}
-    </ul> : <p className="learn-empty">No matches. Try another side, a name like Evans or moves like e4 e5 f4.</p>}
-    {!exploring && limit < shown.length && <div className="lesson-actions">
-      <button type="button" className="button secondary" onClick={() => setFilters({ ...filters, limit: limit + 20 })}>Show more gambits</button>
-    </div>}
-    <p className="learn-credit">Gambit names and moves from the public-domain Lichess chess openings collection.</p>
-  </div>;
 }
 
 // Shown for the moment a lesson chunk takes to arrive, or if it cannot be fetched.
@@ -215,134 +109,6 @@ export function LessonBoard({ fen, lastMove, flipped, onMove, marks, resetKey, d
     explanationArrows={demonstration ? [{ ...demonstration, tone: 'good', type: 'move', label: demonstration.san }] : []}
     onAnnotate={noop} mode="move" tool="free" ink="" engineArrows={[]} onMove={onMove || noop} announce={noop} resetKey={resetKey} onInteraction={noop} /></div>;
 }
-function Evaluation({ evaluations, id }) {
-  const result = evaluations?.positions[id];
-  if (!result) return null;
-  return <p className="lesson-eval"><b>Stockfish</b> {evaluationText(result)}{result.depth ? ` at depth ${result.depth}` : ''} <span>(from White’s side; {evaluations.engine}, checked when the lesson was written)</span></p>;
-}
-
-const TABS = [['overview', 'Overview'], ['lines', 'Lines'], ['practice', 'Practice'], ['quiz', 'Quiz']];
-function LessonPage({ lesson, evaluations, go, saved, percent, update, OpeningOverview }) {
-  const [tab, setTab] = useState('overview');
-  const [chapter, setChapter] = useState(lesson.chapters[0].id);
-  const study = id => {
-    setChapter(id);
-    setTab('lines');
-    window.scrollTo(0, 0);
-  };
-  const tabs = useRef(null);
-  const key = event => {
-    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-    const index = TABS.findIndex(item => item[0] === tab);
-    const next = event.key === 'Home' ? 0 : event.key === 'End' ? TABS.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + TABS.length) % TABS.length;
-    event.preventDefault(); setTab(TABS[next][0]); tabs.current.querySelectorAll('[role="tab"]')[next].focus();
-  };
-  return <article className="lesson">
-    <Link className="lesson-back" to={lesson.opening ? OPENINGS : BASE} go={go}><ArrowLeft size={15} aria-hidden="true" />{lesson.opening ? 'All openings' : 'All gambits'}</Link>
-    <header className="lesson-head">
-      <div><span className="learn-eyebrow">{lesson.eco} · {lesson.opening ? 'OPENING' : sideName(lesson.side).toUpperCase() + ' GAMBIT'}</span><h1>{lesson.name}</h1>
-        {(!lesson.opening || tab === 'overview' || tab === 'lines') && <p>{lesson.tagline}</p>}</div>
-      <div className="lesson-progress"><progress value={percent} max={100} aria-label="Lesson progress" /><span>{percent}% complete</span></div>
-    </header>
-    <div className="lesson-tabs" role="tablist" aria-label="Lesson sections" ref={tabs} onKeyDown={key}>
-      {TABS.map(([id, label]) => <button type="button" role="tab" key={id} id={`tab-${id}`} aria-selected={tab === id} aria-controls={`panel-${id}`} tabIndex={tab === id ? 0 : -1} onClick={() => setTab(id)}>{label}</button>)}
-    </div>
-    <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
-      {tab === 'overview' && (OpeningOverview
-        ? <OpeningOverview study={study} Link={Link} go={go} base={OPENINGS} LinePlayer={LinePlayer} lesson={lesson} setTab={setTab} />
-        : <Overview lesson={lesson} evaluations={evaluations} setTab={setTab} />)}
-      {tab === 'lines' && <Lines chapterId={chapter} setChapterId={setChapter} lesson={lesson} evaluations={evaluations} read={saved?.chapters || {}} onRead={id => update(lesson.id, current => { current.chapters[id] = true; return current; })} />}
-      {tab === 'practice' && <Practice lesson={lesson} solved={saved?.practice || {}} onSolved={(id, clean) => update(lesson.id, current => { current.practice[id] = { solved: true, clean: clean || Boolean(current.practice[id]?.clean) }; return current; })} />}
-      {tab === 'quiz' && <Quiz lesson={lesson} best={saved?.quiz?.best ?? null} onScore={score => update(lesson.id, current => { current.quiz = { best: Math.max(score, current.quiz?.best || 0), total: lesson.quiz.length }; return current; })} />}
-    </div>
-  </article>;
-}
-
-function Overview({ lesson, evaluations, setTab }) {
-  const positions = useMemo(() => replay(lesson.setup), [lesson]);
-  return <div className="lesson-layout">
-    <LessonBoard fen={positions.at(-1).fen} lastMove={positions.at(-1).move} flipped={lesson.side === 'b'} />
-    <div className="lesson-panel">
-      <p className="lesson-setup">{moveText(lesson.setup)}</p>
-      {lesson.idea.map(text => <p key={text}>{text}</p>)}
-      <Evaluation evaluations={evaluations} id="setup" />
-      <div className="lesson-pair">
-        <section><h2>What you get</h2><ul>{lesson.compensation.map(text => <li key={text}>{text}</li>)}</ul></section>
-        <section><h2>What can go wrong</h2><ul>{lesson.risks.map(text => <li key={text}>{text}</li>)}</ul></section>
-      </div>
-      <div className="lesson-actions"><button type="button" className="button primary" onClick={() => setTab('lines')}>Study the lines</button><button type="button" className="button secondary" onClick={() => setTab('practice')}>Practice on the board</button></div>
-      <section className="lesson-sources"><h2>Sources</h2><ul>{lesson.sources.map(source => <li key={source.label}>{source.url ? <a href={source.url} target="_blank" rel="noreferrer">{source.label}</a> : source.label}</li>)}</ul>
-        <p>The explanations are written for Linea. Move orders follow the sources above; every move is checked for legality and every assessment against the engine.</p></section>
-    </div>
-  </div>;
-}
-
-function PlanNotes({ strategy }) {
-  return <div className="lesson-pair">
-    {strategy.plans.map(plan => <section key={plan.title}><h2>{plan.title}’s plan</h2>
-      {plan.theme && <p className="opening-theme">{plan.theme}</p>}
-      <ul>{plan.ideas.map(idea => <li key={idea}>{idea}</li>)}</ul>
-    </section>)}
-  </div>;
-}
-
-function Lines({ lesson, chapterId, setChapterId, evaluations, read, onRead }) {
-  const chapter = lesson.chapters.find(item => item.id === chapterId);
-  const sans = useMemo(() => chapterMoves(chapter), [chapter]);
-  const start = lesson.opening ? chapter.start || 0 : lesson.setup.length;
-  const [step, setStep] = useState(start);
-  const last = sans.length, current = Math.min(step, last);
-  const choose = id => { setChapterId(id); setStep(lesson.opening ? lesson.chapters.find(item => item.id === id).start || 0 : start); };
-  const reached = current === last;
-  useEffect(() => { if (reached && !read[chapter.id]) onRead(chapter.id); }, [reached, chapter.id, read, onRead]);
-  const note = current ? chapterNote(chapter, current - 1) : '';
-  return <LinePlayer sans={sans} current={current} setStep={setStep} flipped={lesson.side === 'b'}
-    setupLength={chapter.start ?? lesson.setup.length} note={note}
-    verdict={reached && <div className="lesson-verdict"><p>{chapter.verdict.text}</p><Evaluation evaluations={evaluations} id={chapter.id} /></div>}>
-      <div className="lesson-chapters" role="group" aria-label="Lines in this lesson">
-        {lesson.chapters.map(item => <button type="button" key={item.id} aria-pressed={item.id === chapterId} onClick={() => choose(item.id)}>
-          <span className={`chapter-kind kind-${item.kind}`}>{CHAPTER_KINDS[item.kind]}</span><span>{item.title}</span>{read[item.id] && <Check size={15} aria-label="Studied" />}
-        </button>)}
-      </div>
-      <h2 className="lesson-line-title">{chapter.title}</h2>
-      <p className="lesson-summary">{chapter.summary}</p>
-      {chapter.id === 'plan' && lesson.strategy && <PlanNotes strategy={lesson.strategy} />}
-  </LinePlayer>;
-}
-
-function LinePlayer({ sans, current, setStep, flipped, setupLength = 0, note, verdict, children }) {
-  const positions = useMemo(() => replay(sans), [sans]);
-  const last = sans.length, reached = current === last;
-  const key = event => {
-    const next = moveKeyTarget(event, current, last);
-    if (next === null) return;
-    event.preventDefault(); setStep(next);
-  };
-  return <div className="lesson-layout interactive" onKeyDown={key}>
-    <LessonBoard fen={positions[current].fen} lastMove={positions[current].move} flipped={flipped} demonstration={positions[current].move} />
-    <div className="lesson-panel">
-      {children}
-      <ol className="lesson-moves" aria-label="Moves of this line">
-        {sans.map((san, index) => <li key={index} className={index % 2 ? 'black' : 'white'}>{index % 2 === 0 && <span className="move-number">{index / 2 + 1}.</span>}
-          <button type="button" aria-current={current === index + 1 ? 'step' : undefined} className={index < setupLength ? 'setup' : ''} onClick={() => setStep(index + 1)}>{san}</button></li>)}
-      </ol>
-      <div className="lesson-note" aria-live="polite">
-        {current === 0 ? <p>The starting position. Step forward to follow the line.</p> : <p><b>{Math.ceil(current / 2)}{current % 2 ? '.' : '...'} {sans[current - 1]}</b>{note ? ` — ${note}` : ''}</p>}
-        {verdict}
-      </div>
-      <div className="lesson-transport" role="group" aria-label="Step through the line">
-        {/* aria-disabled, not disabled: a disabled button drops focus, and the arrow keys would stop working at either end. */}
-        <button type="button" aria-label="First position" aria-disabled={!current} onClick={() => setStep(0)}><ChevronFirst size={20} /></button>
-        <button type="button" aria-label="Previous move" aria-disabled={!current} onClick={() => setStep(Math.max(0, current - 1))}><ChevronLeft size={20} /></button>
-        <span>{current} / {last}</span>
-        <button type="button" aria-label="Next move" aria-disabled={reached} onClick={() => setStep(Math.min(last, current + 1))}><ChevronRight size={20} /></button>
-        <button type="button" aria-label="Last position" aria-disabled={reached} onClick={() => setStep(last)}><ChevronLast size={20} /></button>
-      </div>
-      <p className="lesson-keys">← / → step through moves. ↑ / ↓ or Home / End jump to the start or end.</p>
-    </div>
-  </div>;
-}
-
 export function Practice({ lesson, solved, onSolved }) {
   const [exerciseId, setExerciseId] = useState(lesson.practice[0].id);
   const exercise = lesson.practice.find(item => item.id === exerciseId);

@@ -1,0 +1,28 @@
+.gs-content,.gs .it-map .lesson-chapters,.gs-chapters {display:contents}
+.gs .it-map h1::after {content:'.';color:var(--action)}
+.gs .it-map .lesson-progress {display:inline;min-width:0;color:var(--accent-text);font-size:inherit}
+.gs .it-list {min-height:0;flex:0 1 auto;overflow:auto;scrollbar-width:thin}
+.gs .it-map .it-list button {padding-block:6px;font-size:clamp(13px,1.02vw,18px);line-height:1.32;color:var(--text-primary)}
+.gs .it-map .it-list button:is([aria-current],:hover) {color:var(--accent-text)}
+.gs .it-list button span {overflow-wrap:anywhere}
+.gs .lesson-moves {background:none;padding:0;margin:0;overflow:auto;min-height:0;scrollbar-width:thin;border:none;font:inherit}
+.gs .lesson-moves small {color:var(--text-secondary);margin:0 3px}
+.gs .lesson-moves button {font-size:14px;min-width:0;min-height:28px}
+.gs .lesson-moves button[aria-current] {color:var(--accent-text);background:transparent;text-decoration:underline;text-underline-offset:4px}
+.gs .it-tools {display:flex;gap:1px}.gs .it-tools div {display:flex;align-items:center;gap:7px;margin-right:auto;font-weight:600}
+.gs .it-tools span {justify-content:center;margin:0;font-size:13px}
+.gs .it-tools button {min-height:0;min-width:0;margin:0}
+.gs .it-copy h2.lesson-line-title {font-size:clamp(24px,2.25vw,40px)!important;overflow-wrap:anywhere}
+.gs .it-copy .lesson-note {background:none;min-height:0;padding:5px 0;margin:0;font-size:16px}
+.gs .lesson-verdict {border-top:1px solid var(--border)}
+.gs .lesson-eval {border:0;background:none;font-size:13px;padding:7px 0;margin:0;font-weight:500}
+.gs .it-copy details {margin:0;border-top:1px solid var(--border)}
+.gs summary {display:flex;align-items:center;justify-content:space-between;padding:10px 0;color:var(--text-primary);font-size:15px;font-weight:600}
+.gs summary::-webkit-details-marker {display:none}.gs summary:after {content:'+';color:var(--accent-text);font-size:18px}.gs details[open] summary:after{content:'−'}
+.gs .it-copy summary h3 {font:inherit;margin:0}.gs .it-copy ul {padding-left:19px;margin:0 0 15px;color:var(--text-secondary)}.gs li+li:not(.lesson-moves li){margin-top:6px}
+.gs .it-copy .it-options {gap:0;margin:0 0 14px}.gs .it-copy .it-options button {padding:10px 0;gap:10px}.gs .it-options b {padding:0;min-width:72px}
+.gs .it-options button span {font-size:15px}.gs .it-options svg {flex:none}
+.gs .st-picker select {max-width:100%;margin-bottom:6px}
+@container (width < 980px){.gs .it-list{display:none}.gs .it-tools button{width:34px}.gs .it-tools div{font-size:12px}.gs .it-tools span{min-width:44px;font-size:11px}}
+@container (width < 720px){.gs .it-tools div{font-size:0;gap:0}.gs .it-tools button{width:30px}.gs .it-tools span{min-width:36px}.gs .it-copy .lesson-line-title{font-size:21px!important}.gs .it-copy:has(h3) .it-options{grid-template-columns:1fr}.gs .it-options b{min-width:57px}.gs .it-copy .it-options button{padding:6px 0}.gs .it-copy .it-options button span{font-size:13px!important}.gs summary{padding:6px 0}.gs .it-copy .it-options{margin-bottom:7px}}
+.italian.gs nav button[aria-selected=true]{color:var(--accent-text);border-color:var(--action)}
