@@ -13,7 +13,6 @@ It runs as a separate local worker and requires no cross-origin isolation header
 - License: [GPLv3](public/engine/LICENSE.txt)
 - [Attribution, hashes and source links](public/engine/NOTICE.md)
 - [Pinned upstream source](https://github.com/nmrugg/stockfish.js/tree/0d5dd7944f88c817c07a26bc4fb1905d5f9c46d6)
-- [Local pinned source archive](artifacts/testing/stockfish19/stockfish-source-0d5dd7944f88c817c07a26bc4fb1905d5f9c46d6.tar.gz)
 - [Source archive checksum](artifacts/testing/stockfish19/source-archive-manifest.json)
 - [Build documentation](https://github.com/nmrugg/stockfish.js/blob/v19.0.1/README.md#how-do-i-compile-the-engine)
 - Upstream chess engine: https://github.com/official-stockfish/Stockfish
@@ -21,23 +20,8 @@ It runs as a separate local worker and requires no cross-origin isolation header
 Copyright 2026 Chess.com, LLC and the Stockfish contributors. Original notices
 are retained. Lite network: Chris Bao (sscg13), `nn-61e7af4bb97d`. Preserve the
 GPLv3 license and satisfy corresponding-source requirements when conveying the
-engine; the source link alone is not asserted to settle all obligations. No
-public redistribution/deployment was performed for this local-preview task.
+engine; the source link alone is not asserted to settle all obligations. The worker is served in production. Confirm the complete corresponding source is available to users alongside it.
 The old 18 pair is retained only in rollback evidence, not in served assets.
-
-## Skak chess pieces
-
-The twelve unmodified SVG pieces, provenance notice and upstream LPPL 1.3c text
-were copied from existing workspace assets. Their original provenance and
-license caveats remain in the included notice. No geometry or colors were edited.
-
-- [Provenance notice](public/pieces/skak/NOTICE.txt)
-- [LPPL 1.3c](public/pieces/skak/LICENSE-LPPL-1.3c.txt)
-- SVG conversion: https://github.com/MuTsunTsai/skak-svg
-- Original work: https://github.com/lehoff/skak
-
-The alternative Figurine style uses operating-system Unicode chess glyphs, not
-another downloaded piece set.
 
 ## CC0 opening dataset
 
@@ -60,19 +44,19 @@ license texts are in the [accuracy reference notice](vendor/accuracy-reference/N
 The [current model documentation](src/review/README.md#accuracy-and-estimated-rating-phase-5)
 describes the fitted game score and Linea-specific changes. Practice and player reports
 reuse the same on-device engine and scoring rules; neither adds a provider or dependency.
-No publication/deployment occurred. Before redistribution/network publication,
-review corresponding-source and other applicable AGPL/GPL obligations; keeping
-links alone is not asserted to satisfy all requirements.
+Production ships the accuracy formula. Review the scope of AGPL and the corresponding-source obligation before further release, or replace the adaptation with an independently designed formula if keeping the app closed source.
 
 ## Fonts and npm packages
 
-The Phase 1 stylesheet optionally requests DM Sans from Google Fonts; Instrument
-Serif is no longer requested. Font downloads are separate from game data and are not needed for board
-or engine functionality. System font fallbacks are supplied.
+DM Sans is loaded from Google Fonts under the [SIL Open Font License](https://github.com/google/fonts/blob/main/ofl/dmsans/OFL.txt).
+System fonts serve as fallbacks.
 
-React, Vite, the React Vite plugin, chess.js and Lucide React are npm dependencies;
-the lockfile records installed versions and their packages carry their own
-license notices. No existing application's application code was copied.
+Installed direct dependencies use MIT (React, React DOM, React Three Fiber,
+Three.js, html-to-image, Vite and its React plugin), BSD-2-Clause (chess.js),
+ISC (Lucide React), Apache-2.0 (ECharts), and the
+[GSAP Standard License](https://gsap.com/standard-license/). Keep applicable
+copyright, license and notice files with distributed bundles. Verify
+transitive dependencies separately when generating the production notices.
 
 ## Homepage Staunton pieces
 
@@ -82,14 +66,18 @@ Pieces only (board node removed); see [public/models/staunton/NOTICE.md](public/
 ## Board pieces (current)
 
 Cburnett SVG set by Colin M.L. Burnett (Wikimedia Commons), used under its BSD option
-(also GFDL/GPL). See [notice](public/pieces/cburnett/NOTICE.txt). The skak set below is retained but no longer referenced.
+(also GFDL/GPL). See [notice](public/pieces/cburnett/NOTICE.txt). Include the full upstream BSD terms with the distributed set.
 
 ## Move sounds and review artwork
 
-`public/sounds/` holds Chess.com move/capture/check MP3s added at the user's request. **No licence verified - replace before any public deployment.** See [notice](public/sounds/NOTICE.txt).
+Linea uses the Chess.com move, capture and check clips already served in
+production. No redistribution license has been verified for these clips.
+Linea uses original move badges. The forced-move badge was already drawn for Linea. Import cards and game
+history use Linea-drawn symbols and provider names in text. Player profile
+pictures may still be loaded from the published provider API.
 
-`public/icons/moves/` holds ten round move-label pictures (PNG) supplied by the user on 21 October 2026, restored from the
-earlier app on 27 December 2026. **Their origin and licence are not recorded - confirm before any public deployment.**
-`forced.svg` in the same folder was drawn for Linea. The coach figures in `public/mascot/` were already part of Linea.
-
-`public/icons/sources/` holds the Chess.com pawn and Lichess knight logos supplied by the user for the Review my game source cards (resized to 192 px). They are trademarks of their owners, used only to identify import sources; **trademark/brand-guideline use not verified - confirm before any public deployment.**
+Check the provenance of the coach and detective illustrations. The applicable
+terms for Chess.com game imports are documented in its
+[PubAPI guidance](https://support.chess.com/en/articles/9650547-what-is-the-pubapi-and-how-do-i-use-it).
+Linea states its independence in the import dialog. Chess.com identifies the
+name “Game Review” as a brand/IP concern in that same guidance.

@@ -16,8 +16,8 @@ const SOURCES = [
   ['link', 'Game link', 'Chess.com or Lichess', 'link'],
 ];
 function SourceIcon({ kind }) {
-  if (kind === 'chesscom') return <span className="src-icon chesscom" aria-hidden="true"><img src="/icons/sources/chesscom.png" alt="" width="20" height="30" decoding="async" /></span>;
-  if (kind === 'lichess') return <span className="src-icon lichess" aria-hidden="true"><img src="/icons/sources/lichess.png" alt="" width="38" height="38" decoding="async" /></span>;
+  if (kind === 'chesscom') return <span className="src-icon chesscom" aria-hidden="true"><img src="/icons/sources/chesscom.svg" alt="" width="32" height="32" decoding="async" /></span>;
+  if (kind === 'lichess') return <span className="src-icon lichess" aria-hidden="true"><img src="/icons/sources/lichess.svg" alt="" width="32" height="32" decoding="async" /></span>;
   if (kind === 'pgn') return <span className="src-icon" aria-hidden="true"><FileText size={20} /></span>;
   return <span className="src-icon" aria-hidden="true"><Link2 size={20} /></span>;
 }
@@ -99,5 +99,6 @@ export default function ProductImportDialog({ imports, onBrowse, onClose }) {
       <li><ShieldCheck size={16} aria-hidden="true" /><span><strong>Private</strong><small>Your data stays in this browser</small></span></li>
       <li><Zap size={16} aria-hidden="true" /><span><strong>Runs locally</strong><small>Analysis on your device</small></span></li>
     </ul>
+    <p className="subtle-note">Linea is independent and is not affiliated with Chess.com or Lichess.</p>
   </Modal>;
 }

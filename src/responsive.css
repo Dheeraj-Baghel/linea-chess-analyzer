@@ -129,7 +129,7 @@
   .import-modal-v2 .import-source-cards button { gap: 9px; min-height: 60px; padding: 10px 24px 10px 10px; }
   .import-modal-v2 .src-icon { width: 32px; height: 32px; border-radius: 8px; }
   .import-modal-v2 .src-icon.lichess img { width: 32px; height: 32px; }
-  .import-modal-v2 .src-icon.chesscom img { width: 17px; height: 25px; }
+  .import-modal-v2 .src-icon.chesscom img { width: 28px; height: 28px; }
   .import-modal-v2 .src-text strong { font-size: 14px; }
   .import-modal-v2 .src-text small { font-size: 11px; line-height: 1.25; }
   .import-modal-v2 .src-check { top: 6px; right: 6px; width: 16px; height: 16px; font-size: 10px; }
@@ -144,7 +144,7 @@
   .import-modal-v2 .src-check { top: -5px; right: -4px; }
   .import-modal-v2 .src-icon { width: 28px; height: 28px; }
   .import-modal-v2 .src-icon.lichess img { width: 28px; height: 28px; }
-  .import-modal-v2 .src-icon.chesscom img { width: 15px; height: 22px; }
+  .import-modal-v2 .src-icon.chesscom img { width: 28px; height: 28px; }
   .import-modal-v2 .src-text strong { font-size: 13px; }
   .import-modal-v2 .src-text small { display: none; }
 }
@@ -158,7 +158,7 @@
   .import-modal-v2 .import-source-cards button { gap: 8px; min-height: 48px; padding: 6px 22px 6px 8px; }
   .import-modal-v2 .src-icon { width: 28px; height: 28px; }
   .import-modal-v2 .src-icon.lichess img { width: 28px; height: 28px; }
-  .import-modal-v2 .src-icon.chesscom img { width: 15px; height: 22px; }
+  .import-modal-v2 .src-icon.chesscom img { width: 28px; height: 28px; }
   .import-modal-v2 .src-text strong { font-size: 13px; }
   .import-modal-v2 .src-text small { display: none; }
   .import-modal-v2 .import-username-form .subtle-note { margin-top: 6px; }

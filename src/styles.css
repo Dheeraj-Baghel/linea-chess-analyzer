@@ -55,17 +55,17 @@
   --feedback-blunder: #b53330;
   --feedback-on-color: #FFFFFF;
   /* The colours of the label pictures, for marks without words. They are the same in both themes; words use the ones above. */
-  --icon-brilliant: #21c3a4;
-  --icon-great: #759cc0;
-  --icon-best: #82b74b;
-  --icon-excellent: #82b74b;
-  --icon-good: #78925f;
-  --icon-book: #d6a57e;
+  --icon-brilliant: #28b69b;
+  --icon-great: #7399b9;
+  --icon-best: #7caf50;
+  --icon-excellent: #88ad53;
+  --icon-good: #7d9567;
+  --icon-book: #cd9d77;
   --icon-forced: #7d8590;
-  --icon-inaccuracy: #f7c72d;
-  --icon-mistake: #ffa559;
-  --icon-miss: #ff7869;
-  --icon-blunder: #fa3f29;
+  --icon-inaccuracy: #e8b934;
+  --icon-mistake: #ef9c55;
+  --icon-miss: #eb796d;
+  --icon-blunder: #ea503d;
   --brilliant-surface: #e2f5f6;
   --brilliant-border: #367984;
   --chart-line: var(--action);
