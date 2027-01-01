@@ -6,7 +6,7 @@ export const arrowTones = {
 
 export default function BoardArrow({ distance, square=100, color, move=false }) {
   const length=distance*100/square;
-  const tip=length-(move?10:31);
+  const tip=length-10;
   const start=move?12:20;
   const head=Math.min(move?38:34,(tip-start)*.57);
   const neck=tip-head;

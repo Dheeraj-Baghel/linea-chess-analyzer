@@ -1,10 +1,9 @@
 /* Tint the entire tile below the piece and the annotation arrows. */
 .coach-arrows {
   position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
-  z-index: 1; fill: none; stroke-linecap: round; stroke-linejoin: round;
+  z-index: 11; fill: none; stroke-linecap: round; stroke-linejoin: round;
 }
-/* Only while a coach line is present: let the pieces, lettering and the
-   player's drawings stack across squares, above the arrows. */
+/* Keep badges above arrows. Pieces and square tints stay underneath. */
 .chessboard:has(> .coach-arrows) .square { isolation: auto; }
 .chessboard .explanation-square {
   position: absolute; inset: 0; z-index: 1; pointer-events: none;

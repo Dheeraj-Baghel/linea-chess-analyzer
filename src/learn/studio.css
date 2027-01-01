@@ -1,0 +1,23 @@
+.studio .it-grid{width:100%;flex:none;grid-template-rows:auto minmax(0,1fr);row-gap:0;align-content:center;height:min(100%,max(690px,calc(var(--size) + 52px + 2 * var(--pad))));margin:auto}
+.italian.studio{display:flex;flex-direction:column;justify-content:center}
+.studio .it-map{grid-area:1/1/3/2;height:100%}.studio .it-map h1{font-size:clamp(24px,2.45vw,48px);overflow-wrap:anywhere}.studio .it-map h1.long{font-size:clamp(21px,2vw,36px)}
+.st-variation{font-size:15px;color:var(--text-secondary);line-height:1.35;margin-bottom:10px}.studio .it-label span{float:right;color:var(--accent-text)}
+.studio nav{grid-area:1/3/2/4}.studio .lesson-layout{display:contents}.studio .it-left,.studio .lesson-layout>.learn-board{grid-area:1/2/3/3;width:100%;align-self:center;position:static;padding:0}
+.studio .it-copy,.studio .lesson-panel{grid-area:2/3/3/4;align-self:stretch;min-height:0;overflow:auto;scrollbar-width:thin;padding:clamp(16px,3cqh,36px) 0 8px;overflow-wrap:anywhere}
+.studio .lesson-panel button{font-size:14px;justify-content:flex-start;text-align:left}.studio .lesson-panel .lesson-chapters{grid-template-columns:repeat(2,minmax(0,1fr))}.studio .lesson-panel .lesson-chapters button{flex-wrap:wrap;gap:5px}.studio .lesson-chapters button span:nth-child(2){flex-basis:88px}.studio .lesson-actions .button.primary{color:var(--on-action)}
+.studio .it-copy h2{font-size:clamp(28px,2.45vw,42px)}.studio .it-options span{text-align:left}.studio details{margin:15px 0}.studio summary,.studio details a{cursor:pointer;color:var(--accent-text);font-weight:650;padding-block:6px}.studio details a{display:block;text-decoration:none}.studio details a:hover{text-decoration:underline}.studio details b{margin-right:5px}.studio .it-next{margin-bottom:14px}.st-picker,.st-mobile-moves{display:none}
+@container (width < 980px){.studio .it-grid{width:100%;height:100%;grid-template-rows:auto auto minmax(0,1fr)}.studio .it-map{grid-area:1/1/2/3;height:34px;margin-bottom:12px}.studio .it-map h1,.studio .it-map h1.long{font-size:20px;flex:1}.studio nav{grid-area:2/2/3/3}.studio .it-left,.studio .lesson-layout>.learn-board{grid-area:2/1/4/2}.studio .it-copy,.studio .lesson-panel{grid-area:3/2/4/3}.st-picker,.st-mobile-moves{display:block}.st-picker select{padding:6px 10px;font:inherit;background:var(--surface);color:var(--accent-text);border:1px solid var(--border);border-radius:8px}.studio .it-kicker{display:none}.st-variation{display:none}.studio .it-map .it-crumb{font-size:12px}.studio nav button{font-size:13px}}
+@container (width < 720px) and (orientation:portrait){.studio .it-map{margin:0;height:26px}.studio .it-map h1,.studio .it-map h1.long{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.studio .it-grid{gap:6px}.studio .it-left,.studio .lesson-layout>.learn-board{width:var(--size);order:1}.studio nav{order:2;width:100%}.studio .it-copy,.studio .lesson-panel{order:3;flex:1;padding-top:8px}.studio .it-copy h2{font-size:21px;margin-top:8px}.st-picker select{padding:3px 8px;font-size:13px}.studio .lesson-panel .lesson-chapters button{font-size:12px}.studio .it-options button{display:flex!important}.studio .it-options span{font-size:14px!important}.studio .it-options svg{display:none!important}.studio .it-map{flex:none}.studio .lesson-layout>.learn-board{flex:none}}
+.studio .it-copy h3{margin:16px 0 10px}.studio .it-options button{padding-block:13px}.studio .it-copy details{margin:10px 0}.studio .it-copy h2{margin-bottom:12px}
+@container (width >= 980px){.studio .it-copy{padding-top:22px}.studio .it-copy p{line-height:1.5}.studio .it-copy .it-options{gap:9px}}
+/* Practice and quiz render a bare board. Keep the toolbar slot underneath it. */
+.learn:has(.italian.studio) {padding-bottom:0}
+.studio .lesson-layout>.learn-board {margin-bottom:51px}
+.studio .it-copy,.studio .lesson-panel {max-width:none;width:100%;min-width:0}
+.studio .lesson-panel :is(.lesson-chapters button,.practice-feedback,.lesson-quiz button) {
+  border:0;box-shadow:none;background:none;border-radius:0;
+}
+.studio .lesson-chapters button[aria-pressed=true] {color:var(--accent-text);font-weight:700}
+@container (width < 720px) and (orientation:portrait) {
+  .studio .lesson-layout>.learn-board {margin-bottom:34px}
+}

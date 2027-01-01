@@ -68,7 +68,7 @@ export default function Learn() {
     <div className="learn">
     <main id="learn-main" tabIndex={-1}>
       {openings ? <Suspense fallback={<p role="status">Loading openings…</p>}>
-        <Openings base={OPENINGS} id={lessonIdFromPath(path, OPENINGS)} go={go} Link={Link} LessonPage={LessonPage} progress={progress} update={update} />
+        <Openings base={OPENINGS} id={lessonIdFromPath(path, OPENINGS)} go={go} Link={Link} progress={progress} update={update} />
       </Suspense> : words ? <Suspense fallback={<p role="status">Opening chess words…</p>}>
         <WordsPage id={lessonIdFromPath(path, WORDS)} go={go} Link={Link} />
       </Suspense> : !id ? <Explorer go={go} progress={progress} filters={filters} setFilters={setFilters} />
@@ -208,7 +208,7 @@ function Planned({ entry, go }) {
   </section>;
 }
 
-function LessonBoard({ fen, lastMove, flipped, onMove, marks, resetKey, demonstration }) {
+export function LessonBoard({ fen, lastMove, flipped, onMove, marks, resetKey, demonstration }) {
   const [settings] = useState(readDisplaySettings);
   const chess = useMemo(() => new Chess(fen), [fen]);
   return <div className="learn-board"><Board chess={chess} flipped={flipped} settings={settings} lastMove={lastMove} feedback={null} annotations={[]} explanationMarks={marks || []}
@@ -343,7 +343,7 @@ function LinePlayer({ sans, current, setStep, flipped, setupLength = 0, note, ve
   </div>;
 }
 
-function Practice({ lesson, solved, onSolved }) {
+export function Practice({ lesson, solved, onSolved }) {
   const [exerciseId, setExerciseId] = useState(lesson.practice[0].id);
   const exercise = lesson.practice.find(item => item.id === exerciseId);
   const positions = useMemo(() => replay(exercise.moves), [exercise]);
@@ -413,7 +413,7 @@ function Practice({ lesson, solved, onSolved }) {
   </div>;
 }
 
-function Quiz({ lesson, best, onScore }) {
+export function Quiz({ lesson, best, onScore }) {
   const [answers, setAnswers] = useState({});
   const positions = useMemo(() => replay(lesson.setup), [lesson]);
   const answered = Object.keys(answers).length, complete = answered === lesson.quiz.length;

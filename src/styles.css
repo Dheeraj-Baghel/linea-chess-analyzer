@@ -430,7 +430,7 @@ kbd {
 .coordinate { position: absolute; z-index: 5; font-size: 12px; font-weight: 650; line-height: 1; pointer-events: none; }
 .rank-label { top: 4px; left: 4px; }
 .file-label { bottom: 3px; right: 4px; }
-.annotation-layer { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.annotation-layer { position: absolute; inset: 0; z-index: 11; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 
 .square-mark { position: absolute; inset: 0; z-index: 1; opacity: .5; pointer-events: none; }
 .square.arrow-origin::after { background: var(--board-selection); }

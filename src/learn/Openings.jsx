@@ -1,11 +1,10 @@
 import LibraryTitle from './LibraryTitle';
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, useEffect, useMemo, useState } from 'react';
 import { ChevronRight, LayoutGrid, List, Search, X } from 'lucide-react';
 import { Diagram, Spotlight } from './Spotlight';
-import { buildStrategy } from './openingStrategy.js';
-import data from './openingStudies.json?raw';
-import { openingLesson } from './openingLesson.js';
-import { chapterNote, lessonProgress } from './lessonModel.js';
+import { lessonProgress } from './lessonModel.js';
+const Italian = lazy(() => import('./Italian.jsx'));
+const OpeningStudio = lazy(() => import('./OpeningStudio.jsx'));
 
 // Keep the source book in this lazy route. The review index uses UCI, while
 // the original public-domain tables already include human-readable notation.
@@ -20,7 +19,7 @@ const book = Object.values(tables).flatMap(table => table.trim().split(/\r?\n/).
   const id = eco + '-' + moves.join('-').replaceAll('+', '').replaceAll('#', '-mate');
   return { eco, name, moves, id, pgn, search: normalize([eco, name, pgn].join(' ')) };
 })).sort((a, b) => a.moves.length - b.moves.length || a.name.localeCompare(b.name));
-const studies = JSON.parse(data);
+
 const batch = 16;
 const features = [
   ['Italian Game', 'f7', [
@@ -57,7 +56,7 @@ const picks = [
 
 const summary = { chapters: ['line', 'plan', 'trap', 'defend'], practice: ['w', 'b', 'punish', 'avoid'], quiz: 3 };
 
-export default function Openings({ base, id, Link, go, LessonPage, progress, update }) {
+export default function Openings({ base, id, Link, go, progress, update }) {
   const [query, setQuery] = useState('');
   const [limit, setLimit] = useState(batch);
   const [filter, setFilter] = useState('Explore');
@@ -71,15 +70,8 @@ export default function Openings({ base, id, Link, go, LessonPage, progress, upd
     document.title = (entry?.name || 'Openings') + ' · Linea Learn';
   }, [entry]);
 
-  const lesson = useMemo(() => {
-    if (!entry) return null;
-    const baseLesson = openingLesson(entry, book);
-    const strategy = buildStrategy(baseLesson, studies[entry.moves.join(' ')]);
-    return { ...baseLesson, strategy, chapters: [...baseLesson.chapters, ...strategy.chapters],
-      practice: [...baseLesson.practice, ...strategy.practice] };
-  }, [entry]);
-  if (lesson) return <LessonPage key={id} lesson={lesson} go={go} saved={progress.lessons[lesson.id]}
-    percent={lessonProgress(lesson, progress).percent} update={update} OpeningOverview={OpeningOverview} />;
+  if (id === 'C50-e4-e5-Nf3-Nc6-Bc4') return <Italian {...{Link, base, go}} />;
+  if (entry) return <OpeningStudio key={id} {...{entry, book, Link, base, go, progress, update}} />;
   if (id) return <article className="lesson">
     <Link className="lesson-back" to={base} go={go}>All openings</Link>
     <h1>Opening not found</h1>
@@ -144,37 +136,4 @@ export default function Openings({ base, id, Link, go, LessonPage, progress, upd
     </div>}
     <p className="learn-credit">Names and moves from the public-domain Lichess chess openings collection.</p>
   </div>;
-}
-
-function OpeningOverview({ lesson, study, setTab, LinePlayer, Link, go, base }) {
-  const [current, setStep] = useState(lesson.setup.length);
-  const [flipped, setFlipped] = useState(false);
-  return <LinePlayer sans={lesson.setup} current={current} setStep={setStep} flipped={flipped}
-    note={current ? chapterNote(lesson.chapters[0], current - 1) : ''}>
-    <h2 className="lesson-line-title">{lesson.focus === lesson.setup.length ? 'Opening idea' : 'Starting plan'}</h2>
-    <p className="lesson-summary">{lesson.idea}</p>
-    <div className="lesson-actions">
-      <button type="button" className="button primary" onClick={() => study('line')}>Study the line</button>
-      <button type="button" className="button secondary" onClick={() => setTab('practice')}>Practice on the board</button>
-      <button type="button" className="button secondary" onClick={() => setFlipped(!flipped)}>Flip board</button>
-    </div>
-    <section className="opening-guide">
-      <h3>Strategy</h3>
-      {lesson.strategy.plans.map(plan => <p key={plan.title}><b>{plan.title}</b> · {plan.ideas[0]}</p>)}
-      <button type="button" className="button secondary" onClick={() => study('plan')}>Compare plans</button>
-      <h3>{lesson.strategy.title}</h3>
-      <p>{lesson.strategy.warning}</p>
-      <div className="lesson-actions">
-        <button type="button" className="button secondary" onClick={() => study('trap')}>Play the trap</button>
-        <button type="button" className="button secondary" onClick={() => study('defend')}>Avoid the trap</button>
-      </div>
-      <small>Stockfish 19 Lite · Depth 12. These examples illustrate one line of play. Other moves may work too.</small>
-    </section>
-    {lesson.branches.length > 0 && <div className="opening-branches">
-      <h3>Explore continuations</h3>
-      {lesson.branches.map(row => <Link key={row.id} to={base + '/' + row.id} go={go}>
-        <b>{row.moves[lesson.setup.length]}</b> {row.name}
-      </Link>)}
-    </div>}
-  </LinePlayer>;
 }
