@@ -13,30 +13,24 @@ import './accessibility.css';
 import { registerOfflineAssets } from './offline';
 import { InsightsEntryLoading } from './LoadingSkeleton.jsx';
 
-// A trailing slash (/insights/, /sample/) is the same page. Normalize it before
-// routing and keep the query and hash, so shared and typed links both work.
-if (location.pathname.length > 1 && location.pathname.endsWith('/')) {
-  history.replaceState(history.state, '', location.pathname.replace(/\/+$/, '') + location.search + location.hash);
-}
-// Preserve old Practice bookmarks without dropping unrelated search or hash data.
-if (location.pathname === '/' && new URLSearchParams(location.search).get('practice') === '1') {
-  const url = new URL(location.href);
+// Normalize old bookmarks once, before choosing an app shell. Keep search and hash.
+const url = new URL(location.href);
+url.pathname = url.pathname.replace(/\/+$/, '')
+  .replace(/^\/index\.html$/, '/')
+  .replace(/^\/learn$/, '/gambits')
+  .replace(/^\/learn\/words(?=\/|$)/, '/glossary')
+  .replace(/^\/learn\/(openings|gambits|glossary)(?=\/|$)/, '/$1');
+if (url.pathname === '/' && url.searchParams.get('practice') === '1') {
   url.pathname = '/practice';
   url.searchParams.delete('practice');
-  history.replaceState(history.state, '', url);
 }
+if (url.href !== location.href) history.replaceState(history.state, '', url);
 if (import.meta.env.DEV && location.pathname === '/demo-record' && new URLSearchParams(location.search).get('clip') === 'opening') {
   Promise.all([import('./DemoRecorder'), import('./demo-recorder.css')]).then(([{ default: DemoRecorder }]) => createRoot(document.getElementById('root')).render(<DemoRecorder />));
 } else if (location.pathname === '/insights') {
   const Career = React.lazy(() => import('./Career.jsx'));
   createRoot(document.getElementById('root')).render(<React.Suspense fallback={<InsightsEntryLoading />}><Career /></React.Suspense>);
-} else if (/^\/(learn|glossary|openings|gambits)(\/|$)/.test(location.pathname)) {
-  // Keep shared term links working, including when the app is offline.
-  const canonical = location.pathname
-    .replace(/^\/learn$/, '/gambits')
-    .replace(/^\/learn\/words(?=\/|$)/, '/glossary')
-    .replace(/^\/learn\/(openings|gambits)(?=\/|$)/, '/$1');
-  if (canonical!==location.pathname) history.replaceState(history.state, '', canonical + location.search + location.hash);
+} else if (/^\/(glossary|openings|gambits)(\/|$)/.test(location.pathname)) {
   // Phase 2A: Learn is its own chunk; the board shell and the engine are not loaded for it.
   const Learn = React.lazy(() => import('./learn/Learn.jsx'));
   createRoot(document.getElementById('root')).render(<React.Suspense fallback={null}><Learn /></React.Suspense>);

@@ -34,13 +34,20 @@ function usePath() {
 function Link({ to, go, children, ...props }) {
   return <a href={to} onClick={event => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return; event.preventDefault(); go(to); }} {...props}>{children}</a>;
 }
+function lessonIdFromPath(path, base) {
+  const slug = path.slice(base.length + 1);
+  try { return decodeURIComponent(slug); }
+  catch { return slug; } // A malformed bookmark should reach the normal missing-lesson view.
+}
+
 export default function Learn() {
   const [path, go] = usePath();
   const openings = path === OPENINGS || path.startsWith(`${OPENINGS}/`);
   const words = path===WORDS || path.startsWith(`${WORDS}/`);
   const [progress, setProgress] = useState(() => readProgress());
   const update = useCallback((lessonId, change) => setProgress(current => { const next = recordProgress(current, lessonId, change); writeProgress(next); return next; }), []);
-  const id = path.startsWith(`${BASE}/`) ? decodeURIComponent(path.slice(BASE.length + 1)) : null;
+  const [filters, setFilters] = useState({ query: '', side: 'all', ready: false });
+  const id = path.startsWith(BASE + '/') ? lessonIdFromPath(path, BASE) : null;
   const entry = id ? catalogue.entries.find(item => item.id === id) : null;
   // { id, lesson, evaluations } once loaded; { id, failed } if the download failed.
   const [loaded, setLoaded] = useState(null);
@@ -59,10 +66,10 @@ export default function Learn() {
     <div className="learn">
     <main id="learn-main" tabIndex={-1}>
       {openings ? <Suspense fallback={<p role="status">Loading openings…</p>}>
-        <Openings base={OPENINGS} id={path.slice(OPENINGS.length + 1)} go={go} Link={Link} LessonPage={LessonPage} progress={progress} update={update} />
+        <Openings base={OPENINGS} id={lessonIdFromPath(path, OPENINGS)} go={go} Link={Link} LessonPage={LessonPage} progress={progress} update={update} />
       </Suspense> : words ? <Suspense fallback={<p role="status">Opening chess words…</p>}>
-        <WordsPage id={path.slice(WORDS.length+1)} go={go} Link={Link} />
-      </Suspense> : !id ? <Explorer go={go} progress={progress} />
+        <WordsPage id={lessonIdFromPath(path, WORDS)} go={go} Link={Link} />
+      </Suspense> : !id ? <Explorer go={go} progress={progress} filters={filters} setFilters={setFilters} />
         : lesson ? <LessonPage key={lesson.id} lesson={lesson} evaluations={ready.evaluations} go={go} saved={progress.lessons[lesson.id]} percent={lessonProgress(lesson, progress).percent} update={update} />
           : lessonId ? <LessonWait entry={entry} go={go} failed={Boolean(ready?.failed)} />
             : <Planned entry={entry} go={go} />}
@@ -71,8 +78,11 @@ export default function Learn() {
   </>;
 }
 
-function Explorer({ go, progress }) {
-  const [query, setQuery] = useState(''), [side, setSide] = useState('all'), [ready, setReady] = useState(false);
+function Explorer({ go, progress, filters, setFilters }) {
+  const { query, side, ready } = filters;
+  const setQuery = query => setFilters({ ...filters, query });
+  const setSide = side => setFilters({ ...filters, side });
+  const setReady = ready => setFilters({ ...filters, ready });
   const total = catalogue.entries.length, available = catalogue.entries.filter(entry => entry.lesson).length;
   const shown = useMemo(() => {
     const words = plain(query).split(/\s+/).filter(Boolean);

@@ -54,7 +54,12 @@ test('the game header follows review progress and returns to the opening', async
   const bar = page.getByRole('navigation', {name: 'Game controls'});
   const button = name => bar.getByRole('button', {name, exact: true});
   await expect(bar.locator('.game-opening')).toContainText('Italian Game');
-  await expect(button('Export')).toBeVisible();
+  if (page.viewportSize().width <= 719) {
+    await button('More actions').click();
+    await expect(bar.getByRole('menuitem', { name:'Export' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.getByRole('navigation', {name:'Analysis workspace views'}).getByRole('button', {name:'Review', exact:true}).click();
+  } else await expect(button('Export')).toBeVisible();
   await expect(button('Practice')).toHaveCount(0);
   await page.getByRole('button', {name:'Start Game Review',exact:true}).click();
   const progress = bar.getByRole('progressbar');
@@ -96,4 +101,38 @@ test('practice survives reload and follows browser history and legacy bookmarks'
   await page.goto('/?practice=1&source=test#demo');
   await expect(dialog).toBeVisible();
   await expect(page).toHaveURL(/\/practice\?source=test#demo$/);
+});
+
+test('old and invalid links have a useful destination', async ({ page }) => {
+  await page.goto('/index.html');
+  await expect(page).toHaveURL('/');
+  await expect(page.getByRole('button', {name:'Review my game'})).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.goto('/learn/unknown');
+  await expect(page.getByRole('heading', {name:'Page not found'})).toBeVisible();
+  await page.getByRole('link', {name:'Return home'}).click();
+  await expect(page).toHaveURL('/');
+  // Vite rejects invalid UTF-8 before the client router runs. Exercise history navigation.
+  await page.goto('/gambits');
+  await page.getByRole('searchbox').waitFor();
+  await page.evaluate(() => {
+    history.pushState(null, '', '/gambits/%E0%A4');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  });
+  await expect(page.getByRole('heading', {name:'Gambit not found'})).toBeVisible();
+  await page.getByRole('link', {name:'All gambits'}).click();
+  await expect(page).toHaveURL('/gambits');
+});
+
+test('Back restores the gambit search and side filter', async ({ page }) => {
+  await page.goto('/gambits');
+  const search = page.getByRole('searchbox');
+  await search.fill('Queen');
+  const white = page.getByRole('button', {name:'White', exact:true});
+  await white.click();
+  await page.locator('.gambit-card.ready').first().click();
+  await expect(page.getByRole('tab', {name:'Practice'})).toBeVisible();
+  await page.goBack();
+  await expect(search).toHaveValue('Queen');
+  await expect(white).toHaveAttribute('aria-pressed','true');
 });

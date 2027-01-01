@@ -62,8 +62,8 @@ export function useLocalLibrary({ game, draft, onOpen, onRoute, onLibrary }) {
       const first = { initial: initial === true };
       opening.current++;
       const next = readWorkspaceRoute();
-      if (['library', 'missing'].includes(next.kind)) { returnPath.current = '/'; latest.current.onRoute({ kind: 'root' }); latest.current.onLibrary(); return; }
-      if (['root', 'practice', 'sample', 'games', 'player-report'].includes(next.kind)) { latest.current.onRoute(next, first); return; }
+      if (next.kind === 'library') { returnPath.current = '/'; latest.current.onRoute({ kind: 'root' }); latest.current.onLibrary(); return; }
+      if (['root', 'missing', 'practice', 'sample', 'games', 'player-report'].includes(next.kind)) { latest.current.onRoute(next, first); return; }
       if (next.kind === 'saved') {
         await actions.current.openSaved(next.key, next);
       }

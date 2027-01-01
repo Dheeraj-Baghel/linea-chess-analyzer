@@ -80,7 +80,7 @@ export default function App() {
   }, [appearance, dark]);
   const toggleTheme = () => setAppearance(dark ? 'light' : 'dark');
   const appearanceButton = <ThemeButton dark={dark} toggle={toggleTheme} />;
-  const [screen, setScreen] = useState(() => { const route = readWorkspaceRoute(); return route.kind === 'saved' ? 'opening' : route.kind === 'sample' ? 'board' : ['games', 'player-report'].includes(route.kind) ? route.kind : 'home'; });
+  const [screen, setScreen] = useState(() => { const route = readWorkspaceRoute(); return route.kind === 'saved' ? 'opening' : route.kind === 'sample' ? 'board' : ['games', 'player-report', 'missing'].includes(route.kind) ? route.kind : 'home'; });
   const [drill, setDrill] = useState(null);
   const [openError, setOpenError] = useState('');
   const [coordinator] = useState(() => createEngineCoordinator());
@@ -132,6 +132,7 @@ export default function App() {
     onRoute(route, { initial = false } = {}) {
       setDrill(null);
       setPlaying(false); setFocusMode(false); setPromotion(null); if (!initial) setModal(null); setEngineEnabled(false);
+      if (route.kind === 'missing') { setScreen('missing'); return; }
       if (route.kind === 'unavailable') {
         setOpenError(route.message || 'This game is no longer saved in this browser.');
         setScreen('home'); setModal('library');
@@ -468,6 +469,11 @@ export default function App() {
       </>}
     </SiteHeader>}
     <div id="product-main" tabIndex={-1}>
+    {screen === 'missing' && <main className="product-page">
+      <h1>Page not found</h1>
+      <p>This address doesn’t match a Linea page. Check the link or choose a destination above.</p>
+      <a className="button primary" href="/">Return home</a>
+    </main>}
     {screen === 'opening' && <p role="status">Opening saved game…</p>}
     {screen === 'home' && <HomePage paused={Boolean(modal)} motionEnabled={settings.animation} onImport={() => setModal('import')} />}
     {screen === 'games' && <GamesPage state={browseState} browser={browser} onAnalyze={analyze} onOpen={row => importGame('pgn', row.pgn, { provider: row.provider, id: row.id, url: row.url, username: row.username || browseState.username, color: row.color })} />}
