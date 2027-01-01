@@ -1,9 +1,11 @@
+import { gzipSync } from 'node:zlib';
+
 const providers = {
   chesscom: {
     origin: 'https://api.chess.com',
     path: /^\/pub\/player\/[\w-]{2,30}(?:\/stats|\/games\/(?:archives|\d{4}\/(?:0[1-9]|1[0-2])))?$/,
     accept: 'application/json',
-    limit: 4_000_000,
+    limit: 32_000_000,
   },
   lichess: {
     origin: 'https://lichess.org',
@@ -65,9 +67,12 @@ export default async function handler(req, res) {
       if (bytes > config.limit) return res.status(502).end();
       chunks.push(chunk);
     }
+    const body = gzipSync(Buffer.concat(chunks, bytes));
+    if (body.length > 4_000_000) return res.status(502).end();
+    res.setHeader('Content-Encoding', 'gzip');
     res.setHeader('Content-Type', accept);
     res.setHeader('Cache-Control', 'public, s-maxage=60');
-    return res.status(200).send(Buffer.concat(chunks, bytes));
+    return res.status(200).send(body);
   } catch {
     return res.status(502).end();
   }
