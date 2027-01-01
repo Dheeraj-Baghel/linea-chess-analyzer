@@ -121,9 +121,18 @@ function Scene({ fen, active, host, motion, onFailure }) {
   }, [gl, scene, software]);
   useEffect(() => () => { Object.values(assets.pieces).forEach(({ geometry, material }) => { geometry.dispose(); material.dispose(); }); Object.values(assets.materials).forEach(value => value.dispose()); assets.textures.forEach(value => value.dispose()); [assets.tile, assets.frame, assets.inlay, assets.particleGeometry].forEach(value => value.dispose()); }, [assets]);
   useEffect(() => { assets.particleGeometry.setDrawRange(0, size.width < 600 ? 24 : 80); }, [assets, size.width]);
+  // Keep the same camera and rotation through resizes. Start at the correct
+  // framing on first paint, then ease toward the new crop when the viewport changes.
+  const targetZoom = useRef(null);
   useLayoutEffect(() => {
-    camera.zoom = size.width < 768 ? .62 * Math.min(1, size.width / Math.max(1, size.height)) : 1;
-    camera.updateProjectionMatrix();
+    const narrowZoom = 1.28 - .28 * THREE.MathUtils.smoothstep(size.width, 430, 1200);
+    const landscapeZoom = 1 + .55 * (1 - THREE.MathUtils.smoothstep(size.height, 260, 520));
+    const zoom = Math.max(narrowZoom, landscapeZoom);
+    if (targetZoom.current === null) {
+      camera.zoom = zoom;
+      camera.updateProjectionMatrix();
+    }
+    targetZoom.current = zoom;
     invalidate();
   }, [camera, size.width, size.height, invalidate]);
   useEffect(() => { if (active) invalidate(); }, [active, invalidate]);
@@ -138,6 +147,11 @@ function Scene({ fen, active, host, motion, onFailure }) {
     if (!active) return;
     // Use each display refresh only while the board is visible and active.
     if (!host.current?.isConnected) return;
+    if (camera.zoom !== targetZoom.current) {
+      const zoom = THREE.MathUtils.damp(camera.zoom, targetZoom.current, 10, delta);
+      camera.zoom = Math.abs(zoom - targetZoom.current) < .0001 ? targetZoom.current : zoom;
+      camera.updateProjectionMatrix();
+    }
     if (entrance.current < ENTRANCE_END) {
       entrance.current = Math.min(ENTRANCE_END, entrance.current + Math.min(delta, 1 / 20));
       const b = easeOut(entrance.current / ENTRANCE.board);

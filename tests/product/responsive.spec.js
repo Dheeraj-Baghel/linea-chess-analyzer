@@ -241,13 +241,15 @@ test('audit 08: a shrunken visual viewport (on-screen keyboard) keeps the focuse
   await expect.poll(async () => (await dialog.boundingBox()).height).toBeGreaterThan(508 - 24);
 });
 
-test('recommendation 12: the landscape homepage fits one screen with the copy beside the board', async ({ page }) => {
+test('recommendation 12: the landscape homepage fits one screen with the board behind the copy', async ({ page }) => {
   for (const [width, height] of LANDSCAPE) {
     await page.setViewportSize({ width, height }); await page.goto('/');
     const heading = page.getByRole('heading', { name: /Turn your mistakes/ }); await expect(heading).toBeVisible();
     const measured = await page.evaluate(() => { const rect = selector => document.querySelector(selector).getBoundingClientRect().toJSON(); return { pageHeight: document.documentElement.scrollHeight, pageWidth: document.documentElement.scrollWidth, copy: rect('.hero-copy'), stage: rect('.hero-stage') }; });
     expect(measured.pageHeight, `${width}x${height}`).toBeLessThanOrEqual(height); expect(measured.pageWidth).toBeLessThanOrEqual(width);
-    expect(measured.stage.left, 'the board does not sit behind the copy').toBeGreaterThanOrEqual(measured.copy.right - 1);
+    expect(measured.stage.width).toBeCloseTo(width, 0);
+    expect(measured.stage.top).toBeLessThanOrEqual(measured.copy.top);
+    expect(measured.stage.bottom).toBeGreaterThanOrEqual(measured.copy.bottom);
     for (const name of ['Review my game', 'Analyze my chess life']) {
       const box = await page.locator('.hero-actions').getByRole('button', { name, exact: true }).boundingBox();
       expect(box.height).toBeGreaterThanOrEqual(44); expect(box.y + box.height).toBeLessThanOrEqual(height);

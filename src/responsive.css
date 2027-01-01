@@ -180,23 +180,33 @@
 
 .workspace-new.layout-short .ov-count { min-height: 32px; }
 
-/* 4 · Homepage on a short landscape screen ------------------------------------ */
-/* Copy on the left, the board on the right: one screen, no scrolling, and the
-   pieces never sit behind the words. The scene and its entrance are unchanged. */
-@media (max-height: 520px) and (min-width: 600px) and (orientation: landscape) {
-  .home-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; padding-block: 6px; }
-  .hero-copy { width: auto; max-width: none; margin: 0; padding: 4px 8px 4px clamp(16px, 4vw, 40px); text-align: left; }
-  .hero-copy::before { display: none; }
-  .hero-copy .beta-badge { padding-block: 4px; }
-  .hero-copy h1 { font-size: clamp(26px, 4.3vw, 40px); margin-block: 8px; }
-  .hero-copy > p { font-size: clamp(13px, 1.6vw, 15px); line-height: 1.4; }
-  .hero-copy > p br { display: none; }
-  .hero-copy .hero-actions { width: min(100%, 420px); gap: 8px; margin: 12px 0 0; }
-  .hero-actions .button { min-height: 44px; padding: 6px 8px; font-size: 13px; }
-  .hero-stage { --hero-board-opacity: 1; position: relative; inset: auto; align-self: stretch; min-height: 0; }
-  .hero-static-board { width: min(34vw, 62dvh); border-width: 8px; }
+/* Keep the scene full bleed while the text adapts to the available space. */
+@media (max-width: 767px) {
+  .home-hero .hero-copy::before {
+    inset: -100px -145px;
+    background: radial-gradient(ellipse closest-side,
+      color-mix(in srgb, var(--canvas) 88%, transparent) 20%,
+      color-mix(in srgb, var(--canvas) 72%, transparent) 48%,
+      transparent 100%);
+  }
+  .home-hero .hero-stage::after {
+    background: linear-gradient(transparent 85%, color-mix(in srgb, var(--canvas) 50%, transparent));
+  }
 }
-
+.hero-stage .hero-rotate-hint { bottom: max(12px, env(safe-area-inset-bottom)); }
+@media (max-height: 660px) {
+  .home-hero { padding-block: 10px 40px; }
+  .hero-copy { padding-block: 4px; }
+  .hero-copy .beta-badge { padding-block: 3px; }
+  .hero-copy h1 { font-size: clamp(26px, min(9vw, 8dvh), 40px); margin-block: 8px; }
+  .hero-copy > p { font-size: 13px; line-height: 1.35; }
+  .hero-copy .hero-actions { margin-block: 8px 6px; }
+  .hero-copy .hero-actions .button { min-height: 44px; padding-block: 6px; }
+}
+@media (max-height: 360px) {
+  .home-hero { padding-block: 4px; }
+  .hero-stage .hero-rotate-hint { display: none; }
+}
 /* 5 · Touch targets and form controls ----------------------------------------- */
 .import-workspace .field-label > select { display: block; width: 100%; min-height: 44px; margin-top: 6px; padding: 0 12px; border: 1px solid var(--border-control); border-radius: 8px; background: var(--canvas); color: var(--text-primary); font-size: 14px; }
 @media (max-width: 600px) { .import-workspace .field-label > select { font-size: 16px; } }
