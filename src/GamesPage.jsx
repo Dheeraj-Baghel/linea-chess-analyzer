@@ -26,7 +26,7 @@ function HistoryAvatar({ provider, username, ready }) {
   }, [username, provider, ready, photo]);
 
   return <img className={'history-avatar' + (photo ? '' : ' provider-mark')} alt=""
-    src={photo || '/icons/sources/' + provider + '.svg'} decoding="async" referrerPolicy="no-referrer"
+    src={photo || '/icons/sources/' + provider + '.png'} decoding="async" referrerPolicy="no-referrer"
     onError={photo ? () => setPhoto(null) : undefined} />;
 }
 
@@ -107,7 +107,7 @@ export default function GamesPage({ state, browser, onOpen, onAnalyze }) {
         username={state.username} ready={!state.busy && !state.error && !!state.account} />
       <div className="history-account">
         <h1>{state.username || 'Bring your games.'}</h1>
-        <span><img src={'/icons/sources/' + state.provider + '.svg'} alt="" />{provider}</span>
+        <span><img src={'/icons/sources/' + state.provider + '.png'} alt="" />{provider}</span>
       </div>
       <button className="refresh-games" title={state.fetchedAt ? 'Last updated ' + new Date(state.fetchedAt).toLocaleString() : 'Refresh history'}
         aria-label="Refresh history" disabled={state.busy || !state.username} onClick={() => browser.refresh()}>

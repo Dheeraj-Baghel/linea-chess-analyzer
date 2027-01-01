@@ -104,7 +104,7 @@ for (const provider of ['Chess.com', 'Lichess', 'game link']) test(`${provider} 
     await button(page, provider).click(); await page.fill('#provider-username', provider === 'Chess.com' ? 'alice' : 'bob');
     await button(page, 'Find recent games').click();
     await expect(page.locator('.open-game')).toHaveCount(1);
-    await expect(page.locator('.history-avatar')).toHaveAttribute('src', provider === 'Chess.com' ? '/icons/sources/chesscom.svg' : '/icons/sources/lichess.svg');
+    await expect(page.locator('.history-avatar')).toHaveAttribute('src', provider === 'Chess.com' ? '/icons/sources/chesscom.png' : '/icons/sources/lichess.png');
     // Phase 9 restores the report button. Browsing must still do no engine work.
     await expect(button(page, 'Analyze all 1')).toBeEnabled();
     expect(await page.evaluate(() => window.uci)).toEqual([]);

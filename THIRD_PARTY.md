@@ -73,7 +73,8 @@ Cburnett SVG set by Colin M.L. Burnett (Wikimedia Commons), used under its BSD o
 Linea uses the Chess.com move, capture and check clips already served in
 production. No redistribution license has been verified for these clips.
 Linea uses original move badges. The forced-move badge was already drawn for Linea. Import cards and game
-history use Linea-drawn symbols and provider names in text. Player profile
+history use the user-supplied Chess.com pawn and Lichess knight logos.
+Permission to use the logos has not been verified. Player profile
 pictures may still be loaded from the published provider API.
 
 Check the provenance of the coach and detective illustrations. The applicable

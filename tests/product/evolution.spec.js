@@ -106,7 +106,7 @@ test('the public Chess.com photo loads without a referrer and falls back if unav
   let requested = 0;
   await page.route(photo, route => {
     expect(route.request().headers().referer).toBeUndefined();
-    if (++requested === 1) return route.fulfill({ path: 'public/icons/sources/chesscom.svg', contentType: 'image/svg+xml' });
+    if (++requested === 1) return route.fulfill({ path: 'public/icons/sources/chesscom.png' });
     return route.fulfill({ status: 404 });
   });
   await page.goto('/games/chesscom/alice');
@@ -115,7 +115,7 @@ test('the public Chess.com photo loads without a referrer and falls back if unav
   await expect.poll(() => avatar.evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
   await page.reload();
   await expect.poll(() => requested).toBe(2);
-  await expect(avatar).toHaveAttribute('src', '/icons/sources/chesscom.svg');
+  await expect(avatar).toHaveAttribute('src', '/icons/sources/chesscom.png');
 });
 
 test('reopening a game shows the last move even after navigating away from it', async ({ page }) => {
