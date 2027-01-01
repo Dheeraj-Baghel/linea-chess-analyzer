@@ -142,10 +142,11 @@ function Planned({ entry, go }) {
   </section>;
 }
 
-function LessonBoard({ fen, lastMove, flipped, onMove, marks, resetKey }) {
+function LessonBoard({ fen, lastMove, flipped, onMove, marks, resetKey, demonstration }) {
   const [settings] = useState(readDisplaySettings);
   const chess = useMemo(() => new Chess(fen), [fen]);
   return <div className="learn-board"><Board chess={chess} flipped={flipped} settings={settings} lastMove={lastMove} feedback={null} annotations={[]} explanationMarks={marks || []}
+    explanationArrows={demonstration ? [{ ...demonstration, tone: 'good', type: 'move', label: demonstration.san }] : []}
     onAnnotate={noop} mode="move" tool="free" ink="" engineArrows={[]} onMove={onMove || noop} announce={noop} resetKey={resetKey} onInteraction={noop} /></div>;
 }
 function Evaluation({ evaluations, id }) {
@@ -252,7 +253,7 @@ function LinePlayer({ sans, current, setStep, flipped, setupLength = 0, note, ve
     event.preventDefault(); setStep(next);
   };
   return <div className="lesson-layout interactive" onKeyDown={key}>
-    <LessonBoard fen={positions[current].fen} lastMove={positions[current].move} flipped={flipped} />
+    <LessonBoard fen={positions[current].fen} lastMove={positions[current].move} flipped={flipped} demonstration={positions[current].move} />
     <div className="lesson-panel">
       {children}
       <ol className="lesson-moves" aria-label="Moves of this line">
@@ -295,18 +296,30 @@ function Practice({ lesson, solved, onSolved }) {
     if (ply + 1 < exercise.moves.length) timer.current = setTimeout(() => setShown(ply + 2), reducedMotion() ? 0 : 550);
   };
   const play = (from, to) => {
-    if (!myTurn) return;
+    if (!myTurn || hint === 3) return;
     const board = new Chess(positions[shown].fen);
     const move = board.moves({ verbose: true }).find(item => item.from === from && item.to === to && (!item.promotion || item.promotion === 'q'));
     if (!move) return;
     const result = judgeMove(exercise, shown, move.san);
-    if (result === 'correct') { setFeedback({ tone: 'good', text: shown === exercise.moves.length - 1 ? `${move.san} — that completes the exercise.` : `${move.san} is right.` }); advance(shown); }
-    else { setTries(value => value + 1); setResetKey(value => value + 1); setFeedback(result === 'playable' ? { tone: 'note', text: `${move.san} is a good move too, but this exercise follows another line. Look for a different move.` } : { tone: 'bad', text: lesson.opening ? `${move.san} is legal, but this line uses a different move. Try again or ask for a hint.` : `${move.san} is not the move here. Try again, or ask for a hint.` }); }
+    if (result === 'correct') { setFeedback({ tone: 'good', square: to, text: shown === exercise.moves.length - 1 ? `${move.san} — that completes the exercise.` : `${move.san} is right.` }); advance(shown); }
+    else { setTries(value => value + 1); setResetKey(value => value + 1); setFeedback(result === 'playable' ? { tone: 'note', text: `${move.san} is a good move too, but this exercise follows another line. Look for a different move.` } : { tone: 'bad', square: to, text: lesson.opening ? `${move.san} is legal, but this line uses a different move. Try again or ask for a hint.` : `${move.san} is not the move here. Try again, or ask for a hint.` }); }
   };
   const expected = myTurn ? positions[shown + 1].move : null;
-  const marks = myTurn && hint >= 2 ? [{ square: expected.from, tone: 'idea', label: 'Piece to move' }] : [];
+  const revealing = myTurn && hint === 3;
+  const marks = myTurn && hint >= 2 ? [{ square: expected.from, tone: 'key', label: 'Piece to move' }] : [];
+  if (revealing) marks.push({ square: expected.to, tone: 'good', label: 'Destination' });
+  if (!revealing && feedback?.square && (feedback.tone === 'bad' || positions[shown].move?.to === feedback.square)) {
+    marks.push({ square: feedback.square, tone: feedback.tone === 'bad' ? 'danger' : 'good', label: feedback.tone === 'bad' ? 'Try another square' : 'Correct move' });
+  }
+  const demonstrate = () => {
+    setHelp(true);
+    setHint(3);
+    setResetKey(value => value + 1);
+    setFeedback({ tone: 'note', text: `The move is ${expected.san}. ${expected.from} to ${expected.to}.` });
+    timer.current = setTimeout(() => advance(shown), 1800);
+  };
   return <div className="lesson-layout interactive">
-    <LessonBoard fen={positions[shown].fen} lastMove={positions[shown].move} flipped={exercise.side === 'b'} onMove={play} marks={marks} resetKey={resetKey} />
+    <LessonBoard fen={positions[shown].fen} lastMove={positions[shown].move} flipped={exercise.side === 'b'} onMove={play} marks={marks} resetKey={resetKey} demonstration={revealing ? expected : null} />
     <div className="lesson-panel">
       <div className="lesson-chapters" role="group" aria-label="Exercises">
         {lesson.practice.map(item => <button type="button" key={item.id} aria-pressed={item.id === exerciseId} onClick={() => restart(item.id)}>
@@ -315,17 +328,17 @@ function Practice({ lesson, solved, onSolved }) {
       </div>
       <h2 className="lesson-line-title">{exercise.title}</h2>
       <p className="lesson-summary">{exercise.goal}</p>
-      <p className="practice-turn">{finished ? 'Exercise complete.' : myTurn ? `Your move as ${sideName(exercise.side)}. Move ${plies.indexOf(shown) + 1} of ${plies.length}.` : `${sideName(exercise.side === 'w' ? 'b' : 'w')} is replying…`}</p>
+      <p className="practice-turn">{finished ? 'Exercise complete.' : revealing ? 'Watch the move' : myTurn ? `Your move as ${sideName(exercise.side)}. Move ${plies.indexOf(shown) + 1} of ${plies.length}.` : `${sideName(exercise.side === 'w' ? 'b' : 'w')} is replying…`}</p>
       <div className={`practice-feedback ${feedback?.tone || ''}`} role="status" aria-live="polite">
         {feedback && <p>{feedback.text}</p>}
-        {myTurn && hint >= 1 && <p><b>Hint.</b> {exercise.hints[shown]}</p>}
-        {myTurn && hint >= 2 && <p>Move the {PIECE_NAMES[expected.piece]} on {expected.from}.</p>}
+        {myTurn && !revealing && hint >= 1 && <p><b>Hint.</b> {exercise.hints[shown]}</p>}
+        {myTurn && hint === 2 && <p>Move the {PIECE_NAMES[expected.piece]} on {expected.from}.</p>}
         {finished && exercise.explanation && <p>{exercise.explanation}</p>}
         {finished && <p>{help || tries ? 'Solved with help. Run it again to do it clean.' : 'Solved first time, without hints.'}</p>}
       </div>
       <div className="lesson-actions">
-        {myTurn && hint < 2 && <button type="button" className="button secondary" onClick={() => { setHint(hint + 1); setHelp(true); }}><Lightbulb size={16} aria-hidden="true" />{hint ? 'Another hint' : 'Hint'}</button>}
-        {myTurn && <button type="button" className="button secondary" onClick={() => { setHelp(true); setFeedback({ tone: 'note', text: `The move is ${expected.san}.` }); advance(shown); }}><Eye size={16} aria-hidden="true" />Show the move</button>}
+        {myTurn && hint < 2 && <button type="button" className="button secondary" onClick={() => { setFeedback(null); setHint(hint + 1); setHelp(true); }}><Lightbulb size={16} aria-hidden="true" />{hint ? 'Another hint' : 'Hint'}</button>}
+        {myTurn && <button type="button" className="button secondary" disabled={revealing} onClick={demonstrate}><Eye size={16} aria-hidden="true" />{revealing ? 'Showing move…' : 'Show the move'}</button>}
         <button type="button" className={`button ${finished ? 'primary' : 'secondary'}`} onClick={() => restart(exercise.id)}><RotateCcw size={16} aria-hidden="true" />{finished ? 'Run it again' : 'Restart'}</button>
         {finished && lesson.practice.find(item => item.id !== exercise.id && !solved[item.id]?.solved) && <button type="button" className="button secondary" onClick={() => restart(lesson.practice.find(item => item.id !== exercise.id && !solved[item.id]?.solved).id)}>Next exercise</button>}
       </div>
