@@ -218,7 +218,7 @@ function Guided({ coachSlot, game, screen, ply, horizontalMoves, playing, onTogg
 export default function ReviewPanel(props) {
   const { game, screen, ply, variation, playing, onTogglePlay, onStart, onNavigate, onOverview, onReturn, onReplay, onCloseLine, lineAtBoard, compactLine } = props, { review } = screen, line = lineAtBoard ? null : screen.line;
   const total = game.moves.length, guided = Boolean(line || variation || screen.guided);
-  return <aside className={`review-panel ${guided ? 'mode-guided' : 'mode-overview'}`} aria-label="Game review panel" data-review={review.status} data-reviewed={review.status === 'complete' && STAGES.every(key => review[key].status === 'complete')}>
+  return <aside className={`review-panel ${guided ? 'mode-guided' : 'mode-overview'}`} aria-label="Game review panel" data-review={review.status} data-reviewed={review.status === 'complete' && STAGES.every(key => review[key]?.status === 'complete')}>
     {guided ? <ReviewBackBar key={line ? 'line' : variation ? 'variation' : 'overview'}
       label={line ? 'Back to review' : variation ? 'Return to game' : 'Back to Overview'}
       onBack={line ? onCloseLine : variation ? onReturn : onOverview} />
