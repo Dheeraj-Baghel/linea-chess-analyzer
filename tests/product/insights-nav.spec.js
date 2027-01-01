@@ -20,7 +20,7 @@ async function dashboard(page, context, path = '/insights', history = games) {
   await page.goto(path);
   await page.getByRole('textbox', { name: 'Chess.com username' }).fill('NavTester');
   const profileRequest = page.waitForRequest(api);
-  await page.getByRole('button', { name: 'Analyze my chess life' }).click();
+  await page.getByRole('button', { name: 'Reveal my story' }).click();
   await expect(page.getByRole('heading', { name: 'NavTester’s chess life' })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Analysis sections' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'About this report' })).toBeVisible();

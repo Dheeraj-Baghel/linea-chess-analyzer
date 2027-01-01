@@ -32,7 +32,7 @@ async function loadDashboard(page, context, { ready, previousYear = false, unava
   });
   await page.goto('/insights');
   await page.getByRole('textbox', { name: 'Chess.com username' }).fill('ScrollTester');
-  await page.getByRole('button', { name: 'Analyze my chess life' }).click();
+  await page.getByRole('button', { name: 'Reveal my story' }).click();
   await expect(page.getByRole('heading', { name: 'ScrollTester’s chess life' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Change player' })).toBeEnabled();
   await expect(page.locator('#career-filters')).toBeAttached();

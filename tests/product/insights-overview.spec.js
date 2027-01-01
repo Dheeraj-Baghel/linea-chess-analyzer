@@ -42,7 +42,7 @@ async function load(page, context, games = sample, hold) {
   await page.goto('/insights');
   await page.getByRole('textbox', { name: 'Chess.com username' }).fill('Example');
   const profileRequest = !hold && page.waitForRequest(api + 'example');
-  await page.getByRole('button', { name: 'Analyze my chess life' }).click();
+  await page.getByRole('button', { name: 'Reveal my story' }).click();
   if (!hold) {
     await expect(page.getByRole('button', { name: 'About this report' })).toBeVisible();
     await profileRequest;

@@ -21,7 +21,7 @@ async function dashboard(page, context) {
   });
   await page.goto('/insights');
   await page.getByRole('textbox', { name: 'Chess.com username' }).fill('A11yTester');
-  await page.getByRole('button', { name: 'Analyze my chess life' }).click();
+  await page.getByRole('button', { name: 'Reveal my story' }).click();
   await expect(page.getByRole('navigation', { name: 'Analysis sections' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'About this report' })).toBeVisible();
 }

@@ -27,7 +27,7 @@ async function lookup(page, context, status) {
   });
   await page.goto('/insights');
   await page.getByLabel('Chess.com username').fill('TestPlayer');
-  await button(page, 'Analyze my chess life').click();
+  await button(page, 'Reveal my story').click();
   return fixture;
 }
 
@@ -109,7 +109,7 @@ for (const width of [390, 1440]) test.describe('Data recovery ' + width, () => {
   test('rate limiting stops the queue and disables requests', async ({ page, context }) => {
     const source = await lookup(page, context, [200, 429]);
     await expect(page.getByText(/Chess.com paused requests/)).toBeVisible();
-    await expect(button(page, 'Analyze my chess life')).toBeDisabled();
+    await expect(button(page, 'Reveal my story')).toBeDisabled();
     expect(source.hits).toEqual([0, 1]);
   });
 

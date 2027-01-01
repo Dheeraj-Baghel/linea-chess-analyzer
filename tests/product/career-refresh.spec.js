@@ -53,7 +53,7 @@ test('automatically recovers a temporary archive-list and month failure without 
   const source = await setup(page, context);
   source.status.set(index, [503, 200]);
   source.status.set(months[0], [503, 503, 200]);
-  await button(page, 'Analyze my chess life').click();
+  await button(page, 'Reveal my story').click();
   await expect(count(page)).toHaveText('6');
   await expect(roast(page)).toBeVisible();
   await expect(waiting(page, 'Partial report')).toHaveCount(0);
@@ -65,7 +65,7 @@ test('a persistent month failure leaves a partial report but does not suppress i
   const source = await setup(page, context);
   source.avatar = true;
   source.status.set(months[0], 503);
-  await button(page, 'Analyze my chess life').click();
+  await button(page, 'Reveal my story').click();
   await expect(waiting(page, 'Partial report')).toContainText('1 of 2 months');
   await expect(count(page)).toHaveText('3');
   await expect(page.locator('.chesscom-profile img')).toHaveAttribute('src', photo);
@@ -80,7 +80,7 @@ test('a persistent month failure leaves a partial report but does not suppress i
 
 test('a saved complete report survives a failed refresh and reload, then advances only when all expected months arrive', async ({ page, context }) => {
   const source = await setup(page, context);
-  await button(page, 'Analyze my chess life').click();
+  await button(page, 'Reveal my story').click();
   await expect(roast(page)).toBeVisible();
   await expect(count(page)).toHaveText('6');
   source.listed = [...months];
@@ -122,7 +122,7 @@ test('a saved complete report survives a failed refresh and reload, then advance
 
 test('Retry-After pauses requests across a page reload and a saved report can still be opened', async ({ page, context }) => {
   const source = await setup(page, context);
-  await button(page, 'Analyze my chess life').click();
+  await button(page, 'Reveal my story').click();
   await expect(count(page)).toHaveText('6');
   source.status.set(index, 429);
   await refresh(page);
@@ -131,7 +131,7 @@ test('Retry-After pauses requests across a page reload and a saved report can st
   expect(until - Date.now()).toBeGreaterThan(110000);
   const attempts = source.hits.length;
   await page.reload();
-  await expect(button(page, 'Analyze my chess life')).toBeDisabled();
+  await expect(button(page, 'Reveal my story')).toBeDisabled();
   await button(page, 'Resume last report in this tab').click();
   await expect(count(page)).toHaveText('6');
   await expect(page.getByText(/Chess.com paused requests/)).toBeVisible();

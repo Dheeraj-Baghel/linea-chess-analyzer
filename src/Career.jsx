@@ -190,7 +190,7 @@ export default function Career() {
         aria-invalid={changing && invalid ? 'true' : undefined} aria-describedby={changing && invalid ? 'career-username-error' : undefined}
         value={user} onChange={event => { setUser(event.target.value); setInvalid(''); }} />
       <button disabled={blocked} className="button primary">
-        {report ? 'Load player' : 'Analyze my chess life'} <span aria-hidden="true">↗</span>
+        {report ? <>Load player <span aria-hidden="true">↗</span></> : 'Reveal my story'}
       </button>
     </form>
   );
