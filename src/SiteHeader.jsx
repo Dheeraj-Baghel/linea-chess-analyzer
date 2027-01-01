@@ -92,7 +92,7 @@ export default function SiteHeader({ path = '/', go, onPractice, onHome, tools, 
           }}><Icon size={17} aria-hidden="true" />{label}</a>)}
         {onPractice
           ? <button type="button" onClick={onPractice}><Target size={17} aria-hidden="true" />Practice</button>
-          : <a href="/?practice=1" aria-label="Practice" title="Practice"><Target size={17} aria-hidden="true" />Practice</a>}
+          : <a href="/practice" aria-label="Practice" title="Practice"><Target size={17} aria-hidden="true" />Practice</a>}
       </nav>
       <div className="site-utilities">
         {tools && <Tools {...tools} />}

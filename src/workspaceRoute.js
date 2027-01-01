@@ -2,6 +2,7 @@
 // are opaque and encoded; provider links are import inputs, never navigation URLs.
 export function readWorkspaceRoute(location = window.location) {
   const query = new URLSearchParams(location.search);
+  if (location.pathname === '/practice') return { kind: 'practice' };
   const games = location.pathname.match(/^\/games\/(chesscom|lichess)\/([^/]+)\/?$/), report = location.pathname.match(/^\/player-report\/([^/]+)\/?$/);
   try {
     if (games) return { kind: 'games', provider: games[1], username: decodeURIComponent(games[2]), key: null, ply: null, view: 'moves' };
@@ -18,7 +19,7 @@ export function readWorkspaceRoute(location = window.location) {
   return { kind: match ? key ? 'saved' : 'missing' : location.pathname === '/sample' ? 'sample' : location.pathname === '/library' ? 'library' : location.pathname === '/' ? 'root' : 'missing', key, ply, view: 'moves' };
 }
 export function workspaceUrl(key, ply = 0) {
-  return `/review/${encodeURIComponent(key)}?${new URLSearchParams({ ply: String(Math.max(0, Math.floor(ply))), view: 'moves' })}`;
+  return `/review/${encodeURIComponent(key)}?${new URLSearchParams({ ply: String(Math.max(0, Math.floor(ply))) })}`;
 }
 export function writeWorkspaceRoute(url, { replace = false } = {}) {
   if (!url.startsWith('/') || url.startsWith('//')) throw new Error('Only local Linea routes are supported.');

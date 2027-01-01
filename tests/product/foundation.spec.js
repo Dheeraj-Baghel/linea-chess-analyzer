@@ -54,7 +54,7 @@ test('real IndexedDB additive upgrade retains records and blocked upgrades expla
 
 test('back and forward restore different local games without overwriting original PGNs', async ({ page }) => {
   await start(page); await importText(page, matePgn); await expect.poll(async () => (await saved(page)).games.length).toBe(1);
-  await expect(page).toHaveURL(/\/review\/.*view=moves/); const firstUrl = page.url();
+  await expect(page).toHaveURL(/\/review\/[^?]+\?ply=\d+$/); const firstUrl = page.url();
   await importText(page, shortPgn); await expect.poll(async () => (await saved(page)).games.length).toBe(2);
   await expect.poll(() => page.url()).not.toBe(firstUrl);
   // Each import starts at home. Back visits that page before the previous game.

@@ -18,6 +18,13 @@ import { InsightsEntryLoading } from './LoadingSkeleton.jsx';
 if (location.pathname.length > 1 && location.pathname.endsWith('/')) {
   history.replaceState(history.state, '', location.pathname.replace(/\/+$/, '') + location.search + location.hash);
 }
+// Preserve old Practice bookmarks without dropping unrelated search or hash data.
+if (location.pathname === '/' && new URLSearchParams(location.search).get('practice') === '1') {
+  const url = new URL(location.href);
+  url.pathname = '/practice';
+  url.searchParams.delete('practice');
+  history.replaceState(history.state, '', url);
+}
 if (import.meta.env.DEV && location.pathname === '/demo-record' && new URLSearchParams(location.search).get('clip') === 'opening') {
   Promise.all([import('./DemoRecorder'), import('./demo-recorder.css')]).then(([{ default: DemoRecorder }]) => createRoot(document.getElementById('root')).render(<DemoRecorder />));
 } else if (location.pathname === '/insights') {

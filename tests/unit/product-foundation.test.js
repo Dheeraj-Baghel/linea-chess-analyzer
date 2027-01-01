@@ -56,6 +56,9 @@ describe('exclusive coordinator', () => {
 describe('saved route and draft boundaries', () => {
   it('encodes opaque game keys, validates routes and preserves valid zero ply', () => {
     const url = workspaceUrl('chess.com:live:123/a', 0, 'report'), parsed = new URL(url, 'http://localhost');
+    expect(parsed.search).toBe('?ply=0');
+    expect(readWorkspaceRoute(new URL('http://localhost/practice')).kind).toBe('practice');
+    expect(readWorkspaceRoute(new URL(url + '&view=moves', parsed))).toEqual(readWorkspaceRoute(parsed));
     expect(readWorkspaceRoute(parsed)).toEqual({ kind: 'saved', key: 'chess.com:live:123/a', ply: 0, view: 'moves' });
     expect(readWorkspaceRoute(new URL('http://localhost/review/%ZZ')).kind).toBe('missing');
   });

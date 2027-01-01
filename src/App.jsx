@@ -137,6 +137,11 @@ export default function App() {
         setScreen('home'); setModal('library');
         return;
       }
+      if (route.kind === 'practice') {
+        setScreen('home');
+        if (!initial) { practice.store.load(); setModal('practice'); }
+        return;
+      }
       if (route.kind === 'root') { setScreen('home'); return; }
       if (route.kind === 'player-report') { setScreen(route.kind); batch.restore(route.key); return; }
       if (route.kind === 'games') { setScreen('games'); browser.search(route.provider, route.username, { restore: true }); return; }
@@ -152,10 +157,7 @@ export default function App() {
   const analysis = useReviewScreen({ game, ply, variation, variationPly, local, coordinator, active: screen === 'board' && !drill, engineEnabled, guided, restored });
   const practice = usePractice(game, analysis, ply, variation);
   useEffect(() => {
-    const url = new URL(location.href);
-    if (url.pathname !== '/' || url.searchParams.get('practice') !== '1') return;
-    url.searchParams.delete('practice');
-    window.history.replaceState(window.history.state, '', url);
+    if (readWorkspaceRoute().kind !== 'practice') return;
     practice.store.load();
     setModal('practice');
   }, [practice.store]);
@@ -426,7 +428,20 @@ export default function App() {
   const explainMove = open => { if (open) practice.reveal(); view.setExplain(open); };
   const showReview = explain => { setFocusMode(false); setMobileTab('review'); explainMove(explain); };
   const retry = practice.exercise ? () => startPractice([practice.exercise], true) : null;
-  const openPractice = () => { setPlaying(false); practice.store.load(); setModal('practice'); };
+  const openPractice = () => {
+    // In-game practice is an overlay. Keep the active review and its exact move.
+    if (screen === 'home' && location.pathname === '/') {
+      window.history.pushState({ practiceFromHome: true }, '', '/practice');
+    }
+    setPlaying(false); practice.store.load(); setModal('practice');
+  };
+  const closePractice = (next = null) => {
+    if (location.pathname === '/practice') {
+      if (!next && window.history.state?.practiceFromHome) { window.history.back(); return; }
+      writeWorkspaceRoute('/' + location.search + location.hash, { replace: true });
+    }
+    setModal(next);
+  };
   // Automatic engine analysis can run before the player enters guided review.
   const reviewing = game.moves.length > 0 && Boolean(guided || variation || line);
   const showExport = !reviewing && !layout.condensed;
@@ -518,7 +533,7 @@ export default function App() {
     </div>
     <div className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</div>
     {toast && <div className={`toast ${toast.type}`} role="status">{toast.type === 'error' ? <CircleHelp size={17} /> : <Check size={17} />}<span>{toast.message}</span><button aria-label="Dismiss notification" onClick={() => setToast(null)}><X size={14} /></button></div>}
-    {modal === 'practice' && <PracticeDialog practice={practice} onClose={() => setModal(null)} onStart={startPractice} onImport={() => setModal('import')} />}
+    {modal === 'practice' && <PracticeDialog practice={practice} onClose={() => closePractice()} onStart={startPractice} onImport={() => closePractice('import')} />}
     {modal === 'reports' && <Suspense fallback={null}><SavedReportsDialog batch={batch} onOpen={openReport} onClose={() => setModal(null)} /></Suspense>}
     {modal === 'import' && <ProductImportDialog onClose={() => setModal(null)} imports={imports} onBrowse={(provider, username) => { setPlaying(false); setEngineEnabled(false); browser.search(provider, username); setScreen('games'); setModal(null); writeWorkspaceRoute(`/games/${provider}/${encodeURIComponent(username)}`); }} />}
     {modal === 'library' && <LibraryDialog local={{ ...local, notice: openError || local.notice }} offlineNotice={offlineNotice}

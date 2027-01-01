@@ -79,3 +79,21 @@ test('the game header follows review progress and returns to the opening', async
   await expect(progress).toHaveCount(0);
   await expect(button('Export')).toBeVisible();
 });
+
+test('practice survives reload and follows browser history and legacy bookmarks', async ({ page }) => {
+  const dialog = page.getByRole('dialog', { name: 'Practice' });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Practice', exact: true }).click();
+  await expect(page).toHaveURL(/\/practice$/);
+  await page.goBack();
+  await expect(dialog).toBeHidden();
+  await page.goForward();
+  await expect(dialog).toBeVisible();
+  await page.reload();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL('/');
+  await page.goto('/?practice=1&source=test#demo');
+  await expect(dialog).toBeVisible();
+  await expect(page).toHaveURL(/\/practice\?source=test#demo$/);
+});
