@@ -3,8 +3,8 @@ import { BookOpenText, Ellipsis, History, Keyboard, Moon, Settings2, Sun, Swords
 import './siteHeader.css';
 
 const sections = [
-  ['Openings', '/learn/openings', Waypoints],
-  ['Gambits', '/learn/gambits', Swords],
+  ['Openings', '/openings', Waypoints],
+  ['Gambits', '/gambits', Swords],
   ['Glossary', '/glossary', BookOpenText],
 ];
 

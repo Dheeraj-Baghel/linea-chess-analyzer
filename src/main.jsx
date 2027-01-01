@@ -23,12 +23,14 @@ if (import.meta.env.DEV && location.pathname === '/demo-record' && new URLSearch
 } else if (location.pathname === '/insights') {
   const Career = React.lazy(() => import('./Career.jsx'));
   createRoot(document.getElementById('root')).render(<React.Suspense fallback={<InsightsEntryLoading />}><Career /></React.Suspense>);
-} else if (/^\/(learn|glossary)(\/|$)/.test(location.pathname)) {
+} else if (/^\/(learn|glossary|openings|gambits)(\/|$)/.test(location.pathname)) {
   // Keep shared term links working, including when the app is offline.
-  const canonical=location.pathname.replace(/^\/learn\/words(?=\/|$)/, '/glossary');
+  const canonical = location.pathname
+    .replace(/^\/learn$/, '/gambits')
+    .replace(/^\/learn\/words(?=\/|$)/, '/glossary')
+    .replace(/^\/learn\/(openings|gambits)(?=\/|$)/, '/$1');
   if (canonical!==location.pathname) history.replaceState(history.state, '', canonical + location.search + location.hash);
   // Phase 2A: Learn is its own chunk; the board shell and the engine are not loaded for it.
-  if (location.pathname === '/learn') history.replaceState(history.state, '', '/learn/gambits' + location.search + location.hash);
   const Learn = React.lazy(() => import('./learn/Learn.jsx'));
   createRoot(document.getElementById('root')).render(<React.Suspense fallback={null}><Learn /></React.Suspense>);
 } else {

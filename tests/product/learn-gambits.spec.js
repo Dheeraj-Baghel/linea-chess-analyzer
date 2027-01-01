@@ -16,7 +16,7 @@ const READY = Object.keys(LESSONS).length;
 
 test('the explorer lists 200 gambits and searches by name, code, opening and moves', async ({ page }) => {
   await page.goto('/learn');
-  await expect(page).toHaveURL(/\/learn\/gambits$/);
+  await expect(page).toHaveURL(/\/gambits$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Give something up');
   await expect(page.locator('.gambit-card')).toHaveCount(200);
   await expect(page.locator('.gambit-card.ready')).toHaveCount(READY);
@@ -43,7 +43,7 @@ test('the explorer lists 200 gambits and searches by name, code, opening and mov
   await page.getByRole('button', { name: 'All', exact: true }).click();
   await expect(page.locator('.gambit-card')).toHaveCount(READY);
   await page.getByRole('link', { name: /Queen's Gambit/ }).click();
-  await expect(page).toHaveURL(/\/learn\/gambits\/queens-gambit$/);
+  await expect(page).toHaveURL(/\/gambits\/queens-gambit$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText("Queen's Gambit");
   await page.goBack();
   await expect(page.locator('.gambit-grid')).toBeVisible();
@@ -52,7 +52,7 @@ test('the explorer lists 200 gambits and searches by name, code, opening and mov
 test('Learn is loaded on demand and does not start the engine', async ({ page }) => {
   const requests = []; page.on('request', request => requests.push(new URL(request.url()).pathname));
   await page.goto('/');
-  await expect(page.getByRole('link', { name: 'Gambits', exact: true })).toHaveAttribute('href', '/learn/gambits');
+  await expect(page.getByRole('link', { name: 'Gambits', exact: true })).toHaveAttribute('href', '/gambits');
   await expect(page.getByRole('link', { name: 'Openings' })).toBeVisible();
   await page.waitForLoadState('load');
   expect(requests.filter(path => /learn/i.test(path))).toEqual([]);
@@ -73,13 +73,13 @@ test('Learn is loaded on demand and does not start the engine', async ({ page })
   await page.getByRole('link', { name: /Budapest Gambit/ }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Budapest Gambit');
   expect(lessonFiles().filter(path => !/kings-gambit|budapest-gambit/.test(path))).toEqual([]);
-  await page.goto('/learn/gambits/');
-  await expect(page).toHaveURL(/\/learn\/gambits$/);
-  await page.goto('/learn/gambits/jerome-gambit');
+  await page.goto('/gambits/');
+  await expect(page).toHaveURL(/\/gambits$/);
+  await page.goto('/gambits/jerome-gambit');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Jerome Gambit');
   const catalogue = JSON.parse(readFileSync('src/learn/gambits/catalogue.json', 'utf8'));
   expect(catalogue.entries.filter(entry => !entry.lesson)).toEqual([]);
-  await page.goto('/learn/gambits/not-a-gambit');
+  await page.goto('/gambits/not-a-gambit');
   await expect(page.getByRole('alert')).toContainText('no gambit at this address');
 });
 
@@ -97,7 +97,7 @@ for (const [width, height] of [[320, 568], [390, 844]]) test(`Learn can be reach
   expect(box.y + box.height).toBeLessThanOrEqual(actions.y);
   expect(await overflow(page)).toBe(0);
   await link.tap();
-  await expect(page).toHaveURL(/\/learn\/gambits$/);
+  await expect(page).toHaveURL(/\/gambits$/);
   await expect(page.locator('.gambit-card.ready')).toHaveCount(READY);
   await page.locator('.gambit-card.ready').first().tap();
   await expect(page.locator('.learn-board .chessboard')).toBeVisible();
@@ -107,7 +107,7 @@ for (const [width, height] of [[320, 568], [390, 844]]) test(`Learn can be reach
 });
 
 for (const lesson of Object.values(LESSONS)) test(`${lesson.name}: overview, every line steps to its verdict, both exercises can be solved`, async ({ page }) => {
-  await page.goto(`/learn/gambits/${lesson.id}`);
+  await page.goto(`/gambits/${lesson.id}`);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(lesson.name);
   await expect(page.getByRole('heading', { name: 'What you get' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'What can go wrong' })).toBeVisible();
@@ -146,7 +146,7 @@ for (const lesson of Object.values(LESSONS)) test(`${lesson.name}: overview, eve
 });
 
 test('tabs and line stepping work from the keyboard', async ({ page }) => {
-  await page.goto('/learn/gambits/kings-gambit');
+  await page.goto('/gambits/kings-gambit');
   const tab = name => page.getByRole('tab', { name });
   await tab('Overview').focus();
   await page.keyboard.press('ArrowRight');
@@ -175,7 +175,7 @@ test('tabs and line stepping work from the keyboard', async ({ page }) => {
 });
 
 test('practice as White: wrong move, playable alternative, hints, reveal and a clean rerun', async ({ page }) => {
-  await page.goto('/learn/gambits/kings-gambit');
+  await page.goto('/gambits/kings-gambit');
   await page.getByRole('tab', { name: 'Practice' }).click();
   await expect(turn(page)).toHaveText('Your move as White. Move 1 of 5.');
   await move(page, 'a2', 'a3');
@@ -208,7 +208,7 @@ test('practice as White: wrong move, playable alternative, hints, reveal and a c
 });
 
 test('practice as Black on a flipped board ends in the Kieninger mate', async ({ page }) => {
-  await page.goto('/learn/gambits/budapest-gambit');
+  await page.goto('/gambits/budapest-gambit');
   await page.getByRole('tab', { name: 'Practice' }).click();
   await expect(turn(page)).toHaveText('Your move as Black. Move 1 of 7.');
   // Black plays from the bottom: h8 is left of a8 and below a1.
@@ -223,7 +223,7 @@ test('practice as Black on a flipped board ends in the Kieninger mate', async ({
 });
 
 test('practice can be played with the keyboard alone', async ({ page }) => {
-  await page.goto('/learn/gambits/queens-gambit');
+  await page.goto('/gambits/queens-gambit');
   await page.getByRole('tab', { name: 'Practice' }).click();
   await expect(turn(page)).toHaveText('Your move as White. Move 1 of 3.');
   await square(page, 'a2').focus(); await page.keyboard.press('Enter');
@@ -235,7 +235,7 @@ test('practice can be played with the keyboard alone', async ({ page }) => {
 });
 
 test('the quiz explains answers and progress survives a reload', async ({ page }) => {
-  await page.goto('/learn/gambits/danish-gambit');
+  await page.goto('/gambits/danish-gambit');
   await expect(page.locator('.lesson-progress')).toContainText('0% complete');
   await page.getByRole('tab', { name: 'Quiz' }).click();
   const lesson = LESSONS['danish-gambit'], questions = page.locator('.lesson-quiz > li');
@@ -249,7 +249,7 @@ test('the quiz explains answers and progress survives a reload', async ({ page }
   await expect(page.locator('.lesson-progress')).toContainText('27% complete');
   await page.getByRole('tab', { name: 'Quiz' }).click();
   await expect(page.locator('.lesson-summary')).toContainText('Best score so far: 3 of 4.');
-  await page.goto('/learn/gambits');
+  await page.goto('/gambits');
   await expect(page.getByRole('link', { name: /Danish Gambit/ })).toContainText('27% done');
   // Damaged storage is treated as no progress, not an error.
   await page.evaluate(() => localStorage.setItem('linea-learn-v1', '{oops'));
@@ -260,11 +260,11 @@ test('the quiz explains answers and progress survives a reload', async ({ page }
 for (const [label, viewport] of [['phone 390x844', { width: 390, height: 844 }], ['small phone 320x568', { width: 320, height: 568 }], ['landscape 844x390', { width: 844, height: 390 }], ['tablet 820x1180', { width: 820, height: 1180 }]]) {
   test(`${label}: no sideways scroll, board fits and stays in view while practising`, async ({ browser }) => {
     const context = await browser.newContext({ viewport, hasTouch: true }), page = await context.newPage();
-    await page.goto('/learn/gambits');
+    await page.goto('/gambits');
     await expect(page.locator('.gambit-card')).toHaveCount(200);
     expect(await overflow(page)).toBe(0);
     for (const id of ['evans-gambit', 'budapest-gambit']) {
-      await page.goto(`/learn/gambits/${id}`);
+      await page.goto(`/gambits/${id}`);
       for (const name of ['Overview', 'Lines', 'Practice', 'Quiz']) {
         await page.getByRole('tab', { name }).click();
         expect(await overflow(page), `${id} ${name}`).toBe(0);
@@ -292,11 +292,11 @@ for (const theme of ['light', 'dark']) test(`no accessibility violations in ${th
     const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     expect(result.violations.map(item => `${label}: ${item.id} (${item.nodes.length}) ${item.nodes[0].target}`)).toEqual([]);
   };
-  await page.goto('/learn/gambits');
+  await page.goto('/gambits');
   expect(await page.evaluate(() => document.documentElement.dataset.theme === 'dark')).toBe(theme === 'dark');
   await expect(page.locator('.gambit-card')).toHaveCount(200);
   await check('explorer');
-  await page.goto('/learn/gambits/kings-gambit'); await check('overview');
+  await page.goto('/gambits/kings-gambit'); await check('overview');
   await page.getByRole('tab', { name: 'Lines' }).click(); await page.getByRole('button', { name: 'Last position' }).click(); await check('lines');
   await page.getByRole('tab', { name: 'Practice' }).click(); await move(page, 'a2', 'a3'); await page.getByRole('button', { name: 'Hint', exact: true }).click(); await check('practice wrong');
   await move(page, 'f2', 'f4'); await check('practice right');
@@ -305,7 +305,7 @@ for (const theme of ['light', 'dark']) test(`no accessibility violations in ${th
 });
 
 test('the theme button switches appearance and keeps it', async ({ page }) => {
-  await page.goto('/learn/gambits');
+  await page.goto('/gambits');
   await page.getByRole('button', { name: 'Switch to dark mode' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.reload();

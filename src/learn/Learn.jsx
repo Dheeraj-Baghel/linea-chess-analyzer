@@ -14,10 +14,10 @@ import './learn.css';
 // Learn > Gambits. Shared with the glossary. The explorer lists the whole
 // catalogue; LessonPage is a reusable player driven entirely by lesson data, and
 // each lesson (with its engine results) is its own chunk, fetched when opened.
-const BASE = '/learn/gambits';
+const BASE = '/gambits';
 const WordsPage = lazy(()=>import('../review/glossary/WordsPage.jsx'));
 const Openings = lazy(() => import('./Openings.jsx'));
-const OPENINGS = '/learn/openings';
+const OPENINGS = '/openings';
 const WORDS = '/glossary';
 const plain = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const noop = () => {};

@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test('browse the book, replay a line and return to the filtered list', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 760 });
-  await page.goto('/learn/gambits');
+  await page.goto('/gambits');
   await page.getByRole('link', { name: 'Openings' }).click();
   await expect(page.locator('.learn-result')).toContainText('3,865');
   const search = page.getByRole('searchbox');
@@ -26,7 +26,7 @@ test('browse the book, replay a line and return to the filtered list', async ({ 
 
 test('study, practice both colours, take the quiz and save progress', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/learn/openings/B20-e4-c5');
+  await page.goto('/openings/B20-e4-c5');
   const button = name => page.getByRole('button', { name, exact: true });
   const tab = name => page.getByRole('tab', { name }).click();
   const move = async (from, to) => {

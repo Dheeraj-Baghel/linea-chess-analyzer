@@ -63,7 +63,7 @@ test('a real reviewed mate opens the right entry without changing the game, labe
 });
 
 test('Learn has five word groups, alternative spellings, direct links, keyboard navigation and Back',async ({page})=>{
-  await page.setViewportSize({width:320,height:740});await page.goto('/learn/gambits');
+  await page.setViewportSize({width:320,height:740});await page.goto('/gambits');
   await page.getByRole('link',{name:'Glossary'}).click();await expect(page).toHaveURL(/\/glossary$/);
   for(const group of ['Tactics','Checkmates','Position','Endgames','Basics'])await expect(page.getByRole('heading',{name:group,exact:true})).toBeVisible();
   const search=page.getByRole('searchbox');await search.fill('pinned');const pin=page.getByRole('link',{name:'Pin',exact:true});

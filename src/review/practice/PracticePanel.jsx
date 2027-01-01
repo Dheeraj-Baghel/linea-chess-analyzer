@@ -47,7 +47,7 @@ export default function PracticePanel({ practice, onImport, onStart }) {
     <div className="modal-actions">
       {(rows.length > 0 || progress.unsaved) && <button className="button secondary" onClick={() => downloadArchive('practice', store.exportData())}>Download saved practice</button>}
       {progress.archive != null && <button className="text-button" onClick={() => downloadArchive('practice-archive', progress.archive)}>Download original practice archive</button>}
-      <a className="text-button" href="/learn/gambits">Learn gambits</a>
+      <a className="text-button" href="/gambits">Learn gambits</a>
     </div>
   </>;
 }
